@@ -20,8 +20,9 @@ Stack: Vite 8, React 19, Tailwind 4, TypeScript, Prisma 7 over SQL Server.
 1. `script/extract.ts` reads `TITEMCHART` through Prisma and the client files in `../Game/`
    (`TItem.tcd`, `TClientCmd.tif`, image archives).
 2. It writes `public/items.json`, `atlas.json`, `meta.json`, `diff.json`, `mounts.json`,
-   `missing.json`, `missing-mountpet-items.sql` and `public/icons/<id>.png`. Items, atlas, meta
-   and icons are git-ignored; the diff, mounts and missing files are tracked.
+   `missing.json`, `missing-mountpet-items.sql` and `public/icons/<id>.png`. All of them are
+   git-ignored, so run the extract after cloning; the migration of record for missing mount/pet
+   items is the tracked `Database/migrations/006_titemchart_missing_mountpet_items.sql`.
    `TClientCmd.tif` may be v1 or the deduplicated v2 format; the extractor reads both.
 3. The React app only reads those static files; it does not query the database at runtime.
 

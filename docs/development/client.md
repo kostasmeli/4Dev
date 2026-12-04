@@ -35,15 +35,17 @@ immediately.
 
 `Game\config.ini`, section `[Settings]`:
 
-| Key | Default | Meaning |
+| Key | Tracked value | Meaning |
 |---|---|---|
-| `ScreenX` / `ScreenY` | 1600 / 1200 | Window size |
-| `BGFXRenderer` | `Auto` | `D3D11`, `D3D12`, `Vulkan` or `OpenGL`; falls back to `Auto` if unavailable |
+| `ScreenX` / `ScreenY` | 3440 / 1440 | Window size |
+| `BGFXRenderer` | `D3D12` | `Auto`, `D3D11`, `D3D12`, `Vulkan` or `OpenGL`; falls back to `Auto` if unavailable |
 
 The `TCLIENT_RENDERER` environment variable overrides the renderer for one run.
 
 The client rewrites `config.ini` when it exits (for example the window size), so the tracked file
-shows up as modified after playing. Don't commit those local changes.
+shows up as modified after playing. Don't commit those local changes. To hide them, run
+`git update-index --skip-worktree Game/config.ini` once (undo with `--no-skip-worktree` before
+changing the shared defaults).
 
 ## Game data files
 
