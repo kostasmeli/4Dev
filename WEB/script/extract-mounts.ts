@@ -1,6 +1,6 @@
 // Standalone, OFFLINE mount extraction (no DB / Prisma). Reads TMount.tcd +
 // the IT_PET items from the game files and writes public/mounts.json, augmenting
-// public/icons without clearing it. Run: `npm run extract:mounts`.
+// public/icons without clearing it. Run: `pnpm run extract:mounts`.
 import fs from "node:fs";
 import { loadGameData } from "./steps/gameData";
 import { IconWriter } from "./steps/icons";

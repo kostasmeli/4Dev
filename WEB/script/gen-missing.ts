@@ -5,7 +5,7 @@
 // button) AND promotes the tracked Database/migrations/006_*.sql — create-if-absent,
 // so a second run never mutates an applied migration.
 //
-// Run: `npm run gen:missing` (docker MSSQL must be up).
+// Run: `pnpm run gen:missing` (docker MSSQL must be up).
 import { getItems } from "./db/items";
 import { prisma } from "./db/client";
 import { loadGameData } from "./steps/gameData";
