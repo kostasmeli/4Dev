@@ -183,7 +183,7 @@ Wiring:
 |---|---|---|
 | `4storyEU.ini` (1058 B, binary/encrypted) | **nProtect GameGuard**, NOT 4Story code | An identical 1058-byte `4StoryEU.ini` lives inside `GameGuard/` next to the nProtect modules. It is GameGuard's encrypted per-game config; decryption is inside the closed-source module — **no decryption code in this repo**. The only source linkage is the product string `"4StoryEU"` passed to `new CNPGameLib("4StoryEU")` (`TClient.cpp:399`), inside an `#ifdef USE_GG` block that is commented out. |
 
-> The CLAUDE.md description of `4storyEU.ini` as "the main client config" is misleading for this
+> The AGENTS.md description of `4storyEU.ini` as "the main client config" is misleading for this
 > build — the game EXE never opens it; it belongs to GameGuard.
 
 ---

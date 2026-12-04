@@ -8,11 +8,16 @@ Progress is tracked in [`Gameforge/baseline-readiness.json`](Gameforge/baseline-
 Implementation tests, database persistence, real-client playthroughs and reference parity are separate
 completion gates. A passing test suite does not certify a complete or defect-free Gameforge equivalent.
 
-The [2026-10-28 build and deployment](Gameforge/deployments/2026-10-28-baseline.json) records the latest
-gameplay port, Release client build, all five rebuilt Docker services and applied migration 040. Map
-passes 1,492 tests; the full server run has 1,838 passes and five existing Control Linux process-test
-failures. The deployed Map library also passes read-only live SQL field checks. Real-client gameplay
-and complete official parity remain pending.
+The latest full deployment record is [2026-10-30](Gameforge/deployments/2026-10-30-wolverine.json):
+all five rebuilt Docker services and migrations 041–046, followed by the
+[inventory repair](Gameforge/deployments/2026-10-30-inventory.json) (migration 047). Migrations
+048–061 were applied on 2026-10-31 and 2026-11-01. They cover the custom welcome mail, quest turn-in
+NPCs and Gor content; their evidence is linked from the
+[migrations README](Database/migrations/README.md). The most recent Map run recorded in
+[`baseline-readiness.json`](Gameforge/baseline-readiness.json) passes 1,897 tests (loot-notification
+fix); the latest full-solution run there passed 1,891 Map and 220 World tests.
+Real-client gameplay and complete official parity remain pending. Older test counts quoted below are
+historical: each is the count from when that work landed.
 
 The explicit content target is **Gameforge 5.0 and newer**, with the publisher's **5.0.1** notes as the
 documented baseline. See the [target profile](Gameforge/target.json) and [version audit](Gameforge/version-target/report.html).
@@ -23,7 +28,7 @@ release, and the selected original executable's exact patch remains unknown.
 Companion level 20 is enforced. Migrations **035–036** restore the publisher team's cumulative EXP curve
 through level 140 (27 corrected thresholds and 15 new chart rows), prevent EXP overflow and a maximum-level
 soul-bar underflow, send loaded EXP bounds on login, and activate 12 delivery quests, two shops with 26 stock entries and two world-unit
-routes for Anbari/Undred. All **1,177 map-server tests** pass in Linux .NET 10. The actual deployed libraries
+routes for Anbari/Undred. At the time, all 1,177 map-server tests passed in Linux .NET 10. The actual deployed libraries
 also pass SQL-backed packet probes for all 15 level boundaries, all 12 deliveries and all 26 purchases.
 See the [progression/region report](Gameforge/progression-140/report.html) and
 [deployment evidence](Gameforge/progression-140/deployment.json). The regions still lack monster populations,
@@ -110,8 +115,8 @@ requests. Unicode labels retain the previous values, defaults and name indexes.
 
 These additions distinguish exact source fields from reconstruction policy: recipe class restrictions
 derive from the original output item's class mask, and unrepresented mount fields require agreement
-between equivalent existing templates. They are not certified official server exports. All 1,152 map
-server tests pass. A probe using the deployed Linux assemblies and live SQL charts performs 268 successful
+between equivalent existing templates. They are not certified official server exports. At the time, all 1,152 map
+server tests passed. A probe using the deployed Linux assemblies and live SQL charts performs 268 successful
 crafts, rejects 134 attempts without ingredients, uses all eight new mount deeds and resolves the new
 NPCs/portal associations, with ephemeral characters and no gameplay writes to SQL. All 45,132 old rows
 of affected charts and 263 other game/global tables were retained. SQL and old runtime backups are under
@@ -131,7 +136,8 @@ displayed power level. Ambiguous or conflicting records are recorded in the norm
 than filled with invented values. Client quest, skill and companion formats differ. The import converts
 the supported layouts explicitly; unsupported companion and other feature tables remain deferred.
 
-👉 **New here? Follow the [Installation guide](INSTALLATION.md).**
+👉 **New here? Follow the [Installation guide](docs/setup/installation.md).** Architecture, database,
+admin/GM procedures and troubleshooting are in the [developer documentation](docs/README.md).
 
 ## What's inside
 
@@ -143,6 +149,10 @@ the supported layouts explicitly; unsupported companion and other feature tables
 | `Database/` | Database setup and migrations, applied automatically by Docker; inherited gameplay data is provisional |
 | `Lib/` | Engine, UI and network libraries, plus bundled third-party code |
 | `Tools/` | Launcher, UI editor, asset import tools and the [Happy Rust operator console](Tools/Happy.Rust/README.md) |
+| `Gameforge/` | Reference pins, evidence and reports against the official Gameforge client; progress in `baseline-readiness.json` |
+| `WEB/` | Item browser that compares SQL item data with the client files ([docs](docs/tools/web-item-browser.md)) |
+| `scripts/` | Local setup: `configure-local-server.ps1`, `install-build-deps.ps1` |
+| `docs/` | [Developer documentation](docs/README.md) |
 
 ## .NET server build and tests
 
@@ -162,14 +172,14 @@ client verification. This solution does not include a .NET BoW/BR match runtime 
 
 ```powershell
 git lfs pull                       # fetch the big game files
-.\scripts\configure-local-server.ps1 -BackupDirectory 'C:\path\to\Database'
+.\scripts\configure-local-server.ps1 -BackupDirectory 'C:\path\to\backups'   # folder with the two RageZone .bak files
 docker compose up -d --build       # start the database + all servers
 .\Client\build.ps1 -Deploy         # build the game client
 cd Game; .\TClient.exe 127.0.0.1 4816
 ```
 
 Log in with **`test`** / **`test123`**. The configuration script prepares credentials and TLS identities;
-for an existing database volume, preserve its original password in `.env`. See [INSTALLATION.md](INSTALLATION.md).
+for an existing database volume, preserve its original password in `.env`. See [the installation guide](docs/setup/installation.md).
 
 ---
 

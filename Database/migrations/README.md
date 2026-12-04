@@ -18,6 +18,23 @@ tracked in `TGlobal_gsp.dbo._SchemaMigrations`. Each file is applied once, in fi
 
 ## Running
 
+Migrations run on every `docker compose up`. To apply new ones against an already-running stack:
+
+```bash
+docker compose run --rm mssql-importer
+```
+
+To re-apply a specific migration during development, delete its row first:
+
+```sql
+DELETE FROM TGlobal_gsp.dbo._SchemaMigrations WHERE Id = N'001_example.sql';
+```
+
+## Migration notes
+
+Notes are grouped by change, not strictly by number. Each states what was verified when it
+was applied; test counts are historical.
+
 `055_gor_content_repairs.sql` aligns 32 existing recipes and nine aligned mission reward lists
 with the pinned client, adds recipe 10634 at Beshil, and restores Corneus missions 5917/5919 with
 their canonical completion actions. Existing recipe NPCs, class restrictions, caps and aligned
@@ -86,6 +103,23 @@ The pinned `TQNode.qpd` explicitly assigns mission 8006's completion marker to K
 already has both objectives satisfied on the reported character. The migration guards quest identity,
 completion term and NPC/map, preserves progress and rewards, and accepts reruns. Restart Map to reload
 the quest trigger index. Evidence and remaining reward/client gaps: [`dianna-quest-turn-in.json`](../../Gameforge/dianna-quest-turn-in.json).
+
+### Persistence, mail and inventory integrity (041–047)
+
+Applied with the [2026-10-30 deployment](../../Gameforge/deployments/2026-10-30-wolverine.json)
+(041–046) and the [inventory repair](../../Gameforge/deployments/2026-10-30-inventory.json) (047).
+
+- `041_character_save_integrity.sql` repairs the inherited save procedure without changing
+  formulas or rewards, and removes the private name-only gift.
+- `042_quest_post_operations.sql` adds a durable `SendPost` issuance identity and continuation outbox.
+- `043_character_save_queue.sql` adds the SQL save queue. Apply it before the Map image that uses it.
+- `044_territory_occupation_targets.sql` repairs territory occupation target integrity, with no reward,
+  timing or balance changes.
+- `045_operator_post_receipts.sql` keeps durable receipts for SQL-queued server reward mail.
+- `046_wolverine_mail.sql` provisions the WolverineFx.SqlServer message store and transport for the
+  Map and World mail queues. Production runs with auto-DDL disabled.
+- `047_inventory_visible_slots.sql` moves items beyond client-visible container capacity into
+  visible slots. Stop Map and drain its save queue first; it changes only slot coordinates.
 
 `048_character_welcome_mail.sql` adds the explicitly requested custom welcome gift. It starts disabled
 and never enrolls existing characters. A trigger registers characters born while SQL settings are
@@ -264,18 +298,6 @@ per-account challenge/rate-limit state and the administrator-only `TLoginTwoFact
 It does not enroll users automatically or modify the baseline `TLogin` procedure. Configure SMTP and
 independently verify the recipient before enabling an account; see
 [`TLoginSvr.Net`](../../Servers/TLoginSvr.Net/README.md#email-two-factor-authentication).
-
-Migrations run on every `docker compose up`. To apply new ones against an already-running stack:
-
-```bash
-docker compose run --rm mssql-importer
-```
-
-To re-apply a specific migration during development, delete its row first:
-
-```sql
-DELETE FROM TGlobal_gsp.dbo._SchemaMigrations WHERE Id = N'001_example.sql';
-```
 
 `057_gor_training.sql` activates the 14 captured initial Gor training missions and their
 completion/pickup actions. The once-per-character cap, guaranteed missing quest items and fixed

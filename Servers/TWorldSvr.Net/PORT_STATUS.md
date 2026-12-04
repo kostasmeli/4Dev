@@ -1,7 +1,12 @@
 # TWorldSvr → TWorldSvr.Net — Port Status
 
 Faithful C#/.NET 10 port of the C++/ATL `TWorldSvr`. Byte-exact wire/DB compat with this repo's
-client + SQL baselines. **119 tests passing** (xUnit, DB-free harness) · container boots on **:3816**.
+client + SQL baselines. Container boots on **:3816**.
+
+> **Snapshot from June 2026.** Test counts here (97/109/119) are historical; the latest recorded run
+> passes 220 World tests (`Gameforge/baseline-readiness.json`). Later work (guild fixes against C++ 5.0,
+> social/corps, events, tournaments, BoW/BR queues, GM tools, mail/persistence hardening) is described
+> in [README.md](README.md) and the git log.
 
 **Every `TWorldSvr` handler is now ported — including the GM-only subsystems.** Beyond the
 single-world-complete core, a later pass ported the active-char nation refresh

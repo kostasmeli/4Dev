@@ -9,8 +9,10 @@ A C# console port of the **functional core** of the 4Story launcher (`Tools/TLau
 4. Send `CT_PATCHSTART_REQ`.
 5. Launch `TClient.exe <loginIp> <loginPort>`.
 
-The wire protocol is **not reimplemented** — it references `TPatch.Protocol` from the `TPatchSvr.Net`
-port (the same 8-byte plaintext framing), so the launcher and server can never drift.
+The patch client, patcher and config reader live in `Tools/TLauncher.Core`, which this console app and
+the WPF launcher (`Tools/TLauncher.Wpf`) share. The wire protocol is **not reimplemented**: Core
+references `TPatch.Protocol` from the `TPatchSvr.Net` port (the same 8-byte plaintext framing), so the
+launcher and server can never drift.
 
 ## Build & run
 
@@ -41,5 +43,5 @@ run inside the game folder and it needs no arguments. CLI flags override the fil
   administrator** to launch without a prompt. This is a UAC requirement, **not** the anti-cheat.
 - **No `CTModuleProtector`.** The launcher's native module-tamper watchdog (keyed to `TClientMP.mpc`) is
   dropped — it is a launcher-side watchdog, not a gate the client needs to run on a private server.
-- **Scope.** This is the headless core; a GUI (WPF/WinForms) is a thin layer over `PatchClient` + the
-  launch step.
+- **Scope.** This is the headless front end. The GUI front end is `Tools/TLauncher.Wpf`, over the same
+  `TLauncher.Core`.

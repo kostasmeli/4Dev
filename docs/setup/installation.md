@@ -16,7 +16,7 @@ servers, build and launch the game.
 | **[Docker Desktop](https://www.docker.com/products/docker-desktop/)** | Runs the database and every game server. |
 | **PowerShell 7.4 or newer** | Runs the local configuration script. |
 | **[Git](https://git-scm.com/) + [Git LFS](https://git-lfs.com/)** | Downloads the project, including the big game files. |
-| **Visual Studio 2022 or newer** (Community or Build Tools) with **Desktop development with C++** | Builds the game client. CMake and Ninja come with it. |
+| **Visual Studio 2022 or newer** (Community or Build Tools) with **Desktop development with C++** | Builds the game client. Also select **C++ CMake tools for Windows**: it provides CMake and Ninja, and the install script below does not add it. |
 
 > Tip: from an **administrator** PowerShell, `scripts\install-build-deps.ps1` installs the Visual Studio
 > part for you.
@@ -28,7 +28,7 @@ Everything else (DirectX SDK, SDL3, bgfx, zlib…) is already included in the re
 ## Step 2 — Get the files
 
 ```powershell
-git clone https://github.com/t-vanek/4Dev.git
+git clone https://github.com/Pi-Bouf/4Dev.git
 cd 4Dev
 git lfs install
 git lfs pull

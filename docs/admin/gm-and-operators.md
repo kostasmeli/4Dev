@@ -1,0 +1,106 @@
+# GM and operator procedures
+
+There is no web admin panel. Administration has two separate channels: the **Happy** desktop
+console, which logs in to the Control server with an operator account, and **in-game GM
+characters**, which get extra commands in the game client.
+
+| Channel | Who | Stored in | Logs in with |
+|---|---|---|---|
+| Happy console → Control (port 3615) | Operator accounts | `TGlobal_gsp.dbo.TMANAGER` | Operator ID and password, not a game login |
+| In-game GM | A specific character | `TGame_gsp.dbo.TOPERATORTABLE` | Normal game login; rights follow the character |
+| SQL | You, as developer | Both databases | `sa` password from `.env` |
+
+## Operator authority levels
+
+Control checks every request against the operator's `bAuthority`: **1 is the highest, 7 the
+lowest**, and an operator may use everything at its own number or higher
+(`Servers/TControlSvr.Net/TControl.Server/Control/ControlService.cs`, `AuthorizeMessage`).
+
+| Level | Name | Unlocks |
+|---|---|---|
+| 1 | All | Everything below, plus gifts and gift catalogue, item find/state, castles, help messages, RPS game, tournaments, chat-ban list |
+| 2 | Control | Patch and preversion metadata, file upload to Control's `UploadRoot` |
+| 3 | User | Event list, cash-shop item list |
+| 4 | Service | Start/stop configured processes, auto-start, reconnect monitoring |
+| 5 | GM level 1 | Announcements, monster spawn finder and actions, account protection |
+| 6 | GM level 2 | Kick, teleport a player, find a player's position, message a character |
+| 7 | GM level 3 | Service status, chat ban, scheduled events |
+
+A status-only login (`CT_STLOGIN`) can only read service status, whatever its level.
+
+## Create an operator account
+
+The backup already contains one operator with ID `1` at level 1. `TMANAGER` stores passwords **in
+plain text** and `TOPLogin` compares them directly, so use a password you use nowhere else.
+
+```sql
+USE TGlobal_gsp;
+INSERT INTO dbo.TMANAGER (szID, szPasswd, bAuthority, szName, dCreateDate)
+VALUES ('admin', 'choose-a-password', 1, 'Admin', GETDATE());
+```
+
+`bOPAuthority` defaults to 1. Change a level with
+`UPDATE dbo.TMANAGER SET bAuthority = 5 WHERE szID = 'admin';`. No restart is needed; Control
+checks at each login.
+
+## Happy console
+
+`Tools/Happy.Rust` is the current console (Rust, egui), added by PR #6. It needs Rust 1.88+ with the
+MSVC toolchain (from rustup.rs). From the repo root:
+
+```powershell
+cargo run --locked --release --manifest-path Tools/Happy.Rust/Cargo.toml
+```
+
+Connect to `127.0.0.1:3615` (or set `HAPPY_HOST` / `HAPPY_PORT`) and log in with an operator account.
+
+- **Overview & services**: topology, live user counts, CPU/memory, service status, CSV export.
+- **Operator commands**: player messages, kicks, teleports, chat bans, monster actions, item states,
+  castles, events, help messages, gifts, tournaments, patch metadata. Every change shows a review
+  dialog first.
+- **Deploy file**: upload a file to Control's `UploadRoot` in 48 KiB chunks (512 MiB cap).
+- **Responses & activity**: decoded replies and an in-memory log; forms export and import as JSON.
+
+Limits: "sent" means sent, not confirmed, because some commands have no reply. Happy cannot start or
+stop Docker containers, only monitor them; use `docker compose`. The manager link is unencrypted,
+so keep port 3615 on localhost or a private network. The old MFC tool in `Tools/Happy` is kept only
+as reference.
+
+Control is connected on this install: its log shows it registered with `TWORLD_GSP` and `TMAP_GSP`.
+
+## Make a character an in-game GM
+
+1. Create the character in the client and log out.
+2. Add its ID to the operator table:
+
+   ```sql
+   USE TGame_gsp;
+   INSERT INTO dbo.TOPERATORTABLE (dwOperatorID)
+   SELECT dwCharID FROM dbo.TCHARTABLE WHERE szNAME = 'MyGmName';
+   ```
+
+3. Restart Map, which reads the table only at startup: `docker compose restart mapsvr`.
+
+An operator character can teleport to a position or to a player, give gifts from the gift chart,
+chat-ban a player, and enter castles at any time; its chat shows as operator chat
+(`Servers/TMapSvr.Net/TMap.Server/Map/MapService.Gm.cs`). The client sends these as chat commands
+handled in `Client/TClient/TChatCommander.cpp`. The command words come from the string table
+`Game/Tcd/TString.tcd` (IDs `TSTR_CMD_CHAT_BAN`, `TSTR_CMD_TELEPORT_POS`,
+`TSTR_CMD_TELEPORT_TARGET`, `TSTR_CMD_GIFT`) and are **not yet confirmed**.
+
+## Player accounts
+
+- **Create**: the client sends passwords as an uppercase SHA-1 hex string, so store them that way
+  (same pattern as migration 001):
+
+  ```sql
+  USE TGlobal_gsp;
+  INSERT INTO dbo.TACCOUNT_PW (szUserID, szPasswd)
+  VALUES ('player2', UPPER(CONVERT(VARCHAR(40), HASHBYTES('SHA1', 'secret'), 2)));
+  ```
+
+- **Reset a password**: `UPDATE` the same column with the same expression.
+- **Enable email 2FA**:
+  `EXEC dbo.TLoginTwoFactorConfigure @dwUserID = <id>, @szEmail = N'name@4dev.local', @bEnabled = 1;`
+  then read codes at http://127.0.0.1:8025.
+- **Kick, ban chat, move a player**: Happy console, or an in-game GM character.

@@ -2215,7 +2215,13 @@ Found by diffing the C++ `ON_RECEIVE` table (621 handlers enabled outside the Bo
 
 | Batch | What | C++ handlers |
 |---|---|---|
-| S7g | **Misc** — monster tempt/evolve, blood, magic mirror, reset host, other-self, SMS | `MW_MONTEMPT*`, `MW_GETBLOOD`, `MW_MAGICMIRROR`, `CS_RESETHOST`, `CS_OTHERSELF`, `CS_SMSSEND` |
+| S7g | **SMS** — needs an external SMS backend | `CS_SMSSEND` |
+
+Update (November 2026): the rest of S7g is handled. `CS_OTHERSELF` (doppelganger appearance) is in
+`MapService.OtherSelf.cs`, and `MW_GETBLOOD` lifedrain is in `MapService.Blood.cs`/`Combat.cs`. Monster tame is
+set directly in `MapService.Tame.cs` because the caster is always local. The 5.0 three-copy `MW_MONTEMPTEVO` is
+deliberately not kept. `CS_RESETHOST_REQ` is a no-op in the native handler too; abandoned monsters return
+home through the map tick. `MW_MAGICMIRROR` is only a cross-map relay (see "Map-to-map relays" below).
 
 Not needed here:
 - **`DM_*`** — the C++ queues its database calls through its own `DM_*` messages; the .NET handlers call the database
