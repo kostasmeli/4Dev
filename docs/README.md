@@ -26,3 +26,25 @@ reference docs stay where they are: `README.md`, each server's `Servers/*.Net/RE
 - The Happy console and the SQL examples in [GM and operators](admin/gm-and-operators.md) have not
   been run end to end on this install.
 - The WEB item browser has not been run on this install.
+
+## Known issues (PR #6 review, 2026-12-04)
+
+Found in a read-only review of PR #6; none fixed yet. Local risk is low because every port binds to
+`127.0.0.1`. Fix them before exposing the servers to other machines.
+
+- **Map save queue**: if the SQL connection holding the save lease drops, Map neither reacquires it
+  nor stops (`TMap.Data/CharacterSaveQueueStore.cs`, deliberate "no reacquisition" rule). Saves then
+  fail until restart and progress since the drop is lost. After a SQL restart, run
+  `docker compose restart mapsvr`.
+- **Save queue head-of-line**: one entry that always fails blocks later saves on that map
+  (`TMap.Server/Map/SaveQueue.cs`), retried every 5 s without limit.
+- **Reward mail**: `FourDev.Mail` sends server mail synchronously and sets no retry policy, so a
+  SQL outage or deadlock at that moment can lose a quest-reward mail.
+- **2FA resume tokens**: in-memory "verified" grants last 24 h and survive re-enrolling or disabling
+  2FA (`TLogin.Server/Security/LoginResumeTokens.cs`).
+- **Control/Happy login**: no rate limit on operator logins, password sent unencrypted; Control
+  listens on all interfaces inside the container.
+- **Importer on a fresh clone**: needs `.runtime/configure-topology.sql`, so run
+  `scripts/configure-local-server.ps1` before the first `docker compose up`.
+- **Tests**: `PvpTests.LocalRecord_AppendsMemberRecord_SkipsEntryPointWhenOffline` failed once in a
+  full run and passed 3/3 alone (likely flaky). Login's SQL-backed 2FA tests skip without a test DB.
