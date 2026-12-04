@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: moray-exp-fix
+expected_outcome: |
+  A new migration file using the next free number, targeting TGame_gsp, idempotent and guarded in the project's style, plus how to apply it and what to restart.

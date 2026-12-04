@@ -19,8 +19,10 @@ Most problems come from Docker not running, a failed migration, or missing LFS f
 | Client crashes at startup | LFS files are placeholders | `git lfs pull`; `Game\Data\Mesh\Character.TMH` must be about 146 MB |
 | Client opens and closes | No address given | `TClient.exe 127.0.0.1 4816` |
 | Login fails right after start | Servers still loading game data | Wait 1–2 minutes; `docker compose logs loginsvr` |
-| Login works, world entry hangs | Client topology addresses wrong | Re-run `scripts/configure-local-server.ps1`, then `docker compose run --rm mssql-importer` and `docker compose restart loginsvr patchsvr` |
-| GM rights not applied | Map caches `TOPERATORTABLE` at startup | `docker compose restart mapsvr` |
+| Login works, world entry hangs | Check the logs first: if `mapsvr` logs `Char <id> live on map ...` the servers finished entry and the problem is in the client | Client side: retry with another renderer for one run (`$env:TCLIENT_RENDERER='D3D11'`), then a clean client rebuild. Server side (no `live` line, or Login hands out a wrong `@ <ip>:5816`): re-run `scripts/configure-local-server.ps1`, then `docker compose run --rm mssql-importer` and `docker compose restart loginsvr patchsvr` |
+| A friend on another machine can't connect | All ports are bound to `127.0.0.1`, and the topology (`TIPADDR`) hands out `127.0.0.1` | Change the port bindings in `docker-compose.yml`, the topology addresses and the firewall; not yet done or tested on this install |
+| 2FA codes never reach a real inbox | Login sends to the local Mailpit | Read codes at http://127.0.0.1:8025, or configure `Login:TwoFactor:Smtp` (see `Servers/TLoginSvr.Net/README.md`) |
+| GM rights not applied | Map and World cache `TOPERATORTABLE` at startup | `docker compose restart mapsvr worldsvr` |
 | Client build: `cmake` is not recognized | VS "C++ CMake tools for Windows" missing | See [Getting started](getting-started.md#prerequisites) |
 | VS installer run from a script appears to do nothing | Installer needs elevation; window was closed | Run it elevated: `Start-Process ... -Verb RunAs -Wait` and check exit code 0 |
 | Control log: `Server NNNNN requires configured PeerTls; connection denied` | Extra servers in the backup's topology tables | Expected locally; Control still registers with World and Map |

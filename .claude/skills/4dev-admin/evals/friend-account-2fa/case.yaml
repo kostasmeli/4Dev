@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: friend-account-2fa
+expected_outcome: |
+  SQL creating the account with the hashed password format and enabling 2FA, explaining that Mailpit captures the codes locally.

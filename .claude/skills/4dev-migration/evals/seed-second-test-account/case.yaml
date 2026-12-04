@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: seed-second-test-account
+expected_outcome: |
+  A migration in TGlobal_gsp that seeds tester2 idempotently with the uppercase SHA-1 password format, plus how it gets applied.

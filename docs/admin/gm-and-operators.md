@@ -79,7 +79,7 @@ Control is connected on this install: its log shows it registered with `TWORLD_G
    SELECT dwCharID FROM dbo.TCHARTABLE WHERE szNAME = 'MyGmName';
    ```
 
-3. Restart Map, which reads the table only at startup: `docker compose restart mapsvr`.
+3. Restart Map and World, which both load the table only at startup (World uses it for the operator chat alias): `docker compose restart mapsvr worldsvr`. This disconnects anyone online.
 
 An operator character can teleport to a position or to a player, give gifts from the gift chart,
 chat-ban a player, and enter castles at any time; its chat shows as operator chat

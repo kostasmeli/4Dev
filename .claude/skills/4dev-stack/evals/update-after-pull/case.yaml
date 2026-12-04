@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: update-after-pull
+expected_outcome: |
+  The rebuild/apply commands and concrete checks (container status, importer exit, log lines).

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: operator-and-gm
+expected_outcome: |
+  SQL for a TMANAGER operator at authority 1 and a TOPERATORTABLE entry from the character name, with the restart and plain-text password warning.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: loot-full-bag
+expected_outcome: |
+  A plan that locates the relevant map-server code, follows the repo's investigate/test/ship process.

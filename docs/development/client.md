@@ -42,6 +42,9 @@ immediately.
 
 The `TCLIENT_RENDERER` environment variable overrides the renderer for one run.
 
+The client rewrites `config.ini` when it exits (for example the window size), so the tracked file
+shows up as modified after playing. Don't commit those local changes.
+
 ## Game data files
 
 - Large assets are in Git LFS; `Game\Data\Mesh\Character.TMH` must be about 146 MB.

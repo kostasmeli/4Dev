@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: gm-heal-command
+expected_outcome: |
+  A plan that recognizes client and server both need changes, wire compatibility, tests and the project's priority rules.
