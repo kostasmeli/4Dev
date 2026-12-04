@@ -8,3 +8,9 @@ public/meta.json
 public/icons/
 # Prisma client is generated locally.
 script/generated/
+# Also regenerated on every extract (timestamps, DB state). The tracked migration
+# Database/migrations/006_titemchart_missing_mountpet_items.sql is the SQL of record.
+public/diff.json
+public/mounts.json
+public/missing.json
+public/missing-mountpet-items.sql

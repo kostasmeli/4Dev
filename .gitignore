@@ -122,3 +122,6 @@ $RECYCLE.BIN/
 /4Genesis/*
 /4Genesis-installer/*
 /4Revelation/*
+
+# Local Obsidian vault settings for docs/
+docs/.obsidian/

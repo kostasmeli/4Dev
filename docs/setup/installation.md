@@ -145,7 +145,7 @@ The game client runs on **Windows** and on **Linux**. Pick your section.
 
 3. **Log in** with the test account: **`test`** / **`test123`** 🎉
 
-> The window size is set in `Game\config.ini` (`ScreenX` / `ScreenY`, 1600×1200 by default).
+> The window size is set in `Game\config.ini` (`ScreenX` / `ScreenY`, 3440×1440 in the tracked file).
 
 ### Linux
 
