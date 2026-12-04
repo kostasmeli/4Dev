@@ -9,7 +9,7 @@ function readSaPassword(): string {
   const txt = fs.readFileSync(ENV_FILE, "utf8");
   for (const line of txt.split(/\r?\n/)) {
     const m = line.match(/^\s*SA_PASSWORD\s*=\s*(.*)$/);
-    if (m) return m[1].trim();
+    if (m) return m[1].trim().replace(/^(["'])(.*)\1$/, "$2");
   }
   throw new Error(`SA_PASSWORD not found in ${ENV_FILE}`);
 }

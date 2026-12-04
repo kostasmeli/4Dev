@@ -10,7 +10,7 @@ Stack: Vite 8, React 19, Tailwind 4, TypeScript, Prisma 7 over SQL Server.
 
 | Tab | Contents |
 |---|---|
-| Items | Search by name or ID, type filter, detail view with stats, flags and description. 7,099 of 7,706 items get their real icon |
+| Items | Search by name or ID, type filter, detail view with stats, flags and description. 7,541 of 8,150 items get their real icon (Dec 2026) |
 | Icon Atlas | Every icon extracted from the client, searchable by ID |
 | DB vs Game | Diff of SQL `TITEMCHART` against `Game/Tcd/TItem.tcd`: items only in one side, and fields that disagree (price excluded) |
 | Mounts & Pets | Mounts, pets and companions, plus the same diff for those item types |
@@ -19,13 +19,16 @@ Stack: Vite 8, React 19, Tailwind 4, TypeScript, Prisma 7 over SQL Server.
 
 1. `script/extract.ts` reads `TITEMCHART` through Prisma and the client files in `../Game/`
    (`TItem.tcd`, `TClientCmd.tif`, image archives).
-2. It writes `public/items.json`, `atlas.json`, `meta.json`, `diff.json`, `mounts.json` and
-   `public/icons/<id>.png` (generated files are git-ignored).
+2. It writes `public/items.json`, `atlas.json`, `meta.json`, `diff.json`, `mounts.json`,
+   `missing.json`, `missing-mountpet-items.sql` and `public/icons/<id>.png`. Items, atlas, meta
+   and icons are git-ignored; the diff, mounts and missing files are tracked.
+   `TClientCmd.tif` may be v1 or the deduplicated v2 format; the extractor reads both.
 3. The React app only reads those static files; it does not query the database at runtime.
 
 ## Run
 
-Needs the `mssql` container running. The SA password is read from the repo-root `.env`.
+Needs the `mssql` container running. The SA password is read from the repo-root `.env`; keep it on
+one line in single quotes (`SA_PASSWORD='...'`), because the extractor only strips one pair of quotes.
 
 ```powershell
 cd WEB
@@ -35,8 +38,8 @@ pnpm run extract       # DB + game files -> public/
 pnpm run dev           # http://localhost:5173
 ```
 
-The project ships a `package-lock.json` (npm); pnpm should work with the same scripts but has not
-been tested here.
+Use pnpm only: the project ships `pnpm-lock.yaml` and no npm lockfile. All scripts above, plus
+`pnpm run typecheck` and `pnpm run build`, were verified with pnpm in Dec 2026.
 
 ## Writing data
 

@@ -7,6 +7,7 @@
 // marginH,marginV,posX,posY,width,height (i32×6), display,align (u8×2),
 // TSATR(68 bytes), tooltip(i32 len+bytes), text(i32 len+bytes),
 // childCount(i32), children×node. File: i32 frameCount, then frameCount nodes.
+// v2 (first i32 == -2): shared child lists precede frames; childCount<0 refs one.
 import fs from "node:fs";
 
 const IMAGELIST = 0x0a;
@@ -45,19 +46,31 @@ export function loadIconList(tifPath: string): (number | null)[] {
     const txlen = i32();
     if (txlen > 0) p += txlen;
     const childCount = i32();
-    const childSprites: number[] | null = type === IMAGELIST ? new Array<number>(childCount) : null;
+    // v2: childCount < 0 references shared list -(childCount+1); no inline children.
+    const ref = childCount < 0 ? shared[-(childCount + 1)] : undefined;
+    const childSprites: number[] | null = type === IMAGELIST ? (ref ?? new Array<number>(Math.max(childCount, 0))) : null;
     for (let i = 0; i < childCount; i++) {
       const cImg0 = node();
       if (childSprites) childSprites[i] = cImg0;
     }
     // The item-slot list is the IMAGELIST with the most children.
-    if (type === IMAGELIST && childSprites && (!best || childCount > best.count)) {
-      best = { count: childCount, sprites: childSprites };
+    if (childSprites && (!best || childSprites.length > best.count)) {
+      best = { count: childSprites.length, sprites: childSprites };
     }
     return img0;
   }
 
-  const frameCount = i32();
+  const shared: number[][] = [];
+  let frameCount = i32();
+  if (frameCount === -2) {
+    // TCML_TIF_V2_MAGIC: sharedCount, then per list: kids + kid nodes.
+    for (let n = i32(), s = 0; s < n; s++) {
+      const kids: number[] = [];
+      for (let k = i32(), i = 0; i < k; i++) kids.push(node());
+      shared.push(kids);
+    }
+    frameCount = i32();
+  }
   for (let i = 0; i < frameCount; i++) node();
 
   if (!best) throw new Error("No item-slot image list found in " + tifPath);
