@@ -335,6 +335,20 @@ Validate both repairs in an isolated SQL fixture with `FOURDEV_MORAY_SQL_TEST=1
 FOURDEV_MORAY_DEFENSE_TEST=1 python -m unittest discover -s Tools/GameforgeReference -p test_moray_combat.py -v`.
 Approval, checks and deployment: `Gameforge/gor-training/moray-defense-proposal.json`.
 
+`063_regional_dialogue_missions.sql` (issue #18, user-approved scope) adds five Anbari/Undred missions that
+need no monster: 11245 (talk to gate guard 26659) then 11247 (turn in to Peciled 26658); 11331 (pick up
+mushrooms 15121-15123 from NPCs 26679-26681) then 11340 (deliver to Garus 26678); and 11358 (item 9898 given on
+accept, 9900 picked up from NPC 26672). 15 quest rows with their original-client completion, routing-pickup and
+give-item helpers, 17 terms, 15 conditions and 15 rewards. Names, parents, terms, helpers, rewards and NPCs come from
+the pinned client; EXP/gold equal the published values (the type-9 soul reward is paid by Map's default soul handler; client display unverified). These
+are RECONSTRUCTED, not publisher values: the level gate (client minimum when given, else the displayed level), repeat
+count 1, `bForceRun`/`bConditionCheck` 0, the helper trigger types and the pickup/give-item conditions (same shape as
+migration 036 and routing quest 8005). Item 9898 is given on accept but nothing in the client data requires or consumes it (reconstruction gap). Parents 11327/11356 come from 036. Rows must be absent or exactly equal; saved
+a missing NPC/item/parent, or (before the first run only) saved progress or other quests referencing these IDs, throw 51063; after the first run the exact-row checks alone apply. The other 121 missions stay out (blocked by monster
+spawns/drops, issue #17). Generator: `Tools/GameforgeReference/prepare_dialogue_missions.py`. Verification (restored
+copy, second run 0 changes, other-table checksums equal, re-run with saved progress present 0 changes, 76 probe checks against the current source build of Map):
+[`verification.md`](../../Gameforge/regional-dialogue-missions/verification.md). Restart Map to reload.
+
 `062_english_display_names.sql` (issue #33, part 1) switches display text back to English: it reverses
 028's 6,883 `TITEMCHART.szNAME` replacements, translates 8 items, 152 NPC IDs and 7 monster IDs (Czech from
 034/036/037 plus German legacy names, including 'Basis Portal') and the migration 048 welcome mail. 7,063 values

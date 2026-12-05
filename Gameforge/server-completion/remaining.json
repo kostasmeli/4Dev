@@ -25851,5 +25851,10 @@
     "Unpublished combat damage, defence, EXP, mana and AI behavior remain unverified.",
     "Non-EXP/non-client-fee progression columns above 125 retain compatibility values.",
     "Exact patch of the selected original client is unknown; not every global missing ID is proved to belong to 5.0.1."
-  ]
+  ],
+  "superseded_counts": {
+    "after_migration": "063_regional_dialogue_missions.sql",
+    "regional_missing_missions": 121,
+    "note": "Five missions (11245, 11247, 11331, 11340, 11358) are added by migration 063; the lists and counts above remain the frozen post-037 snapshot."
+  }
 }

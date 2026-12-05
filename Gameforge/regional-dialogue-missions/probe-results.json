@@ -1,0 +1,391 @@
+{
+  "Database": "TGame_gsp_t063",
+  "Passed": true,
+  "Checks": 76,
+  "Failures": [],
+  "DatabaseWrites": 0,
+  "Log": [
+    {
+      "scenario": "11245",
+      "what": "SQL-loaded rewards equal publisher EXP/gold in joined.json",
+      "ok": true
+    },
+    {
+      "scenario": "11247",
+      "what": "SQL-loaded rewards equal publisher EXP/gold in joined.json",
+      "ok": true
+    },
+    {
+      "scenario": "11331",
+      "what": "SQL-loaded rewards equal publisher EXP/gold in joined.json",
+      "ok": true
+    },
+    {
+      "scenario": "11340",
+      "what": "SQL-loaded rewards equal publisher EXP/gold in joined.json",
+      "ok": true
+    },
+    {
+      "scenario": "11358",
+      "what": "SQL-loaded rewards equal publisher EXP/gold in joined.json",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "11245 not offered/accepted at level 105 (client minimum 106)",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "11245 offered by NPC 26656 at level 106",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "11247 not offered before 11245 is complete",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "11245 accepted",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "turn-in before talking to the gate guard is rejected (QR_TERM)",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "talking to the wrong NPC (26658) does not satisfy the objective",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "talking to gate guard 26659 advances the objective",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "turn-in 11245 at NPC 26656 succeeds",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "11245 granted exactly EXP 161640 and gold 29670",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "11245 type-9 soul reward changed the soul bar (SoulLotExp 0 -\u003E 162901)",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "11245 repeat grants nothing and cannot restart",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "11247 cannot start without completing 11245",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "11247 offered after 11245",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "11247 accepted",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "11247 turn-in on another map: no ack, no completion",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "turn-in 11247 at NPC 26658 succeeds",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "11247 granted exactly EXP 210349 and gold 38629",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "11247 type-9 soul reward changed the soul bar (SoulLotExp 162901 -\u003E 376207)",
+      "ok": true
+    },
+    {
+      "scenario": "11245-11247 talk",
+      "what": "11247 repeat grants nothing and cannot restart",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "11331 rejected without parent 11327",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "11331 offered by Maton 26677 once 11327 is complete",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "pickup refused before the mission is accepted",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "11331 accepted",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "item 15121 pickup refused at the wrong NPC (26677 instead of 26679)",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "item 15121 refused for the wrong routing quest",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "item 15121 picked up from NPC 26679",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "item 15121 objective update sent",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "item 15121 cannot be picked up twice",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "turn-in with one of three mushrooms rejected",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "item 15122 pickup refused at the wrong NPC (26677 instead of 26680)",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "item 15122 refused for the wrong routing quest",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "item 15122 picked up from NPC 26680",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "item 15122 objective update sent",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "item 15122 cannot be picked up twice",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "item 15123 pickup refused at the wrong NPC (26677 instead of 26681)",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "item 15123 refused for the wrong routing quest",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "item 15123 picked up from NPC 26681",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "item 15123 objective update sent",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "item 15123 cannot be picked up twice",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "turn-in 11331 at NPC 26677 succeeds",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "11331 granted exactly EXP 552403 and gold 69596",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "11331 type-9 soul reward changed the soul bar (SoulLotExp 0 -\u003E 560392)",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "term item 15121 removed from the bags at turn-in",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "term item 15122 removed from the bags at turn-in",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "term item 15123 removed from the bags at turn-in",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "11331 repeat grants nothing and cannot restart",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "11340 offered by Maton after 11331",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "11340 accepted",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "11340 turn-in on another map: no ack, no completion",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "turn-in 11340 at NPC 26678 succeeds",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "11340 granted exactly EXP 309562 and gold 39028",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "11340 type-9 soul reward changed the soul bar (SoulLotExp 560392 -\u003E 872008)",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "11340 repeat grants nothing and cannot restart",
+      "ok": true
+    },
+    {
+      "scenario": "11331-11340 mushrooms",
+      "what": "11340 rejected without 11331",
+      "ok": true
+    },
+    {
+      "scenario": "11358 parchment",
+      "what": "11358 rejected without parent 11356",
+      "ok": true
+    },
+    {
+      "scenario": "11358 parchment",
+      "what": "11358 offered by Poltio 26675",
+      "ok": true
+    },
+    {
+      "scenario": "11358 parchment",
+      "what": "pickup of 9900 refused before acceptance",
+      "ok": true
+    },
+    {
+      "scenario": "11358 parchment",
+      "what": "11358 accepted",
+      "ok": true
+    },
+    {
+      "scenario": "11358 parchment",
+      "what": "item 9898 given on accept",
+      "ok": true
+    },
+    {
+      "scenario": "11358 parchment",
+      "what": "9900 pickup refused at the giver",
+      "ok": true
+    },
+    {
+      "scenario": "11358 parchment",
+      "what": "turn-in without 9900 rejected",
+      "ok": true
+    },
+    {
+      "scenario": "11358 parchment",
+      "what": "9900 picked up from NPC 26672",
+      "ok": true
+    },
+    {
+      "scenario": "11358 parchment",
+      "what": "9900 objective update sent",
+      "ok": true
+    },
+    {
+      "scenario": "11358 parchment",
+      "what": "9900 cannot be picked up twice",
+      "ok": true
+    },
+    {
+      "scenario": "11358 parchment",
+      "what": "turn-in 11358 at NPC 26675 succeeds",
+      "ok": true
+    },
+    {
+      "scenario": "11358 parchment",
+      "what": "11358 granted exactly EXP 651210 and gold 82924",
+      "ok": true
+    },
+    {
+      "scenario": "11358 parchment",
+      "what": "11358 type-9 soul reward changed the soul bar (SoulLotExp 0 -\u003E 661025)",
+      "ok": true
+    },
+    {
+      "scenario": "11358 parchment",
+      "what": "term item 9900 removed from the bags at turn-in",
+      "ok": true
+    },
+    {
+      "scenario": "11358 parchment",
+      "what": "11358 repeat grants nothing and cannot restart",
+      "ok": true
+    },
+    {
+      "scenario": "11358 parchment",
+      "what": "item 9898 count after turn-in (nothing consumes it)",
+      "observed": 1
+    },
+    {
+      "scenario": "11358 parchment",
+      "what": "restarting 11358 gives no second 9898",
+      "ok": true
+    }
+  ],
+  "MapServerSha256": "3FF99FE9174748955B61D5828D0E5F24B09BFDBE88BBF5A52D2D7069B2E2395F",
+  "Limits": "Actual SQL templates and the current source build of the Map server (not the deployed DLL); in-memory characters, prerequisites 11327/11356 seeded as completed. No real-client playthrough; monsters/spawns not involved."
+}

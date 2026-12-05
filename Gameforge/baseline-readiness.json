@@ -760,5 +760,28 @@
     "remaining_verification": [
       "Editorial review of the remaining machine-translated quest dialogue of client-only quests (issue #38), when those quests are restored on the server."
     ]
+  },
+  "regional_dialogue_missions": {
+    "evidence": "Gameforge/regional-dialogue-missions/verification.md",
+    "migration": "Database/migrations/063_regional_dialogue_missions.sql",
+    "implemented": true,
+    "isolated_sql_and_native_verified": true,
+    "deployed": false,
+    "real_client_verified": false,
+    "scope": "Missions 11245, 11247, 11331, 11340, 11358 and their helper quests (15 quest rows). Missing regional missions: 126 -> 121 (the rest need monster spawns/drops, issue #17).",
+    "reconstructed_not_publisher": [
+      "level gate",
+      "repeat count",
+      "bForceRun/bConditionCheck",
+      "helper trigger types",
+      "pickup/give-item conditions"
+    ],
+    "verification": {
+      "restored_copy_second_run_changes": 0,
+      "other_table_checksums_equal": true,
+      "probe_checks_passed": 76,
+      "probe_failures": 0
+    },
+    "remaining": "Apply to the live database, restart Map, and verify in the real client (accept, objective, turn-in, reward, logout/restart persistence). The type-9 soul reward is paid by Map's default soul handler; its client display is unverified. Item 9898 is given on accept but never required or consumed (reconstruction gap)."
   }
 }
