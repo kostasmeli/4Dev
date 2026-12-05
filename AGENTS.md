@@ -34,7 +34,8 @@ The user wants a complete, playable reconstruction of the official Gameforge 4St
 
 English is the display language (issue #33): migration 062 restores English database names (text only; Araz-era
 English is not publisher-verified, draft translations are in `Gameforge/localization/drafts.json`). The Czech
-Gameforge install remains the gameplay/content reference. Reverting the client text is pending (part 2).
+Gameforge install remains the gameplay/content reference. Migration 062 is deployed (2026-12-06); the English client
+files are in `Game/` (see Client language below).
 
 The user has chosen the local **Gameforge CZ installation** in `C:\Program Files (x86)\4Story` as the
 gameplay/content reference. `Gameforge/reference.json` pins its files. Use
@@ -106,6 +107,7 @@ commands are in `Database/migrations/README.md`; deployment records are in `Game
 - 040: skill 201 target-active prerequisite. 041–047: save-procedure integrity, durable quest-mail
   outbox, SQL save queue, territory targets, operator-mail receipts, the Wolverine mail schema
   (`Servers/FourDev.Mail`) and the hidden-inventory-slot repair.
+- 062 (deployed 2026-12-06): English display names, text only (`Gameforge/deployments/2026-12-06-english-display.json`).
 - 048: the user-requested custom welcome mail (disabled until `Database/enable-welcome-mail.sql`).
   It is not Gameforge baseline content.
 - 049–061: completion-NPC corrections and Gor quest/training/portal/Moray/Marka repairs. Several use

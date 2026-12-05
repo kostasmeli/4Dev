@@ -343,7 +343,8 @@ included. Pre-19feb56 English is Araz-era and not publisher-verified; 178 draft 
 listed in [`Gameforge/localization/drafts.json`](../../Gameforge/localization/drafts.json). Proper names
 (including `Géronimo`, `Delnié`) are unchanged. Customised welcome-mail text is left alone. Verification
 (restored copy, second run 0 changes, checksums of all other columns equal): see
-[`062-verification.md`](../../Gameforge/localization/062-verification.md). Restart Map to reload; client text is part 2.
+[`062-verification.md`](../../Gameforge/localization/062-verification.md). Restart Map to reload. Deployed 2026-12-06 with the English client files (PRs #35, #37, #39, #40):
+[`Gameforge/deployments/2026-12-06-english-display.json`](../../Gameforge/deployments/2026-12-06-english-display.json).
 
 `061_gor_marka_spawn.sql` corrects only the three coordinates of existing Marka spawn
 5024. Two captured full-HP appearances with that same spawn ID match the pinned
