@@ -20,5 +20,6 @@
     "game_directory": "Game/ checked out at the source commit (175 Tcd, TQuest.mpq, TClientCmd.tif via Git LFS); TClient.exe not rebuilt because Client/ sources did not change",
     "web_extract": "WEB pnpm run extract regenerated public/ (git-ignored): 8150 items, 47 DB/file name differences, none touched by 062 or the client change (pre-existing Araz-era names and '(7 Days)' suffixes)"
   },
-  "real_client_verified": false
+  "real_client_verified": true,
+  "real_client_check": "User played the deployed client on 2026-12-06: looks fine (overall check, not line by line)"
 }

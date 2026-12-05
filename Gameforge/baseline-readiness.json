@@ -729,12 +729,13 @@
       "Gameforge/localization/restore-mismatches.json",
       "Tools/TStringExport/README.md"
     ],
-    "status": "implemented and tool-verified; real-client check pending",
+    "status": "implemented, tool-verified, deployed; user real-client check passed 2026-12-06",
     "implemented": true,
     "tool_verified": true,
     "deployed_to_game_directory": true,
     "database_migration_062_deployed": "2026-12-06 (Gameforge/deployments/2026-12-06-english-display.json)",
-    "real_client_verified": false,
+    "real_client_verified": true,
+    "real_client_check": "User played the deployed client on 2026-12-06 and reported that it looks fine. Not a line-by-line text review.",
     "publisher_baseline_evidence": false,
     "scope": "Display text only (Tcd/*.tcd text fields, TString.tcd, TQuest.mpq, TClientCmd.tif captions and tooltips). No IDs, stats, positions, quest terms or rewards changed.",
     "nation": "UNITEDKINGDOM (TString ID 0), code page 1252; no UTF-16 text left; tool scan finds no Czech-only letters or Czech/German/Italian/Korean captions",
@@ -757,8 +758,7 @@
       "Proper names kept as-is: Delnie (with acute e), Hodzisen (with z caron) and legacy romanised NPC names."
     ],
     "remaining_verification": [
-      "Run the real client with nation UNITEDKINGDOM: login, character creation, menus, quest log, shops and the Gor quests.",
-      "Editorial review of the remaining machine-translated quest dialogue (issue #36 PR A and B covered non-quest text and quests of level 0-140; client-only quests are issue #38)."
+      "Editorial review of the remaining machine-translated quest dialogue of client-only quests (issue #38), when those quests are restored on the server."
     ]
   }
 }
