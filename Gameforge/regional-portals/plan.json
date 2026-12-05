@@ -1,0 +1,1135 @@
+{
+ "inputs_sha256": {
+  "Gameforge/server-completion/remaining.json": "d6a53034f7145505c21ad00539b9a936a07d8efdecb81da7c71834e0941687bb",
+  "Gameforge/client-reconstruction/evidence.json": "120254bb3750222217059a33e27cd406870732d9a3f0a891bdd98debbd0b14a4",
+  "Game/Tcd/TDest.tcd": "41b0c1686bc2e59340b5cf98fdeda046f4f8aade7caf7899ec36a0236aaec4bb",
+  "Game/Tcd/TPortal.tcd": "4a1c1227c83bb98dfaa4e640eb69c1e4235a31c8b452f7b164e7573700de98b2"
+ },
+ "note": "Game/Tcd/TDest.tcd holds 1,278 routes; the 48 touching the new portals equal evidence.json. It is not the pinned reference hash (the pinned original client is not on this machine).",
+ "portal_ids": [
+  4700,
+  4701,
+  4702,
+  4703,
+  4704,
+  6013,
+  6014,
+  6015,
+  20178
+ ],
+ "npc_ids": [
+  26585,
+  26588,
+  26595,
+  26596,
+  26597,
+  26641,
+  26640,
+  26639,
+  26627
+ ],
+ "rows": {
+  "TNPCCHART": 9,
+  "TPORTALCHART": 9,
+  "TSPAWNPOSCHART": 9,
+  "TNPCITEMCHART": 9,
+  "TDESTINATIONCHART": 48
+ },
+ "landing_substitute": {
+  "4700": {
+   "x": 3976.610107421875,
+   "y_terrain_substitute": 65.00000762939453,
+   "z": 1336.1300048828125,
+   "npc_y": 67.25,
+   "npc_minus_terrain_y": 2.25
+  },
+  "4701": {
+   "x": 3606.760009765625,
+   "y_terrain_substitute": 99.61451721191406,
+   "z": 1572.8699951171875,
+   "npc_y": 99.56999969482422,
+   "npc_minus_terrain_y": -0.0445
+  },
+  "4702": {
+   "x": 3454.360107421875,
+   "y_terrain_substitute": 66.45173645019531,
+   "z": 1282.0999755859375,
+   "npc_y": 66.45999908447266,
+   "npc_minus_terrain_y": 0.0083
+  },
+  "4703": {
+   "x": 4012.429931640625,
+   "y_terrain_substitute": 103.99999237060547,
+   "z": 1814.56005859375,
+   "npc_y": 104.01000213623047,
+   "npc_minus_terrain_y": 0.01
+  },
+  "4704": {
+   "x": 4035.679931640625,
+   "y_terrain_substitute": 157.1214141845703,
+   "z": 1879.1300048828125,
+   "npc_y": 157.1300048828125,
+   "npc_minus_terrain_y": 0.0086
+  },
+  "6013": {
+   "x": 3962.1298828125,
+   "y_terrain_substitute": 75.00000762939453,
+   "z": 2952.2099609375,
+   "npc_y": 75.01000213623047,
+   "npc_minus_terrain_y": 0.01
+  },
+  "6014": {
+   "x": 3253.699951171875,
+   "y_terrain_substitute": 91.00000762939453,
+   "z": 2970.889892578125,
+   "npc_y": 91.01000213623047,
+   "npc_minus_terrain_y": 0.01
+  },
+  "6015": {
+   "x": 3199.8701171875,
+   "y_terrain_substitute": 75.00000762939453,
+   "z": 2173.010009765625,
+   "npc_y": 75.01000213623047,
+   "npc_minus_terrain_y": 0.01
+  },
+  "20178": {
+   "x": 3591.840087890625,
+   "y_terrain_substitute": 51.000003814697266,
+   "z": 2604.030029296875,
+   "npc_y": 52.5,
+   "npc_minus_terrain_y": 1.5
+  }
+ },
+ "country_rule": {
+  "routes_in_both_client_and_server": 885,
+  "price_equals_client_cost": 856,
+  "classes_used_by_the_new_routes": {
+   "Hg -> N (single flags)": {
+    "rule_predicts": 0,
+    "existing_bCondition1_values": {
+     "0": 47,
+     "10": 8
+    },
+    "rule_matches": 47,
+    "of": 55
+   },
+   "Hu -> N (all flags)": {
+    "rule_predicts": 0,
+    "existing_bCondition1_values": {
+     "0": 16
+    },
+    "rule_matches": 16,
+    "of": 16
+   },
+   "Hu -> N (single flags)": {
+    "rule_predicts": 0,
+    "existing_bCondition1_values": {
+     "0": 8
+    },
+    "rule_matches": 8,
+    "of": 8
+   },
+   "N -> Hg (single flags)": {
+    "rule_predicts": 1,
+    "existing_bCondition1_values": {
+     "1": 67
+    },
+    "rule_matches": 67,
+    "of": 67
+   },
+   "N -> N (all flags)": {
+    "rule_predicts": 0,
+    "existing_bCondition1_values": {
+     "0": 47,
+     "1": 7,
+     "9": 63,
+     "10": 133,
+     "11": 96,
+     "12": 5,
+     "15": 4,
+     "16": 4,
+     "17": 4,
+     "18": 1,
+     "19": 1,
+     "20": 1,
+     "21": 1,
+     "22": 1,
+     "23": 1
+    },
+    "rule_matches": 47,
+    "of": 369
+   }
+  },
+  "rule_matches_in_those_classes_excluding_event_conditions": {
+   "matches": 185,
+   "of": 192,
+   "note": "bCondition1 types 9-23 (tournament, meeting, castle, sky garden) are event gates, not country rules, and are left out"
+  },
+  "rule_matches_in_those_classes_raw": {
+   "matches": 185,
+   "of": 515
+  },
+  "portal_flag_pairs_vs_server_country_condition": {
+   "((0, 0), 3, 0)": 8,
+   "((0, 0), 3, 1)": 1,
+   "((0, 1), 0, 0)": 126,
+   "((0, 1), 0, 1)": 52,
+   "((0, 1), 1, 1)": 54,
+   "((0, 1), 2, 1)": 5,
+   "((0, 1), 3, 0)": 227,
+   "((0, 1), 3, 1)": 31,
+   "((1, 1), 0, 0)": 1,
+   "((1, 1), 0, 1)": 6,
+   "((1, 1), 1, 1)": 6,
+   "((1, 1), 3, 1)": 2
+  },
+  "spawn_id_equals_portal_id": [
+   527,
+   529
+  ]
+ },
+ "route_conditions": {
+  "bCondition1=1": 6,
+  "none": 42
+ },
+ "reconstructed": [
+  "landing height = client terrain height at the portal (substitute)",
+  "country rule for the new neutral portals",
+  "portals are neutral (client flags [0,1] occur on every country class and are not informative)",
+  "bEnable 1, wLocalID 0, bType 0 spawn",
+  "NPC wLocalID/bCondition/bDiscountRate/bAddProb/szLocal/wItemID copied from existing portal NPCs (all 0/empty)",
+  "English NPC names by convention (Portal / Region Portal); the English client TNPCINFO.tcd gives the same name for all nine IDs"
+ ],
+ "alternative_landing_y_npc_height": {
+  "4700": 67.25,
+  "4701": 99.56999969482422,
+  "4702": 66.45999908447266,
+  "4703": 104.01000213623047,
+  "4704": 157.1300048828125,
+  "6013": 75.01000213623047,
+  "6014": 91.01000213623047,
+  "6015": 75.01000213623047,
+  "20178": 52.5
+ },
+ "additions": {
+  "TNPCCHART": [
+   {
+    "wID": 26585,
+    "NC_szName2": "_",
+    "szName": "Portal",
+    "bType": 8,
+    "dwClass": 255,
+    "bCountryID": 3,
+    "wLocalID": 0,
+    "bCondition": 0,
+    "bDiscountRate": 0,
+    "bAddProb": 0,
+    "wItemID": 0,
+    "wMapID": 0,
+    "fPosX": 3979.179931640625,
+    "fPosY": 67.25,
+    "fPosZ": 1336.050048828125,
+    "szLocal": ""
+   },
+   {
+    "wID": 26588,
+    "NC_szName2": "_",
+    "szName": "Portal",
+    "bType": 8,
+    "dwClass": 255,
+    "bCountryID": 3,
+    "wLocalID": 0,
+    "bCondition": 0,
+    "bDiscountRate": 0,
+    "bAddProb": 0,
+    "wItemID": 0,
+    "wMapID": 0,
+    "fPosX": 3603.969970703125,
+    "fPosY": 99.56999969482422,
+    "fPosZ": 1568.6099853515625,
+    "szLocal": ""
+   },
+   {
+    "wID": 26595,
+    "NC_szName2": "_",
+    "szName": "Region Portal",
+    "bType": 8,
+    "dwClass": 255,
+    "bCountryID": 3,
+    "wLocalID": 0,
+    "bCondition": 0,
+    "bDiscountRate": 0,
+    "bAddProb": 0,
+    "wItemID": 0,
+    "wMapID": 0,
+    "fPosX": 3449.3701171875,
+    "fPosY": 66.45999908447266,
+    "fPosZ": 1284.81005859375,
+    "szLocal": ""
+   },
+   {
+    "wID": 26596,
+    "NC_szName2": "_",
+    "szName": "Region Portal",
+    "bType": 8,
+    "dwClass": 255,
+    "bCountryID": 3,
+    "wLocalID": 0,
+    "bCondition": 0,
+    "bDiscountRate": 0,
+    "bAddProb": 0,
+    "wItemID": 0,
+    "wMapID": 0,
+    "fPosX": 4012.0400390625,
+    "fPosY": 104.01000213623047,
+    "fPosZ": 1821.800048828125,
+    "szLocal": ""
+   },
+   {
+    "wID": 26597,
+    "NC_szName2": "_",
+    "szName": "Region Portal",
+    "bType": 8,
+    "dwClass": 255,
+    "bCountryID": 3,
+    "wLocalID": 0,
+    "bCondition": 0,
+    "bDiscountRate": 0,
+    "bAddProb": 0,
+    "wItemID": 0,
+    "wMapID": 0,
+    "fPosX": 4039.6298828125,
+    "fPosY": 157.1300048828125,
+    "fPosZ": 1878.9100341796875,
+    "szLocal": ""
+   },
+   {
+    "wID": 26641,
+    "NC_szName2": "_",
+    "szName": "Region Portal",
+    "bType": 8,
+    "dwClass": 255,
+    "bCountryID": 3,
+    "wLocalID": 0,
+    "bCondition": 0,
+    "bDiscountRate": 0,
+    "bAddProb": 0,
+    "wItemID": 0,
+    "wMapID": 0,
+    "fPosX": 3965.81005859375,
+    "fPosY": 75.01000213623047,
+    "fPosZ": 2953.8701171875,
+    "szLocal": ""
+   },
+   {
+    "wID": 26640,
+    "NC_szName2": "_",
+    "szName": "Region Portal",
+    "bType": 8,
+    "dwClass": 255,
+    "bCountryID": 3,
+    "wLocalID": 0,
+    "bCondition": 0,
+    "bDiscountRate": 0,
+    "bAddProb": 0,
+    "wItemID": 0,
+    "wMapID": 0,
+    "fPosX": 3252.489990234375,
+    "fPosY": 91.01000213623047,
+    "fPosZ": 2967.719970703125,
+    "szLocal": ""
+   },
+   {
+    "wID": 26639,
+    "NC_szName2": "_",
+    "szName": "Region Portal",
+    "bType": 8,
+    "dwClass": 255,
+    "bCountryID": 3,
+    "wLocalID": 0,
+    "bCondition": 0,
+    "bDiscountRate": 0,
+    "bAddProb": 0,
+    "wItemID": 0,
+    "wMapID": 0,
+    "fPosX": 3196.169921875,
+    "fPosY": 75.01000213623047,
+    "fPosZ": 2175.050048828125,
+    "szLocal": ""
+   },
+   {
+    "wID": 26627,
+    "NC_szName2": "_",
+    "szName": "Region Portal",
+    "bType": 8,
+    "dwClass": 255,
+    "bCountryID": 3,
+    "wLocalID": 0,
+    "bCondition": 0,
+    "bDiscountRate": 0,
+    "bAddProb": 0,
+    "wItemID": 0,
+    "wMapID": 0,
+    "fPosX": 3592.0,
+    "fPosY": 52.5,
+    "fPosZ": 2608.0,
+    "szLocal": ""
+   }
+  ],
+  "TPORTALCHART": [
+   {
+    "wPortalID": 4700,
+    "bCountry": 3,
+    "wLocalID": 0,
+    "wSpawnID": 4700,
+    "bCondition": 0
+   },
+   {
+    "wPortalID": 4701,
+    "bCountry": 3,
+    "wLocalID": 0,
+    "wSpawnID": 4701,
+    "bCondition": 0
+   },
+   {
+    "wPortalID": 4702,
+    "bCountry": 3,
+    "wLocalID": 0,
+    "wSpawnID": 4702,
+    "bCondition": 0
+   },
+   {
+    "wPortalID": 4703,
+    "bCountry": 3,
+    "wLocalID": 0,
+    "wSpawnID": 4703,
+    "bCondition": 0
+   },
+   {
+    "wPortalID": 4704,
+    "bCountry": 3,
+    "wLocalID": 0,
+    "wSpawnID": 4704,
+    "bCondition": 0
+   },
+   {
+    "wPortalID": 6013,
+    "bCountry": 3,
+    "wLocalID": 0,
+    "wSpawnID": 6013,
+    "bCondition": 0
+   },
+   {
+    "wPortalID": 6014,
+    "bCountry": 3,
+    "wLocalID": 0,
+    "wSpawnID": 6014,
+    "bCondition": 0
+   },
+   {
+    "wPortalID": 6015,
+    "bCountry": 3,
+    "wLocalID": 0,
+    "wSpawnID": 6015,
+    "bCondition": 0
+   },
+   {
+    "wPortalID": 20178,
+    "bCountry": 3,
+    "wLocalID": 0,
+    "wSpawnID": 20178,
+    "bCondition": 0
+   }
+  ],
+  "TSPAWNPOSCHART": [
+   {
+    "wID": 4700,
+    "wMapID": 0,
+    "fPosX": 3976.610107421875,
+    "fPosY": 65.00000762939453,
+    "fPosZ": 1336.1300048828125,
+    "bType": 0
+   },
+   {
+    "wID": 4701,
+    "wMapID": 0,
+    "fPosX": 3606.760009765625,
+    "fPosY": 99.61451721191406,
+    "fPosZ": 1572.8699951171875,
+    "bType": 0
+   },
+   {
+    "wID": 4702,
+    "wMapID": 0,
+    "fPosX": 3454.360107421875,
+    "fPosY": 66.45173645019531,
+    "fPosZ": 1282.0999755859375,
+    "bType": 0
+   },
+   {
+    "wID": 4703,
+    "wMapID": 0,
+    "fPosX": 4012.429931640625,
+    "fPosY": 103.99999237060547,
+    "fPosZ": 1814.56005859375,
+    "bType": 0
+   },
+   {
+    "wID": 4704,
+    "wMapID": 0,
+    "fPosX": 4035.679931640625,
+    "fPosY": 157.1214141845703,
+    "fPosZ": 1879.1300048828125,
+    "bType": 0
+   },
+   {
+    "wID": 6013,
+    "wMapID": 0,
+    "fPosX": 3962.1298828125,
+    "fPosY": 75.00000762939453,
+    "fPosZ": 2952.2099609375,
+    "bType": 0
+   },
+   {
+    "wID": 6014,
+    "wMapID": 0,
+    "fPosX": 3253.699951171875,
+    "fPosY": 91.00000762939453,
+    "fPosZ": 2970.889892578125,
+    "bType": 0
+   },
+   {
+    "wID": 6015,
+    "wMapID": 0,
+    "fPosX": 3199.8701171875,
+    "fPosY": 75.00000762939453,
+    "fPosZ": 2173.010009765625,
+    "bType": 0
+   },
+   {
+    "wID": 20178,
+    "wMapID": 0,
+    "fPosX": 3591.840087890625,
+    "fPosY": 51.000003814697266,
+    "fPosZ": 2604.030029296875,
+    "bType": 0
+   }
+  ],
+  "TNPCITEMCHART": [
+   {
+    "wNpcID": 26585,
+    "dwItemID": 4700
+   },
+   {
+    "wNpcID": 26588,
+    "dwItemID": 4701
+   },
+   {
+    "wNpcID": 26595,
+    "dwItemID": 4702
+   },
+   {
+    "wNpcID": 26596,
+    "dwItemID": 4703
+   },
+   {
+    "wNpcID": 26597,
+    "dwItemID": 4704
+   },
+   {
+    "wNpcID": 26641,
+    "dwItemID": 6013
+   },
+   {
+    "wNpcID": 26640,
+    "dwItemID": 6014
+   },
+   {
+    "wNpcID": 26639,
+    "dwItemID": 6015
+   },
+   {
+    "wNpcID": 26627,
+    "dwItemID": 20178
+   }
+  ],
+  "TDESTINATIONCHART": [
+   {
+    "wPortalID": 1002,
+    "wDestID": 4700,
+    "dwPrice": 170771,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 1002,
+    "wDestID": 20178,
+    "dwPrice": 251160,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 1102,
+    "wDestID": 4700,
+    "dwPrice": 170771,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 1102,
+    "wDestID": 20178,
+    "dwPrice": 251160,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 4008,
+    "wDestID": 20178,
+    "dwPrice": 251160,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 4013,
+    "wDestID": 20178,
+    "dwPrice": 251160,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 4108,
+    "wDestID": 20178,
+    "dwPrice": 251160,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 4113,
+    "wDestID": 20178,
+    "dwPrice": 251160,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 4502,
+    "wDestID": 4700,
+    "dwPrice": 170771,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 4502,
+    "wDestID": 20178,
+    "dwPrice": 251160,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 4700,
+    "wDestID": 1002,
+    "dwPrice": 170771,
+    "bEnable": 1,
+    "bCondition1": 1,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 4700,
+    "wDestID": 1102,
+    "dwPrice": 170771,
+    "bEnable": 1,
+    "bCondition1": 1,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 4700,
+    "wDestID": 4502,
+    "dwPrice": 170771,
+    "bEnable": 1,
+    "bCondition1": 1,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 4700,
+    "wDestID": 4701,
+    "dwPrice": 170771,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 4700,
+    "wDestID": 4702,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 4701,
+    "wDestID": 4700,
+    "dwPrice": 170771,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 4701,
+    "wDestID": 4703,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 4702,
+    "wDestID": 4700,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 4703,
+    "wDestID": 4701,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 4703,
+    "wDestID": 4704,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 4704,
+    "wDestID": 4703,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 6013,
+    "wDestID": 6014,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 6013,
+    "wDestID": 6015,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 6013,
+    "wDestID": 20178,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 6014,
+    "wDestID": 6013,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 6014,
+    "wDestID": 6015,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 6014,
+    "wDestID": 20178,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 6015,
+    "wDestID": 6013,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 6015,
+    "wDestID": 6014,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 6015,
+    "wDestID": 20178,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 20000,
+    "wDestID": 6013,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 20000,
+    "wDestID": 6014,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 20000,
+    "wDestID": 6015,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 20000,
+    "wDestID": 20178,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 20001,
+    "wDestID": 6013,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 20001,
+    "wDestID": 6014,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 20001,
+    "wDestID": 6015,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 20001,
+    "wDestID": 20178,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 20178,
+    "wDestID": 1002,
+    "dwPrice": 251160,
+    "bEnable": 1,
+    "bCondition1": 1,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 20178,
+    "wDestID": 1102,
+    "dwPrice": 251160,
+    "bEnable": 1,
+    "bCondition1": 1,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 20178,
+    "wDestID": 4008,
+    "dwPrice": 251160,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 20178,
+    "wDestID": 4013,
+    "dwPrice": 251160,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 20178,
+    "wDestID": 4108,
+    "dwPrice": 251160,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 20178,
+    "wDestID": 4113,
+    "dwPrice": 251160,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 20178,
+    "wDestID": 4502,
+    "dwPrice": 251160,
+    "bEnable": 1,
+    "bCondition1": 1,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 20178,
+    "wDestID": 6013,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 20178,
+    "wDestID": 6014,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   },
+   {
+    "wPortalID": 20178,
+    "wDestID": 6015,
+    "dwPrice": 0,
+    "bEnable": 1,
+    "bCondition1": 0,
+    "dwConditionID1": 0,
+    "bCondition2": 0,
+    "dwConditionID2": 0,
+    "bCondition3": 0,
+    "dwConditionID3": 0
+   }
+  ]
+ }
+}

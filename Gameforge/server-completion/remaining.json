@@ -25853,8 +25853,9 @@
     "Exact patch of the selected original client is unknown; not every global missing ID is proved to belong to 5.0.1."
   ],
   "superseded_counts": {
-    "after_migration": "063_regional_dialogue_missions.sql",
+    "after_migration": "064_regional_portals.sql",
     "regional_missing_missions": 121,
-    "note": "Five missions (11245, 11247, 11331, 11340, 11358) are added by migration 063; the lists and counts above remain the frozen post-037 snapshot."
+    "regional_missing_portal_npcs": 0,
+    "note": "Five missions (11245, 11247, 11331, 11340, 11358) are added by migration 063 (applied live 2026-12-06). The nine portals 4700-4704, 20178, 6013-6015 and their NPCs are added by migration 064 (counts are those after it is applied; prepared, not yet applied). The lists and counts above remain the frozen post-037 snapshot."
   }
 }

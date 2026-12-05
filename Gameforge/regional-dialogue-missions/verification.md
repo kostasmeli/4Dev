@@ -50,4 +50,5 @@ Item 9898 is given on accept, but nothing in the client data requires or consume
 
 Limits: the server checks only the trigger NPC's map when executing a quest, not distance, so "turn-in at the wrong NPC"
 is gated by map only (existing behaviour for all quests). Prerequisites 11327/11356 are seeded in memory.
-Not done: live deployment, Map restart, real-client playthrough, logout/restart persistence.
+Deployed live 2026-12-06 via mssql-importer (backup `TGame_gsp_pre063_20261206.bak` in the mssql data dir); Map restarted and indexed 6,478 quests.
+Not done: real-client playthrough, logout/restart persistence.

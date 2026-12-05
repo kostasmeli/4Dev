@@ -1,0 +1,21 @@
+checksum diff (CHECKSUM_AGG(BINARY_CHECKSUM(*)), COUNT) before vs after first run on TGame_gsp_t064; 2nd run identical to first.
+50c50
+< TDESTINATIONCHART            1090848361                 1097
+---
+> TDESTINATIONCHART            1090867983                 1145
+132,133c132,133
+< TNPCCHART                    -195850303                 2755
+< TNPCITEMCHART                    437248                 3455
+---
+> TNPCCHART                     508706852                 2764
+> TNPCITEMCHART                     39278                 3464
+139c139
+< TPORTALCHART                   32784176                  529
+---
+> TPORTALCHART                 1245623248                  538
+178c178
+< TSPAWNPOSCHART              -1849135311                  418
+---
+> TSPAWNPOSCHART              -1297015913                  427
+
+Tables compared: 210 lines; all other dbo tables identical.

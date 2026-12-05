@@ -347,7 +347,21 @@ migration 036 and routing quest 8005). Item 9898 is given on accept but nothing 
 a missing NPC/item/parent, or (before the first run only) saved progress or other quests referencing these IDs, throw 51063; after the first run the exact-row checks alone apply. The other 121 missions stay out (blocked by monster
 spawns/drops, issue #17). Generator: `Tools/GameforgeReference/prepare_dialogue_missions.py`. Verification (restored
 copy, second run 0 changes, other-table checksums equal, re-run with saved progress present 0 changes, 76 probe checks against the current source build of Map):
-[`verification.md`](../../Gameforge/regional-dialogue-missions/verification.md). Restart Map to reload.
+[`verification.md`](../../Gameforge/regional-dialogue-missions/verification.md). Restart Map to reload. Applied live 2026-12-06 via
+`mssql-importer` (backup `TGame_gsp_pre063_20261206.bak` in the mssql data dir); Map restarted and indexed 6,478 quests; not real-client verified.
+
+`064_regional_portals.sql` (issue #18, user-approved scope) adds the nine missing Anbari/Undred portals (4700-4704, 20178, 6013-6015)
+with their portal NPCs (26585, 26588, 26595, 26596, 26597, 26627, 26641, 26640, 26639) and the 48 client routes that touch them: 9 rows each in
+`TNPCCHART`, `TPORTALCHART`, `TSPAWNPOSCHART` and `TNPCITEMCHART` (the NPC-to-portal binding) and 48 in `TDESTINATIONCHART`. NPC identity and position,
+portal x/z, route prices and country flags come from the client. SUBSTITUTE, not a publisher value: no live capture of the server's arrival point exists,
+so each landing spawn (`wSpawnID` = portal ID, like every existing portal) uses the client portal x/z and the client's terrain height at that point
+(bridges and platforms may raise the real floor; the user tests each route). The country conditions are a RECONSTRUCTED rule measured on the 885
+routes present in both client and server: the new portals are neutral (`bCountry` 3, ungated, like hubs 4008/4013); a single-country route from a
+neutral ungated portal to a gated home portal gets `bCondition1` 1 (67 of 67 existing analogues); all other routes, including 20000/20001 to 20178,
+get none. The client's portal flag pair is `[0,1]` for all nine and is not informative. Existing portals and routes are untouched; rows must be absent or
+exactly equal and foreign rows on the new IDs throw 51064. Generator: `Tools/GameforgeReference/prepare_regional_portals.py`. Verification (scratch copy,
+second run 0 changes, other-table checksums equal, 178 probe checks against the current source build of Map):
+[`verification.md`](../../Gameforge/regional-portals/verification.md). Not yet applied. Restart Map to reload.
 
 `062_english_display_names.sql` (issue #33, part 1) switches display text back to English: it reverses
 028's 6,883 `TITEMCHART.szNAME` replacements, translates 8 items, 152 NPC IDs and 7 monster IDs (Czech from
