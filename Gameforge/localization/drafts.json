@@ -1,0 +1,1604 @@
+[
+ {
+  "table": "TNPCCHART",
+  "id": 22110,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22111,
+  "column": "szName",
+  "original": "Dveře",
+  "english": "Door",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22112,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22113,
+  "column": "szName",
+  "original": "Dveře",
+  "english": "Door",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22122,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22125,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22128,
+  "column": "szName",
+  "original": "Portál do dungeonů",
+  "english": "Dungeon Portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 23118,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 23119,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 23122,
+  "column": "szName",
+  "original": "Obětní předmět",
+  "english": "Item of Sacrifice",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 23123,
+  "column": "szName",
+  "original": "Obětní předmět",
+  "english": "Item of Sacrifice",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 23124,
+  "column": "szName",
+  "original": "Obětní předmět",
+  "english": "Item of Sacrifice",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 23125,
+  "column": "szName",
+  "original": "Obětní předmět",
+  "english": "Item of Sacrifice",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 23266,
+  "column": "szName",
+  "original": "Oltář svatého kamene",
+  "english": "Altar of the Holy Stone",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 23268,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 23270,
+  "column": "NC_szName2",
+  "original": "Lesní kněz zámku Undred",
+  "english": "Forest Priest of Undred Castle",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 23271,
+  "column": "NC_szName2",
+  "original": "Lesní strážce zámku Undred",
+  "english": "Forest Ranger of Undred Castle",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26589,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26590,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26591,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26592,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26593,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26594,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26598,
+  "column": "szName",
+  "original": "Valoriánský portál",
+  "english": "Portal (Valorian)",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26599,
+  "column": "szName",
+  "original": "Derionský portál",
+  "english": "Portal (Derion)",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26600,
+  "column": "szName",
+  "original": "Portál oblasti",
+  "english": "Region Portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26601,
+  "column": "szName",
+  "original": "Portál oblasti",
+  "english": "Region Portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26602,
+  "column": "szName",
+  "original": "Portál oblasti",
+  "english": "Region Portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26603,
+  "column": "szName",
+  "original": "Portál oblasti",
+  "english": "Region Portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26604,
+  "column": "szName",
+  "original": "Portál oblasti",
+  "english": "Region Portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26605,
+  "column": "szName",
+  "original": "Portál oblasti",
+  "english": "Region Portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26606,
+  "column": "szName",
+  "original": "Portál oblasti",
+  "english": "Region Portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26607,
+  "column": "szName",
+  "original": "Valoriánský portál",
+  "english": "Portal (Valorian)",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26609,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26610,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26614,
+  "column": "szName",
+  "original": "Safírový drak",
+  "english": "Sapphire Dragon",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26617,
+  "column": "szName",
+  "original": "Portál do dungeonů",
+  "english": "Dungeon Portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26618,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26622,
+  "column": "szName",
+  "original": "Portál do dungeonů",
+  "english": "Dungeon Portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26623,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26624,
+  "column": "szName",
+  "original": "Dveře",
+  "english": "Door",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26625,
+  "column": "szName",
+  "original": "Dveře",
+  "english": "Door",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26628,
+  "column": "szName",
+  "original": "Portál mise",
+  "english": "Mission portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26629,
+  "column": "szName",
+  "original": "Portál mise",
+  "english": "Mission portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26630,
+  "column": "szName",
+  "original": "Portál oblasti",
+  "english": "Region Portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26631,
+  "column": "szName",
+  "original": "Portál oblasti",
+  "english": "Region Portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26632,
+  "column": "szName",
+  "original": "Portál oblasti",
+  "english": "Region Portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26633,
+  "column": "szName",
+  "original": "Portál oblasti",
+  "english": "Region Portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26634,
+  "column": "szName",
+  "original": "Portál oblasti",
+  "english": "Region Portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26635,
+  "column": "szName",
+  "original": "Portál oblasti",
+  "english": "Region Portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26636,
+  "column": "szName",
+  "original": "Portál oblasti",
+  "english": "Region Portal",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26642,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26643,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26644,
+  "column": "NC_szName2",
+  "original": "Kaoský mnich",
+  "english": "Kaos monk",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26645,
+  "column": "szName",
+  "original": "Valoriánský portál",
+  "english": "Portal (Valorian)",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26646,
+  "column": "szName",
+  "original": "Derionský portál",
+  "english": "Portal (Derion)",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26650,
+  "column": "NC_szName2",
+  "original": "Správce tábora",
+  "english": "Camp Manager",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26651,
+  "column": "NC_szName2",
+  "original": "Rozbitý",
+  "english": "Broken",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26652,
+  "column": "NC_szName2",
+  "original": "Zraněný",
+  "english": "Injured",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26653,
+  "column": "NC_szName2",
+  "original": "Člen posádky",
+  "english": "Crew Member",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26654,
+  "column": "NC_szName2",
+  "original": "Velitel posádky",
+  "english": "Garrison Commander",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26655,
+  "column": "NC_szName2",
+  "original": "Majitel farmy",
+  "english": "Farm Owner",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26656,
+  "column": "NC_szName2",
+  "original": "Strážce brány",
+  "english": "Gate guard",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26657,
+  "column": "NC_szName2",
+  "original": "Strážce brány",
+  "english": "Gate guard",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26658,
+  "column": "NC_szName2",
+  "original": "Badatel",
+  "english": "Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26659,
+  "column": "szName",
+  "original": "Strážce brány",
+  "english": "Gate guard",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26660,
+  "column": "NC_szName2",
+  "original": "Badatel",
+  "english": "Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26661,
+  "column": "NC_szName2",
+  "original": "Velitel expedice",
+  "english": "Expedition Commander",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26662,
+  "column": "szName",
+  "original": "Vojenské zásoby",
+  "english": "Military Supplies",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26663,
+  "column": "szName",
+  "original": "Vojenské zásoby",
+  "english": "Military Supplies",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26664,
+  "column": "szName",
+  "original": "Vojenské zásoby",
+  "english": "Military Supplies",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26665,
+  "column": "NC_szName2",
+  "original": "Badatel",
+  "english": "Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26666,
+  "column": "NC_szName2",
+  "original": "Vedoucí pracovník expedice",
+  "english": "Expedition Manager",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26667,
+  "column": "NC_szName2",
+  "original": "Badatel expedice",
+  "english": "Expedition Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26668,
+  "column": "NC_szName2",
+  "original": "Masivní kamenná deska",
+  "english": "Massive Stone Slab",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26668,
+  "column": "szName",
+  "original": "Hieroglyfy",
+  "english": "Hieroglyphs",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26669,
+  "column": "NC_szName2",
+  "original": "Masivní kamenná deska",
+  "english": "Massive Stone Slab",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26669,
+  "column": "szName",
+  "original": "Hieroglyfy",
+  "english": "Hieroglyphs",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26670,
+  "column": "NC_szName2",
+  "original": "Masivní kamenná deska",
+  "english": "Massive Stone Slab",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26670,
+  "column": "szName",
+  "original": "Hieroglyfy",
+  "english": "Hieroglyphs",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26671,
+  "column": "NC_szName2",
+  "original": "Masivní kamenná deska",
+  "english": "Massive Stone Slab",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26671,
+  "column": "szName",
+  "original": "Hieroglyfy",
+  "english": "Hieroglyphs",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26672,
+  "column": "NC_szName2",
+  "original": "Masivní kamenná deska",
+  "english": "Massive Stone Slab",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26672,
+  "column": "szName",
+  "original": "Hieroglyfy",
+  "english": "Hieroglyphs",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26673,
+  "column": "NC_szName2",
+  "original": "Zraněný",
+  "english": "Injured",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26673,
+  "column": "szName",
+  "original": "Badatel",
+  "english": "Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26674,
+  "column": "NC_szName2",
+  "original": "Badatel expedice",
+  "english": "Expedition Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26675,
+  "column": "NC_szName2",
+  "original": "Učenec",
+  "english": "Scholar",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26676,
+  "column": "NC_szName2",
+  "original": "Poltiův pomocník",
+  "english": "Poltio's Assistant",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26677,
+  "column": "NC_szName2",
+  "original": "Badatel expedice",
+  "english": "Expedition Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26678,
+  "column": "NC_szName2",
+  "original": "Badatel",
+  "english": "Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26679,
+  "column": "szName",
+  "original": "Světélkující houba",
+  "english": "Glowing Mushroom",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26680,
+  "column": "szName",
+  "original": "Světélkující houba",
+  "english": "Glowing Mushroom",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26681,
+  "column": "szName",
+  "original": "Světélkující houba",
+  "english": "Glowing Mushroom",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26682,
+  "column": "NC_szName2",
+  "original": "Najatý člen expedice",
+  "english": "Hired Expedition Member",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26683,
+  "column": "NC_szName2",
+  "original": "Duch starověku",
+  "english": "Spirit of Antiquity",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26684,
+  "column": "NC_szName2",
+  "original": "Osobní strážce",
+  "english": "Bodyguard",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26685,
+  "column": "NC_szName2",
+  "original": "Majitel farmy",
+  "english": "Farm Owner",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26686,
+  "column": "NC_szName2",
+  "original": "Strážce brány",
+  "english": "Gate guard",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26687,
+  "column": "NC_szName2",
+  "original": "Strážce brány",
+  "english": "Gate guard",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26688,
+  "column": "NC_szName2",
+  "original": "Badatel",
+  "english": "Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26689,
+  "column": "NC_szName2",
+  "original": "Badatel",
+  "english": "Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26690,
+  "column": "NC_szName2",
+  "original": "Badatel",
+  "english": "Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26691,
+  "column": "NC_szName2",
+  "original": "Badatel expedice",
+  "english": "Expedition Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26692,
+  "column": "NC_szName2",
+  "original": "Badatel expedice",
+  "english": "Expedition Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26693,
+  "column": "NC_szName2",
+  "original": "Badatel expedice",
+  "english": "Expedition Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26694,
+  "column": "NC_szName2",
+  "original": "Badatel expedice",
+  "english": "Expedition Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26695,
+  "column": "NC_szName2",
+  "original": "Badatel expedice",
+  "english": "Expedition Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26696,
+  "column": "NC_szName2",
+  "original": "Najatý člen expedice",
+  "english": "Hired Expedition Member",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26697,
+  "column": "NC_szName2",
+  "original": "Badatel expedice",
+  "english": "Expedition Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26698,
+  "column": "NC_szName2",
+  "original": "Badatel",
+  "english": "Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26699,
+  "column": "NC_szName2",
+  "original": "Zraněný",
+  "english": "Injured",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26699,
+  "column": "szName",
+  "original": "Badatel",
+  "english": "Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26700,
+  "column": "NC_szName2",
+  "original": "Zraněný",
+  "english": "Injured",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26700,
+  "column": "szName",
+  "original": "Badatel",
+  "english": "Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26701,
+  "column": "NC_szName2",
+  "original": "Zraněný",
+  "english": "Injured",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26701,
+  "column": "szName",
+  "original": "Badatel",
+  "english": "Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26702,
+  "column": "szName",
+  "original": "Strážce brány",
+  "english": "Gate guard",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26703,
+  "column": "szName",
+  "original": "Strážce brány",
+  "english": "Gate guard",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26705,
+  "column": "szName",
+  "original": "Badatel",
+  "english": "Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26706,
+  "column": "szName",
+  "original": "Badatel",
+  "english": "Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26707,
+  "column": "szName",
+  "original": "Badatel",
+  "english": "Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26708,
+  "column": "szName",
+  "original": "Badatel",
+  "english": "Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26709,
+  "column": "szName",
+  "original": "Badatel",
+  "english": "Researcher",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26710,
+  "column": "szName",
+  "original": "Člen posádky",
+  "english": "Crew Member",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26711,
+  "column": "szName",
+  "original": "Člen posádky",
+  "english": "Crew Member",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26712,
+  "column": "szName",
+  "original": "Člen posádky",
+  "english": "Crew Member",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26713,
+  "column": "szName",
+  "original": "Uprchlík",
+  "english": "Fugitive",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26714,
+  "column": "szName",
+  "original": "Uprchlík",
+  "english": "Fugitive",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26715,
+  "column": "szName",
+  "original": "Uprchlík",
+  "english": "Fugitive",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26716,
+  "column": "szName",
+  "original": "Člen posádky",
+  "english": "Crew Member",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26717,
+  "column": "szName",
+  "original": "Najatý člen expedice",
+  "english": "Hired Expedition Member",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26719,
+  "column": "NC_szName2",
+  "original": "Cikán",
+  "english": "Gypsy",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26720,
+  "column": "szName",
+  "original": "Lehátko",
+  "english": "Sun Lounger",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26721,
+  "column": "szName",
+  "original": "Slunečník",
+  "english": "Parasol",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26704,
+  "column": "NC_szName2",
+  "original": "Elfský obchodník se spotřebním zbožím",
+  "english": "Elfish Consumer Goods Trader",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26718,
+  "column": "NC_szName2",
+  "original": "Elfský obchodník se spotřebním zbožím",
+  "english": "Elfish Consumer Goods Trader",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26647,
+  "column": "NC_szName2",
+  "original": "Elfský obchodník se spotřebním zbožím",
+  "english": "Elfish Consumer Goods Trader",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26648,
+  "column": "NC_szName2",
+  "original": "Elfský obchodník se spotřebním zbožím",
+  "english": "Elfish Consumer Goods Trader",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TMONSTERCHART",
+  "id": 31183,
+  "column": "szName",
+  "original": "Démonický minisoudce",
+  "english": "Demonic Mini-Judge",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TMONSTERCHART",
+  "id": 31183,
+  "column": "szName2",
+  "original": "Démonický minisoudce",
+  "english": "Demonic Mini-Judge",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TMONSTERCHART",
+  "id": 31187,
+  "column": "szName",
+  "original": "Minikněz Kayapa",
+  "english": "Mini-Priest Kayapa",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TMONSTERCHART",
+  "id": 31187,
+  "column": "szName2",
+  "original": "Minikněz Kayapa",
+  "english": "Mini-Priest Kayapa",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TITEMCHART",
+  "id": 12068,
+  "column": "szNAME",
+  "original": "Srdíčková Ratha Panda (7 dní)",
+  "english": "Heart Ratha Panda (7 days)",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TITEMCHART",
+  "id": 12070,
+  "column": "szNAME",
+  "original": "Srdíčková Ratha Panda",
+  "english": "Heart Ratha Panda",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TITEMCHART",
+  "id": 12071,
+  "column": "szNAME",
+  "original": "Plameňák (7 dní)",
+  "english": "Flamingo (7 days)",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TITEMCHART",
+  "id": 12073,
+  "column": "szNAME",
+  "original": "Plameňák",
+  "english": "Flamingo",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TITEMCHART",
+  "id": 12074,
+  "column": "szNAME",
+  "original": "Pekelný oř (7 dní)",
+  "english": "Hell Steed (7 days)",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TITEMCHART",
+  "id": 12076,
+  "column": "szNAME",
+  "original": "Pekelný oř",
+  "english": "Hell Steed",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TITEMCHART",
+  "id": 12077,
+  "column": "szNAME",
+  "original": "Sibiřský husky (7 dní)",
+  "english": "Siberian Husky (7 days)",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TITEMCHART",
+  "id": 12079,
+  "column": "szNAME",
+  "original": "Sibiřský husky",
+  "english": "Siberian Husky",
+  "source": "draft-mt",
+  "from": "cs"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22640,
+  "column": "szName",
+  "original": "Bannspruch",
+  "english": "Banishing Spell",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22635,
+  "column": "szName",
+  "original": "Fahrender Ausrüstungshändler",
+  "english": "Traveling Equipment Merchant",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22632,
+  "column": "szName",
+  "original": "Fahrender Konsumgüterhändler",
+  "english": "Traveling Consumer Goods Merchant",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22634,
+  "column": "szName",
+  "original": "Fahrender Schildrüstungshändler",
+  "english": "Traveling Shield and Armor Merchant",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22631,
+  "column": "szName",
+  "original": "Fahrender Vertreter",
+  "english": "Traveling Representative",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22633,
+  "column": "szName",
+  "original": "Fahrender Waffenhändler",
+  "english": "Traveling Weapon Merchant",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22639,
+  "column": "szName",
+  "original": "Lagerungsantrag",
+  "english": "Storage Request",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26447,
+  "column": "szName",
+  "original": "Missionsportal",
+  "english": "Mission portal",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26448,
+  "column": "szName",
+  "original": "Missionsportal",
+  "english": "Mission portal",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22743,
+  "column": "szName",
+  "original": "Mysteriöses Werkzeug",
+  "english": "Mysterious Tool",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 20893,
+  "column": "szName",
+  "original": "Reiseportal",
+  "english": "Travel Portal",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 20894,
+  "column": "szName",
+  "original": "Reiseportal",
+  "english": "Travel Portal",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 20895,
+  "column": "szName",
+  "original": "Reiseportal",
+  "english": "Travel Portal",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 20896,
+  "column": "szName",
+  "original": "Reiseportal",
+  "english": "Travel Portal",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22564,
+  "column": "szName",
+  "original": "Reiseportal",
+  "english": "Travel Portal",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22586,
+  "column": "szName",
+  "original": "Reisewerkzeug",
+  "english": "Travel Tool",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22636,
+  "column": "szName",
+  "original": "Reisewerkzeug",
+  "english": "Travel Tool",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22638,
+  "column": "szName",
+  "original": "Tragbare Verbesserung",
+  "english": "Portable Enhancement",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22637,
+  "column": "szName",
+  "original": "Tragbare Veredelung",
+  "english": "Portable Refinement",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 22641,
+  "column": "szName",
+  "original": "Wahrsagerbeschwörung",
+  "english": "Fortune-teller Summoning",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TMONSTERCHART",
+  "id": 3101,
+  "column": "szName2",
+  "original": "Patrouillenkapitän",
+  "english": "Patrol Captain",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TMONSTERCHART",
+  "id": 3121,
+  "column": "szName2",
+  "original": "Patrouillenkapitän",
+  "english": "Patrol Captain",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TMONSTERCHART",
+  "id": 3595,
+  "column": "szName2",
+  "original": "Patrouille",
+  "english": "Patrol",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TMONSTERCHART",
+  "id": 31701,
+  "column": "szName2",
+  "original": "Renogat - Wächter des Zorns",
+  "english": "Renogat - Guardian of Wrath",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TMONSTERCHART",
+  "id": 31710,
+  "column": "szName2",
+  "original": "Margadas - Wächter der Entschlossenheit",
+  "english": "Margadas - Guardian of Determination",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26332,
+  "column": "szName",
+  "original": "Basis Portal",
+  "english": "Base Portal",
+  "source": "draft-mt",
+  "from": "de"
+ },
+ {
+  "table": "TNPCCHART",
+  "id": 26333,
+  "column": "szName",
+  "original": "Basis Portal",
+  "english": "Base Portal",
+  "source": "draft-mt",
+  "from": "de"
+ }
+]

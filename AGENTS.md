@@ -32,6 +32,10 @@ The user wants a complete, playable reconstruction of the official Gameforge 4St
 
 ## Current project target
 
+English is the display language (issue #33): migration 062 restores English database names (text only; Araz-era
+English is not publisher-verified, draft translations are in `Gameforge/localization/drafts.json`). The Czech
+Gameforge install remains the gameplay/content reference. Reverting the client text is pending (part 2).
+
 The user has chosen the local **Gameforge CZ installation** in `C:\Program Files (x86)\4Story` as the
 gameplay/content reference. `Gameforge/reference.json` pins its files. Use
 `python Tools/GameforgeReference/reference.py verify --source 'C:\Program Files (x86)\4Story'` to check it.

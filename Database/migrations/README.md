@@ -335,6 +335,16 @@ Validate both repairs in an isolated SQL fixture with `FOURDEV_MORAY_SQL_TEST=1
 FOURDEV_MORAY_DEFENSE_TEST=1 python -m unittest discover -s Tools/GameforgeReference -p test_moray_combat.py -v`.
 Approval, checks and deployment: `Gameforge/gor-training/moray-defense-proposal.json`.
 
+`062_english_display_names.sql` (issue #33, part 1) switches display text back to English: it reverses
+028's 6,883 `TITEMCHART.szNAME` replacements, translates 8 items, 152 NPC IDs and 7 monster IDs (Czech from
+034/036/037 plus German legacy names, including 'Basis Portal') and the migration 048 welcome mail. 7,063 values
+change; no ID or stat column does. Each row accepts its old or new text and throws 51062 on anything else, NULL
+included. Pre-19feb56 English is Araz-era and not publisher-verified; 178 draft translations (`from` cs/de) are
+listed in [`Gameforge/localization/drafts.json`](../../Gameforge/localization/drafts.json). Proper names
+(including `Géronimo`, `Delnié`) are unchanged. Customised welcome-mail text is left alone. Verification
+(restored copy, second run 0 changes, checksums of all other columns equal): see
+[`062-verification.md`](../../Gameforge/localization/062-verification.md). Restart Map to reload; client text is part 2.
+
 `061_gor_marka_spawn.sql` corrects only the three coordinates of existing Marka spawn
 5024. Two captured full-HP appearances with that same spawn ID match the pinned
 quest 11027 hunt marker; inherited SQL placed the boss about 90 units away and
