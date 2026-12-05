@@ -70,7 +70,7 @@ Migration 037 is deployed: exact singleton level/HP pairs for 3529 (102/5422) an
 stock rows and verified prices. Original attribute rows and all other combat fields were retained.
 `Gameforge/server-completion/report.html` is the current remaining-content report; `remaining.json`
 and `current/joined.json` contain refreshed IDs. Seven regional level conflicts and both missing
-attribute references remain; 126 missions (121 once 063 is applied; it adds five without spawns), all 64 related monster populations, loot rules and nine
+attribute references remain; 126 missions (121 now that 063 is applied; it adds five without spawns), all 64 related monster populations, loot rules and nine
 regional portals remain unresolved. Global missing NPCs are now 33, including eight BoW merchants
 whose pricing mode is not implemented. Backups and the frozen pre-037 baseline are under
 `.runtime/gameforge-verified-import/`. Full comparison checked 23,568 old affected rows; 198 other game
@@ -116,7 +116,11 @@ commands are in `Database/migrations/README.md`; deployment records are in `Game
 The latest recorded Map run (`Gameforge/baseline-readiness.json`, loot-notification fix) passes 1,897
 tests; the latest full-solution run there passed 1,891 Map and 220 World tests.
 Migration 063 (issue #18) adds five spawn-free Anbari/Undred missions (11245/11247, 11331/11340, 11358); eligibility values are
-reconstructed, see `Gameforge/regional-dialogue-missions/`. Not yet applied to the live database or real-client verified.
+reconstructed, see `Gameforge/regional-dialogue-missions/`. Applied live 2026-12-06 via mssql-importer (backup `TGame_gsp_pre063_20261206.bak` in the
+mssql data dir; Map restarted and indexed 6,478 quests); not real-client verified.
+Migration 064 (issue #18) adds the nine missing Anbari/Undred portals 4700-4704, 20178, 6013-6015 with their portal NPCs and 48 client routes.
+Landing heights are a user-approved SUBSTITUTE (client terrain height at the portal x/z, no live capture exists) and the country conditions follow a rule
+derived from existing routes; see `Gameforge/regional-portals/`. Prepared and verified on a scratch copy only; not applied or real-client verified.
 Test counts quoted above are historical. Real-client playthroughs remain pending.
 
 The inherited RageZone/Araz client and SQL backups contain private-server changes. Do not call them

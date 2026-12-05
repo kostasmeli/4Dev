@@ -1,0 +1,1480 @@
+{
+  "Database": "TGame_gsp_t064",
+  "Passed": true,
+  "Checks": 178,
+  "Failures": [],
+  "DatabaseWrites": 0,
+  "Log": [
+    {
+      "scenario": "client",
+      "what": "48 client routes touch the nine portals",
+      "ok": true
+    },
+    {
+      "scenario": "rows",
+      "what": "portal 4700: neutral, ungated, spawn 4700; landing = TPortal.tcd x/z (3976.61,1336.13) \u002B evidence terrain y (65.00001)",
+      "ok": true
+    },
+    {
+      "scenario": "rows",
+      "what": "portal 4701: neutral, ungated, spawn 4701; landing = TPortal.tcd x/z (3606.76,1572.87) \u002B evidence terrain y (99.61452)",
+      "ok": true
+    },
+    {
+      "scenario": "rows",
+      "what": "portal 4702: neutral, ungated, spawn 4702; landing = TPortal.tcd x/z (3454.36,1282.1) \u002B evidence terrain y (66.45174)",
+      "ok": true
+    },
+    {
+      "scenario": "rows",
+      "what": "portal 4703: neutral, ungated, spawn 4703; landing = TPortal.tcd x/z (4012.43,1814.56) \u002B evidence terrain y (103.99999)",
+      "ok": true
+    },
+    {
+      "scenario": "rows",
+      "what": "portal 4704: neutral, ungated, spawn 4704; landing = TPortal.tcd x/z (4035.68,1879.13) \u002B evidence terrain y (157.12141)",
+      "ok": true
+    },
+    {
+      "scenario": "rows",
+      "what": "portal 6013: neutral, ungated, spawn 6013; landing = TPortal.tcd x/z (3962.13,2952.21) \u002B evidence terrain y (75.00001)",
+      "ok": true
+    },
+    {
+      "scenario": "rows",
+      "what": "portal 6014: neutral, ungated, spawn 6014; landing = TPortal.tcd x/z (3253.7,2970.89) \u002B evidence terrain y (91.00001)",
+      "ok": true
+    },
+    {
+      "scenario": "rows",
+      "what": "portal 6015: neutral, ungated, spawn 6015; landing = TPortal.tcd x/z (3199.87,2173.01) \u002B evidence terrain y (75.00001)",
+      "ok": true
+    },
+    {
+      "scenario": "rows",
+      "what": "portal 20178: neutral, ungated, spawn 20178; landing = TPortal.tcd x/z (3591.84,2604.03) \u002B evidence terrain y (51.000004)",
+      "ok": true
+    },
+    {
+      "scenario": "rows",
+      "what": "NPC 26585: type 8 (portal), neutral, map 0, bound to one new portal",
+      "ok": true
+    },
+    {
+      "scenario": "rows",
+      "what": "NPC 26588: type 8 (portal), neutral, map 0, bound to one new portal",
+      "ok": true
+    },
+    {
+      "scenario": "rows",
+      "what": "NPC 26595: type 8 (portal), neutral, map 0, bound to one new portal",
+      "ok": true
+    },
+    {
+      "scenario": "rows",
+      "what": "NPC 26596: type 8 (portal), neutral, map 0, bound to one new portal",
+      "ok": true
+    },
+    {
+      "scenario": "rows",
+      "what": "NPC 26597: type 8 (portal), neutral, map 0, bound to one new portal",
+      "ok": true
+    },
+    {
+      "scenario": "rows",
+      "what": "NPC 26641: type 8 (portal), neutral, map 0, bound to one new portal",
+      "ok": true
+    },
+    {
+      "scenario": "rows",
+      "what": "NPC 26640: type 8 (portal), neutral, map 0, bound to one new portal",
+      "ok": true
+    },
+    {
+      "scenario": "rows",
+      "what": "NPC 26639: type 8 (portal), neutral, map 0, bound to one new portal",
+      "ok": true
+    },
+    {
+      "scenario": "rows",
+      "what": "NPC 26627: type 8 (portal), neutral, map 0, bound to one new portal",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22137 (1002) offers to Derion(0) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22137 / Derion(0) listed destinations",
+      "observed": [
+        "1001:0",
+        "4008:4534",
+        "4009:7217",
+        "4010:7217",
+        "4011:7217",
+        "4012:11732",
+        "4013:18821",
+        "4014:27980",
+        "4015:27980",
+        "4016:27980",
+        "4200:40281",
+        "4201:40281",
+        "4202:40281",
+        "4300:49750",
+        "4301:49750",
+        "4302:49750",
+        "4500:0",
+        "4700:170771",
+        "9200:0",
+        "20178:251160"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 1002-\u003E4700 via NPC 22137: lands on map 0 at spawn 4700 (3976.61,65.00001,1336.13), charges 170771",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 1002-\u003E20178 via NPC 22137: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22137 (1002) offers to Valorian(1) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22137 / Valorian(1) listed destinations",
+      "observed": []
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22137 (1002) offers to third country(2) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22137 / third country(2) listed destinations",
+      "observed": []
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22145 (4008) offers to Derion(0) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22145 / Derion(0) listed destinations",
+      "observed": [
+        "1002:4534",
+        "4013:18821",
+        "4108:4534",
+        "4113:18821",
+        "6001:0",
+        "6002:0",
+        "6003:0",
+        "20165:4534",
+        "20178:251160"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 4008-\u003E20178 via NPC 22145: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22145 (4008) offers to Valorian(1) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22145 / Valorian(1) listed destinations",
+      "observed": [
+        "4013:18821",
+        "4108:4534",
+        "4113:18821",
+        "6001:0",
+        "6002:0",
+        "6003:0",
+        "20178:251160"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 4008-\u003E20178 via NPC 22145: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22145 (4008) offers to third country(2) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22145 / third country(2) listed destinations",
+      "observed": [
+        "4013:18821",
+        "4108:4534",
+        "4113:18821",
+        "6001:0",
+        "6002:0",
+        "6003:0",
+        "20178:251160"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 4008-\u003E20178 via NPC 22145: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22150 (4013) offers to Derion(0) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22150 / Derion(0) listed destinations",
+      "observed": [
+        "1002:18821",
+        "4008:18821",
+        "4108:18821",
+        "4113:18821",
+        "6007:0",
+        "6008:0",
+        "6009:0",
+        "20178:251160"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 4013-\u003E20178 via NPC 22150: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22150 (4013) offers to Valorian(1) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22150 / Valorian(1) listed destinations",
+      "observed": [
+        "4008:18821",
+        "4108:18821",
+        "4113:18821",
+        "6007:0",
+        "6008:0",
+        "6009:0",
+        "20178:251160"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 4013-\u003E20178 via NPC 22150: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22150 (4013) offers to third country(2) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22150 / third country(2) listed destinations",
+      "observed": [
+        "4008:18821",
+        "4108:18821",
+        "4113:18821",
+        "6007:0",
+        "6008:0",
+        "6009:0",
+        "20178:251160"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 4013-\u003E20178 via NPC 22150: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22152 (1102) offers to Derion(0) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22152 / Derion(0) listed destinations",
+      "observed": []
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22152 (1102) offers to Valorian(1) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22152 / Valorian(1) listed destinations",
+      "observed": [
+        "1101:0",
+        "4108:4534",
+        "4109:7217",
+        "4110:7217",
+        "4111:7217",
+        "4112:11732",
+        "4113:18821",
+        "4114:27980",
+        "4115:27980",
+        "4116:27980",
+        "4200:40281",
+        "4201:40281",
+        "4202:40281",
+        "4300:49750",
+        "4301:49750",
+        "4302:49750",
+        "4501:0",
+        "4700:170771",
+        "9201:0",
+        "20178:251160"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 1102-\u003E4700 via NPC 22152: lands on map 0 at spawn 4700 (3976.61,65.00001,1336.13), charges 170771",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 1102-\u003E20178 via NPC 22152: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22152 (1102) offers to third country(2) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22152 / third country(2) listed destinations",
+      "observed": []
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22159 (4108) offers to Derion(0) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22159 / Derion(0) listed destinations",
+      "observed": [
+        "4008:4534",
+        "4013:18821",
+        "4113:18821",
+        "6004:0",
+        "6005:0",
+        "6006:0",
+        "20178:251160"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 4108-\u003E20178 via NPC 22159: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22159 (4108) offers to Valorian(1) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22159 / Valorian(1) listed destinations",
+      "observed": [
+        "1102:4534",
+        "4008:4534",
+        "4013:18821",
+        "4113:18821",
+        "6004:0",
+        "6005:0",
+        "6006:0",
+        "20164:4534",
+        "20178:251160"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 4108-\u003E20178 via NPC 22159: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22159 (4108) offers to third country(2) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22159 / third country(2) listed destinations",
+      "observed": [
+        "4008:4534",
+        "4013:18821",
+        "4113:18821",
+        "6004:0",
+        "6005:0",
+        "6006:0",
+        "20178:251160"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 4108-\u003E20178 via NPC 22159: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22163 (4113) offers to Derion(0) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22163 / Derion(0) listed destinations",
+      "observed": [
+        "4008:18821",
+        "4013:18821",
+        "4108:18821",
+        "6010:0",
+        "6011:0",
+        "6012:0",
+        "20178:251160"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 4113-\u003E20178 via NPC 22163: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22163 (4113) offers to Valorian(1) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22163 / Valorian(1) listed destinations",
+      "observed": [
+        "1102:18821",
+        "4008:18821",
+        "4013:18821",
+        "4108:18821",
+        "6010:0",
+        "6011:0",
+        "6012:0",
+        "20178:251160"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 4113-\u003E20178 via NPC 22163: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22163 (4113) offers to third country(2) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 22163 / third country(2) listed destinations",
+      "observed": [
+        "4008:18821",
+        "4013:18821",
+        "4108:18821",
+        "6010:0",
+        "6011:0",
+        "6012:0",
+        "20178:251160"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 4113-\u003E20178 via NPC 22163: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26102 (20000) offers to Derion(0) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26102 / Derion(0) listed destinations",
+      "observed": []
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26102 (20000) offers to Valorian(1) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26102 / Valorian(1) listed destinations",
+      "observed": [
+        "4008:0",
+        "4013:0",
+        "4108:0",
+        "4113:0",
+        "6001:0",
+        "6002:0",
+        "6003:0",
+        "6004:0",
+        "6005:0",
+        "6006:0",
+        "6007:0",
+        "6008:0",
+        "6009:0",
+        "6010:0",
+        "6011:0",
+        "6012:0",
+        "6013:0",
+        "6014:0",
+        "6015:0",
+        "20178:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 20000-\u003E20178 via NPC 26102: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 20000-\u003E6013 via NPC 26102: lands on map 0 at spawn 6013 (3962.13,75.00001,2952.21), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 20000-\u003E6014 via NPC 26102: lands on map 0 at spawn 6014 (3253.7,91.00001,2970.89), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 20000-\u003E6015 via NPC 26102: lands on map 0 at spawn 6015 (3199.87,75.00001,2173.01), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26102 (20000) offers to third country(2) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26102 / third country(2) listed destinations",
+      "observed": []
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26103 (20001) offers to Derion(0) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26103 / Derion(0) listed destinations",
+      "observed": [
+        "4008:0",
+        "4013:0",
+        "4108:0",
+        "4113:0",
+        "6001:0",
+        "6002:0",
+        "6003:0",
+        "6004:0",
+        "6005:0",
+        "6006:0",
+        "6007:0",
+        "6008:0",
+        "6009:0",
+        "6010:0",
+        "6011:0",
+        "6012:0",
+        "6013:0",
+        "6014:0",
+        "6015:0",
+        "20178:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 20001-\u003E20178 via NPC 26103: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 20001-\u003E6013 via NPC 26103: lands on map 0 at spawn 6013 (3962.13,75.00001,2952.21), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 20001-\u003E6014 via NPC 26103: lands on map 0 at spawn 6014 (3253.7,91.00001,2970.89), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 20001-\u003E6015 via NPC 26103: lands on map 0 at spawn 6015 (3199.87,75.00001,2173.01), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26103 (20001) offers to Valorian(1) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26103 / Valorian(1) listed destinations",
+      "observed": []
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26103 (20001) offers to third country(2) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26103 / third country(2) listed destinations",
+      "observed": []
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26171 (4502) offers to Derion(0) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26171 / Derion(0) listed destinations",
+      "observed": []
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26171 (4502) offers to Valorian(1) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26171 / Valorian(1) listed destinations",
+      "observed": []
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26171 (4502) offers to third country(2) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26171 / third country(2) listed destinations",
+      "observed": [
+        "4200:40281",
+        "4201:40281",
+        "4202:40281",
+        "4300:49750",
+        "4301:49750",
+        "4302:49750",
+        "4400:51337",
+        "4700:170771",
+        "20178:251160"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 4502-\u003E4700 via NPC 26171: lands on map 0 at spawn 4700 (3976.61,65.00001,1336.13), charges 170771",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 4502-\u003E20178 via NPC 26171: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26585 (4700) offers to Derion(0) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26585 / Derion(0) listed destinations",
+      "observed": [
+        "1002:170771",
+        "4701:170771",
+        "4702:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 4700-\u003E1002 via NPC 26585: lands on map 0 at spawn 1002 (1540.8,106.79,4360.41), charges 170771",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 4700-\u003E4701 via NPC 26585: lands on map 0 at spawn 4701 (3606.76,99.61452,1572.87), charges 170771",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 4700-\u003E4702 via NPC 26585: lands on map 0 at spawn 4702 (3454.36,66.45174,1282.1), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26585 (4700) offers to Valorian(1) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26585 / Valorian(1) listed destinations",
+      "observed": [
+        "1102:170771",
+        "4701:170771",
+        "4702:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 4700-\u003E1102 via NPC 26585: lands on map 0 at spawn 1102 (6802.18,206.58,4865.46), charges 170771",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 4700-\u003E4701 via NPC 26585: lands on map 0 at spawn 4701 (3606.76,99.61452,1572.87), charges 170771",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 4700-\u003E4702 via NPC 26585: lands on map 0 at spawn 4702 (3454.36,66.45174,1282.1), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26585 (4700) offers to third country(2) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26585 / third country(2) listed destinations",
+      "observed": [
+        "4502:170771",
+        "4701:170771",
+        "4702:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 4700-\u003E4502 via NPC 26585: lands on map 0 at spawn 4502 (3328.76,140.08,593.97), charges 170771",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 4700-\u003E4701 via NPC 26585: lands on map 0 at spawn 4701 (3606.76,99.61452,1572.87), charges 170771",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 4700-\u003E4702 via NPC 26585: lands on map 0 at spawn 4702 (3454.36,66.45174,1282.1), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26588 (4701) offers to Derion(0) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26588 / Derion(0) listed destinations",
+      "observed": [
+        "4700:170771",
+        "4703:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 4701-\u003E4700 via NPC 26588: lands on map 0 at spawn 4700 (3976.61,65.00001,1336.13), charges 170771",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 4701-\u003E4703 via NPC 26588: lands on map 0 at spawn 4703 (4012.43,103.99999,1814.56), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26588 (4701) offers to Valorian(1) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26588 / Valorian(1) listed destinations",
+      "observed": [
+        "4700:170771",
+        "4703:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 4701-\u003E4700 via NPC 26588: lands on map 0 at spawn 4700 (3976.61,65.00001,1336.13), charges 170771",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 4701-\u003E4703 via NPC 26588: lands on map 0 at spawn 4703 (4012.43,103.99999,1814.56), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26588 (4701) offers to third country(2) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26588 / third country(2) listed destinations",
+      "observed": [
+        "4700:170771",
+        "4703:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 4701-\u003E4700 via NPC 26588: lands on map 0 at spawn 4700 (3976.61,65.00001,1336.13), charges 170771",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 4701-\u003E4703 via NPC 26588: lands on map 0 at spawn 4703 (4012.43,103.99999,1814.56), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26595 (4702) offers to Derion(0) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26595 / Derion(0) listed destinations",
+      "observed": [
+        "4700:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 4702-\u003E4700 via NPC 26595: lands on map 0 at spawn 4700 (3976.61,65.00001,1336.13), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26595 (4702) offers to Valorian(1) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26595 / Valorian(1) listed destinations",
+      "observed": [
+        "4700:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 4702-\u003E4700 via NPC 26595: lands on map 0 at spawn 4700 (3976.61,65.00001,1336.13), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26595 (4702) offers to third country(2) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26595 / third country(2) listed destinations",
+      "observed": [
+        "4700:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 4702-\u003E4700 via NPC 26595: lands on map 0 at spawn 4700 (3976.61,65.00001,1336.13), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26596 (4703) offers to Derion(0) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26596 / Derion(0) listed destinations",
+      "observed": [
+        "4701:0",
+        "4704:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 4703-\u003E4701 via NPC 26596: lands on map 0 at spawn 4701 (3606.76,99.61452,1572.87), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 4703-\u003E4704 via NPC 26596: lands on map 0 at spawn 4704 (4035.68,157.12141,1879.13), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26596 (4703) offers to Valorian(1) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26596 / Valorian(1) listed destinations",
+      "observed": [
+        "4701:0",
+        "4704:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 4703-\u003E4701 via NPC 26596: lands on map 0 at spawn 4701 (3606.76,99.61452,1572.87), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 4703-\u003E4704 via NPC 26596: lands on map 0 at spawn 4704 (4035.68,157.12141,1879.13), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26596 (4703) offers to third country(2) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26596 / third country(2) listed destinations",
+      "observed": [
+        "4701:0",
+        "4704:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 4703-\u003E4701 via NPC 26596: lands on map 0 at spawn 4701 (3606.76,99.61452,1572.87), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 4703-\u003E4704 via NPC 26596: lands on map 0 at spawn 4704 (4035.68,157.12141,1879.13), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26597 (4704) offers to Derion(0) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26597 / Derion(0) listed destinations",
+      "observed": [
+        "4703:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 4704-\u003E4703 via NPC 26597: lands on map 0 at spawn 4703 (4012.43,103.99999,1814.56), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26597 (4704) offers to Valorian(1) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26597 / Valorian(1) listed destinations",
+      "observed": [
+        "4703:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 4704-\u003E4703 via NPC 26597: lands on map 0 at spawn 4703 (4012.43,103.99999,1814.56), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26597 (4704) offers to third country(2) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26597 / third country(2) listed destinations",
+      "observed": [
+        "4703:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 4704-\u003E4703 via NPC 26597: lands on map 0 at spawn 4703 (4012.43,103.99999,1814.56), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26627 (20178) offers to Derion(0) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26627 / Derion(0) listed destinations",
+      "observed": [
+        "1002:251160",
+        "4008:251160",
+        "4013:251160",
+        "4108:251160",
+        "4113:251160",
+        "6013:0",
+        "6014:0",
+        "6015:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 20178-\u003E1002 via NPC 26627: lands on map 0 at spawn 1002 (1540.8,106.79,4360.41), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 20178-\u003E6013 via NPC 26627: lands on map 0 at spawn 6013 (3962.13,75.00001,2952.21), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 20178-\u003E6014 via NPC 26627: lands on map 0 at spawn 6014 (3253.7,91.00001,2970.89), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 20178-\u003E6015 via NPC 26627: lands on map 0 at spawn 6015 (3199.87,75.00001,2173.01), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 20178-\u003E4008 via NPC 26627: lands on map 0 at spawn 4008 (3529.6,105.11,5700.36), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 20178-\u003E4013 via NPC 26627: lands on map 0 at spawn 4013 (3625.4,56.82,3725.76), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 20178-\u003E4108 via NPC 26627: lands on map 0 at spawn 4108 (4604.74,77.78,5744.29), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 20178-\u003E4113 via NPC 26627: lands on map 0 at spawn 4113 (4613,109,3640), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26627 (20178) offers to Valorian(1) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26627 / Valorian(1) listed destinations",
+      "observed": [
+        "1102:251160",
+        "4008:251160",
+        "4013:251160",
+        "4108:251160",
+        "4113:251160",
+        "6013:0",
+        "6014:0",
+        "6015:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 20178-\u003E1102 via NPC 26627: lands on map 0 at spawn 1102 (6802.18,206.58,4865.46), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 20178-\u003E6013 via NPC 26627: lands on map 0 at spawn 6013 (3962.13,75.00001,2952.21), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 20178-\u003E6014 via NPC 26627: lands on map 0 at spawn 6014 (3253.7,91.00001,2970.89), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 20178-\u003E6015 via NPC 26627: lands on map 0 at spawn 6015 (3199.87,75.00001,2173.01), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 20178-\u003E4008 via NPC 26627: lands on map 0 at spawn 4008 (3529.6,105.11,5700.36), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 20178-\u003E4013 via NPC 26627: lands on map 0 at spawn 4013 (3625.4,56.82,3725.76), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 20178-\u003E4108 via NPC 26627: lands on map 0 at spawn 4108 (4604.74,77.78,5744.29), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 20178-\u003E4113 via NPC 26627: lands on map 0 at spawn 4113 (4613,109,3640), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26627 (20178) offers to third country(2) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26627 / third country(2) listed destinations",
+      "observed": [
+        "4008:251160",
+        "4013:251160",
+        "4108:251160",
+        "4113:251160",
+        "4502:251160",
+        "6013:0",
+        "6014:0",
+        "6015:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 20178-\u003E4502 via NPC 26627: lands on map 0 at spawn 4502 (3328.76,140.08,593.97), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 20178-\u003E6013 via NPC 26627: lands on map 0 at spawn 6013 (3962.13,75.00001,2952.21), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 20178-\u003E6014 via NPC 26627: lands on map 0 at spawn 6014 (3253.7,91.00001,2970.89), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 20178-\u003E6015 via NPC 26627: lands on map 0 at spawn 6015 (3199.87,75.00001,2173.01), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 20178-\u003E4008 via NPC 26627: lands on map 0 at spawn 4008 (3529.6,105.11,5700.36), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 20178-\u003E4013 via NPC 26627: lands on map 0 at spawn 4013 (3625.4,56.82,3725.76), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 20178-\u003E4108 via NPC 26627: lands on map 0 at spawn 4108 (4604.74,77.78,5744.29), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 20178-\u003E4113 via NPC 26627: lands on map 0 at spawn 4113 (4613,109,3640), charges 251160",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26639 (6015) offers to Derion(0) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26639 / Derion(0) listed destinations",
+      "observed": [
+        "6013:0",
+        "6014:0",
+        "20178:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 6015-\u003E20178 via NPC 26639: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 6015-\u003E6013 via NPC 26639: lands on map 0 at spawn 6013 (3962.13,75.00001,2952.21), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 6015-\u003E6014 via NPC 26639: lands on map 0 at spawn 6014 (3253.7,91.00001,2970.89), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26639 (6015) offers to Valorian(1) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26639 / Valorian(1) listed destinations",
+      "observed": [
+        "6013:0",
+        "6014:0",
+        "20178:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 6015-\u003E20178 via NPC 26639: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 6015-\u003E6013 via NPC 26639: lands on map 0 at spawn 6013 (3962.13,75.00001,2952.21), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 6015-\u003E6014 via NPC 26639: lands on map 0 at spawn 6014 (3253.7,91.00001,2970.89), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26639 (6015) offers to third country(2) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26639 / third country(2) listed destinations",
+      "observed": [
+        "6013:0",
+        "6014:0",
+        "20178:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 6015-\u003E20178 via NPC 26639: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 6015-\u003E6013 via NPC 26639: lands on map 0 at spawn 6013 (3962.13,75.00001,2952.21), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 6015-\u003E6014 via NPC 26639: lands on map 0 at spawn 6014 (3253.7,91.00001,2970.89), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26640 (6014) offers to Derion(0) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26640 / Derion(0) listed destinations",
+      "observed": [
+        "6013:0",
+        "6015:0",
+        "20178:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 6014-\u003E20178 via NPC 26640: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 6014-\u003E6013 via NPC 26640: lands on map 0 at spawn 6013 (3962.13,75.00001,2952.21), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 6014-\u003E6015 via NPC 26640: lands on map 0 at spawn 6015 (3199.87,75.00001,2173.01), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26640 (6014) offers to Valorian(1) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26640 / Valorian(1) listed destinations",
+      "observed": [
+        "6013:0",
+        "6015:0",
+        "20178:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 6014-\u003E20178 via NPC 26640: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 6014-\u003E6013 via NPC 26640: lands on map 0 at spawn 6013 (3962.13,75.00001,2952.21), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 6014-\u003E6015 via NPC 26640: lands on map 0 at spawn 6015 (3199.87,75.00001,2173.01), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26640 (6014) offers to third country(2) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26640 / third country(2) listed destinations",
+      "observed": [
+        "6013:0",
+        "6015:0",
+        "20178:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 6014-\u003E20178 via NPC 26640: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 6014-\u003E6013 via NPC 26640: lands on map 0 at spawn 6013 (3962.13,75.00001,2952.21), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 6014-\u003E6015 via NPC 26640: lands on map 0 at spawn 6015 (3199.87,75.00001,2173.01), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26641 (6013) offers to Derion(0) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26641 / Derion(0) listed destinations",
+      "observed": [
+        "6014:0",
+        "6015:0",
+        "20178:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 6013-\u003E20178 via NPC 26641: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 6013-\u003E6014 via NPC 26641: lands on map 0 at spawn 6014 (3253.7,91.00001,2970.89), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Derion(0) 6013-\u003E6015 via NPC 26641: lands on map 0 at spawn 6015 (3199.87,75.00001,2173.01), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26641 (6013) offers to Valorian(1) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26641 / Valorian(1) listed destinations",
+      "observed": [
+        "6014:0",
+        "6015:0",
+        "20178:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 6013-\u003E20178 via NPC 26641: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 6013-\u003E6014 via NPC 26641: lands on map 0 at spawn 6014 (3253.7,91.00001,2970.89), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "Valorian(1) 6013-\u003E6015 via NPC 26641: lands on map 0 at spawn 6015 (3199.87,75.00001,2173.01), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26641 (6013) offers to third country(2) exactly the client-allowed new routes at the client price",
+      "ok": true
+    },
+    {
+      "scenario": "list",
+      "what": "NPC 26641 / third country(2) listed destinations",
+      "observed": [
+        "6014:0",
+        "6015:0",
+        "20178:0"
+      ]
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 6013-\u003E20178 via NPC 26641: lands on map 0 at spawn 20178 (3591.84,51.000004,2604.03), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 6013-\u003E6014 via NPC 26641: lands on map 0 at spawn 6014 (3253.7,91.00001,2970.89), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "teleport",
+      "what": "third country(2) 6013-\u003E6015 via NPC 26641: lands on map 0 at spawn 6015 (3199.87,75.00001,2173.01), charges 0",
+      "ok": true
+    },
+    {
+      "scenario": "money",
+      "what": "4700-\u003E4701 with one unit too little is refused (TPR_NEEDMONEY) and charges nothing",
+      "ok": true
+    },
+    {
+      "scenario": "forbidden",
+      "what": "Valorian sends CS_TELEPORT_REQ 4700-\u003E1002 by hand (client flags: Derion only; not offered in the list)",
+      "observed": {
+        "worldTeleport": true,
+        "moneyLeft": 7
+      }
+    }
+  ],
+  "MapServerSha256": "9352B28B7C22FDF781F05930C7C15F0C7286C1D51931AC2B82F8FADBBB8FED64",
+  "Limits": "Actual SQL templates and the current source build of the Map server (not the deployed DLL); in-memory characters, no SQL writes. Client flags read from Game/Tcd/TDest.tcd. Landing heights are the terrain-height substitute, not publisher values. No real-client playthrough."
+}
