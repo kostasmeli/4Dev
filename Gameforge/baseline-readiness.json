@@ -722,5 +722,41 @@
     "gameplay_sql_changed": false,
     "real_client_playthrough_verified": false,
     "baseline_complete": false
+  },
+  "client_english_localization": {
+    "evidence": [
+      "Gameforge/localization/client-drafts.json",
+      "Gameforge/localization/restore-mismatches.json",
+      "Tools/TStringExport/README.md"
+    ],
+    "status": "implemented and tool-verified; real-client check pending",
+    "implemented": true,
+    "tool_verified": true,
+    "deployed_to_game_directory": true,
+    "real_client_verified": false,
+    "publisher_baseline_evidence": false,
+    "scope": "Display text only (Tcd/*.tcd text fields, TString.tcd, TQuest.mpq, TClientCmd.tif captions and tooltips). No IDs, stats, positions, quest terms or rewards changed.",
+    "nation": "UNITEDKINGDOM (TString ID 0), code page 1252; no UTF-16 text left; tool scan finds no Czech-only letters or Czech/German/Italian/Korean captions",
+    "english_source": "Charts from 19feb56^ (RageZone/Araz private-server text), matched by record ID; not publisher-verified.",
+    "draft_translations": {
+      "records": 10468,
+      "machine_translation": 5971,
+      "auto_reused_or_rule": 2167,
+      "tclientcmd_captions": 242,
+      "restore_mismatch_replacements": 1244,
+      "model": "Helsinki-NLP/opus-mt-cs-en 577d2053d249b476aefec9524a37ec945ccbd331 (local, int8)",
+      "list": "Gameforge/localization/client-drafts.json",
+      "hand_written_by_agent": 2330
+    },
+    "known_review_items": [
+      "1,244 old-English fields belonged to different content than the current Czech text (same ID, other speaker/title/text); they were replaced by drafts. List: Gameforge/localization/restore-mismatches.json.",
+      "TMenuItem 29/43 labels follow the current chart order (29 Small Crystal, 43 Moon Crystal), user-approved swap of the old English labels.",
+      "Quest bodies are raw machine translation; names, titles and menu text were hand-written by the agent (draft-hand), not reviewed by a human. The old English is private-server text, not publisher text.",
+      "Proper names kept as-is: Delnie (with acute e), Hodzisen (with z caron) and legacy romanised NPC names."
+    ],
+    "remaining_verification": [
+      "Run the real client with nation UNITEDKINGDOM: login, character creation, menus, quest log, shops and the Gor quests.",
+      "Editorial review of the machine-translated quest dialogue."
+    ]
   }
 }

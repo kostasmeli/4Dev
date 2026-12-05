@@ -1,0 +1,945 @@
+Podrážděný ještěří muž | Irritated Lizardman
+Podrážděný nága | Irritated Naga
+Duch krvavého hada | Bloody Snake Spirit
+Krvavý Trollt | Bloody Troll
+Krvavý zlobr | Bloody Ogre
+Pekelný Balrok | Hell Balrok
+Děsivý chrlič | Dreadful Gargoyle
+Děsivý strážce | Dreadful Guardian
+Děsivý štíří bojovník | Dreadful Scorpion Warrior
+Momanský strážce špehů Mu | Moman Mu Spy Guardian
+Momanský mág špehů Mu | Moman Mu Spy Magician
+Imp špehů Mu | Mu Spy Imp
+Masožravá rostlina špehů Mu | Mu Spy Carnivorous Plant
+Banshee špehů Mu | Mu Spy Banshee
+Sukuba špehů Mu | Mu Spy Succubus
+Krvavý Balrok | Bloody Balrok
+Agonický démon | Agonising Demon
+Děsivá havěť | Dreadful Vermin
+Drak zkázy | Dragon of Doom
+Zlobr Rahuů | Rahu Ogre
+Troll Rahuů | Rahu Troll
+Ork-ničitel Rahuů | Rahu Orc Destroyer
+Drak Rahuů | Rahu Dragon
+Přepadávač Rahuů | Rahu Ambusher
+Útočník Rahuů | Rahu Attacker
+Zlá sukuba | Evil Succubus
+Pekelný ohař, strážce brány | Hell Hound, Gate Guardian
+Jedovatá hydra | Poisonous Hydra
+Nenávistná chiméra | Hateful Chimera
+Nemocná banshee | Sick Banshee
+Momanský lovec Rahuů | Rahu Moman Hunter
+Momanský mág Rahuů | Rahu Moman Magician
+Strážce Rahuů | Rahu Guardian
+Zlověstný pozorovatel | Sinister Observer
+Gremlin Rahuů | Rahu Gremlin
+Voják Rahuů | Rahu Soldier
+Divoký Jodoru | Wild Jodoru
+Velitel | Commander
+Sukuba | Succubus
+Soudce | Judge
+Pekelný ohař | Hell Hound
+Voják | Soldier
+Děsivý Skud | Dreadful Skud
+Démonický otrok | Demonic Slave
+Zakletá ledová čarodějnice | Cursed Ice Witch
+Očarovaný tvor | Enchanted Creature
+Zlý Imp Berit | Evil Imp Berit
+Ďáblův služebník | Devil's Servant
+Obří pavouk | Giant Spider
+Ledový pavouk | Ice Spider
+Rytíř smrti | Death Knight
+Kostlivcový bojovník | Skeleton Warrior
+Démonický minisoudce | Demonic Mini Judge
+Minikněz Kayapa | Mini Priest Kayapa
+Minimodred | Minimodred
+Ostrov mořských lvů | Sea Lion Island
+Zřícenina hradu Bertikal | Bertikal Castle Ruins
+Panství vévody Bloney | Duke Bloney's Estate
+Zámek na horizontu | Castle on the Horizon
+Přístav Kokuma | Kokuma Harbour
+Jižní hradby | Southern Walls
+Západní základna Arabain | Arabain West Base
+Jižní základna Arabain | Arabain South Base
+Hydroponické zahrady | Hydroponic Gardens
+Kopec ohňostrojů | Fireworks Hill
+Dračí propast | Dragon Chasm
+Elfí vesnice | Elf Village
+Skrýš elfů | Elf Hideout
+Přístavní vesnice | Port Village
+Les života | Forest of Life
+Mechový les | Moss Forest
+Strom elfů | Elf Tree
+Les spících elfů | Forest of the Sleeping Elves
+Zásobárna Rahuů | Supply Camp of the Rahu
+Údolí soumraku | Twilight Valley
+Ostrov Maure | Maure Island
+Maják Maure | Maure Lighthouse
+Ďáblovo doupě (Lv.95) | Devil's Den (Lv.95)
+Ďáblovo doupě (Lv.135) | Devil's Den (Lv.135)
+Jeskyně věčného ledu (snadná) | Eternal Ice Cave (Easy)
+Jeskyně věčného ledu (obtížná) | Eternal Ice Cave (Hard)
+Jeskyně věčného ledu (Lv.65) | Eternal Ice Cave (Lv.65)
+Jeskyně věčného ledu (Lv.105) | Eternal Ice Cave (Lv.105)
+Hradby Arahur (Lv.75) | Arahur Walls (Lv.75)
+Hradby Arahur (Lv.115) | Arahur Walls (Lv.115)
+Bitva u Narwashi (Lv.85) | Battle of Narwashi (Lv.85)
+Bitva u Narwashi (Lv.125) | Battle of Narwashi (Lv.125)
+Vstupenka: Jeskyně věčného ledu (Lv.65) | Ticket: Eternal Ice Cave (Lv.65)
+Vstupenka: Jeskyně věčného ledu (Lv.105) | Ticket: Eternal Ice Cave (Lv.105)
+Vyhlášení války: Hradby Arahur (Lv.75) | War Declaration: Arahur Walls (Lv.75)
+Vyhlášení války: Hradby Arahur (Lv.115) | War Declaration: Arahur Walls (Lv.115)
+Vyhlášení války: Bitva u Narwashi (Lv.85) | War Declaration: Battle of Narwashi (Lv.85)
+Vyhlášení války: Bitva u Narwashi (Lv.125) | War Declaration: Battle of Narwashi (Lv.125)
+Vstupenka: Ďáblovo doupě (Lv.95) | Ticket: Devil's Den (Lv.95)
+Vstupenka: Ďáblovo doupě (Lv.135) | Ticket: Devil's Den (Lv.135)
+Odvážný úder | Bold Strike
+Útok na dálku - plošná škoda | Ranged Attack - Area Damage
+Umrtvení | Numbing
+Blokace | Block
+Krvavá obět' | Blood Sacrifice
+Krvavá obět' - přetrvávající škoda | Blood Sacrifice - Damage over Time
+Horor | Horror
+Útok | Attack
+Útok magií | Magic Attack
+Epický výtažek přežití | Epic Survival Tincture
+Vyvolat Fotbal | Summon Football
+Jednorožčí džem | Unicorn Jam
+Jednorožčí čokoláda | Unicorn Chocolate
+Jednorožčí sušenka | Unicorn Biscuit
+Transformované lehátko | Transformed Sun Lounger
+Transformovaný slunečník | Transformed Parasol
+Transformovaná palma | Transformed Palm Tree
+Dračí srdce | Dragon Heart
+Srdíčková Ratha Panda (7 dní) | Heart Ratha Panda (7 days)
+Srdíčková Ratha Panda (30 dní) | Heart Ratha Panda (30 days)
+Srdíčková Ratha Panda | Heart Ratha Panda
+Plameňák (7 dní) | Flamingo (7 days)
+Plameňák (30 dní) | Flamingo (30 days)
+Plameňák | Flamingo
+Pekelný oř (7 dní) | Hell Steed (7 days)
+Pekelný oř (30 dní) | Hell Steed (30 days)
+Pekelný oř | Hell Steed
+Sibiřský husky (7 dní) | Siberian Husky (7 days)
+Sibiřský husky (30 dní) | Siberian Husky (30 days)
+Sibiřský husky | Siberian Husky
+Taška Felina Vánoc | Felina's Christmas Bag
+Runa s démonickým minisoudcem | Rune of Demonic Mini Judge
+Runa s Dullahankinem | Rune of Dullahankin
+Runa s Minimodredem | Rune of Minimodred
+Runa s Asmodettem | Rune of Asmodetto
+Runa s miniknězem Kayapou | Rune of Mini Priest Kayapa
+Runa s Hagenchillou | Rune of Hagenchilla
+Runa s Angeliem | Rune of Angelio
+Runa s Červánkovým jednorožcem | Rune of Dawn Unicorn
+Runa s Obláčkovým jednorožcem | Rune of Cloud Unicorn
+Runa s Duhovým jednorožcem | Rune of Rainbow Unicorn
+Misijní mapa (Válka) | Mission Map (War)
+Mise 6 - Blonea (mírová) | Mission 6 - Blonea (Peaceful)
+Kaoský mnich | Kaos monk
+Dveře | Door
+Portál do dungeonů | Dungeon Portal
+Cikán | Gypsy
+Lehátko | Sun Lounger
+Slunečník | Parasol
+Palma | Palm Tree
+Vévoda | Duke
+Stříbrné šupiny | Silver Scales
+Leyina kněžka | Priestess of Leya
+Velitel stráže brány | Leader of the gate guards
+Vesničan | Villager
+Elfský obchodník se spotřebním zbožím | Elfish Consumer Goods Trader
+Misionář Pantheonu | Pantheon Missionary
+Zkoušející | Examiner
+Akolyta kultu chaosu | Acolyte of the Chaos Cult
+Truhla s pokladem | Treasure Chest
+Léčivá bylina | Medicinal Herb
+Obrovská kniha | Huge Book
+Mrtvé tělo | Dead Body
+Bedna | Crate
+Dřevěný sud | Wooden Barrel
+Žok | Jok
+Duch | Ghost
+Člen vykopávkové výpravy | Excavation Expedition Member
+Derionský voják | Derion Soldier
+Derionský rytířský učedník | Derion Knight Apprentice
+Derionský magický rytíř | Derion Magic Knight
+Mnich chaosu | Chaos Monk
+Vedoucí vykopávkové výpravy | Excavation Expedition Leader
+Generál levého křídla Železné zdi | General of the Left Wing of the Iron Wall
+Derionský vrchní velitel | Derion Supreme Commander
+Učitel lučištníků | Archer Teacher
+Učitel kouzelníků | Magician Teacher
+Učitel válečníků | Warrior Teacher
+Učitel vrahů | Assassin Teacher
+Učitel zaříkávačů | Evocator Teacher
+Učitel kněží | Priest Teacher
+Derionský kovář | Derion Blacksmith
+Elfí obchodník se zbrojí | Elf Armour Dealer
+Elfí obchodník se zásobami | Elf Supply Trader
+Elfí obchodník se zbraněmi | Elf Arms Dealer
+Derionský gotický rytíř | Derion Gothic Knight
+Bylinkář | Herbalist
+Obchodník se zásobami | Supply Trader
+Paní Haydenová | Mrs. Hayden
+Generál pravého křídla Vichřice | General of the Right Wing of the Whirlwind
+Rolník | Farmer
+Pamětní kámen | Memorial Stone
+Vejce chrliče | Gargoyle Egg
+Sud s alkoholem | Barrel of Liquor
+Pytel | Sack
+Taška | Bag
+Nástěnka | Notice Board
+Průzkumník | Scout
+Strýček Thomson | Uncle Thomson
+Sběratel válečných trofejí | War Trophy Collector
+Zásobovací voják | Supply Soldier
+Setník | Centurion
+Náčelník štábu | Chief of Staff
+Velitel tisíce vojáků | Commander of a Thousand Soldiers
+Velitel čtyř tisíc vojáků | Commander of Four Thousand Soldiers
+Vychytralý voják | Cunning Soldier
+Velitel obrany kněží | Priest Defence Commander
+Velitel obrany zaříkávačů | Evocator Defence Commander
+Velitel obrany lučištníků | Archer Defence Commander
+Velitel obrany vrahů | Assassin Defence Commander
+Velitel obrany mágů | Magician Defence Commander
+Velitel obrany válečníků | Warrior Defence Commander
+Člen úderného oddílu | Strike Squad Member
+Vrchní velitel výcviku | Chief Training Commander
+Posel | Messenger
+Obklíčený kameník | Besieged Stonemason
+Kovář | Blacksmith
+Zásobovací důstojník | Supply Officer
+Uprchlý kameník | Fugitive Stonemason
+Člen útočného oddílu | Assault Squad Member
+Zástupce velitele útoku | Deputy Assault Commander
+Velitel útočného oddílu | Assault Squad Commander
+Hrabě Arenwas | Count Arenwas
+Pobočník | Adjutant
+Inspektor operací | Operations Inspector
+Vévoda Blonea | Duke Blonea
+Vrchní velitel | Supreme Commander
+Akolyta chaosu | Chaos Acolyte
+Zajatec | Prisoner
+Derionský průzkumný oddíl | Derion Reconnaissance Squad
+Derionský přepadový oddíl | Derion Ambush Squad
+Starosta | Mayor
+Vesnická dívka | Village Girl
+Hostinský | Innkeeper
+Stařec | Old Man
+Velitel derionských průzkumníků | Commander of the Derion Scouts
+Derionský technik | Derion Technician
+Velitel 1. legie | Commander of the 1st Legion
+Velitel 2. legie | Commander of the 2nd Legion
+Velitel 3. legie | Commander of the 3rd Legion
+Velitel 4. legie | Commander of the 4th Legion
+Pobočník 1. legie | Adjutant of the 1st Legion
+Pobočník 2. legie | Adjutant of the 2nd Legion
+Pobočník 3. legie | Adjutant of the 3rd Legion
+Pobočník 4. legie | Adjutant of the 4th Legion
+Dočasný velitel 1. legie | Acting Commander of the 1st Legion
+Naléhavý posel | Urgent Messenger
+Bojový desátník | Battle Corporal
+Kronikář | Chronicler
+Desátník mágů | Magician Corporal
+Desátník zaříkávačů | Evocator Corporal
+Desátník kněží | Priest Corporal
+Desátník lučištníků | Archer Corporal
+Desátník vrahů | Assassin Corporal
+Desátník válečníků | Warrior Corporal
+Elitní průzkumník | Elite Scout
+Správce vína Liam | Liam Wine Manager
+Distributor vína Liam | Liam Wine Distributor
+Doručovatel vína Liam | Liam Wine Courier
+Prodejce vína Liam | Liam Wine Seller
+Průzkumník osvobozovacího oddílu | Liberation Squad Scout
+Osvobozovací oddíl | Liberation Squad
+Zástupce velitele osvobozovacího oddílu | Liberation Squad Deputy Commander
+Velitel osvobozovacího oddílu | Liberation Squad Commander
+Lví žoldáci | Lion Mercenaries
+Pohotovostní útočný oddíl | Emergency Assault Squad
+Ústřední stráž | Central Guard
+Velitel Lvích žoldáků | Commander of the Lion Mercenaries
+Portál oblasti | Region Portal
+Portál do Labyrintu pekelného plamene | Portal to the Labyrinth of Hellfire
+Misijní portál | Mission portal
+Kožená zbroj (Lvl 16-19) | Leather Armour (Lvl 16-19)
+Sólo úkoly | Solo Quests
+Dodávka zboží z Keteru | Goods Delivery from Keter
+Dodávka zboží z Markutu | Goods Delivery from Markut
+Pohoří Colossus | Colossus Mountains
+Základna pouštního větru | Desert Wind Base
+Stín zkázy | Shadow of Doom
+Pravda odhalena | Truth Revealed
+Plátěná zbroj (Lv 40) | Cloth Armour (Lv 40)
+Lehká zbroj (Lv 40) | Light Armour (Lv 40)
+Kožená zbroj (Lvl 40) | Leather Armour (Lvl 40)
+Zbroj z pevné kůže (Lvl 40) | Hard Leather Armour (Lvl 40)
+Kroužková zbroj (Lvl 40) | Chain Armour (Lvl 40)
+Plátová zbroj (Lvl 40) | Plate Armour (Lvl 40)
+Bronova mise | Bron's Mission
+Mise 9 - Pohoří Colossus | Mission 9 - Colossus Mountains
+Keterské zvíře - Tarantule lesní | Keter Animal - Forest Tarantula
+Keterské zvíře - Bílý vznešený kůň | Keter Animal - White Noble Horse
+Markutské zvíře - Tarantule lesní | Markut Animal - Forest Tarantula
+Markutské zvíře - Bílý vznešený kůň | Markut Animal - White Noble Horse
+Výcvik žoldáka | Mercenary Training
+Válečná kořist | War Spoils
+Krajina nočních můr | Land of Nightmares
+Podstata energie | Essence of Energy
+Ragoenova mise | Ragoen's Mission
+Síla rozčarování | Power of Disillusionment
+Shondoleonův přítel | Shondoleon's Friend
+Plátěná zbroj Lv 44 | Cloth Armour Lv 44
+Lehká zbroj Lv 44 | Light Armour Lv 44
+Kožená zbroj Lv 44 | Leather Armour Lv 44
+Zbroj z pevné kůže Lv 44 | Hard Leather Armour Lv 44
+Kroužková zbroj Lv 44 | Chain Armour Lv 44
+Plátová zbroj Lv 44 | Plate Armour Lv 44
+Nečekaný objev | An Unexpected Discovery
+Kameriiny krvavé stopy | Kameria's Bloody Tracks
+Expedice do Anbari | Expedition to Anbari
+Zamořená farma | Infested Farm
+Brána Luadlan | Luadlan Gate
+Kopec Gorgon | Gorgon Hill
+Přístav Luadlan | Luadlan Harbour
+Základna expedice | Expedition Base
+Kasárny Anbari | Anbari Barracks
+Důl ostrých kamenů | Sharp Stone Mine
+Hradby Neved | Neved Walls
+Podzemní město | Underground City
+Opuštěné město | Abandoned City
+Zchátralý hřbitov | Dilapidated Cemetery
+Kolonie světélkujících hub | Luminescent Mushroom Colony
+Kopec údolního větru | Valley Wind Hill
+Útes ozvěn | Echo Reef
+Magotova mise | Magot's Mission
+Handonina mise | Handon's Mission
+Cendrinova mise | Cendrin's Mission
+Matanova mise | Matan's Mission
+Hodova mise | Hod's Mission
+Tarrantova mise | Tarrant's Mission
+Garrenova mise | Garren's Mission
+Stvrzenka z desáté misijní oblasti | Receipt from the Tenth Mission Area
+Stvrzenka z jedenácté misijní oblasti | Receipt from the Eleventh Mission Area
+Stvrzenka z deváté misijní oblasti | Receipt from the Ninth Mission Area
+Zbraň a štít Lv 40 | Weapon and Shield Lv 40
+Zbraň a štít Lv 44 | Weapon and Shield Lv 44
+Gatsina mise | Gatsa's Mission
+Jannina mise | Janna's Mission
+Midmerova mise | Midmer's Mission
+Mirrelova mise | Mirrel's Mission
+Trissova mise | Triss's Mission
+Gordonova mise | Gordon's Mission
+Pigginova mise | Piggin's Mission
+Nuannina mise | Nuanna's Mission
+Tajné letní prázdniny | Secret Summer Holiday
+Hvězdný déšť | Star Rain
+1000 bonusových bodů | 1000 Bonus Points
+Z lávy povstal odporný pekelný pavouk a jeho potomstvo a útočí! | A foul hell spider and its brood have risen from the lava and are attacking!
+Z mrtvého štěněte pekelného psa vyšlehly plameny! | Flames burst from the dead hell hound pup!
+Marduk volá na pomoc své strážce, zatímco se jeho potěr líhne! | Marduk calls his guardians to help as his spawn hatches!
+Porazil jsi Marduka! | You defeated Marduk!
+Bedik se znovu zrodil z pekelného ohně! | Bedik has been reborn from hellfire!
+Nevítaní hosté na Kukuřičné farmě | Unwelcome Guests at the Corn Farm
+Záloha | Reserves
+Odvetný úder proti Ekim-orkům | Retaliation Against the Ekim Orcs
+Pryč s Orky! | Away with the Orcs!
+Výcvik s pumami | Training with Pumas
+Neklid v lese | Unrest in the Forest
+Nebezpečí v Elixii | Danger in Elixia
+Plány na záchranu | Rescue Plans
+Popichování Baraků | Provoking the Baraks
+Je těžké být generálem! | It's Hard Being a General!
+Nebezpečná historie | Dangerous History
+Nebezpečí na Kopci hedvábných obláčků | Danger on Silk Cloud Hill
+Přestavba letního paláce Lunaris | Rebuilding the Lunaris Summer Palace
+Nedostatek zásob | Shortage of Supplies
+K Pevnosti Morabia | To Morabia Fortress
+Rušení během sbírání | Disturbance While Gathering
+Nebezpečné vykopávky | Dangerous Excavations
+Zřícené hradby | Collapsed Walls
+Trápení s draky | Trouble with Dragons
+Sklizeň v ohrožení! | Harvest in Danger!
+Nepříznivé okolnosti | Adverse Circumstances
+Nezvěstní kamarádi | Missing Friends
+Umírající les Diane | Dying Forest of Diane
+Sny a démoni | Dreams and Demons
+Stále i v selské zemi... ! | Even in the Farmland...!
+Komotina mise | Komota's Mission
+Problémy při lovu duchů | Trouble Hunting Ghosts
+Povinnosti velitele | Commander's Duties
+Ale já nemám rád nestvůry! | But I Don't Like Monsters!
+Braň Jezero Naresuan! | Defend Lake Naresuan!
+Zachraň les! | Save the Forest!
+Duchové a nepokoj | Spirits and Unrest
+Ashleyova pečeť | Ashley's Seal
+Odpočívej v pokoji | Rest in Peace
+Hlídka v Trojúhelníku démonů | Patrol in the Demon Triangle
+Babirina pečeť | Babir's Seal
+Bezpečné stezky | Safe Trails
+Za vědu! | For Science!
+Nadbirova žádost | Nadbir's Request
+Problémy s masožravými rostlinami | Trouble with Carnivorous Plants
+Úklid Mechového lesa | Clearing the Moss Forest
+Peromisino pověření | Peromisa's Commission
+Zvědavost zabila pumu | Curiosity Killed the Puma
+Lovec ztraceného Tokaminu | Hunter of the Lost Tokamin
+Nedostatek ryb | Shortage of Fish
+Lov jako Yeti | Hunting Like a Yeti
+Kidina pečeť | Kida's Seal
+Za osvobození Bloney! | For the Liberation of Blonea!
+Guiseppina žádost | Guiseppa's Request
+Zvláštní spojenci | Strange Allies
+Problémy v základně | Trouble at the Base
+Madnin úkol | Madna's Quest
+Nesvatí | The Unholy
+Za čest vesnice! | For the Honour of the Village!
+Laskavost pro Poldbena | A Favour for Poldben
+Potřebujeme klíče | We Need Keys
+Opékací past | Roasting Trap
+Aktivuj hasicí přístroj! | Activate the Fire Extinguisher!
+Na další stanoviště | To the Next Post
+Rohatý | The Horned One
+Seber Skudovi kousek duše | Take a Piece of Skud's Soul
+Hrob Krále | King's Tomb
+Na lovu! | On the Hunt!
+Příliš časná oslava! | A Premature Celebration!
+Byl jsi násilím unesen. | You were abducted by force.
+Lareneg tě pronásleduje! | Lareneg Is Chasing You!
+Zbabělec Domitz | Domitz the Coward
+Démonka požírající sny | The Dream-Eating Demoness
+Určitě jsi měl štěstí! | You Must Have Been Lucky!
+Kamarádi v severním dole | Friends in the Northern Mine
+Pokud se ji chceš pokusit přesvědčit... | If You Want to Try to Convince Her...
+Zrádce Duncan | Duncan the Traitor
+Získej od Larenega třetí část Memphisu. | Get the third part of Memphis from Lareneg.
+Řve vzteky a napadá tě. | He roars with rage and attacks you.
+Kavalérie! Nebo možná ne? | The Cavalry! Or Maybe Not?
+Sebevražedné přání | Suicidal Wish
+Otázka života a smrti | A Matter of Life and Death
+První mnich | The First Monk
+Jen chvilku! | Just a Moment!
+Chvástal | The Braggart
+Arimanes, smrtící stín | Arimanes, the Deadly Shadow
+Získej od Arimana čtvrtou část Memphisu. | Get the fourth part of Memphis from Arimanes.
+Získej od Manarina Stlačenou manu. | Get Compressed Mana from Manarin.
+Použij Stlačenou manu a poraz Rahuy! | Use the Compressed Mana and defeat the Rahu!
+Ztráta pečetě | Loss of the Seal
+Otevřela se brána do Jeskyně lží. | The gate to the Cave of Lies has opened.
+Otevřela se brána do Lávových zahrad. | The gate to the Lava Gardens has opened.
+Otevřela se brána do Pekelného tunelu. | The gate to the Hell Tunnel has opened.
+Otevřela se brána do Pekelné cesty. | The gate to the Hell Road has opened.
+Otevřela se brána do Mollekovy místnosti. | The gate to Mollek's Room has opened.
+Rekmanské zničené pole | Rekman Ruined Field
+Podrobnější výcvik | Advanced Training
+Nebezpečná divočina | Dangerous Wilderness
+Brána oltáře | Altar Gate
+Oltář červené země | Altar of the Red Land
+Růžová zahrada | Rose Garden
+Les Totznarow | Totznar Forest
+Soumrak duchů | Twilight of the Spirits
+Trojúhelník démonů | Demon Triangle
+Mýtina Gilgaros | Gilgaros Clearing
+Poslední pevnost tmavých elfů | Last Fortress of the Dark Elves
+Poblázněná země | Mad Land
+Les iluzí | Forest of Illusions
+Hnízdo Kamerie | Kameria's Nest
+Hora neveselé ozvěny | Mountain of Joyless Echoes
+Svaté místo lehkého dechu | Holy Place of Light Breath
+Pole zlatých písků | Field of Golden Sands
+Propast vojáků | Soldiers' Chasm
+Svatý háj | Holy Grove
+Barhara | Barhara
+Jezero duchů | Lake of Spirits
+Les Baily | Baily Forest
+Les proměny | Forest of Transformation
+Oltář v Blonee | Altar in Blonea
+Les predátorů | Forest of Predators
+Vesnické ruiny Pedra | Pedra Village Ruins
+Kopec soumraku draků | Dragon Twilight Hill
+Velký kráter | Great Crater
+Nespící les | Sleepless Forest
+Kaňon jmelí | Mistletoe Canyon
+Hnízdo padlých svatých patronů | Nest of the Fallen Holy Patrons
+Bažiny zapadajícího slunce | Sunset Swamps
+Level 15! Přišla ti pošta. | Level 15! You have mail.
+Arkaneovo činidlo | Arkane Reagent
+Zapečetěný malý obranný elixír | Sealed Small Defence Elixir
+Zapečetěný střední obranný elixír | Sealed Medium Defence Elixir
+Zapečetěný velký obranný elixír | Sealed Large Defence Elixir
+Zapečetěný mocný obranný elixír | Sealed Powerful Defence Elixir
+Zapečetěný malý elixír obrany proti magii | Sealed Small Magic Defence Elixir
+Zapečetěný střední elixír obrany proti magii | Sealed Medium Magic Defence Elixir
+Zapečetěný velký elixír obrany proti magii | Sealed Large Magic Defence Elixir
+Zapečetěný mocný elixír obrany proti magii | Sealed Powerful Magic Defence Elixir
+Zapečetěný malý nápoj života | Sealed Small Life Potion
+Zapečetěný střední nápoj života | Sealed Medium Life Potion
+Zapečetěný velký nápoj života | Sealed Large Life Potion
+Zapečetěný mocný nápoj života | Sealed Powerful Life Potion
+Zapečetěný malý nápoj many | Sealed Small Mana Potion
+Zapečetěný střední nápoj many | Sealed Medium Mana Potion
+Zapečetěný velký nápoj many | Sealed Large Mana Potion
+Zapečetěný mocný nápoj many | Sealed Powerful Mana Potion
+Čas na další problém | Time for Another Problem
+Nejistá budoucnost | Uncertain Future
+Do hlavního města! | To the Capital!
+Vítání mladých duchů 2 | Welcoming Young Spirits 2
+Rashandra se skrývala v noční můře a znovu se objevuje! | Rashandra was hiding in a nightmare and has reappeared!
+Našel jsi Margadova skrytého špeha! | You found Margad's hidden spy!
+Vejce tarantule | Tarantula Egg
+Kapky tarantule | Tarantula Drops
+Shluk larev | Cluster of Larvae
+Tarantule lesní | Forest Tarantula
+Endendrova mince | Endendros' Coin
+Stvrzenka z deváté misijní oblasti dorazila! | The receipt from the Ninth Mission Area has arrived!
+Tajuplná truhla pokladů - Společník | Mysterious Treasure Chest - Companion
+Pro hrst oblázků | For a Handful of Pebbles
+Pendatronova bílá esence | Pendatron's White Essence
+Nádoba na duše | Soul Vessel
+Perla s duší | Soul Pearl
+Bílý vznešený kůň | White Noble Horse
+Výcvik s Daekamsonem | Training with Daekamson
+Paní Buane a jídlo | Mrs. Buane and the Food
+Zrádné oko | Treacherous Eye
+Sbírání otupených tréninkových mečů | Collecting Dull Training Swords
+Dokončení výcviku v Prvním hlídkovém stanovišti | Completing Training at the First Watch Post
+Do Druhého hlídkového stanoviště | To the Second Watch Post
+Hora písečných bouří | Sandstorm Mountain
+Truchlící duchové v misijních oblastech | Mourning Spirits in the Mission Areas
+Skrýš Marka | Mark's Hideout
+Gratulace! Zvítězil jsi v misijní oblasti! | Congratulations! You have won the mission area!
+Dokončení výcviku v Druhém hlídkovém stanovišti | Completing Training at the Second Watch Post
+Seber ze Seruniny mrtvoly oko. | Take the eye from Serun's corpse.
+Bič na koně | Horse Whip
+Vzorec učedníka | Apprentice's Formula
+Elixír statečnosti | Elixir of Courage
+Ampulka života | Life Ampoule
+Mana ampulka | Mana Ampoule
+Mocný obranný elixír | Powerful Defence Elixir
+Mocný elixír obrany proti magii | Powerful Magic Defence Elixir
+Vzorec velmistra | Grandmaster's Formula
+Drahokam | Gem
+Dar bohů - Prvotřídní léčebný elixír | Gift of the Gods - First-Class Healing Elixir
+Dar bohů - Prvotřídní manaelixír | Gift of the Gods - First-Class Mana Elixir
+Dvakrát klikni na Osvědčení dobyvatele (Hora písečných bouří) ve své tašce. | Double-click the Conqueror's Certificate (Sandstorm Mountain) in your bag.
+Vedoucí výcviku Ennahi | Training Leader Ennahi
+Dokončení veteránského výcviku | Completing Veteran Training
+Jednoruční meč legie | Legion One-Handed Sword
+Meč legie | Legion Sword
+Dýka legie | Legion Dagger
+Chakram legie | Legion Chakram
+Sekera legie | Legion Axe
+Hůlka legie | Legion Wand
+Prut legie | Legion Rod
+Luk legie | Legion Bow
+Kuše legie | Legion Crossbow
+Kouzelná kniha legie | Legion Spellbook
+Štít legie | Legion Shield
+Jednoruční meč rytířstva | Knighthood One-Handed Sword
+Krátký meč rytířstva | Knighthood Short Sword
+Dýka rytířstva | Knighthood Dagger
+Chakram rytířstva | Knighthood Chakram
+Sekera rytířstva | Knighthood Axe
+Hůlka rytířstva | Knighthood Wand
+Prut rytířstva | Knighthood Rod
+Luk rytířstva | Knighthood Bow
+Kuše rytířstva | Knighthood Crossbow
+Kouzelná kniha rytířstva | Knighthood Spellbook
+Štít rytířstva | Knighthood Shield
+Malá esence života | Small Essence of Life
+Velká esence života | Large Essence of Life
+Silná esence života | Strong Essence of Life
+Malá manaesence | Small Mana Essence
+Velká manaesence | Large Mana Essence
+Silná manaesence | Strong Mana Essence
+Nakažený tukan | Infected Toucan
+Známky nákazy | Signs of Infection
+Alfa vlk na Vlčím útesu | Alpha Wolf at Wolf Reef
+Zdroj nákazy | Source of the Infection
+Kde je strážce brány? | Where Is the Gatekeeper?
+Plně připraveni! | Fully Prepared!
+Pravá povaha šupiny | The True Nature of the Scale
+Do Tábora Venuka | To Venuk's Camp
+Průzkum okolí tábora | Scouting the Camp's Surroundings
+Mananova zpráva | Manan's Report
+Zničení obelisku | Destroying the Obelisk
+Objeven další proud | Another Current Discovered
+Sledování stop | Following the Tracks
+Kameriina rada | Kameria's Advice
+Úkryt odhalen | Hideout Revealed
+Obstojný nápad | A Decent Idea
+Skvělá zástěrka | A Great Cover
+Velitel posádky Garneph | Garrison Commander Garneph
+Malý problém | A Small Problem
+Krystaly zahořklých duchů | Crystals of Embittered Spirits
+Během příprav | During Preparations
+Nespokojená návnada | Dissatisfied Bait
+Hlášení o událostech | Report on the Events
+Přerušená komunikace | Interrupted Communication
+Hledání přeživších | Searching for Survivors
+Opuštěný člen expedice | Abandoned Expedition Member
+Pán plamenů Pyroton | Pyroton, Lord of Flames
+Za Follenem | To Follen
+Do severních oblastí | To the Northern Areas
+Vstupní rituál | Entrance Ritual
+Neukojitelná zvědavost | Insatiable Curiosity
+Velitel expedice | Expedition Commander
+Situace na severu | Situation in the North
+Maskování | Camouflage
+Oživlí vojáci | Reanimated Soldiers
+Přiměřená cena | A Fair Price
+Důležité pro obnovu | Important for Recovery
+Anbarská železná ruda | Anbar Iron Ore
+Pán kostlivců Modred | Modred, Lord of Skeletons
+Následovníci | Followers
+Nebojácný Asmodeus | Fearless Asmodeus
+Zajímavé místo | An Interesting Place
+Rozsáhlé podzemní město | The Vast Underground City
+Žádost o pomoc | Request for Help
+Tanglu banda zlodějů | Tanglu's Gang of Thieves
+Užitečný předmět pro zkoumání | A Useful Item for Study
+Otírání hieroglyfů | Rubbing Hieroglyphs
+Zanícený kamarád | An Eager Friend
+Další předmět výzkumu | Another Research Item
+Likvidace zlomyslných duchů | Eliminating Malicious Spirits
+Náhrdelník velekněze | The High Priest's Necklace
+Úžasné předměty | Amazing Items
+Nedostačující schopnosti | Insufficient Abilities
+Hledání Poltia | Searching for Poltius
+Srdce rostliny | Heart of the Plant
+Světélkující houby | Glowing Mushrooms
+Šaman Hagenchi | Shaman Hagenchi
+Nebezpečné živly na Kopci údolního větru | Dangerous Elements on Valley Wind Hill
+Ničení pavoučích vajíček | Destroying Spider Eggs
+Pavoučí královna Batuba | Batuba, the Spider Queen
+Neminuli jste se? | Did You Not Miss Each Other?
+Zapomenuté dějiny | Forgotten History
+Spíš znepokojený než vyplašený | More Worried Than Frightened
+Jestli ses dostal takhle daleko... | If You've Come This Far...
+Získávání času | Buying Time
+Zvláštní opatření | Special Measures
+Původ božské zbraně | Origin of the Divine Weapon
+Kanály Angelion | Angelion Canals
+Starověký král Angelion | Ancient King Angelion
+Proud energie | Stream of Energy
+Slova pro potomky | Words for Descendants
+Na velitelství | At Headquarters
+Zastavení šíření | Stopping the Spread
+Pro zbývající tukany | For the Remaining Toucans
+Čištění kopce | Clearing the Hill
+Znovudobytí města | Retaking the City
+Odpočinek pro oživlé | Rest for the Reanimated
+Fronta u dolu | Front at the Mine
+Odstranění vlivu | Removing the Influence
+Ochrana útočiště | Protecting the Refuge
+Zlaté město Luadlan | Golden City of Luadlan
+Propadlý chrám | Sunken Temple
+Utkej se s elitou Derionu: úroveň 9 | Face the Elite of Derion: Level 9
+Utkej se s elitou Derionu: úroveň 10 | Face the Elite of Derion: Level 10
+Utkej se s elitou Valoriánu: úroveň 9 | Face the Elite of Valorian: Level 9
+Utkej se s elitou Valoriánu: úroveň 10 | Face the Elite of Valorian: Level 10
+Znovuzískání města | Recovering the City
+Oslabování nepřátelských sil | Weakening the Enemy Forces
+Podmínky pro sběr | Conditions for Gathering
+Čištění kanálů | Clearing the Canals
+Zúčastni se dobývání! | Take Part in the Conquest!
+Vytlačení zlodějů | Driving Out the Thieves
+Čištění hřbitova | Clearing the Cemetery
+Lidožravé rostliny | Man-Eating Plants
+Likvidace pavouků | Eliminating Spiders
+Hrůzostrašní tvorové | Terrifying Creatures
+Smutek v kanálech | Sorrow in the Canals
+Průzkum chrámu | Temple Survey
+Podpora expediční skupiny | Supporting the Expedition Group
+Průzkum podzemního města | Underground City Survey
+Velký meč legie (Bojovník) | Legion Great Sword (Warrior)
+Luk legie (Lukostřelec) | Legion Bow (Archer)
+Velký meč rytířstva (Bojovník) | Knighthood Great Sword (Warrior)
+Luk rytířstva (Lukostřelec) | Knighthood Bow (Archer)
+Návštěvník z Mosalienu | Visitor from Mosalien
+Tajemství komety | Secret of the Comet
+Barevná raketa od Fridla | Colourful Rocket from Fridl
+Modrá raketa od Franzla | Blue Rocket from Franzl
+Červená raketa od Fredla | Red Rocket from Fredl
+Bratranci v nesnázích | Cousins in Trouble
+Plný korbel, dobrý korbel | Full Tankard, Good Tankard
+Co by to bylo za Pivní festival bez preclíků? | What Kind of Beer Festival Would It Be Without Pretzels?
+Hostina | Feast
+Pivní festival je zachráněn! | The Beer Festival Is Saved!
+Plátěná čapka rytířstva | Knighthood Cloth Cap
+Plátěný kabát rytířstva | Knighthood Cloth Coat
+Plátěné kalhoty rytířstva | Knighthood Cloth Trousers
+Plátěné rukavice rytířstva | Knighthood Cloth Gloves
+Plátěné boty rytířstva | Knighthood Cloth Boots
+Lehká čapka rytířstva | Knighthood Light Cap
+Lehká košile rytířstva | Knighthood Light Shirt
+Lehké kalhoty rytířstva | Knighthood Light Trousers
+Lehké rukavice rytířstva | Knighthood Light Gloves
+Lehké boty rytířstva | Knighthood Light Boots
+Kožená helma rytířstva | Knighthood Leather Helmet
+Kožená vesta rytířstva | Knighthood Leather Vest
+Kožené kalhoty rytířstva | Knighthood Leather Trousers
+Kožené rukavice rytířstva | Knighthood Leather Gloves
+Kožené boty rytířstva | Knighthood Leather Boots
+Helma rytířstva z pevné kůže | Knighthood Hard Leather Helmet
+Vesta rytířstva z pevné kůže | Knighthood Hard Leather Vest
+Kalhoty rytířstva z pevné kůže | Knighthood Hard Leather Trousers
+Rukavice rytířstva z pevné kůže | Knighthood Hard Leather Gloves
+Boty rytířstva z pevné kůže | Knighthood Hard Leather Boots
+Kroužková helma rytířstva | Knighthood Chain Helmet
+Kroužkové brnění rytířstva | Knighthood Chain Armour
+Kroužkové kalhoty rytířstva | Knighthood Chain Trousers
+Kroužkové rukavice rytířstva | Knighthood Chain Gloves
+Kroužkové boty rytířstva | Knighthood Chain Boots
+Plátová helma rytířstva | Knighthood Plate Helmet
+Plátové brnění rytířstva | Knighthood Plate Armour
+Plátové kalhoty rytířstva | Knighthood Plate Trousers
+Plátové rukavice rytířstva | Knighthood Plate Gloves
+Plátové boty rytířstva | Knighthood Plate Boots
+Kouzlo hašení ohně | Fire-Extinguishing Spell
+Princezna Marlone Meridian | Princess Marlone Meridian
+Nápověda | Hint
+Kamenná věž | Stone Tower
+Zraněný člen expedice | Wounded Expedition Member
+Zpráva od Noela | Message from Noel
+Zpráva od vojenských jednotek | Message from the Military Units
+Zpráva od Sunny | Message from Sunny
+Štítař | Shield Bearer
+Porazil jsi Mesuta a obdržel Stvrzenku z deváté misijní oblasti? | Did you defeat Mesut and obtain the Receipt from the Ninth Mission Area?
+Zabil jsi Cantatu a obdržel Stvrzenku z deváté misijní oblasti. Vrať se do hlavního města a vyzvedni si svou odměnu u Sunny. | You killed Cantata and obtained the Receipt from the Ninth Mission Area. Return to the capital and collect your reward from Sunny.
+Mise 6 - Blonea (mírová) | Mission 6 - Blonea (peaceful)
+Britron | Britron
+Alsenikova škola magie | Alsenik's School of Magic
+Vlastnit více než 5000 zlata. | Own more than 5000 gold.
+Tento titul lze získat na základě objemu vlastněného zlata. | This title is awarded based on the amount of gold owned.
+?  Mit dem Maus-Scrollrad ist ein Heranzoomen und Wegzoomen möglich.  ¶>> Den Kamera-Blickwinkel kannst du verändern, wenn du die linke Maustaste gedrückt hältst.  ¶?  Deine Charaktere kannst du mit den Tasten "W","A","S","D" genauer bewegen. Mit der Leertaste springen sie.  ¶?  Wenn du die rechte Maustaste gedrückt hältst, kannst du die Bewegungsrichtung verändern.  ¶?  Wenn über einer Nebenfigur ein gelbes "!" zu sehen ist, kannst du von ihr Quests bekommen. Mit der Schnelltaste "J" kannst du die Quest-Details einsehen.  ¶?  Sobald du eine Quest gelöst hast, gehe zur Nebenfigur, über der ein gelbes "?" zu sehen ist.  ¶?  Sobald du mit deiner Maus auf ein Monster gehst, ändert sich der Cursor in ein Schwert. Angreifen kannst du entweder mit einem Doppelklick oder durch die "Angreifen"-Schnelltaste in deiner Schnell-Leiste.  ¶?  Deine erworbenen Fähigkeiten, kannst du mit der Schnelltaste "K" einsehen. Von Nebenfiguren, die mit einem ? gekennzeichnet sind, kannst  du weitere Fähigkeiten erlernen.  ¶? Wenn du das Symbol deiner erlernten Fähigkeit auf die Schnell-Leiste rüber ziehst, kannst du diese Fähigkeit mit der entsprechenden Schnelltaste aktivieren.  ¶?  Wenn du auf ein besiegtes Monster doppelklickst oder das besiegte Monster anwählst und die Schnelltaste "f" drückst, kannst du das Inventar des Monster einsehen und mitnehmen.  ¶?  Du kannst auch mit der Schnelltaste "Z" das gesamte Inventar des besiegten Monsters auf einmal mitnehmen, wenn du dabei das besiegte Monster angewählt hast oder das Inventar-Fenster offen ist. | ?  Use the mouse scroll wheel to zoom in and out.  ¶>> You can change the camera angle by holding down the left mouse button.  ¶?  Use the keys "W", "A", "S", "D" to move your characters more precisely. Press the space bar to jump.  ¶?  Hold down the right mouse button to change your direction of movement.  ¶?  When a yellow "!" appears above an NPC, you can get quests from them. Press the hotkey "J" to view the quest details.  ¶?  Once you have completed a quest, go to the NPC with a yellow "?" above them.  ¶?  When you move the mouse over a monster, the cursor changes into a sword. You can attack with a double-click or with the "Attack" hotkey on your quick bar.  ¶?  You can view your learned skills with the hotkey "K". NPCs marked with a ? can teach you further skills.  ¶?  If you drag the icon of a learned skill onto the quick bar, you can activate that skill with the corresponding hotkey.  ¶?  If you double-click a defeated monster, or select it and press the hotkey "F", you can view the monster's inventory and take its items.  ¶?  You can also press the hotkey "Z" to take the entire inventory of the defeated monster at once, as long as the monster is selected or the inventory window is open.
+Východní Elixia | East Elixia
+Co prosím? Ale já jsem myslel, že hrabě Morabia si nic nepamatuje?! | What? But I thought Count Morabia doesn't remember anything?!
+Kdo tam! Jak mne můžeš... ach, ty máš na sobě Baguův náhrdelník. Pak tedy... tě za mnou poslal on?¶*poslouchá tě, jak mu vysvětluješ situaci*¶Rozumím. Tak proto je teď Skud tak naštvaný... Je to skvělý čas ke konečnému zúčtování s tou bestií! | Who goes there! How can you... oh, you're wearing Bagu's necklace. Then... did he send you to me?¶*listens as you explain the situation*¶I see. So that's why Skud is so angry now... It's a great time for the final reckoning with that beast!
+Můj úkol byl neméně důležitý než ten Merterionův. Jaká byla má mise? Vždyť jsem ti to právě vysvětlil! Vytvořil jsem hieroglyfy. Máš vůbec ponětí, jak obtížné bylo vytesat každý jeden symbol do těch kamenů? Jediný problém byl v tom, že jsem zemřel dřív, než jsem vše stihl dokončit. Počkej chvilku... Tohle jsou Kanály Angelion? Opravdu jsem zemřel tady? Chachá, ó Bohyně, utíkal jsem jak blázen a ani jsem si nevšiml, kde jsem zemřel! Ale pokud jsem znovu ožil, znamená to, že ten bláznivý král je také...? Ale co to povídám. To je nemožné. Žil o 200 let dříve než já. | My task was no less important than Merterion's. What was my mission? I just explained it to you! I created the hieroglyphs. Do you have any idea how hard it was to carve every single symbol into those stones? The only problem was that I died before I could finish everything. Wait a moment... Is this the Angelion Canals? Did I really die here? Haha, oh Goddess, I ran like a madman and didn't even notice where I died! But if I have come back to life, does that mean that the mad king is also...? But what am I saying. That's impossible. He lived 200 years before me.
+Region Anbari je perfektní místo pro začátek expedice. Jelikož spadá pod ochranu Tebekutu, je to nejbezpečnější startovní pozice pro cestu do Numitoremu. Vše je už připraveno. Expediční skupiny do Anbari před chvílí vyrazily. Konec konců, Kameria říkala, že musíme najít božskou zbraň rychle... tak na co čekat. %s, vím, že jsi toho musel v Pohoří Colossus hodně vytrpět. Ale myslím si, že Kameria měla pravdu a my nemáme moc času. Mohl by ses okamžitě vydat do Anbari? | The Anbari region is the perfect place to start the expedition. As it falls under the protection of Tebekut, it is the safest starting point for the journey to Numitorem. Everything is already prepared. The expedition groups to Anbari set out a moment ago. After all, Kameria said we must find the divine weapon quickly... so what are we waiting for. %s, I know you must have suffered a lot in the Colossus Mountains. But I think Kameria was right and we don't have much time. Could you head to Anbari immediately?
+Jméno postavy | Character Name
+00 / bojovník | 00 / Warrior
+Jméno cíle | Target Name
+Bojovník | Warrior
+Žádost | Request
+Předmět | Item
+Archív obchodu | Shop Archive
+Nabít | Recharge
+Přirážkový bod klanu | Guild Surcharge Point
+Dopis | Letter
+Válečná odměna | War Reward
+Vzít | Take
+Vše | All
+Nová | New
+Smazat | Delete
+Pošta | Mail
+Obchod s portály | Portal Shop
+Teleportovat | Teleport
+Zrušit | Cancel
+Oblast | Area
+//Jméno portálu | //Portal Name
+Nashromážděná celková cena: 000zlata 000stříbra 000bronzu | Total accumulated price: 000 gold 000 silver 000 bronze
+[Základní cena: 000bronzu] | [Base price: 000 bronze]
+Tým | Team
+Celkem | Total
+Vítej, xxx.¶Přejeme hodně štěstí při hraní! | Welcome, xxx.¶We wish you good luck and have fun playing!
+Zavřít | Close
+Znovu nezobrazovat. | Do not show again.
+Zpráva | Message
+Vytvořit | Create
+Bezpečnostní kód musí mít 8-12 znaků a obsahovat číslo a speciální znak! | The security code must have 8-12 characters and contain a number and a special character!
+Vložený bezpečnostní kód je neplatný. Zkus to prosím znovu. | The security code you entered is invalid. Please try again.
+Starý bezpečnostní kód | Old Security Code
+Vlož bezpečnostní kód | Enter Security Code
+Potvrď bezpečnostní kód | Confirm Security Code
+Uložit | Save
+Dočasný | Temporary
+Vstup na bitevní pole | Enter Battlefield
+Vyber vstupenku | Select Ticket
+Medaile | Medals
+Peníze | Money
+Úspěchy: | Achievements:
+Denní kupón | Daily Coupon
+SPUSTIT | START
+Jméno předmětu | Item Name
+Válečná oblast | War Zone
+Zúčastněný klan | Participating Guild
+Podmínka | Condition
+Království | Kingdom
+Bitva o svatý předmět | Battle for the Holy Item
+Válka království | Kingdom War
+Spřízněná duše | Soul Mate
+Úr. 00 | Lv 00
+Aktuální poloha | Current Location
+Přítel | Friend
+Úr. 999 | Lv 999
+Nová skupina | New Group
+Přidat přítele | Add Friend
+Odebrat | Remove
+Jméno | Name
+Pozvání | Invite
+Obchod | Trade
+Duel | Duel
+Registrovat | Register
+Učitel | Mentor
+Systém učitele aktivní | Mentor System Active
+Klan | Guild
+Výprava | Expedition
+Hlavní základna bojových mágů | Battle Mage Headquarters
+Student | Student
+Body učitele | Mentor Points
+Body odměn | Reward Points
+Nabrat žáka | Recruit Student
+Propustit žáka | Dismiss Student
+Cena | Price
+Prodejce | Seller
+Trvání | Duration
+Cena: | Price:
+Nabídka: | Bid:
+Kup teď: | Buy Now:
+Zbroj | Armour
+Povolání | Class
+Požadovaný level: | Required Level:
+Úroveň vylepšení: | Upgrade Level:
+Hledat | Search
+Zpět | Back
+Zbraň | Weapon
+Předmět aukce | Auction Item
+Počet:1 | Quantity:1
+Doba | Time
+Počáteční nabídka | Starting Bid
+Cena okamžité koupě | Buy Now Price
+Poplatek | Fee
+Přidat | Add
+Jméno hrdiny | Hero Name
+Úroveň | Level
+Třída | Class
+Stav války | War Status
+Zúčastnit se | Participate
+Nabídka (Info) | Bid (Info)
+Časový limit | Time Limit
+Nabídka | Bid
+Kup teď | Buy Now
+Odměna z bitevního pole | Battlefield Reward
+Body zkušeností | Experience Points
+Body úspěchu | Achievement Points
+Body hodnocení | Rating Points
+123 zlato, 123 stříbra, 123 bronz | 123 gold, 123 silver, 123 bronze
+Základní odměna | Basic Reward
+Odměna za výhru | Reward for Winning
+Odměna (Nejlepší hráč) | Reward (Best Player)
+Koupit medaile | Buy Medals
+Vylepšení | Upgrade
+Jak být na bitevním poli silnější? | How can you be stronger on the battlefield?
+Používej medaile a budeš silnější. | Use medals and you will be stronger.
+Šanci na výhru můžeš zvýšit vylepšováním své výbavy. | You can increase your chance of winning by upgrading your equipment.
+Otevřít | Open
+Otevřít znovu | Open Again
+Registrace do Bitvy světů | Registration for the Battle of the Worlds
+Derion vytvořil alianci k boji proti Valoriánu. Potřebujeme tvou pomoc! Chceš se zúčastnit bitvy? | Derion has formed an alliance to fight Valorian. We need your help! Do you want to take part in the battle?
+Sbírej pověst serveru a získej odměny z následujícího seznamu podle počtu bodů pověsti nasbíraných v Bitvě světů. | Collect server reputation and receive rewards from the following list according to the number of reputation points collected in the Battle of the Worlds.
+1. účast | 1st Participation
+5. účast | 5th Participation
+10. účast | 10th Participation
+Moje body | My Points
+Dostupné | Available
+Proměnit společníka | Transform Companion
+Proměnit | Transform
+Tvůj společník byl úspěšně proměněn. | Your companion has been transformed successfully.
+Mladý učitel | Young Mentor
+Tento titul lze získat na základě počtu vyučených studentů. | This title is awarded based on the number of students taught.
+Žádná prodejní cena. | No sale price.
+Stvrzenka z první misijní oblasti přijata | Receipt from the First Mission Area Received
+Stvrzenka z třetí misijní oblasti přijata | Receipt from the Third Mission Area Received
+Stvrzenka ze šesté misijní oblasti přijata | Receipt from the Sixth Mission Area Received
+Stvrzenka ze sedmé misijní oblasti přijata | Receipt from the Seventh Mission Area Received
+Stvrzenka z osmé misijní oblasti přijata | Receipt from the Eighth Mission Area Received
+Kapitán Stvrzenka ze šesté misijní oblasti přijata | Captain - Receipt from the Sixth Mission Area Received
+Kde se schováváš? | Where are you hiding?
+*Vyléváš Mananův elixír na Kamennou věž.* | *You pour Manan's elixir onto the Stone Tower.*
+*V posledním odstavci zprávy se píše, že nasbíraná síla duší musí být použita.* | *The last paragraph of the report says that the collected power of souls must be used.*
+*V posledním odstavci zprávy se píše, že by sis měl pospíšit, protože už dochází jídlo.* | *The last paragraph of the report says you should hurry because the food is running out.*
+*Ta Kamenná věž vypadá naprosto normálně.* | *The Stone Tower looks perfectly normal.*
+*Rychle se vracíš k Sabri, která tě už určitě netrpělivě vyhlíží.* | *You hurry back to Sabri, who is surely looking out for you impatiently.*
+*Uniká zlá energie.* | *Evil energy is escaping.*
+*Připrav se a aktivuj věž, aby se objevil Jairos!* | *Get ready and activate the tower so that Jairos appears!*
+*Z dálky slyšíš zvuk tekoucí vody.* | *From a distance you hear the sound of running water.*
+*ozve se zvuk a vypadá to, že byl aktivován* | *a sound is heard and it looks like it has been activated*
+*uhasil všechen oheň* | *put out all the fire*
+*zdá se být průhledný a vypadá slabě* | *seems to be transparent and looks weak*
+*překvapením vykřikne, jakmile tě zahlédne* | *screams out in surprise when he sees you*
+*Trpělivě se zabýváš Kamennou věží.* | *You patiently examine the Stone Tower.*
+*Ale nic se neděje.* | *But nothing happens.*
+*Pečlivě si prohlížíš Kamennou věž.* | *You carefully examine the Stone Tower.*
+*Běhá ti mráz po zádech. V blízkosti Kamenné věže cítíš něco neznámého.* | *A chill runs down your spine. You sense something unknown near the Stone Tower.*
+*Energie vznášející se okolo obelisku nevypadá příliš staře.* | *The energy floating around the obelisk does not look very old.*
+*Jak se předpokládalo, obelisk byl zničen.* | *As expected, the obelisk has been destroyed.*
+Zpráva od Mistera | Message from Mister
+Zpráva od Noela | Message from Noel
+Zpráva od Zedrose | Message from Zedros
+Zpráva od Arese | Message from Ares
+Zpráva od Marlone Meridian | Message from Marlone Meridian
+Zpráva od Gimela | Message from Gimel
+Zpráva od Viona Rubense | Message from Vion Rubens
+Zpráva od Benika | Message from Benik
+Zpráva od Ade | Message from Ade
+Zpráva od Fabminda | Message from Fabmind
+Zpráva od Hestia | Message from Hestia
+Zpráva od Negostara | Message from Negostar
+Zpráva od Paila | Message from Pailo
+Šval | Sval
+Nápověda | Hint
+Kategorie | Category
+KATEGORIE | CATEGORY
+Kategorie: | Category:
+Nejlepší hráč, prémie, výhra | Best Player, Premium, Victory
+Vzhůru do Hodu, země duchů | Up to Hod, the Land of Spirits
+Proti Gnolům | Against the Gnolls
+Zpět na Smutek Kopeček | Back to Sorrow Hill
+Luk nářků (Lukostřelec) | Bow of Lamentation (Archer)
+Zástupce Lvího krále | Deputy of the Lion King
+Otřesy Temné aliance | Tremors of the Dark Alliance
+Prosba Nebeského vojska | Request of the Heavenly Army
+Taška Nebeského vojska | Heavenly Army Bag
+Bandité z Travnaté země | Bandits from the Grassland
+Znovuzískání Selské země Marid | Reclaiming the Farmland of Marid
+Kouzelná věž na Posvátném území opuštěných | Magic Tower in the Sacred Land of the Abandoned
+Nástěnka na Svátosti duchů | Notice Board at the Ghost Sacrament
+Zabijte Impese! | Kill the Imps!
+Matka Země Jezero | Mother Earth Lake
+Drahokam, Drahokam | Gem, Gem
+Část 1: Vesnice je předána monstrum | Part 1: The Village Is Handed Over to the Monsters
+Uklidňování Spingera | Calming Spinger
+Průzkum kouzelné věže v Poušti mrtvých | Survey of the Magic Tower in the Desert of the Dead
+Prohledání kouzelné věže v Poušti mrtvých | Search of the Magic Tower in the Desert of the Dead
+Průzkum kouzelné věže v Iyorce | Survey of the Magic Tower in Iyorca
+Průzkumy v Mechovém lese | Surveys in the Moss Forest
+Na Kopec soumraku draků | To Dragon Twilight Hill
+1. část: Skryté tajemství | Part 1: Hidden Secret
+Zpátky k Patesiovi | Back to Patesius
+Zastavení Sukuba | Stopping the Succubus
+Domov Rytířů magie | Home of the Magic Knights
+Lov Draci | Dragon Hunt
+Schůzka Bílé jednotky | Meeting of the White Unit
+Rozbušky a Ledová voda | Detonators and Ice Water
+Pět Věží temnoty | Five Towers of Darkness
+Ochrana před Jezero | Protection Before the Lake
+Ceny podle kategorie místa <1. úroveň: x8000, 2. úroveň: x1000, 3. úroveň: x1> | Prices by seat category <1st Rank: x8000, 2nd Rank: x1000, 3rd Rank: x1>
+Ano, to je pravda.¶¶Domnívám se, že nechtěl, aby kousek duše padl do rukou někomu jinému. Říkal jsem mu, že tě poprosím o pomoc. O chvíli později zmizel - dokážu si představit, že si myslel, že vyřeší ten problém sám.¶¶Ale je tu otázka, zda kousek duše může použít k cestování časoprostorem úplně každý. Doufám, že ne. *vzdychá*¶¶Nicméně, je to stále náš vůdce a nyní je ve vážném nebezpečí: pokus se od něj získat ten kousek duše, %s.¶¶Pomoz nám, prosím! | Yes, that is true.¶¶I believe he did not want the soul fragment to fall into anyone else's hands. I told him I would ask you for help. A moment later he disappeared - I can imagine he thought he would solve the problem himself.¶¶But there is the question of whether just anyone can use a soul fragment to travel through space and time. I hope not. *sighs*¶¶Still, he is our leader and is now in serious danger: try to get that soul fragment from him, %s.¶¶Please help us!
+Zpráva od Hombita | Message from Hombit
+Zpráva od Ratma | Message from Ratma
+Zpráva od Eleone | Message from Eleone
+Zpráva od Brona | Message from Bron
+Bitevní aréna (2 proti 2) | Battle Arena (2 vs 2)
+Ještě 60 sekund. | Another 60 seconds.
+Vyhrané body pověsti | Reputation Points Won
+Výroba předmětů | Item Crafting
+Celkový seznam hodnocení | Complete Ranking List
+Měsíční seznam hodnocení | Monthly Ranking List
+Násobitel ceny | Prize Multiplier
+Míra zisku | Dividend Rate
+Žebříček týmů | Team Ranking
+Účast v turnaji | Tournament Participation
