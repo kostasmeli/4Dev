@@ -361,7 +361,7 @@ neutral ungated portal to a gated home portal gets `bCondition1` 1 (67 of 67 exi
 get none. The client's portal flag pair is `[0,1]` for all nine and is not informative. Existing portals and routes are untouched; rows must be absent or
 exactly equal and foreign rows on the new IDs throw 51064. Generator: `Tools/GameforgeReference/prepare_regional_portals.py`. Verification (scratch copy,
 second run 0 changes, other-table checksums equal, 178 probe checks against the current source build of Map):
-[`verification.md`](../../Gameforge/regional-portals/verification.md). Not yet applied. Restart Map to reload.
+[`verification.md`](../../Gameforge/regional-portals/verification.md). Restart Map to reload. Deployed: applied live 2026-12-06 via mssql-importer (backup TGame_gsp_pre064_20261206.bak in the mssql data dir; Map restarted and initialized 2764 NPCs).
 
 `062_english_display_names.sql` (issue #33, part 1) switches display text back to English: it reverses
 028's 6,883 `TITEMCHART.szNAME` replacements, translates 8 items, 152 NPC IDs and 7 monster IDs (Czech from

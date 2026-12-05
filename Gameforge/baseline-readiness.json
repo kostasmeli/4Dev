@@ -790,9 +790,10 @@
     "migration": "Database/migrations/064_regional_portals.sql",
     "implemented": true,
     "isolated_sql_and_native_verified": true,
-    "deployed": false,
+    "deployed": true,
+    "deployment": "applied live 2026-12-06 via mssql-importer (backup TGame_gsp_pre064_20261206.bak in the mssql data dir; Map restarted and initialized 2764 NPCs)",
     "real_client_verified": false,
-    "scope": "Portals 4700-4704, 20178, 6013-6015, their nine portal NPCs and the 48 client routes touching them. Missing regional portal NPCs: 9 -> 0 once applied.",
+    "scope": "Portals 4700-4704, 20178, 6013-6015, their nine portal NPCs and the 48 client routes touching them. Missing regional portal NPCs: 9 -> 0.",
     "substitutes_not_publisher": [
       "landing height = client terrain height at the portal x/z (no live capture of the server's arrival point exists; user-approved)"
     ],
