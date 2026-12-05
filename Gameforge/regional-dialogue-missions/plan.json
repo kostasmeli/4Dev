@@ -1,0 +1,689 @@
+{
+ "evidence_sha256": "c57b0d74e1a19848a4a85a7ca01678fe1f7389829ca7794f049c2241b923d9d0",
+ "evidence": "Gameforge/server-completion/current/joined.json",
+ "missions": {
+  "11245": {
+   "name": "Přerušená komunikace",
+   "gold": 29670,
+   "exp": 161640,
+   "soul_type9": 1261
+  },
+  "11247": {
+   "name": "Hledání přeživších",
+   "gold": 38629,
+   "exp": 210349,
+   "soul_type9": 2957
+  },
+  "11331": {
+   "name": "Světélkující houby",
+   "gold": 69596,
+   "exp": 552403,
+   "soul_type9": 7989
+  },
+  "11340": {
+   "name": "V hlubinách",
+   "gold": 39028,
+   "exp": 309562,
+   "soul_type9": 2054
+  },
+  "11358": {
+   "name": "Jestli ses dostal takhle daleko...",
+   "gold": 82924,
+   "exp": 651210,
+   "soul_type9": 9815
+  }
+ },
+ "navigation_marker_offsets": {
+  "26679": 2.95,
+  "26675": 3.9
+ },
+ "quest_ids": [
+  11245,
+  11246,
+  11247,
+  11248,
+  11331,
+  11332,
+  11337,
+  11338,
+  11339,
+  11340,
+  11341,
+  11358,
+  11359,
+  11377,
+  11378
+ ],
+ "additions": {
+  "TQUESTCHART": [
+   {
+    "dwQuestID": 11245,
+    "dwParentID": 0,
+    "bType": 8,
+    "bForceRun": 0,
+    "bTriggerType": 3,
+    "dwTriggerID": 26656,
+    "bCountMax": 1,
+    "bLevel": 107,
+    "bMain": 1,
+    "bConditionCheck": 0
+   },
+   {
+    "dwQuestID": 11246,
+    "dwParentID": 11245,
+    "bType": 7,
+    "bForceRun": 0,
+    "bTriggerType": 3,
+    "dwTriggerID": 26656,
+    "bCountMax": 0,
+    "bLevel": 1,
+    "bMain": 0,
+    "bConditionCheck": 0
+   },
+   {
+    "dwQuestID": 11247,
+    "dwParentID": 11245,
+    "bType": 8,
+    "bForceRun": 0,
+    "bTriggerType": 3,
+    "dwTriggerID": 26656,
+    "bCountMax": 1,
+    "bLevel": 107,
+    "bMain": 1,
+    "bConditionCheck": 0
+   },
+   {
+    "dwQuestID": 11248,
+    "dwParentID": 11247,
+    "bType": 7,
+    "bForceRun": 0,
+    "bTriggerType": 3,
+    "dwTriggerID": 26658,
+    "bCountMax": 0,
+    "bLevel": 1,
+    "bMain": 0,
+    "bConditionCheck": 0
+   },
+   {
+    "dwQuestID": 11331,
+    "dwParentID": 11327,
+    "bType": 8,
+    "bForceRun": 0,
+    "bTriggerType": 3,
+    "dwTriggerID": 26677,
+    "bCountMax": 1,
+    "bLevel": 127,
+    "bMain": 1,
+    "bConditionCheck": 0
+   },
+   {
+    "dwQuestID": 11332,
+    "dwParentID": 11331,
+    "bType": 7,
+    "bForceRun": 0,
+    "bTriggerType": 3,
+    "dwTriggerID": 26677,
+    "bCountMax": 0,
+    "bLevel": 1,
+    "bMain": 0,
+    "bConditionCheck": 0
+   },
+   {
+    "dwQuestID": 11337,
+    "dwParentID": 11331,
+    "bType": 9,
+    "bForceRun": 0,
+    "bTriggerType": 3,
+    "dwTriggerID": 26679,
+    "bCountMax": 0,
+    "bLevel": 1,
+    "bMain": 0,
+    "bConditionCheck": 0
+   },
+   {
+    "dwQuestID": 11338,
+    "dwParentID": 11331,
+    "bType": 9,
+    "bForceRun": 0,
+    "bTriggerType": 3,
+    "dwTriggerID": 26680,
+    "bCountMax": 0,
+    "bLevel": 1,
+    "bMain": 0,
+    "bConditionCheck": 0
+   },
+   {
+    "dwQuestID": 11339,
+    "dwParentID": 11331,
+    "bType": 9,
+    "bForceRun": 0,
+    "bTriggerType": 3,
+    "dwTriggerID": 26681,
+    "bCountMax": 0,
+    "bLevel": 1,
+    "bMain": 0,
+    "bConditionCheck": 0
+   },
+   {
+    "dwQuestID": 11340,
+    "dwParentID": 11331,
+    "bType": 8,
+    "bForceRun": 0,
+    "bTriggerType": 3,
+    "dwTriggerID": 26677,
+    "bCountMax": 1,
+    "bLevel": 128,
+    "bMain": 1,
+    "bConditionCheck": 0
+   },
+   {
+    "dwQuestID": 11341,
+    "dwParentID": 11340,
+    "bType": 7,
+    "bForceRun": 0,
+    "bTriggerType": 3,
+    "dwTriggerID": 26678,
+    "bCountMax": 0,
+    "bLevel": 1,
+    "bMain": 0,
+    "bConditionCheck": 0
+   },
+   {
+    "dwQuestID": 11358,
+    "dwParentID": 11356,
+    "bType": 8,
+    "bForceRun": 0,
+    "bTriggerType": 3,
+    "dwTriggerID": 26675,
+    "bCountMax": 1,
+    "bLevel": 133,
+    "bMain": 1,
+    "bConditionCheck": 0
+   },
+   {
+    "dwQuestID": 11359,
+    "dwParentID": 11358,
+    "bType": 7,
+    "bForceRun": 0,
+    "bTriggerType": 3,
+    "dwTriggerID": 26675,
+    "bCountMax": 0,
+    "bLevel": 1,
+    "bMain": 0,
+    "bConditionCheck": 0
+   },
+   {
+    "dwQuestID": 11377,
+    "dwParentID": 11358,
+    "bType": 3,
+    "bForceRun": 0,
+    "bTriggerType": 1,
+    "dwTriggerID": 11358,
+    "bCountMax": 0,
+    "bLevel": 1,
+    "bMain": 0,
+    "bConditionCheck": 0
+   },
+   {
+    "dwQuestID": 11378,
+    "dwParentID": 11358,
+    "bType": 9,
+    "bForceRun": 0,
+    "bTriggerType": 3,
+    "dwTriggerID": 26672,
+    "bCountMax": 0,
+    "bLevel": 1,
+    "bMain": 0,
+    "bConditionCheck": 0
+   }
+  ],
+  "TQUESTTERMCHART": [
+   {
+    "dwID": 31586,
+    "dwQuestID": 11245,
+    "bTermType": 13,
+    "dwTermID": 26659,
+    "bCount": 1
+   },
+   {
+    "dwID": 31587,
+    "dwQuestID": 11246,
+    "bTermType": 1,
+    "dwTermID": 11245,
+    "bCount": 0
+   },
+   {
+    "dwID": 31588,
+    "dwQuestID": 11247,
+    "bTermType": 1,
+    "dwTermID": 11247,
+    "bCount": 0
+   },
+   {
+    "dwID": 31589,
+    "dwQuestID": 11248,
+    "bTermType": 1,
+    "dwTermID": 11247,
+    "bCount": 0
+   },
+   {
+    "dwID": 31590,
+    "dwQuestID": 11331,
+    "bTermType": 2,
+    "dwTermID": 15121,
+    "bCount": 1
+   },
+   {
+    "dwID": 31591,
+    "dwQuestID": 11331,
+    "bTermType": 2,
+    "dwTermID": 15122,
+    "bCount": 1
+   },
+   {
+    "dwID": 31592,
+    "dwQuestID": 11331,
+    "bTermType": 2,
+    "dwTermID": 15123,
+    "bCount": 1
+   },
+   {
+    "dwID": 31593,
+    "dwQuestID": 11332,
+    "bTermType": 1,
+    "dwTermID": 11331,
+    "bCount": 0
+   },
+   {
+    "dwID": 31594,
+    "dwQuestID": 11337,
+    "bTermType": 5,
+    "dwTermID": 15121,
+    "bCount": 1
+   },
+   {
+    "dwID": 31595,
+    "dwQuestID": 11338,
+    "bTermType": 5,
+    "dwTermID": 15122,
+    "bCount": 1
+   },
+   {
+    "dwID": 31596,
+    "dwQuestID": 11339,
+    "bTermType": 5,
+    "dwTermID": 15123,
+    "bCount": 1
+   },
+   {
+    "dwID": 31597,
+    "dwQuestID": 11340,
+    "bTermType": 1,
+    "dwTermID": 11340,
+    "bCount": 0
+   },
+   {
+    "dwID": 31598,
+    "dwQuestID": 11341,
+    "bTermType": 1,
+    "dwTermID": 11340,
+    "bCount": 0
+   },
+   {
+    "dwID": 31599,
+    "dwQuestID": 11358,
+    "bTermType": 2,
+    "dwTermID": 9900,
+    "bCount": 1
+   },
+   {
+    "dwID": 31600,
+    "dwQuestID": 11359,
+    "bTermType": 1,
+    "dwTermID": 11358,
+    "bCount": 0
+   },
+   {
+    "dwID": 31601,
+    "dwQuestID": 11377,
+    "bTermType": 5,
+    "dwTermID": 9898,
+    "bCount": 1
+   },
+   {
+    "dwID": 31602,
+    "dwQuestID": 11378,
+    "bTermType": 5,
+    "dwTermID": 9900,
+    "bCount": 1
+   }
+  ],
+  "TQCONDITIONCHART": [
+   {
+    "dwID": 9729,
+    "dwQuestID": 11245,
+    "bConditionType": 1,
+    "dwConditionID": 106,
+    "bCount": 0
+   },
+   {
+    "dwID": 9730,
+    "dwQuestID": 11247,
+    "bConditionType": 1,
+    "dwConditionID": 107,
+    "bCount": 0
+   },
+   {
+    "dwID": 9731,
+    "dwQuestID": 11331,
+    "bConditionType": 1,
+    "dwConditionID": 127,
+    "bCount": 0
+   },
+   {
+    "dwID": 9732,
+    "dwQuestID": 11337,
+    "bConditionType": 13,
+    "dwConditionID": 15121,
+    "bCount": 1
+   },
+   {
+    "dwID": 9733,
+    "dwQuestID": 11337,
+    "bConditionType": 3,
+    "dwConditionID": 11331,
+    "bCount": 0
+   },
+   {
+    "dwID": 9734,
+    "dwQuestID": 11338,
+    "bConditionType": 13,
+    "dwConditionID": 15122,
+    "bCount": 1
+   },
+   {
+    "dwID": 9735,
+    "dwQuestID": 11338,
+    "bConditionType": 3,
+    "dwConditionID": 11331,
+    "bCount": 0
+   },
+   {
+    "dwID": 9736,
+    "dwQuestID": 11339,
+    "bConditionType": 13,
+    "dwConditionID": 15123,
+    "bCount": 1
+   },
+   {
+    "dwID": 9737,
+    "dwQuestID": 11339,
+    "bConditionType": 3,
+    "dwConditionID": 11331,
+    "bCount": 0
+   },
+   {
+    "dwID": 9738,
+    "dwQuestID": 11340,
+    "bConditionType": 1,
+    "dwConditionID": 128,
+    "bCount": 0
+   },
+   {
+    "dwID": 9739,
+    "dwQuestID": 11358,
+    "bConditionType": 1,
+    "dwConditionID": 133,
+    "bCount": 0
+   },
+   {
+    "dwID": 9740,
+    "dwQuestID": 11377,
+    "bConditionType": 13,
+    "dwConditionID": 9898,
+    "bCount": 1
+   },
+   {
+    "dwID": 9741,
+    "dwQuestID": 11377,
+    "bConditionType": 3,
+    "dwConditionID": 11358,
+    "bCount": 0
+   },
+   {
+    "dwID": 9742,
+    "dwQuestID": 11378,
+    "bConditionType": 13,
+    "dwConditionID": 9900,
+    "bCount": 1
+   },
+   {
+    "dwID": 9743,
+    "dwQuestID": 11378,
+    "bConditionType": 3,
+    "dwConditionID": 11358,
+    "bCount": 0
+   }
+  ],
+  "TQREWARDCHART": [
+   {
+    "dwID": 6169,
+    "dwQuestID": 11245,
+    "bRewardType": 1,
+    "dwRewardID": 29670,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0,
+    "dwQuestMob": 0,
+    "dwQuestTime": 0,
+    "dwQuestPathMob": 0,
+    "dwTicketID": 0,
+    "bSendQ": 0
+   },
+   {
+    "dwID": 6170,
+    "dwQuestID": 11245,
+    "bRewardType": 6,
+    "dwRewardID": 161640,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0,
+    "dwQuestMob": 0,
+    "dwQuestTime": 0,
+    "dwQuestPathMob": 0,
+    "dwTicketID": 0,
+    "bSendQ": 0
+   },
+   {
+    "dwID": 6171,
+    "dwQuestID": 11245,
+    "bRewardType": 9,
+    "dwRewardID": 1261,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0,
+    "dwQuestMob": 0,
+    "dwQuestTime": 0,
+    "dwQuestPathMob": 0,
+    "dwTicketID": 0,
+    "bSendQ": 0
+   },
+   {
+    "dwID": 6172,
+    "dwQuestID": 11247,
+    "bRewardType": 1,
+    "dwRewardID": 38629,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0,
+    "dwQuestMob": 0,
+    "dwQuestTime": 0,
+    "dwQuestPathMob": 0,
+    "dwTicketID": 0,
+    "bSendQ": 0
+   },
+   {
+    "dwID": 6173,
+    "dwQuestID": 11247,
+    "bRewardType": 6,
+    "dwRewardID": 210349,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0,
+    "dwQuestMob": 0,
+    "dwQuestTime": 0,
+    "dwQuestPathMob": 0,
+    "dwTicketID": 0,
+    "bSendQ": 0
+   },
+   {
+    "dwID": 6174,
+    "dwQuestID": 11247,
+    "bRewardType": 9,
+    "dwRewardID": 2957,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0,
+    "dwQuestMob": 0,
+    "dwQuestTime": 0,
+    "dwQuestPathMob": 0,
+    "dwTicketID": 0,
+    "bSendQ": 0
+   },
+   {
+    "dwID": 6175,
+    "dwQuestID": 11331,
+    "bRewardType": 1,
+    "dwRewardID": 69596,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0,
+    "dwQuestMob": 0,
+    "dwQuestTime": 0,
+    "dwQuestPathMob": 0,
+    "dwTicketID": 0,
+    "bSendQ": 0
+   },
+   {
+    "dwID": 6176,
+    "dwQuestID": 11331,
+    "bRewardType": 6,
+    "dwRewardID": 552403,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0,
+    "dwQuestMob": 0,
+    "dwQuestTime": 0,
+    "dwQuestPathMob": 0,
+    "dwTicketID": 0,
+    "bSendQ": 0
+   },
+   {
+    "dwID": 6177,
+    "dwQuestID": 11331,
+    "bRewardType": 9,
+    "dwRewardID": 7989,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0,
+    "dwQuestMob": 0,
+    "dwQuestTime": 0,
+    "dwQuestPathMob": 0,
+    "dwTicketID": 0,
+    "bSendQ": 0
+   },
+   {
+    "dwID": 6178,
+    "dwQuestID": 11340,
+    "bRewardType": 1,
+    "dwRewardID": 39028,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0,
+    "dwQuestMob": 0,
+    "dwQuestTime": 0,
+    "dwQuestPathMob": 0,
+    "dwTicketID": 0,
+    "bSendQ": 0
+   },
+   {
+    "dwID": 6179,
+    "dwQuestID": 11340,
+    "bRewardType": 6,
+    "dwRewardID": 309562,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0,
+    "dwQuestMob": 0,
+    "dwQuestTime": 0,
+    "dwQuestPathMob": 0,
+    "dwTicketID": 0,
+    "bSendQ": 0
+   },
+   {
+    "dwID": 6180,
+    "dwQuestID": 11340,
+    "bRewardType": 9,
+    "dwRewardID": 2054,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0,
+    "dwQuestMob": 0,
+    "dwQuestTime": 0,
+    "dwQuestPathMob": 0,
+    "dwTicketID": 0,
+    "bSendQ": 0
+   },
+   {
+    "dwID": 6181,
+    "dwQuestID": 11358,
+    "bRewardType": 1,
+    "dwRewardID": 82924,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0,
+    "dwQuestMob": 0,
+    "dwQuestTime": 0,
+    "dwQuestPathMob": 0,
+    "dwTicketID": 0,
+    "bSendQ": 0
+   },
+   {
+    "dwID": 6182,
+    "dwQuestID": 11358,
+    "bRewardType": 6,
+    "dwRewardID": 651210,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0,
+    "dwQuestMob": 0,
+    "dwQuestTime": 0,
+    "dwQuestPathMob": 0,
+    "dwTicketID": 0,
+    "bSendQ": 0
+   },
+   {
+    "dwID": 6183,
+    "dwQuestID": 11358,
+    "bRewardType": 9,
+    "dwRewardID": 9815,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0,
+    "dwQuestMob": 0,
+    "dwQuestTime": 0,
+    "dwQuestPathMob": 0,
+    "dwTicketID": 0,
+    "bSendQ": 0
+   }
+  ]
+ },
+ "reconstructed": [
+  "level gate",
+  "bCountMax=1",
+  "bForceRun=0",
+  "bConditionCheck=0",
+  "helper trigger types",
+  "routing and give-item conditions"
+ ]
+}
