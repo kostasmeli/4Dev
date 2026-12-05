@@ -740,13 +740,14 @@
     "english_source": "Charts from 19feb56^ (RageZone/Araz private-server text), matched by record ID; not publisher-verified.",
     "draft_translations": {
       "records": 10468,
-      "machine_translation": 5971,
-      "auto_reused_or_rule": 2167,
+      "machine_translation": 4515,
+      "auto_reused_or_rule": 2839,
       "tclientcmd_captions": 242,
       "restore_mismatch_replacements": 1244,
       "model": "Helsinki-NLP/opus-mt-cs-en 577d2053d249b476aefec9524a37ec945ccbd331 (local, int8)",
       "list": "Gameforge/localization/client-drafts.json",
-      "hand_written_by_agent": 2330
+      "hand_written_by_agent": 3114,
+      "editorial_pass_issue_36_part_a": 1456
     },
     "known_review_items": [
       "1,244 old-English fields belonged to different content than the current Czech text (same ID, other speaker/title/text); they were replaced by drafts. List: Gameforge/localization/restore-mismatches.json.",
@@ -756,7 +757,7 @@
     ],
     "remaining_verification": [
       "Run the real client with nation UNITEDKINGDOM: login, character creation, menus, quest log, shops and the Gor quests.",
-      "Editorial review of the machine-translated quest dialogue."
+      "Editorial review of the remaining machine-translated quest dialogue (issue #36 PR A covered non-quest text and quests of level 0-30; the rest and client-only quests are issue #38)."
     ]
   }
 }

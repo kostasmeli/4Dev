@@ -1,0 +1,54 @@
+# Terminology used by the issue #36 editorial pass (Czech | English). Reuse these; names follow the restored English charts.
+Bílá jednotka | White Troop
+Černí rytíři | Black Knights
+Skřet | Goblin
+Ork | Orc
+Zaříkávač | Evocator
+Stínový běžec | Night Walker
+Pláň plenitelů | Pillager Plain
+První hlídkové stanoviště | First Patrol Post
+Druhé hlídkové stanoviště | Second Patrol Post
+Hora písečných bouří | Sandstorm Mountain
+Truchlící duch | Grieving Spirit
+Fragment duše | Soul Fragment
+Zpráva o experimentu | Experiment Report
+Pokusné oběti | Experiment Victims
+Placený obchod | Premium Shop
+Placený drahokam | Cash Gemstone
+Placený bič | Premium Whip
+Dokonalý drahokam | Flawless Gemstone
+Výtažek přežití | Survival Tincture
+Mistrovský vzorec | Master's Formula
+Vzorec učedníka | Apprentice's Formula
+Vzorec velmistra | Arch Magician's Formula
+
+Mistrův dopis | Master's Letter
+Svitek zaříkávání | Evocation Scroll
+Svitek teleportace | Scroll of Teleportation
+Svitek uvědomění | Scroll of Reflection
+Elixír štěstí | Serendipity Potion
+Elixír života / nápoj života | Vitality Potion
+Manaelixír | Mana Potion
+Zapečetěný malý/střední/velký/mocný | Sealed Small/Medium/Large/Strong
+Obranný elixír | Armour Potion
+Elixír obrany proti magii | Magic Protection Potion
+Esence života / manaesence | Life Essence / Mana Essence
+Válečná kořist | War Loot
+Bitva o svatý předmět | Battle for the Holy Artefact
+Nebeská zahrada | Sky Garden
+Tajuplná truhla pokladů | Mysterious Treasure Chest
+Kniha řemeslných dovedností | Book of Craftsmanship
+Nářadí experimentátora | Experimenter's Tools
+Osirisův drahokam | Osiris Gemstone
+Pečeť vítězného velitele | Victorious Commander's Seal
+Dar bohů | Gift of the Gods
+Rytířstvo (zbroj) | of Knighthood (item names taken from the TItem chart)
+Mystička | Mystic
+Divák | Spectator
+jezdecké zvíře | mount
+Třída / Poškození / Fyzická obrana / Magická obrana | Class / Damage / Armour / Magic Armour (TInfo labels use " : ")
+Obchod není možný, prodej není možný | You cannot trade or sell.
+Možnost level | Option Level
+Typ : Společníci / Zaklínání | Type : Companion / Evocation
+# Item names come from the English item charts (e.g. Courageousness Potion, Life Ampoule, Life Essence, Arch Magician's Formula, Gleaming Red Herbs, Oil-Soaked Material, Destroyed Rune of Bundling).
+# Contractions in dialogue are left as they are: the editorial pass did not require expanding them. PR B of #36 and issue #38 should allow natural contractions in dialogue consistently.
