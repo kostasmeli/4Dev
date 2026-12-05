@@ -24,7 +24,7 @@ reference docs stay where they are: `README.md`, each server's `Servers/*.Net/RE
 
 ## Open questions
 
-- The exact in-game GM chat command words (stored in `Game/Tcd/TString.tcd`) are not yet confirmed.
+- The in-game GM chat commands (`/tppos`, `/tp`, `/cmgift`, `/chatban`) are read from the client source but not yet tried in the game.
 - The Happy console and the SQL examples in [GM and operators](admin/gm-and-operators.md) have not
   been run end to end on this install.
 - The WEB item browser has not been run on this install.
