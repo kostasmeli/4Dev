@@ -67,7 +67,7 @@ restored. All 10,468 records without usable English (charts and the 242 `TClient
 `draft-hand` (hand-written by the agent, not human-reviewed, 3,433, including 1,103 records from 469 distinct texts lightly edited under issue #36 PR A and B (a further 761 machine drafts of that pass are `draft-auto` rule lines: 306 TInfo template labels, 455 chart item names): all chart/UI text and the quests with `TQUESTCHART.bLevel` 0-140, list in `Gameforge/localization/quest-levels.json`, terms in `Tools/TStringExport/english-review/glossary.txt`; quests that are only in the client are issue #38) or `draft-auto` (English already used for the same Czech text, kept proper names and
 name-based rules and those 761 rule lines, 2,928). Czech is retired; there is no language pack.
 
-Tool-verified, not yet checked in the real client: charts and the compiled UI keep every non-text byte of the previous files,
+Tool-verified and checked by the user in the real client on 2026-12-06 (overall look, not line by line): charts and the compiled UI keep every non-text byte of the previous files,
 every draft keeps placeholders, numbers, line breaks and the counts of `?`, `*` and `%`, all text is plain CP1252, and a scan finds
 no Czech-only letters, UTF-16 text, or Czech/German/Italian/Korean captions in the charts and `TClientCmd.tif`. The scan cannot prove
 that every English word is right: quest dialogue is raw machine translation, and a few Czech place names inside it were replaced

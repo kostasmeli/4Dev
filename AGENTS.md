@@ -148,7 +148,7 @@ columns without validating that mapping. Matching monster levels do not establis
 The client shows English text again (nation `UNITEDKINGDOM`, code page 1252, TString ID 0). The Czech text from
 commit 19feb56 was replaced by record ID with the older English charts; 10,468 records without usable English source use local
 OPUS-MT drafts (4,107) or agent-written/rule text (3,433 hand, 2,928 auto; not human-reviewed; issue #36 PR A and B lightly edited 1,864 machine drafts: non-quest text and quests of level 0-140, client-only quests stay in issue #38), all listed in `Gameforge/localization/client-drafts.json`. This is display text only
-and is tool-verified, not yet checked in the real client (`client_english_localization` in
+and is tool-verified and checked by the user in the real client on 2026-12-06 (overall look, no defects reported; not a line-by-line review) (`client_english_localization` in
 `Gameforge/baseline-readiness.json`). Czech is not kept as a language pack. Tools: `Tools/TStringExport/README.md`.
 
 ## Historical notes: the imported RageZone package
