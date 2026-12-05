@@ -11,8 +11,8 @@ IF EXISTS(SELECT 1 FROM dbo.TWelcomeMailItem WHERE ItemId NOT IN(8001,8101) OR I
     THROW 51048,'Welcome gift already has different SQL settings; refusing to replace them',1;
 IF NOT EXISTS(SELECT 1 FROM dbo.TWelcomeMailItem WHERE ItemId=8001) INSERT dbo.TWelcomeMailItem VALUES(8001,5);
 IF NOT EXISTS(SELECT 1 FROM dbo.TWelcomeMailItem WHERE ItemId=8101) INSERT dbo.TWelcomeMailItem VALUES(8101,5);
-UPDATE dbo.TWelcomeMailSettings SET Enabled=1,Title=N'Vitej ve 4Story!',
-    Message=N'Vitej ve svete 4Story! Pro prvni dobrodruzstvi dostavas 5x Maly napoj zivota a 5x Maly napoj many. Prejeme prijemnou hru!'
+UPDATE dbo.TWelcomeMailSettings SET Enabled=1,Title=N'Welcome to 4Story!',
+    Message=N'Welcome to the world of 4Story! For your first adventure you receive 5x Small Vitality Potion and 5x Small Mana Potion. Have fun!'
 WHERE SettingsId=1;
 IF @@ROWCOUNT<>1 THROW 51048,'Welcome mail settings are missing',1;
 COMMIT TRANSACTION;

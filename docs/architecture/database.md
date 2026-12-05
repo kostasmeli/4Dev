@@ -50,6 +50,18 @@ Gameforge data.
 - Apply a new migration without restarting everything: `docker compose run --rm mssql-importer`,
   then restart the server that caches the data (usually `mapsvr`; charts load at startup).
 
+## Display language (issue #33)
+
+English is the display language for chart names; the Czech Gameforge install remains the gameplay and
+content reference. Migration 028 had replaced 6,883 `TITEMCHART.szNAME` values with Czech client text
+and 034/036/037 inserted Czech NPC/monster/item names; `062_english_display_names.sql` restores English
+(text only, no IDs or stats). Pre-19feb56 English is RageZone/Araz-era text, accepted for display but not
+publisher-verified. Names without an English source (and the German NPC/monster strings) are draft
+translations listed row by row in `Gameforge/localization/drafts.json`. Personal proper names, `Géronimo`
+(item 10015, NPCs 20050/20456) and `Delnié` (NPCs 22705/22706) are unchanged. The client's own text is
+reverted separately (issue #33, part 2). The custom welcome mail (migration 048) is translated too, and
+`Database/enable-welcome-mail.sql` now writes English text.
+
 ## Backups and resets
 
 - Data lives in the Docker volume `araz_mssql-data`; it survives rebuilds and `docker compose down`.

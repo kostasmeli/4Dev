@@ -11,6 +11,7 @@ Everything needed to run, change and administer 4Dev locally. Start with
 | Architecture | [Overview](architecture/overview.md) | How client, servers and database connect |
 | Architecture | [Services](architecture/services.md) | Each Docker service: role, code, port, config, logs |
 | Architecture | [Database](architecture/database.md) | Databases, key tables, migrations, backups |
+| Architecture | [Legacy RageZone package](architecture/legacy-ragezone.md) | The historical C++ servers, client, build and file formats |
 | Development | [Workflow](development/workflow.md) | Repo layout, building and testing servers, project rules, git |
 | Development | [Game client](development/client.md) | Building, running and configuring `TClient.exe` |
 | Admin | [GM and operators](admin/gm-and-operators.md) | Happy console, operator levels, in-game GMs, player accounts |
