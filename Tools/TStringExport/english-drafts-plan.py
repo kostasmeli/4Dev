@@ -10,6 +10,8 @@ import collections, json, pathlib, re, sys
 sys.stdout.reconfigure(encoding="utf-8")
 inventory, mt_path, tm_path, review, titles, out = map(pathlib.Path, sys.argv[1:7])
 db_path = pathlib.Path(sys.argv[7]) if len(sys.argv) > 7 else None
+# Committed client-drafts.json is the master for editorial (issue #36) entries; they are copied over the regenerated plan below.
+editorial_path = pathlib.Path(sys.argv[8]) if len(sys.argv) > 8 else pathlib.Path("Gameforge/localization/client-drafts.json")
 
 tokens = sorted({t for p in ("Client/TClient/TDetailInfo.cpp", "Client/TClient/TDetailInfo.h")
                  for m in re.finditer(r'"(/[^"\r\n]+)"', pathlib.Path(p).read_text(encoding="latin-1"))
@@ -170,6 +172,14 @@ for rid, cs, en in (("29", "Malý krystal", "Small Crystal"), ("43", "Měsíčn�
 # Chat channel labels keep their command hints (the Gameforge text has "/r" etc.; the old English dropped them).
 for rid, cs, en in (("340", "Raid /r", "Raid /r"), ("341", "Klan /g", "Guild /g"), ("342", "Všichni /a", "All /a"), ("343", "Normální /n", "Normal /n"), ("344", "Skupina /p", "Group /p")):
     plan.append({"file": "Tcd/TString.tcd", "id": rid, "field": rid, "original": cs, "english": en, "source": "draft-hand", "via": "hand"})
+if editorial_path.exists():
+    keep = {(d["file"], d["id"], d["field"]): d for d in json.loads(editorial_path.read_text(encoding="utf-8")) if d["via"].startswith(("editorial-36", "rule:editorial-36"))}
+    kept = 0
+    for p in plan:
+        d = keep.get((p["file"], p["id"], p["field"]))
+        if d and d["original"] == p["original"]:
+            p.update(english=d["english"], source=d["source"], via=d["via"]); kept += 1
+    print(kept, "editorial entries kept from", editorial_path)
 out.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
 cnt = collections.Counter((p["source"], p["via"]) for p in plan)
 print(len(plan), "plan entries;", len(problems), "problems")

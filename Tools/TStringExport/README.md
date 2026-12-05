@@ -167,11 +167,12 @@ drafts already contain its result (`via: migration-062`).
   as-is > English already used for the same Czech text in the restored charts > rule-adjusted MT > raw MT, and records the
   source (`draft-hand` | `draft-mt`) and `via` for each entry. `--apply-english-drafts` checks the contract again, writes
   strict CP1252 only and runs the same non-text, identity and read-back checks as the other passes.
+- Editorial pass (issue #36 PR A): 1,456 `draft-mt` records were lightly edited (784 `draft-hand`/`editorial-36` records from 342 distinct hand-edited texts, 306 `draft-auto`/`rule:editorial-36-label` fixed TInfo template lines, 366 `draft-auto`/`rule:editorial-36-item-chart` item-name lines taken from the item charts): every non-quest chart/UI draft (TInfo, TString, TClientCmd) and the quest drafts of quests whose `TQUESTCHART.bLevel` is 0-30 (`Gameforge/localization/quest-levels.json`, 539 quest IDs + levels, read from `TGame_gsp`). Quests without a `TQUESTCHART` row (client-only) and levels above 30 are untouched (issue #38). Lines that already read acceptably stay `draft-mt`. Terms: `english-review/glossary.txt`. **`client-drafts.json` is the master for editorial entries**: `english-drafts-plan.py` (optional 8th argument, default `Gameforge/localization/client-drafts.json`) copies every `editorial-36`/`rule:editorial-36*` entry over the regenerated plan, so re-running steps 3-5 reproduces the committed file (checked: plan, apply, then `cmp` with the committed JSON is identical).
 - `--verify-english` compares final charts with the previous (Czech) ones: identical non-text bytes and identities, unchanged
   placeholders and `%` counts, and a list of any field that still shows Czech-only letters or UTF-16 text. It also runs
   `verify-ui-english.ts` on `TClientCmd.tif` (structure identical to the previous UI; no Czech, German, Italian or Korean
   captions). The scan looks for Czech-only letters and a short list of foreign words; it is not a language detector, so
-  English quality still needs a reader. The last run on `Game/` found nothing; 121 chart fields and 0 captions have other non-ASCII
+  English quality still needs a reader. The last run on `Game/` found nothing; 173 chart fields and 0 captions have other non-ASCII
   characters (typographic quotes, accented names such as Géronimo).
 - `client-drafts.json` is a JSON array with one object per line (file, id, field, original, english, `source`
   `draft-mt` | `draft-hand` | `draft-auto`, `via`, optional `reason: "restore-mismatch"` and `waive`). `draft-auto` marks
