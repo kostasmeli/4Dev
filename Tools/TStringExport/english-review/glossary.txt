@@ -8,7 +8,7 @@ Stínový běžec | Night Walker
 Pláň plenitelů | Pillager Plain
 První hlídkové stanoviště | First Patrol Post
 Druhé hlídkové stanoviště | Second Patrol Post
-Hora písečných bouří | Sandstorm Mountain
+Hora písečných bouří | Sandstorm Hill (TRegion)
 Truchlící duch | Grieving Spirit
 Fragment duše | Soul Fragment
 Zpráva o experimentu | Experiment Report
@@ -52,3 +52,17 @@ Možnost level | Option Level
 Typ : Společníci / Zaklínání | Type : Companion / Evocation
 # Item names come from the English item charts (e.g. Courageousness Potion, Life Ampoule, Life Essence, Arch Magician's Formula, Gleaming Red Herbs, Oil-Soaked Material, Destroyed Rune of Bundling).
 # Contractions in dialogue are left as they are: the editorial pass did not require expanding them. PR B of #36 and issue #38 should allow natural contractions in dialogue consistently.
+# PR B additions
+Svazek černých rytířů | League of Black Knights
+Aliance Černý rytíř | Black Knight Alliance
+Expediční skupina | expedition group
+Beriti zkázy | Berites of Doom  [no chart entry]
+Přístav Luadlan | Port of Luadlan (TRegion)
+Kvadrát mrtvých | Quadrant of the Dead  [no chart entry]
+Mrtvý Strom elfů | Dead Elf Tree (TRegion)
+Les spících elfů | Forest of the Sleeping Elves (TRegion)
+Středního pole | Middle Field  [no chart entry]
+
+Návrší smutku | Grief Hill (TRegion)
+Brána zkázy | Gate of Destruction  [no chart entry]
+Útes ozvěn | Echo Escarpment (TRegion); Hradby Neved | Neved Ramparts; Údolí Zelené mlhy | Green Fog Valley; Kolonie světélkujících hub | Luminescent Mushroom Colony; Volající zaříkávač mrtvých | Calling Evocator of the Dead (TMon)
