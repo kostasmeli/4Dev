@@ -86,7 +86,22 @@ chat-ban a player, and enter castles at any time; its chat shows as operator cha
 (`Servers/TMapSvr.Net/TMap.Server/Map/MapService.Gm.cs`). The client sends these as chat commands
 handled in `Client/TClient/TChatCommander.cpp`. The command words come from the string table
 `Game/Tcd/TString.tcd` (IDs `TSTR_CMD_CHAT_BAN`, `TSTR_CMD_TELEPORT_POS`,
-`TSTR_CMD_TELEPORT_TARGET`, `TSTR_CMD_GIFT`) and are **not yet confirmed**.
+`TSTR_CMD_TELEPORT_TARGET`, `TSTR_CMD_GIFT`; string IDs 1543, 1883, 1884, 1893 in the English client). Type them in
+chat with a `/` prefix (case-insensitive). Read from the client source and string table; not yet tried in the game:
+
+| Command | Effect |
+|---|---|
+| `/tppos <x> <y> <z>` | Move yourself to a position on the current map and channel |
+| `/tp <character>` | Move yourself next to a character |
+| `/cmgift <character> <giftID>` | Send gift `giftID` from `TCMGIFTCHART` (without an ID: the level-based gift) |
+| `/chatban <character> <minutes>` | Ban a character's chat |
+
+Gift types in `TCMGIFTCHART.bGiftType`: 1 item (`dwValue` = item ID, `bCount`), 2 magic item, 3 money (copper;
+1 gold = 1,000,000 copper; `dwValue` is a signed int, so at most 2,147 gold per gift), 4 merit, 5 EXP (applied at once,
+several level-ups included, with their skill points). Items and money arrive by mail; EXP applies directly.
+`bTakeType` 0 delivers without a take limit. World loads the chart at startup, so restart `worldsvr` after adding
+rows (`wGiftID` is an IDENTITY column: use `SET IDENTITY_INSERT dbo.TCMGIFTCHART ON`). Gift rows you add for local
+testing are not Gameforge content: never put them in a migration.
 
 ## Player accounts
 
