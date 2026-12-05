@@ -120,7 +120,7 @@ reconstructed, see `Gameforge/regional-dialogue-missions/`. Applied live 2026-12
 mssql data dir; Map restarted and indexed 6,478 quests); not real-client verified.
 Migration 064 (issue #18) adds the nine missing Anbari/Undred portals 4700-4704, 20178, 6013-6015 with their portal NPCs and 48 client routes.
 Landing heights are a user-approved SUBSTITUTE (client terrain height at the portal x/z, no live capture exists) and the country conditions follow a rule
-derived from existing routes; see `Gameforge/regional-portals/`. Prepared and verified on a scratch copy only; not applied or real-client verified.
+derived from existing routes; see `Gameforge/regional-portals/`. Verified on a scratch copy and applied live 2026-12-06 via mssql-importer (backup TGame_gsp_pre064_20261206.bak in the mssql data dir; Map restarted and initialized 2764 NPCs); not real-client verified.
 Test counts quoted above are historical. Real-client playthroughs remain pending.
 
 The inherited RageZone/Araz client and SQL backups contain private-server changes. Do not call them

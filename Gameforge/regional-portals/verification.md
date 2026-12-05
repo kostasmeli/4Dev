@@ -40,7 +40,7 @@ Measured offset on existing portals: the server spawn height equals the height o
 portal/NPC pairs (median 0.00, x/z distance median 4.3), so the existing spawns track the NPC placement, not the terrain. The client terrain under the
 existing portals is outside the two terrain units extracted, so a landing-minus-terrain offset cannot be measured. For the new portals the client NPC height
 is above the terrain by 2.25 (4700) and 1.50 (20178) and by at most 0.06 elsewhere; using the NPC height instead would be the alternative substitute.
-Not applied. Portals 4700 (2.25 above terrain) and 20178 (1.50) are the routes most likely to need the NPC-height alternative. Alternative landing y (NPC height): 4700 67.25, 4701 99.57, 4702 66.46, 4703 104.01, 4704 157.13, 6013 75.01, 6014 91.01, 6015 75.01, 20178 52.50 (terrain substitute in the table above).
+Deployed: applied live 2026-12-06 via mssql-importer (backup TGame_gsp_pre064_20261206.bak in the mssql data dir; Map restarted and initialized 2764 NPCs). Not real-client verified. Portals 4700 (2.25 above terrain) and 20178 (1.50) are the routes most likely to need the NPC-height alternative. Alternative landing y (NPC height): 4700 67.25, 4701 99.57, 4702 66.46, 4703 104.01, 4704 157.13, 6013 75.01, 6014 91.01, 6015 75.01, 20178 52.50 (terrain substitute in the table above).
 
 ## RECONSTRUCTED: country rule
 
