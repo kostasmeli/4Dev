@@ -55,3 +55,20 @@ changing the shared defaults).
 - Client data and server `*CHART` tables must agree. Changing an item or quest usually means a
   migration and a matching `.tcd` change. The [WEB item browser](../tools/web-item-browser.md) can
   show where they disagree.
+
+## Client language
+
+The client shows **English** text (`UNITEDKINGDOM`, TString ID 0, code page 1252). The Czech Gameforge text
+that commit 19feb56 imported was replaced again by record ID, so the later data changes (Gor quests, new
+NPCs, extra TString IDs) stay in place. English comes from the pre-19feb56 charts (RageZone/Araz text,
+accepted as display text, not publisher-verified). Old text that is German, Italian, Korean mojibake or clearly belongs to
+different content (same ID, different meaning; 1,244 records, listed in `Gameforge/localization/restore-mismatches.json`) is not
+restored. All 10,468 records without usable English (charts and the 242 `TClientCmd.tif` captions that were German, Italian or Czech) carry a draft in `Gameforge/localization/client-drafts.json`: `draft-mt` (local OPUS-MT cs-en, 5,971),
+`draft-hand` (hand-written by the agent, not human-reviewed, 2,330) or `draft-auto` (English already used for the same Czech text, kept proper names and
+name-based rules, 2,167). Czech is retired; there is no language pack.
+
+Tool-verified, not yet checked in the real client: charts and the compiled UI keep every non-text byte of the previous files,
+every draft keeps placeholders, numbers, line breaks and the counts of `?`, `*` and `%`, all text is plain CP1252, and a scan finds
+no Czech-only letters, UTF-16 text, or Czech/German/Italian/Korean captions in the charts and `TClientCmd.tif`. The scan cannot prove
+that every English word is right: quest dialogue is raw machine translation, and a few Czech place names inside it were replaced
+by a short word list. Workflow and tools: `Tools/TStringExport/README.md`.

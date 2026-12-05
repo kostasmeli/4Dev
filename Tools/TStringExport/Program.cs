@@ -15,6 +15,36 @@ if (args.Length == 4 && args[0] == "--apply-content")
     ContentTranslation.Apply(args[1],args[2],args[3]);
     return;
 }
+if (args.Length == 4 && args[0] == "--restore-english")
+{
+    EnglishRestore.Run(args[1], args[2], args[3]);
+    return;
+}
+if (args.Length == 7 && args[0] == "--apply-english-drafts")
+{
+    EnglishDrafts.Apply(args[1], args[2], args[3], args[4], args[5], args[6]);
+    return;
+}
+if (args.Length >= 4 && args[0] == "--verify-english")
+{
+    EnglishDrafts.Verify(args[1], args[2], args[3], args.Length > 4 ? File.ReadAllLines(args[4]) : []);
+    return;
+}
+if (args.Length == 4 && args[0] == "--tm-export")
+{
+    TranslationMemory.Export(args[1], args[2], args[3]);
+    return;
+}
+if (args.Length == 3 && args[0] == "--dump-text")
+{
+    EnglishRestore.Dump(args[1], args[2]);
+    return;
+}
+if (args.Length == 4 && args[0] == "--text-diff")
+{
+    EnglishRestore.TextDiff(args[1], args[2], args[3]);
+    return;
+}
 if (args.Length == 5 && args[0] == "--merge")
 {
     CzechMerge.Run(args[1], args[2], args[3], args[4]);

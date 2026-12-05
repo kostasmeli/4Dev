@@ -1,0 +1,581 @@
+701 | 
+702 | 
+703 | 
+704 | 
+1553 | Grade display
+2054 | You have been challenged!
+2055 | You finished the round with the monsters.
+2058 | The request for help failed.
+2063 | You have collected %d parts of Soul Power.
+2064 | Soul Power Pearl
+2065 | Fill your Soul Power by fighting monsters successfully! Once it reaches 100%%, you can click the Soul Pearl. This will increase your experience points and enter you in the Soul Lottery.
+2066 | Users under 16 are protected by the Youth Protection Act and cannot connect to the server.
+2067 | In %d minute(s), you will be disconnected from the server as a user under 16 protected by the Youth Protection Act.
+2068 | In %d second(s), you will be disconnected from the server as a user under 16 protected by the Youth Protection Act.
+2062 | Unfortunately, you lost!¶Good luck in the next round.
+2070 | %d wins in a row - round %d
+2072 | Choose your quest reward.
+2073 | Quest
+2074 | NPC Quest
+2075 | Quest (%s)
+2076 | Main Quest
+2077 | Repeatable Quest
+2078 | Normal Quest
+2079 | Event Quest
+2084 | You are completing the quest %s automatically.
+2085 | %s won %d gold, %d silver and %d bronze in the Soul Lottery.
+2090 | [Area Conquest]
+2091 | [War of the Heavenly Garden]
+2092 | [Suppression]
+2096 | [Daily Quest]
+2097 | (equipped)
+2098 | You can complete this quest anywhere in the area.
+2099 | Your kingdom has won! %s now belongs to you. Please check your mail and claim your reward.
+2100 | %s won the crystal game! Open the gift in your mail and join the celebration!
+2101 | Select your starting level¶in character selection.
+2102 | Do you want to start the tutorial¶before the game begins?
+2103 | Soul Power
+2105 | Summon
+2106 | Dismiss
+2107 | HP: %d
+2108 | Do you want to remove your companion?
+2109 | You cannot summon your companion.¶HP: 0
+2110 | You cannot add any more companions. All slots are full.
+2111 | You cannot restore more HP than the maximum value. Do you really want to use the item?
+2112 | Using this item will give you the maximum experience for this level. All points above the limit will be lost. Continue?
+2113 | Your companion cannot gain more HP.
+2114 | Your companion cannot gain more experience.
+2115 | %s will lose the ability %s in %d minute(s).
+2116 | Companion Costume
+2117 | Companion Ability
+2118 | Manage Companion
+2120 | Mercenary
+2124 | Add chat window
+2125 | Delete chat window
+2126 | Guild
+2128 | Mentor
+2130 | Action List
+2132 | Altar of Fame
+2139 | Mount
+2140 | Companion
+2141 | Next Player
+2142 | Private Shop
+2144 | Trade Archive
+2145 | War Reward
+2150 | Lock UI
+2151 | Unlock UI
+2152 | Character Selection
+2153 | Quit Game
+2161 | Lucky Number
+2163 | Black Market
+2164 | Complete/Abandon Quest
+2165 | Repeat Quest
+2166 | Summoning is not possible if HP drops below %d.
+2170 | Companion Information
+2171 | - If HP is below %d
+2172 | - If HP is above %d and below %d
+2173 | - If HP is above %d
+2174 | - Your companion has a %s chance of losing HP.
+2175 | - EXP gain +%d
+2176 | - Attribute *%d
+2177 | - Attributes increase with the number of your companions (at level 18 and above)
+2178 | Abilities
+2179 | Your current companion has gained %d experience points.
+2180 | You cannot delete your companion while it is wearing an item.
+2181 | Attack Frequency
+2182 | Defence
+2183 | Critical Hit
+2184 | Magic Attack
+2185 | Magic Defence
+2186 | Magic Critical Hit
+2187 | Concentration
+2188 | Extra Reputation
+2189 | Companions gain 1 HP every 30 minutes.
+2190 | Your character's HP automatically increases by 100 every 20 seconds.
+2191 | Maximum MP
+2192 | %s has forgotten %s. New bonus: %s.
+2193 | The effect of the ability %s has ended.
+2194 | Do you want to use this item from your bag again?
+2195 | Do you want to use this item from your archive again?
+2196 | Do you want to buy this item from the Premium Shop?
+2197 | %d: time remaining for %s
+2198 | Your companion is exhausted.
+2199 | Portal: Mission Area¶Click the portal to travel to the mission area.
+2201 | You are currently in the mission area.
+2202 | You need a higher level to enter this area.
+2203 | EXP from hunting: +15%% (%d min.)
+2204 | Click the Soul Pearl.
+2208 | Range: %d - %d
+2209 | You cannot open a shop while dressed like this.
+2210 | You are %s.
+2211 | You can obtain items.
+2212 | There are monsters nearby.
+2213 | You can talk to one of the NPCs nearby.
+2214 | Press *s_1234 to use the ability %s.
+2215 | Press *s_1234 to pick up the item.
+2216 | Press *s_1234 to talk to the NPC.
+2217 | You cannot change the channel in this area.
+2218 | Delete
+2219 | Take
+2220 | Watch out! Danger!
+2221 | Alarm! The enemies are advancing!
+2222 | A battle awaits you. Good luck!
+2223 | Enemy on the horizon! Be careful!
+2224 | Nice hit!
+2225 | You showed them!
+2226 | We won again!
+2227 | Out of the way! A hero is coming through!
+2228 | I have gained a level! Click "Level Up" to raise my level.
+2229 | One of your companions has gained a level! Check the overview and raise its level!
+2230 | When you defeat an enemy, your character gains reputation and your companion gains experience points.
+2231 | Your companion can only grow with your help. Once it has gathered enough experience, you must raise its level.
+2232 | Iberia was created by the goddess Leya.
+2233 | The weather here in Iberia is always wonderful! Has it ever rained here at all?
+2234 | If you want to improve your equipment, you can get advice from experienced players. They know many tricks for upgrading weapons and armour up to +24.
+2235 | You can play 4Story alone. But it is much more fun to explore the world of Iberia with your friends.
+2236 | Rumapark is the god of fire and the holy patron of warriors. Worlds were forged on his anvil.
+2237 | Pendatron is the god of night and the holy patron of all shadow runners. He watches over the darkness.
+2238 | Lapiris is the goddess of wind and the holy patron of archers. Her arrows never miss their target. But be careful: she is very explosive.
+2239 | Pauldron is the god of lightning and the holy patron of all mages. Those who anger him should prepare for the storm.
+2240 | Rekamies is the goddess of water and the holy patron of priests. She is beautiful, but moody.
+2241 | Endendros is the god of earth and the holy patron of all summoners. He likes to take the form of a fairy.
+2242 | Your companion is exhausted! You cannot summon it in this state, and it loses HP twice as fast.
+2243 | Your companion is exhausted! You cannot summon it in this state, and it loses HP twice as fast.
+2244 | Your companion is exhausted! You cannot summon it in this state, and it loses HP twice as fast.
+2245 | Your companion is exhausted! You cannot summon it in this state, and it loses HP twice as fast.
+2246 | The effect of your companion's ability will soon disappear.
+2247 | I will survive longer with this.
+2248 | I want to learn more! Can you give me a Blessing of Experience?
+2249 | Items will not pick themselves up from the ground, unless you use the "Collect" ability.
+2250 | Did you die in battle again? With the "Honour Guard" ability, you lose less reputation when defeated by an enemy.
+2251 | If your companion has this ability and you are down to 1 HP, your character's HP is restored immediately.
+2252 | This ability increases the number of items obtained from monsters.
+2253 | Companion name:
+2254 | Companion level:
+2255 | Companion experience:
+2256 | Resurrection Side Effects
+2257 | Attribute Penalty
+2258 | Companion Ability
+2259 | Moonstones: %u
+2260 | Bonus points: %u
+2261 | Moonstones: %0.2f
+2262 | Bonus points: %0.2f
+2263 | Hunting Fever
+2264 | Reputation
+2265 | Everyone
+2266 | Nation
+2267 | Elite
+2268 | Show all ranks
+2269 | Show ranks of your own nation
+2270 | Show ranks from last month
+2271 | Hunting Rank
+2272 | Reputation Rank
+2274 | Your reputation is updated on the first day of every month at midnight.
+2275 | The Hunting Fever ranking is reset every Monday at midnight.
+2276 | Use macro
+2277 | Press *s_1234 to use the item.
+2278 | Press *s_1234 to continue the quest.
+2279 | Press *s_1234 or "Tab" to select a target.
+2280 | The selected character will be deleted.¶¶Please confirm by entering the security code: %d.
+2281 | Complete Quest
+2282 | Cancel Quest
+2283 | New record in Hunting Fever!¶¶Click here for details.
+2284 | Show companion comments
+2285 | The security code you entered is incorrect.
+2286 | Choose your nation! At level 9 you can decide which nation you will fight for! Click to buy.
+2287 | If you want to improve your armour, visit the blacksmith in the village.
+2288 | The Refiner increases the durability of your weapons or adds magical attributes to them.
+2289 | The Blacksmith can restore the durability of your items.
+2290 | If you run out of space in your inventory, the banker will help you use your personal storage.
+2291 | The Auctioneer allows you to sell items at a good price.
+2292 | Look for a merchant to buy all kinds of items.
+2293 | Mystics can remove seals from items.
+2294 | Do you like helping other players? Become a mentor and teach your students how best to face all the dangers of Iberia, and earn a special reward.
+2295 | Open the quest overview to check the available quests.
+2296 | Open the quest overview to check your unfinished quests.
+2297 | You have earned a new title! Please check the title overview.
+2298 | You have earned a progress reward! Please check your inventory.
+2299 | You do not have enough arrows to use this ability! Please visit the consumables merchant. Click to buy.
+2300 | You do not have enough throwing pins to use this ability! Please visit the consumables merchant. Click to buy.
+2301 | You do not have enough throwing axes to use this ability! Please visit the consumables merchant. Click to buy.
+2302 | I have gained a level! Click "Level Up" to raise my level.
+2303 | One of your companions has gained a level! Check the overview and raise its level!
+2304 | Your companion is exhausted. It cannot be summoned in this state and its HP drains twice as fast as usual. Use a special item to heal it. Click to buy.
+2305 | Is your mount too slow for your taste? Buy a saddle and race through Iberia at lightning speed. Click to buy.
+2306 | The whip instantly increases the speed of your mount. Buy a Premium Whip right now! Click to buy.
+2307 | If you are still suffering from the side effects of resurrection, get an Antidote. Click to buy.
+2308 | A first-class healing elixir from the merchant will greatly increase your chances of survival in battle! Click to buy.
+2309 | Tired of running back to the battlefield after you die? Use a Resurrection Scroll at the place of death. Click to buy.
+2310 | Buy a Premium Gem and use it on your equipment! Click to buy.
+2311 | Does it take too long to gain new levels? Use Experience Chocolate and level up automatically! Click to buy.
+2312 | Do you want to gain more experience? Use the 300%% Growth Elixir! Click to buy.
+2313 | Press *s_1234 or *s_1234 to use the ability %s.
+2314 | Battlefield
+2315 | Buy Medals
+2316 | Ally
+2317 | Maximum Level
+2318 | Enhancement Level (min.)
+2319 | Money Spent
+2320 | Medals Used
+2321 | Start Battle
+2322 | Maximum Level (Level 97)
+2323 | Minimum Enhancement Level (Maximum: +28)
+2324 | Equip your armour with 5 gems.
+2325 | Set the options of your items as well as possible.
+2326 | Jewellery Upgrade (Options)
+2327 | Get 50%% extra battle points
+2328 | Edit Battle Name
+2329 | Collect more Soul Power (%d%%) to receive your reward.
+2331 | If you leave the game, your Soul Power will be reset and all actions cancelled!
+2333 | Character Selection
+2334 | Back to Game
+2337 | Your application will be cancelled and you will be removed from your group (if any).¶Do you really want to withdraw?
+2339 | Select group member
+2340 | Find Opponent
+2342 | You cannot join because the battle has already started.
+2343 | You cannot join because all places are already taken.
+2345 | You must create a name for yourself for the Battlefield and the Battle of the Worlds.¶Enter it here.¶¶A battle name may only consist of upper and lower case letters and numbers.
+2346 | Warning! You cannot change your battle name, and it will be used for all characters on your account.
+2347 | Check Availability
+2349 | The requested battle name is already in use.
+2351 | The requested battle name is already in use. Please enter a new name.
+2352 | Battlefield Ability 1
+2353 | Battlefield Ability 2
+2354 | Battlefield Ability 3
+2355 | Battlefield Ability 4
+2356 | Battlefield Ability 5
+2357 | Battlefield Ability 6
+2358 | Medal Ability 1
+2359 | Medal Ability 2
+2360 | Medal Ability 3
+2361 | Medal Ability 4
+2362 | Medal Ability 5
+2363 | Medal Ability 6
+2364 | Do you want to return to the battle?
+2365 | Wins
+2366 | Losses
+2367 | Open Chest
+2368 | Buy %s for %d bonus points.
+2370 | Battle Menu
+2371 | Enter the battle name of the group member you want.
+2373 | Do you want to save the settings?
+2375 | Done
+2376 | Match
+2377 | Invite to Battlefield
+2378 | %s has invited you to a battlefield group.
+2379 | %s has declined your invitation.
+2380 | %s is not responding.
+2381 | %s has joined another group.
+2382 | %s does not exist or is offline.
+2383 | This battle name can be used.
+2384 | Weapon +
+2385 | Armour +
+2386 | %s has proposed to surrender. Do you want to surrender?
+2387 | Disconnected
+2388 | %d Kills in a Row
+2389 | Do you want to surrender?
+2390 | Surrender
+2391 | You cannot use this function on the battlefield.
+2392 | %s - not enough keys (%d).
+2393 | Registration not allowed.¶You may only use alphanumeric characters.
+2395 | The invitation was declined because you did not reply within 5 minutes.
+2397 | Yes
+2398 | No
+2399 | The enemy team has surrendered. You win!
+2400 | You can propose surrender to the others in %d second(s).
+2401 | You can propose surrender to the others in %d minute(s) and %d second(s).
+2402 | Your group does not want to surrender. Vote result: for (%d), against (%d).
+2403 | Leave Battlefield
+2404 | You cannot return because the game is already in progress.
+2405 | Teleport
+2406 | Would you like to switch to server %s?
+2407 | Automatic chat can only be used %d times every %d seconds.
+2408 | Choose your next opponent.
+2409 | You are deleting your settings.¶Do you want to continue?
+2410 | Do you really want to discard the proposal?
+2411 | Battlefield Conquest
+2412 | Ruins of Jotunheim
+2413 | 550 extra reputation points (Win)
+2414 | Extra Experience Points (x3)
+2415 | Extra Gold (x3)
+2416 | 100 extra rating points
+2417 | Battle Points
+2418 | Normal Item
+2419 | Battle Bag
+2420 | You do not have enough medals.
+2421 | Welcome, %s.¶We wish you good luck and have fun playing!
+2422 | Current Medals
+2423 | Hide Battlefield Title
+2424 | Details
+2425 | Rating Details
+2426 | Link to Battlefield information on the website.
+2427 | Link to Battlefield rating information on the website.
+2428 | %s cannot enter the battlefield at this time.
+2429 | For breaking the rules, you have been banned from the battlefield for %d hour(s) and %d minute(s).
+2430 | For breaking the rules, you have been banned from the battlefield for %d minute(s).
+2431 | If you teleport, you will lose any holy items in your possession.¶Continue anyway?
+2432 | %s is trying to summon %s.¶If you accept the summon, you will lose any holy items in your possession.¶Continue anyway?
+2433 | The battle on the battlefield will begin in %d second(s).
+2434 | The battle on the battlefield will begin soon.
+2435 | Congratulations! You have reached level %d.
+2436 | Level up failed. Your companion's experience points have been reduced by %d%%.
+2437 | Your companion has reached the maximum experience points for this level!¶It is time to level up.
+2438 | Your companion is now trying to level up.
+2439 | - Your companion gains experience points when fighting monsters, but also loses HP.¶- The experience points your companion gains for killing enemy players depend on the reputation points gained by its owner.¶¶
+2440 | Upgrade Items
+2441 | Upgrade
+2442 | Enchanting
+2443 | Refining
+2444 | Strengthening
+2445 | Cost:
+2446 | Upgrade Items
+2447 | Cannot be used to move materials.
+2448 | Create Security Code
+2450 | Forgotten Code
+2454 | Please enter 8-12 characters.
+2456 | This security code contains invalid characters.
+2457 | The codes do not match.
+2458 | This system is here for your safety!
+2459 | Please enter your security code to manage your items.
+2460 | The security code must have 8-12 characters and contain a number and a special character!
+2461 | Failed to create a security code.
+2463 | To change it, please enter your current and your new security code.
+2465 | Change using a temporary code
+2466 | A temporary security code has been sent to the e-mail address associated with this account.¶Please check your e-mail.
+2467 | Use the temporary code to create a new security code. Please do not close this window beforehand.
+2468 | Temporary
+2469 | New
+2471 | Please enter your security code to unlock.
+2473 | Your security code has been created.¶You can now use the security system.
+2474 | Use your security code to protect the items in your inventory and archive.
+2475 | Do you want to activate the security code?
+2478 | Error (security code)
+2479 | The security code you entered is invalid.¶Please check it and try again.
+2480 | Did you forget your security code? Click "Forgotten Code" to request a temporary code.
+2481 | You have access to the items in your inventory and can change equipped items.
+2443 | Refinement
+2482 | The security code will be activated the next time you log in.
+2487 | The security code you entered is invalid.¶Please check it and try again.
+2486 | Error (current security code)
+2490 | Please enter your security code.
+2491 | Please enter your security code to deactivate the system. After deactivation you will no longer be protected by your security code.
+2492 | The security code has been deactivated.
+2493 | The security code has been deactivated. Please be careful when managing your items.
+2494 | Do not show again.
+2495 | The current operation was interrupted due to an error.
+2496 | Incorrect attempts: %d.¶Please note that the system will be locked for 24 hours after ten incorrect attempts.
+2497 | You have entered an incorrect security code ten times.¶The system is now locked for %d hour(s) and %d minute(s).
+2499 | You do not have enough achievement points to start the game.
+2500 | You do not have enough daily coupons to start the game.
+2501 | Players required: #
+2502 | Refresh
+2503 | %d medals will be used.¶Do you really want to change the companion's effect?
+2504 | Change Companion Effect
+2505 | The companion's effect has been changed.
+2506 | Changing the companion's effect failed.
+2507 | You do not have enough medals for these changes.
+2508 | Please select an item to upgrade or downgrade.
+2509 | Please select an upgrade formula or a Scroll of Awareness.
+2510 | The upgrade level of this item will be reduced by 1.
+2511 | To increase your chance of success and protect your items from destruction, use a cash item.
+2512 | Please select an item to enchant or disenchant.
+2513 | Please select an enchantment formula.
+2514 | Please select an enchantment formula or a Cleansing Formula.
+2515 | A cash item will increase the chance of success.
+2516 | To remove all attributes, please select the Cleansing Formula.
+2517 | Please select an item to refine.
+2518 | Please select an item with the desired attribute.¶You can select up to three items.
+2519 | A cash item will increase your chance of success to 100%% and can also transfer attributes.
+2520 | Move an item, lower its required level, remove refinement, dye it, change its effect, add a gem, or transfer an upgrade or appearance.
+2521 | Please select a formula or a gem.
+2522 | A gem or other cash items will increase your chance of success.
+2523 | Please select the item from which you want to transfer attributes to another item.
+2524 | - Free slot
+2525 | - Free slot
+2526 | Strength +%d
+2527 | Dexterity +%d
+2528 | Endurance +%d
+2529 | Intelligence +%d
+2530 | Wisdom +%d
+2531 | Spirit +%d
+2532 | Damage +%d
+2533 | Physical Defence +%d
+2534 | Ranged Damage +%d
+2535 | Attack +%d
+2536 | Defence +%d
+2537 | Critical Hits +%d
+2538 | Magic Defence +%d
+2539 | Magic Damage +%d
+2540 | Concentration +%d
+2541 | Magic Critical Hits +%d
+2542 | HP Regeneration +%d
+2543 | MP Regeneration +%d
+2544 | Shield Block Rate +%d
+2545 | HP +%d
+2546 | MP +%d
+2547 | Attack Speed +%d
+2548 | Ranged Attack Speed +%d
+2549 | Magic Damage +%d
+2550 | Magic Attack +%d
+2551 | Magic Defence +%d
+2552 | Upgrade levels cannot be transferred with this scroll.
+2553 | The properties of this item cannot be transferred to another item.
+2554 | The Survival Extract protects your equipment from destruction.¶Would you like to buy one?
+2555 | The Elixir of Luck (100%%) increases the chance of success during upgrading.¶Would you like to buy one?
+2556 | The Book of Inspiration increases the chance of success during enchanting.¶Would you like to buy one?
+2557 | The Master's Letter increases the chance of successfully transferring magical attributes.¶Would you like to buy one?
+2558 | The Book of Craftsmanship increases the chance of success to 100%% during refinement.¶Would you like to buy one?
+2559 | No Effect
+2561 | Glow
+2564 | Lava
+2565 | Lightning
+2566 | Ice
+2568 | Amethyst
+2569 | Storm Blue
+2570 | Natural Green
+2572 | Storm Blue -5
+2573 | Storm Blue -4
+2574 | Storm Blue -3
+2575 | Storm Blue -2
+2576 | Storm Blue -1
+2582 | Upgrade
+2583 | Downgrade
+2584 | Enchanting
+2585 | Formula
+2586 | Enchantment Reset
+2587 | Refinement
+2588 | Move
+2589 | Required Level (reduction)
+2590 | Refinement Reset
+2591 | Dyeing
+2592 | Effect
+2593 | Gem
+2594 | Upgrade Transfer
+2595 | It must contain numbers and special characters.
+2596 | Transformation
+2597 | Appearance changed successfully.
+2598 | Please select the item you want to transform.
+2599 | Upgraded items cannot be sacrificed for transformation.
+2600 | This item cannot be sacrificed for transformation.¶Type, class and equipment kind must match.
+2601 | This item cannot be transformed.
+2603 | Required Item
+2604 | Summary
+2606 | Friends
+2607 | Blocked
+2608 | Mentor
+2610 | You received %d points.
+2611 | By using this item, you received %d points.
+2612 | You received %d points as a reward for completing the quest.
+2613 | Congratulations! Your kingdom has won %s. You received %d points.
+2614 | Battle Points (total)
+2615 | Class Points
+2616 | Battle Points (total)
+2617 | Search
+2618 | Accept
+2619 | Offer
+2620 | Achievement Points
+2621 | Undred Access
+2622 | Please give your companion a name.
+2623 | Mysterious Treasure Chest
+2624 | Item Package
+2625 | Take All
+2626 | This function allows you to upgrade your equipment.¶Items from our Premium Shop can help you with this.¶¶Instructions:¶ 1. Select the item you want to upgrade.¶ 2. Select an upgrade scroll or a Scroll of Awareness.¶ 3. Select protective items (e.g. Elixir of Luck).¶ 4. Click the button.¶¶ Warning: If the process fails, the item's level may drop or the item may be destroyed completely.
+2627 | This function allows you to enchant your equipment.¶Items from our Premium Shop can help you with this.¶¶Instructions:¶ 1. Select the item you want to enchant.¶ 2. Select an enchantment formula: Grandmaster's Formula, Alchemist's Formula or Cleansing Formula.¶ 3. Select a helper item: Book of Inspiration.¶ 4. Click the button.¶¶ Warning: The Alchemist's Formula adds additional attributes. If the process fails, the item may be destroyed.
+2628 | This function allows you to refine your equipment and transfer magical attributes from one item to another.¶Items from our Premium Shop can help you with this.¶¶Instructions:¶ 1. Select the item you want to refine.¶ 2. Select an item with the desired attribute, or the Arkane Reagent.¶ 3. Select a helper item: Master's Letter or the Book of Craftsmanship.¶ 4. Click the button.¶¶ Warning: Refinement is not always successful. Each success, however, increases the item's durability. Almost any piece of equipment can be refined.
+2629 | This function allows you to strengthen your equipment.¶You can use strengthening scrolls and gems for this.¶¶Instructions:¶ 1. Select the item you want to strengthen.¶ 2. Select the strengthening material.¶ 3. Select any other items that are needed.¶ 4. Click the button.
+2630 | Answer
+2631 | Perform
+2632 | You have received an event message!
+2633 | The item %s has expired and has been removed from your personal archive.
+2634 | The item %s has expired and has been removed from your mailbox.
+2635 | The item %s has expired and has been removed from your premium archive.
+2637 | Cancel Battle Entry
+2638 | Registration
+2639 | Guild registration for the Battle of the Worlds.¶Sign up for a better chance of fighting alongside a member of your guild.
+2640 | Individual registration for the Battle of the Worlds.¶Sign up and you will be assigned to a random team.
+2641 | You cannot enter the Battle of the Worlds while a fight is in progress.
+2642 | Do you want to stop searching for a group for the Battle of the Worlds?
+2643 | It is no longer possible to enter the Battle of the Worlds. Please wait for the next battle.
+2644 | You must create a name for yourself for the Battlefield and the Battle of the Worlds.¶Enter it here.¶¶A battle name may only consist of upper and lower case letters and numbers.
+2645 | To take part in the Battle of the Worlds, you must choose the kingdom you want to support.
+2646 | You can no longer enter the Battle of the Worlds because the registration time has expired.
+2647 | The Battle of the Worlds has started.
+2648 | The reward for the Battle of the Worlds has been sent.
+2649 | The Battle of the Worlds will start in %d second(s).
+2650 | Reward (Battle of the Worlds)
+2651 | Reward (Battlefield)
+2652 | How can you win the Battle of the Worlds more often?
+2653 | How can you win more often on the battlefield?
+2654 | Hero Medals will make you stronger in battle.
+2655 | You can increase your chance of winning by upgrading your equipment.
+2656 | Guild Special Points
+2657 | Reward (Best Player)
+2658 | Guild registration for the Battle of the Worlds is now open.
+2659 | Individual registration for the Battle of the Worlds is now open.
+2660 | Collect server reputation and receive rewards from the following list according to the number of reputation points collected in the Battle of the Worlds.
+2661 | Derion has formed an alliance to fight Valorian. We need your help! Do you want to take part in the battle?
+2662 | Valorian has formed an alliance to fight Derion. We need your help! Do you want to take part in the battle?
+2664 | Rating Points
+2666 | Reward for Winning
+2667 | Individual Special Points
+2668 | The Battle of the Worlds will begin soon.
+2669 | The Battle of the Worlds is over.
+2670 | Derion has destroyed the Valorian divine statue.
+2671 | Valorian has destroyed the Derion divine statue.
+2672 | The Valorian divine statue has been restored.
+2673 | The Derion divine statue has been restored.
+2674 | You cannot enter the Battlefield while a fight is in progress.
+2675 | Basic Reward
+2676 | Reward for Points
+2678 | Battle of the Worlds
+2679 | Wait
+2682 | End of War
+2684 | Do you want to summon all group members?
+2685 | %s has summoned you.
+2686 | Try Again
+2687 | No summoned companion was found.
+2688 | You cannot transform your companion into itself.
+2689 | Do you want to remove the connection with your soul mate?
+2690 | Equipped items cannot be thrown away.
+2691 | Only characters above level %d can take part.
+2692 | This ability consumes %d achievement points and extends the duration by 30 days. Do you want to continue?
+2693 | Extend
+2694 | Duration
+2695 | Price: %d achievement points¶Extension: %d days
+2696 | [%s] - Your guild has reached battle level %d.
+2697 | Duration: %d hour(s) and %d minute(s)
+2698 | You do not have enough personal achievement points.
+2699 | Your guild does not have enough guild achievement points.
+2700 | Not enough skill points (guild member).
+2701 | Not enough guild skill points.
+2702 | [%s] - You have reached battle level %d.
+2704 | Only the master of the attacking or defending guild can use this ability in battle.
+2705 | This can only be used during a castle siege.
+2706 | No enemies were found.
+2707 | The player has been removed from the castle siege.
+2708 | [%s] has been removed from the castle siege.
+2709 | The duration of this ability has expired.
+2710 | You have no more room in your companion storage. Either remove a companion from storage, or expand the storage if you have not yet unlocked all slots.
+2711 | You cannot remove companions equipped with abilities. Please remove the companion's abilities first.
+2712 | Do you want to remove [%s]?
+2713 | You cannot expand your companion storage any further.
+2714 | Attribute
+2715 | Attribute Points: %d
+2716 | Unique Ability
+2718 | EXP: %s
+2719 | You cannot expand your companion storage any further.
+2720 | Your companion storage has been expanded to %d slots.
+2721 | The attempt succeeded, even though the colour did not change.
+2722 | You can change your name for the Battlefield and the Battle of the Worlds.¶¶Enter your battle name.¶¶A battle name may only consist of upper and lower case letters and numbers.
+2723 | (You can only change your battle name with a Battle Name Change item! This change affects all your characters.)
+2724 | Your battle name has been changed successfully.
+2725 | This item will be used automatically. Do you want to use it?
+2726 | [%s] is already active in the guild.
+2727 | You cannot invite guild members while a guild disbandment is pending.
+2728 | The guild invitation was declined.
+2729 | You do not have permission to use this function.
+2053 | You won.
+2189 | Companions regain HP every 30 minutes.
+2439 | - Your companion gains experience points when fighting monsters, but also loses HP. ¶- The experience points your companion gains for killing enemy players depend on the reputation points gained by its owner.¶¶
+2683 | Next Battle of the Worlds: %04d/%02d/%02d %02d:%02d
+2636 | %d gold, %d silver, %d bronze

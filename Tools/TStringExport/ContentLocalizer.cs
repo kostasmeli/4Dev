@@ -7,7 +7,7 @@ sealed class ContentDocument(byte[] bytes, List<ContentField> fields, string lay
     public byte[] Bytes = bytes;
     public List<ContentField> Fields = fields;
     public string Layout = layout;
-    public byte[] Rewrite(Dictionary<string, string> replacements, bool mask = false)
+    public byte[] Rewrite(Dictionary<string, string> replacements, bool mask = false, Encoding? narrow = null)
     {
         using var stream = new MemoryStream(); using var writer = new BinaryWriter(stream);
         int position = 0;
@@ -19,7 +19,7 @@ sealed class ContentDocument(byte[] bytes, List<ContentField> fields, string lay
                 if (!replacements.TryGetValue(field.Key, out var text)) writer.Write(Bytes.AsSpan(field.Start, field.End - field.Start));
                 else
                 {
-                    byte[] encoded = (field.Wide ? Encoding.Unicode : ContentLocalizer.Czech).GetBytes(text);
+                    byte[] encoded = (field.Wide ? Encoding.Unicode : narrow ?? ContentLocalizer.Czech).GetBytes(text);
                     if (field.IntLength) writer.Write(encoded.Length);
                     else
                     {

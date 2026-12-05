@@ -104,3 +104,86 @@ the World](https://aclanthology.org/2020.eamt-1.61/), EAMT 2020; Helsinki-NLP. M
 `--self-test` also exercises long/Unicode CString fields, quest terms/rewards, malformed archives,
 legacy NPC encodings and rejected placeholder/quantity changes. Generated model files, caches,
 backups and diagnostics stay in the ignored `.runtime/` directory.
+
+## Restoring English text (reverse of the Czech pass)
+
+`--restore-english <englishDir> <currentDir> <newOutDir>` writes English text from an older chart set
+(directories holding `Tcd/` and `TQuest.mpq`, e.g. `git show 19feb56^:Game/...`) into the CURRENT charts by
+record/field ID, as CP1252. Same safety checks as `--apply-content` (round trips, masked non-text bytes,
+identities, read-back, 1536-byte quest limit). Records are left untouched and listed in `inventory.json`
+when there is no English source, the English is empty or untranslated Korean, or placeholders/printf
+arguments differ. `TString.tcd` becomes nation `UNITEDKINGDOM`; Czech text kept for later translation is
+stored as UTF-16 when CP1252 cannot encode it. `--text-diff <name> <before> <after>` lists text changes between
+two versions of one chart. `restore-ui-english.ts english.tif current.tif new.tif report.json` does the same for
+`TClientCmd.tif` captions/tooltips, matched by control path.
+
+### English drafts for records with no English source (Czech to English)
+
+`inventory.json` (from `--restore-english` plus `merge-ui-inventory.py`) lists every record that has no usable English
+text. They get a draft in four steps; run them in order, each into a new folder:
+
+```powershell
+# 1. Environment (once): venv, pinned model, converted int8 model
+python -m venv .runtime/localization/mt-venv   # pip install ctranslate2==4.8.4 transformers==4.57.6 sentencepiece==0.2.2 sacremoses==0.2.0 huggingface_hub; torch from https://download.pytorch.org/whl/cpu
+$py = '.runtime/localization/mt-venv/Scripts/python'
+& $py -I Tools/TStringExport/bootstrap-mt.py .runtime/localization/mt Helsinki-NLP/opus-mt-cs-en opus-cs-en-int8   # pinned revision, SHA-256 checked
+# 2. Inputs: english-src = the charts of 19feb56^ (git show 19feb56^:Game/<path>), head = the Czech charts of the base commit; both with
+#    Tcd/*.tcd, TQuest.mpq and TClientCmd.tif (LFS: git show REV:Game/TClientCmd.tif | git lfs smudge).  See reproduce-english-client.sh.
+dotnet run --project Tools/TStringExport -c Release -- --restore-english english-src head restored
+node Tools/TStringExport/restore-ui-english.ts english-src/TClientCmd.tif head/TClientCmd.tif restored/TClientCmd.tif restored/ui-report.json
+python Tools/TStringExport/merge-ui-inventory.py restored restored/ui-report.json restored/TClientCmd.tif inventory.json
+# 3. Machine translation of every record without English (resumable cache)
+& $py -I Tools/TStringExport/translate-to-english.py inventory.json .runtime/localization/mt/opus-cs-en-int8 mt-cs-en.jsonl
+# 4. Translation memory and helper inputs
+dotnet run --project Tools/TStringExport -c Release -- --tm-export head restored tm.json            # Czech/English pairs of the restored fields
+dotnet run --project Tools/TStringExport -c Release -- --dump-text TCharTitle.tcd english-src/Tcd/TCharTitle.tcd > title-dump.txt
+python Tools/TStringExport/db-names-from-migration.py 062_english_display_names.sql db-names.json   # optional, see below
+# 5. Plan, apply, verify
+python Tools/TStringExport/english-drafts-plan.py inventory.json mt-cs-en.jsonl tm.json Tools/TStringExport/english-review title-dump.txt drafts-plan.json db-names.json
+dotnet run --project Tools/TStringExport -c Release -- --apply-english-drafts inventory.json drafts-plan.json restored head final Gameforge/localization/client-drafts.json
+node Tools/TStringExport/apply-ui-drafts.ts restored/TClientCmd.tif drafts-plan.json final/TClientCmd.tif ui-drafts-report.json   # delete final/TClientCmd.tif first
+dotnet run --project Tools/TStringExport -c Release -- --verify-english head final report.json Tools/TStringExport/english-review/allowed-names.txt
+```
+
+**Reproduce `Game/` from committed material** (no model, no network): `Tools/TStringExport/reproduce-english-client.sh
+5886e899a12014310a1ed5f078fb6fb89f8d96c2 .runtime/localization/repro` extracts the two chart sets from git, runs
+`--restore-english`, `restore-ui-english.ts`, `merge-ui-inventory.py`, `--apply-english-drafts` with the committed
+`Gameforge/localization/client-drafts.json` as the plan, `apply-ui-drafts.ts` and `--verify-english`, then compares every output
+file with `Game/` byte for byte. `db-names-from-migration.py` reads migration 062 (`Database/migrations/062_english_display_names.sql`,
+on branch `fix/english-db-names` / PR #35 until it is merged into main) into the optional `db-names.json` of step 4; the committed
+drafts already contain its result (`via: migration-062`).
+
+- Model: [Helsinki-NLP/opus-mt-cs-en](https://huggingface.co/Helsinki-NLP/opus-mt-cs-en), revision
+  `577d2053d249b476aefec9524a37ec945ccbd331` (Apache-2.0; the official repository only ships `pytorch_model.bin`).
+  SHA-256: `pytorch_model.bin` `a361e8c556e606a3aa29a0fceba605aa483247c127638c2e0956a6f78eb58bbb`, converted int8
+  `model.bin` `de0245799748891da6b91844552a450a066b0bda8296119cb29a812a63643fd3` (ctranslate2 4.8.4, torch 2.15.0+cpu,
+  transformers 4.57.6). Everything runs locally; no game text leaves the machine. Keep the venv and model in `.runtime/`.
+  Attribution: Jörg Tiedemann and Santhosh Thottingal, OPUS-MT, EAMT 2020; Helsinki-NLP.
+- `translate-to-english.py` protects placeholders, numbers and the engine tokens with the same contract as the forward pass
+  (`ContentContract`), translates sentence by sentence and falls back to translating only the text between protected spans.
+  Texts that still break the contract are not written and are reported (they were translated by hand).
+- `english-review/strings.txt` (TString ID | English) and `names.txt` (Czech text | English) hold the hand-written English.
+  `english-drafts-plan.py` picks, per record, hand text > migration 062 DB names (optional `db-names.json`) > proper names kept
+  as-is > English already used for the same Czech text in the restored charts > rule-adjusted MT > raw MT, and records the
+  source (`draft-hand` | `draft-mt`) and `via` for each entry. `--apply-english-drafts` checks the contract again, writes
+  strict CP1252 only and runs the same non-text, identity and read-back checks as the other passes.
+- `--verify-english` compares final charts with the previous (Czech) ones: identical non-text bytes and identities, unchanged
+  placeholders and `%` counts, and a list of any field that still shows Czech-only letters or UTF-16 text. It also runs
+  `verify-ui-english.ts` on `TClientCmd.tif` (structure identical to the previous UI; no Czech, German, Italian or Korean
+  captions). The scan looks for Czech-only letters and a short list of foreign words; it is not a language detector, so
+  English quality still needs a reader. The last run on `Game/` found nothing; 121 chart fields and 0 captions have other non-ASCII
+  characters (typographic quotes, accented names such as Géronimo).
+- `client-drafts.json` is a JSON array with one object per line (file, id, field, original, english, `source`
+  `draft-mt` | `draft-hand` | `draft-auto`, `via`, optional `reason: "restore-mismatch"` and `waive`). `draft-auto` marks
+  text taken from the restored English for the same Czech text, kept proper names and rules; `draft-hand` is hand-written.
+- Restore safeguards: old text is not used when it is German/Italian/Korean mojibake (also split by spaces or `%`), the same
+  Czech bytes, or belongs to other content (different `%` count, length ratio above 3 for texts of 40+ characters, or no shared
+  capitalised name in long texts: `restore-mismatch`, see `Gameforge/localization/restore-mismatches.json`). Such records get
+  an MT or hand draft from the current Czech. The translation memory is built only from restored pairs and leaves out quest lines
+  /3, /6 and /7. Contract waivers (only printf arguments must match) exist for four TString.tcd records; `--apply-english-drafts`
+  rejects a waiver anywhere else and any change in the number of `?`, `*` or `%`.
+- `TClientCmd.tif`: `restore-ui-english.ts` (old English captions; German/Italian frames and Czech old text are routed to drafts),
+  `apply-ui-drafts.ts` (drafts, strict CP1252, structure verified) and `verify-ui-english.ts`. The 242 UI drafts are in the plan
+  with `file: "TClientCmd.tif"` and `field: "<control path>:<text|tooltip>"`.
+- `bootstrap-mt.py` takes `<root> <repo> <dir-name> [revision]`; the cs-en model defaults to the pinned revision and refuses to
+  convert weights whose SHA-256 differs from the one above.
