@@ -12,13 +12,14 @@ static class ContentTranslation
 {
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     static readonly Encoding English = Encoding.GetEncoding(1252);
+    public static string[] LoadTokens() => new[] { "Client/TClient/TDetailInfo.cpp", "Client/TClient/TDetailInfo.h" }
+        .SelectMany(path => Regex.Matches(File.ReadAllText(path), "\"(/[^\"\r\n]+)\""))
+        .SelectMany(m => Regex.Matches(m.Groups[1].Value, @"/[A-Za-z][A-Za-z0-9]*"))
+        .Select(m => m.Value).Distinct().OrderByDescending(t => t.Length).ToArray();
     public static void Prepare(string game, string donor, string output)
     {
         if (Directory.Exists(output)) throw new IOException("Choose a new output directory.");
-        var tokens = new[] { "Client/TClient/TDetailInfo.cpp", "Client/TClient/TDetailInfo.h" }
-            .SelectMany(path => Regex.Matches(File.ReadAllText(path), "\"(/[^\"\\r\\n]+)\""))
-            .SelectMany(m => Regex.Matches(m.Groups[1].Value, @"/[A-Za-z][A-Za-z0-9]*"))
-            .Select(m => m.Value).Distinct().OrderByDescending(t => t.Length).ToArray();
+        var tokens = LoadTokens();
         ContentContract.Initialize(tokens);
         string[] tables = ["TItem", "TMon", "TSkill", "TInfo", "TRegion", "TPortal", "TCharTitle", "TCharTitleGroup", "TMonthRank", "TItemMagic", "TGodTower", "TGodBall", "TMonShop", "TPortalRegion"];
         var names = tables.Select(n => "Tcd/" + n + ".tcd").ToList();
@@ -170,7 +171,7 @@ static class ContentTranslation
         Console.WriteLine($"Verified {plan.Files.Count} translated files; all original IDs, statistics, quest terms and rewards preserved.");
     }
 
-    static ContentDocument Unique(ContentDocument doc)
+    public static ContentDocument Unique(ContentDocument doc)
     {
         var counts=new Dictionary<string,int>();
         for(int i=0;i<doc.Fields.Count;i++)
@@ -185,9 +186,10 @@ static class ContentTranslation
 static class ContentContract
 {
     static Regex Protected = new("$^");
-    public static void Initialize(string[] tokens) => Protected=new Regex(string.Join('|',tokens.Select(Regex.Escape))+@"|/[A-Za-z][A-Za-z0-9]*|\{[^}]*\}|<[^>]*>|\$[^$\r\n]+\$|%(?:[0-9.+\-]*(?:I64|I32|ll|hh|[hl])?[sdiufg])?|\\[nr]|\r\n|[\r\n]");
+    public static void Initialize(string[] tokens) => Protected=new Regex(string.Concat(tokens.Select(t=>Regex.Escape(t)+"|"))+@"/[A-Za-z][A-Za-z0-9]*|\{[^}]*\}|<[^>]*>|\$[^$\r\n]+\$|%(?:[0-9.+\-]*(?:I64|I32|ll|hh|[hl])?[sdiufg])?|\\[nr]|\r\n|[\r\n]");
     public static string[] Signature(string s)=>Protected.Matches(s).Select(m=>m.Value).ToArray();
     public static string[] Numbers(string s)=>Regex.Matches(Protected.Replace(s,""),@"\d+(?:[.,]\d+)?").Select(m=>m.Value).Order().ToArray();
     public static bool Safe(string en,string cs)=>Signature(en).SequenceEqual(Signature(cs))&&Numbers(en).SequenceEqual(Numbers(cs));
+    public static bool HasLetters(string s)=>Regex.IsMatch(Protected.Replace(s,""),@"\p{L}{2}");
     public static bool Technical(string s)=>string.IsNullOrWhiteSpace(s)||s.Trim()=="_"||!Regex.IsMatch(Protected.Replace(s,""),"[A-Za-z]{2}")||s.StartsWith(".\\")||s.StartsWith("http",StringComparison.OrdinalIgnoreCase);
 }

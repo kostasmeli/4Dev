@@ -141,6 +141,14 @@ Do not infer an individual level from a published range or map the website's dam
 columns without validating that mapping. Matching monster levels do not establish matching HP or other stats.
 
 
+## Client language
+
+The client shows English text again (nation `UNITEDKINGDOM`, code page 1252, TString ID 0). The Czech text from
+commit 19feb56 was replaced by record ID with the older English charts; 10,468 records without usable English source use local
+OPUS-MT drafts or agent-written text (not human-reviewed), all listed in `Gameforge/localization/client-drafts.json`. This is display text only
+and is tool-verified, not yet checked in the real client (`client_english_localization` in
+`Gameforge/baseline-readiness.json`). Czech is not kept as a language pack. Tools: `Tools/TStringExport/README.md`.
+
 ## Historical notes: the imported RageZone package
 
 Moved to [`docs/architecture/legacy-ragezone.md`](docs/architecture/legacy-ragezone.md) (old C++/ATL
