@@ -32,6 +32,17 @@ export interface OutItem {
   kind: number;
   iconBest: number | null;
   det?: ItemDetail;
+  /** What the Happy item editor needs, from the server's TITEMCHART (not the client's TItem.tcd): only for items it matters for. */
+  ed?: ItemEditInfo;
+}
+
+export interface ItemEditInfo {
+  kind: number; // TITEMCHART.bKind — selects the legal magic options (TITEMMAGICCHART.dwKind bit kind-1)
+  stack: number; // bStack (1 = not stackable)
+  refine: number; // bRefineMax
+  grade: number; // bCanGrade: upgrade level and gem
+  magic: number; // bCanMagic: magic options
+  rare: number; // bCanRare
 }
 
 export function buildItem(db: DbItem, tcd: RawItem | undefined, g: GameData, icon: number | null): OutItem {
@@ -81,5 +92,14 @@ export function buildItem(db: DbItem, tcd: RawItem | undefined, g: GameData, ico
     kind: tcd?.kind ?? 0,
     iconBest: icon,
     det: Object.keys(d).length ? d : undefined,
+    ed: editInfo(db),
   };
+}
+
+function editInfo(db: DbItem): ItemEditInfo | undefined {
+  const glowKind = db.type === 17 || db.kind === 19 || db.kind === 90; // costume / cloak / no-glow kinds: the editor's glow rule needs them
+  const stack = Math.max(db.stack ?? 1, 1);
+  const refine = db.refine ?? 0;
+  if (!db.canGrade && !db.canMagic && !db.canRare && stack === 1 && refine === 0 && !glowKind) return undefined;
+  return { kind: db.kind ?? 0, stack, refine, grade: db.canGrade, magic: db.canMagic, rare: db.canRare };
 }

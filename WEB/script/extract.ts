@@ -3,6 +3,7 @@
 //   icons                 : game files (m_wVisual -> TItemVisual index ->
 //                           TClientCmd.tif slot list -> sprite -> TClientI.IDX atlas)
 //   AP/DP, description     : TItemAttr.tcd / TInfo.tcd
+//   magic options (Happy)  : SQL TITEMMAGICCHART + Game/Tcd/TItemMagic.tcd -> public/magic.json
 // Output: public/{items,atlas,meta}.json + public/icons/<id>.png
 import fs from "node:fs";
 import { getItems } from "./db/items";
@@ -13,6 +14,7 @@ import { buildItem, type OutItem } from "./steps/build";
 import { computeDiff } from "./steps/diff";
 import { buildMounts } from "./steps/mounts";
 import { buildMissingSql } from "./steps/missing";
+import { buildMagic, writeMagic } from "./steps/magic";
 import { writeOutput, writeDiff, writeMounts, writeMissing, type Meta } from "./steps/write";
 import { ITEM_TYPES, MOUNT_PET_ITEM_TYPES, typeName } from "./lib/itemtypes";
 import { ICONS } from "./paths";
@@ -82,6 +84,10 @@ async function main(): Promise<void> {
   const missing = buildMissingSql(db, g.tcd, MOUNT_PET_ITEM_TYPES, MISSING_MIGRATION);
   writeMissing(missing.sql, missing.entries, { scope: "mountpet", migrationName: MISSING_MIGRATION });
 
+  // Magic options for the Happy item editor (server rules + client names).
+  const magic = await buildMagic();
+  writeMagic(magic.options);
+
   log("");
   log(`Items          : ${out.length} (${named} named)`);
   log(`Item icons     : ${withIcon}/${out.length} resolved a real icon`);
@@ -89,7 +95,8 @@ async function main(): Promise<void> {
   log(`Diff DB↔files  : ${diff.summary.onlyDb} DB-only · ${diff.summary.onlyFile} game-only · ${diff.summary.changed} changed · ${diff.summary.identical} identical`);
   log(`Mounts         : ${mounts.length} definitions (${mounts.filter((m) => m.items.length).length} with a granting item)`);
   log(`Missing (m/p)  : ${missing.entries.length} item(s) in game files but not in TITEMCHART`);
-  log(`Wrote          : public/{items,atlas,meta,diff,mounts,missing}.json + missing sql + public/icons/*.png`);
+  log(`Magic options  : ${magic.options.length} (${magic.named} named by TItemMagic.tcd)`);
+  log(`Wrote          : public/{items,atlas,meta,diff,mounts,missing,magic}.json + missing sql + public/icons/*.png`);
 
   await prisma.$disconnect();
 }
