@@ -1,6 +1,6 @@
 # GM item grant (Happy item editor)
 
-Status: **PR 1 implemented in the working tree** (server, migration 068, Happy raw command; tests pass; not deployed, not verified in the real client). PR 2 (editor) planned. Custom GM/admin tooling, not Gameforge baseline content.
+Status: **PR 1 deployed 2026-12-06** (migration 068 applied live, backup `TGame_gsp_pre068_20261206.bak` in the mssql data dir; controlsvr/worldsvr/mapsvr rebuilt). Not yet verified in the real client. PR 2 (editor) planned. Custom GM/admin tooling, not Gameforge baseline content.
 
 An operator builds one item in Happy (item, count, upgrade level, glow, gem, refine, up to six magic
 options) and sends it by mail to one online character. Every attempt is audited in the database.
