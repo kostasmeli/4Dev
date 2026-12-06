@@ -78,8 +78,37 @@ public sealed partial class MapService
                 byId[q.TriggerId] = list = new();
             list.Add(q);
         }
+        RejectSendPostWorldEffects();
         if (_templates.Quests.Count > 0)
             _log.LogInformation("Indexed {Quests} quests.", _templates.Quests.Count);
+    }
+
+    /// <summary>World-effect quest types have no durable replay contract, so mail-continuation recovery refuses them.</summary>
+    private static bool IsWorldEffectQuest(QuestTemplate q) => (QuestType)q.Type is
+        QuestType.Teleport or QuestType.Switch or QuestType.SpawnMon or QuestType.DieMon or QuestType.DropItem or QuestType.Regen;
+
+    /// <summary>Chart-load guard: refuse a chart whose SendPost quest has a world-effect TT_EXECQUEST descendant.</summary>
+    private void RejectSendPostWorldEffects()
+    {
+        // shortcut: only TT_EXECQUEST edges are walked; TT_GETITEM/TT_COMPLETE quests fired by captured children
+        // can still reach the runtime refusal. Upgrade if any SendPost quest gains children (none in the 2026-12-06 chart).
+        var bad = new List<string>();
+        foreach (var root in _templates.Quests.Values.Where(q => q.Type == (byte)QuestType.SendPost))
+        {
+            var seen = new HashSet<uint> { root.QuestId };
+            var stack = new Stack<QuestTemplate>();
+            stack.Push(root);
+            while (stack.Count > 0)
+                foreach (var child in TriggerQuests(TtExecQuest, stack.Pop().QuestId))
+                {
+                    if (!seen.Add(child.QuestId)) continue;
+                    if (IsWorldEffectQuest(child)) bad.Add($"SendPost {root.QuestId} -> quest {child.QuestId} (type {child.Type})");
+                    stack.Push(child);
+                }
+        }
+        if (bad.Count > 0)
+            throw new InvalidDataException("Quest chart has world-effect children under SendPost mail continuations, which have no durable replay contract: "
+                + string.Join("; ", bad));
     }
 
     private List<QuestTemplate> TriggerQuests(byte triggerType, uint triggerId) =>
@@ -435,8 +464,7 @@ public sealed partial class MapService
                            byte rewardType = 0, uint rewardId = 0)
     {
         if (!s.IsMain || s.QuestPostRecoveryFailed || (_gameDb is not null && ch.DbLoaded && !_itemIdReady)) return;
-        if (_capturingQuestPost is not null && (QuestType)q.Type is
-            QuestType.Teleport or QuestType.Switch or QuestType.SpawnMon or QuestType.DieMon or QuestType.DropItem or QuestType.Regen)
+        if (_capturingQuestPost is not null && IsWorldEffectQuest(q))
             throw new InvalidOperationException("Quest mail continuation has a world effect without a durable replay contract.");
         if (_questExecutionPath.Count >= 64 || !_questExecutionPath.Add((ch, q.QuestId)))
         {

@@ -1,5 +1,15 @@
 # TMapSvr → TMapSvr.Net — Port Status
 
+2026-12-06 SendPost world-effect guard (issue #14): a read-only query of the live chart found 35 SendPost roots and 0 exec-quest
+descendants, so mail-continuation recovery never meets a world-effect child today. The runtime refusal is retained and
+`InitQuests` now throws `InvalidDataException` (naming the SendPost root and child) for a chart that adds Teleport, Switch,
+SpawnMon, DieMon, DropItem or Regen children under SendPost. A durable replay contract is only needed if such content is
+ever restored. Regression tests added in `QuestContinuationTests`. Scope: only TT_EXECQUEST edges are walked;
+quests that captured children fire through TT_GETITEM/TT_COMPLETE can still reach the runtime refusal (recorded as a
+`shortcut:` in `RejectSendPostWorldEffects`). Evidence query (TGame_gsp, read-only): a recursive CTE from every
+`TQUESTCHART` row with `bType=17` following `bTriggerType=1 AND dwTriggerID=<parent>` (and separately `dwParentID`)
+returned only the 35 depth-0 roots.
+
 2026-10-31 documented Gor content repairs: migrations 055/056 align 32 recipes, add recipe 10634,
 repair nine aligned reward lists and two Corneus missions, and restore the canonical wake-up mission
 7307/9720. The old completion-triggered switch action is retained under internal ID 40007307.
@@ -159,8 +169,8 @@ are incomplete. This does not certify Gameforge balance or a complete war-system
 ownership/identity in migration 043. Full/direct item operations, quest state and mail receipts replay
 from SQL; ordinary quest acceptance/starter items also share one queue commit. There is no file fallback,
 save directory or `map-state` mount. Evidence: `Gameforge/sql-save-queue.json`. Source and migrations
-041/042/043 are not deployed. Earlier entries describe historical validation; external world-effect
-continuations, cross-Map fencing and real-client/MapWorker restart acceptance remain open.
+041/042/043 are not deployed. Earlier entries describe historical validation; cross-Map fencing and
+real-client/MapWorker restart acceptance remain open. World-effect continuations: see the 2026-12-06 entry at the top.
 
 2026-10-30 quest mail recovery: SQL outbox/issuance identity and version-2 snapshot receipts now recover
 character/mail child actions, including sibling/nested mail and uncapped same-ID retry. Initial and
