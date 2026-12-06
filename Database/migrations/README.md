@@ -382,3 +382,24 @@ progress are retained. Run the isolated migration, rejection and SQL-loaded nati
 appearance/kill-credit/respawn checks with `FOURDEV_MARKA_SQL_TEST=1 python -m
 unittest discover -s Tools/GameforgeReference -p test_marka_spawn.py -v`.
 Evidence and remaining limits: `Gameforge/gor-training/marka-spawn.json`.
+
+`065_gm_test_gift_catalog.sql` is user-requested CUSTOM GM/testing content, not Gameforge baseline (like 048).
+It adds 118 prebuilt gear/accessory templates (`TQUESTITEMCHART` 50001-50118: 86 level-34 top-grade gear pieces and 2
+necklaces at +24, 3 rings and 3 earrings at +0 in four stat profiles, magic options from `TITEMMAGICCHART.wRareBound`;
+level-120 tournament gear and class-less items are not used; ties on top grade, e.g. Dawn/Twilight pairs, are all included) and 128 tool-only gifts (`TCMGIFTCHART` 2000-2117 gear as type 2, 3000-3009
+upgrade consumables as type 1). Options with `bRvType<>0` are only used when the item's matching revision column is
+non-zero. It asserts the expected source counts and fails (THROW 51065) if a target ID already holds a different row;
+re-runs insert nothing. Restart `worldsvr` (gift chart) and `mapsvr` (templates).
+
+`066_gm_test_gift_glow.sql` (custom GM/testing content, follows 065) sets `bGradeEffect=10` on the 93 065 templates
+that are +24 and not cloaks (85 gear + 8 necklaces; rings, earrings and the cloak stay without glow), adds tool-only
+gift 3010 (Formula of Transformation x200, rerolls the glow) and reseeds the `TCMGIFTCHART` identity to the highest
+`wGiftID` below 2000 (065's `IDENTITY_INSERT` bumps it to 3009). Mails delivered before 066 keep no glow.
+Restart `mapsvr` (templates) and `worldsvr` (gift chart) after applying.
+
+`067_gm_test_gift_drop_iconless.sql` (custom GM/testing content, follows 065/066) deletes 7 of the 065 gifts and
+their templates (items 22406, 23206, 23306, 23506, 23606, 23706, 23906: unfinished RageZone grade-42 items with no
+visual in the client's `TItem.tcd`, which show an empty icon and crash on delete). No replacements, so daggers and
+wands have no gift; `TITEMCHART` is untouched. Leaves 111 templates and 122 GM gifts. Restart `mapsvr` and `worldsvr`.
+After 066/067, hand re-runs of 065 and 066 are expected to fail (THROW 51065/51066) rather than restore the removed
+rows.
