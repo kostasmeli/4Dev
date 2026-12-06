@@ -414,6 +414,37 @@ public sealed partial class ControlService
         _state.FindManager(managerId)?.Send(new PacketWriter(Msg.CT_CMGIFT_ACK).WriteByte(ret).ToArray());
     }
 
+    /// <summary>Custom GM item grant (no C++ original): the group byte is stripped and the manager id plus the operator's login
+    /// name are appended for the world's audit row. The item fields are validated by the map, not here.</summary>
+    private const int MaxGrantTitle = 256 - 8, MaxGrantText = 2048 - 8;
+
+    private void OnCT_CMITEMGRANT_REQ(ManagerSession mgr, PacketReader r)
+    {
+        if (!CheckAuthority(mgr, ManagerClass.All)) return;
+        byte group = r.ReadByte();
+        // Every field is parsed and re-written, so nothing the operator appends can reach the manager id / login name below.
+        var w = new PacketWriter(Msg.CT_CMITEMGRANT_REQ);
+        w.WriteString(r.ReadString());                                                    // target
+        w.WriteUInt16(r.ReadUInt16());                                                    // item id
+        for (int i = 0; i < 5; i++) w.WriteByte(r.ReadByte());                            // count, level, glow, gem, refine
+        for (int i = 0; i < 6; i++) w.WriteByte(r.ReadByte());                            // magic ids
+        for (int i = 0; i < 6; i++) w.WriteUInt16(r.ReadUInt16());                        // magic values
+        string title = r.ReadString(), msg = r.ReadString();
+        if (title.Length > MaxGrantTitle || msg.Length > MaxGrantText) return;            // map's limits (MaxBoardTitle/Text - 8); keeps the length field from wrapping
+        w.WriteString(title); w.WriteString(msg);
+        w.WriteUInt32(mgr.Id);
+        w.WriteString(mgr.StrId);
+        SendToWorlds(group, w.ToArray());
+    }
+
+    /// <summary>The world's result for a GM item grant, relayed to the manager that asked.</summary>
+    private void OnCT_CMITEMGRANT_ACK(PacketReader r)
+    {
+        byte ret = r.ReadByte();
+        uint managerId = r.ReadUInt32();
+        _state.FindManager(managerId)?.Send(new PacketWriter(Msg.CT_CMITEMGRANT_ACK).WriteByte(ret).ToArray());
+    }
+
     /// <summary>C++ OnCT_CMGIFTLIST_REQ — request the gift catalog from the group's world server(s).</summary>
     private void OnCT_CMGIFTLIST_REQ(ManagerSession mgr, PacketReader r)
     {

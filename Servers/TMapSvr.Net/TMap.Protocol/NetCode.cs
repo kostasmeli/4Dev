@@ -670,6 +670,9 @@ public static class Msg
     public const ushort MW_CMGIFT_ACK = MW_BASE + 0x0176;           // strTarget · wGiftID · dwGMID
     public const ushort MW_CMGIFTRESULT_REQ = MW_BASE + 0x0177;     // bRet · dwGMID (world -> map)
     public const ushort MW_CMGIFTRESULT_ACK = MW_BASE + 0x0177;     // bRet · bTool · dwGMID (map -> world; the same id)
+    // Custom GM item grant (no C++ original; docs/development/gm-item-grant.md). The same two values are in TWorld.Protocol.
+    public const ushort MW_CMITEMGRANT_REQ = MW_BASE + 0x0230;      // dwCharID · dwManagerID · strOperator · strTarget · wItemID · bCount · bLevel · bGradeEffect · bGem · bRefine · bMagic[6] · wValue[6] · strTitle · strMsg
+    public const ushort MW_CMITEMGRANT_ACK = MW_BASE + 0x0231;      // bResult (GMITEMGRANT_RESULT) · dwManagerID (map -> world)
     public const ushort CT_SERVICEMONITOR_REQ = CT_CONTROL + 0x001D; // dwTick · dwSession · dwUser · dwActiveUser
     public const ushort CT_SERVICEMONITOR_ACK = CT_CONTROL + 0x001E; // dwTick
     public const ushort CT_ANNOUNCEMENT_ACK = CT_CONTROL + 0x002A;   // strAnnounce

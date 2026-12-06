@@ -403,3 +403,8 @@ visual in the client's `TItem.tcd`, which show an empty icon and crash on delete
 wands have no gift; `TITEMCHART` is untouched. Leaves 111 templates and 122 GM gifts. Restart `mapsvr` and `worldsvr`.
 After 066/067, hand re-runs of 065 and 066 are expected to fail (THROW 51065/51066) rather than restore the removed
 rows.
+
+`068_gm_item_grant_log.sql` is custom GM tooling (not Gameforge baseline): creates `TGMITEMGRANTLOG` (one audit row per GM item grant attempt, success
+and failure; operator login, target, all item fields, result code) and the insert procedure `TGmItemGrantLogAdd`. `wItemID`/`wValue1..6` are `int` so a
+rejected out-of-range value is logged as sent. Idempotent (table guarded, procedure `CREATE OR ALTER`); no data changes and no restart needed by itself,
+but the grant feature needs `controlsvr`, `worldsvr` and `mapsvr` rebuilt. Plan and flow: [`docs/development/gm-item-grant.md`](../../docs/development/gm-item-grant.md).

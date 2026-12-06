@@ -10,6 +10,8 @@ internal sealed class FakeGmStore : IGmStore
     public List<(uint User, uint Char, ushort Gift, uint Gm, ushort Err)> Logs { get; } = new();
     public Task GiftLogAsync(uint userId, uint charId, ushort giftId, uint gmCharId, ushort errId)
     { Logs.Add((userId, charId, giftId, gmCharId, errId)); return Task.CompletedTask; }
+    public List<GmItemGrantLogRow> Grants { get; } = new();
+    public Task ItemGrantLogAsync(GmItemGrantLogRow row) { Grants.Add(row); return Task.CompletedTask; }
 }
 
 /// <summary>Batch S7c: the GM tools — in-game operator commands, the world's GM messages, chat bans, help messages, the map level

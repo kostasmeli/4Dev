@@ -576,6 +576,7 @@ public sealed partial class MapService
                 case Msg.MW_CASHSHOPSTOP_REQ: OnMW_CASHSHOPSTOP_REQ(r); break;                    // MapService.CashShop.cs
                 case Msg.MW_CMGIFT_REQ: await OnMW_CMGIFT_REQ(r); break;                         // MapService.Gm.cs
                 case Msg.MW_CMGIFTRESULT_REQ: OnMW_CMGIFTRESULT_REQ(r); break;
+                case Msg.MW_CMITEMGRANT_REQ: await OnMW_CMITEMGRANT_REQ(r); break;                // MapService.ItemGrant.cs
                 case Msg.MW_CHATBAN_REQ: OnMW_CHATBAN_REQ(r); break;
                 case Msg.MW_USERPOSITION_REQ: OnMW_USERPOSITION_REQ(r); break;
                 case Msg.MW_ITEMSTATE_REQ: OnMW_ITEMSTATE_REQ(r); break;

@@ -15,7 +15,7 @@ public class AuthorizationTests
         Msg.CT_CHARMSG_REQ, Msg.CT_CHATBAN_REQ, Msg.CT_ITEMFIND_REQ, Msg.CT_ITEMSTATE_REQ, Msg.CT_CASTLEINFO_REQ,
         Msg.CT_CASTLEGUILDCHG_REQ, Msg.CT_CASTLEENABLE_REQ, Msg.CT_HELPMESSAGE_REQ, Msg.CT_RPSGAMEDATA_REQ,
         Msg.CT_RPSGAMECHANGE_REQ, Msg.CT_TOURNAMENTEVENT_REQ, Msg.CT_EVENTQUARTERLIST_REQ, Msg.CT_EVENTQUARTERUPDATE_REQ,
-        Msg.CT_CMGIFT_REQ, Msg.CT_CMGIFTLIST_REQ, Msg.CT_CMGIFTCHARTUPDATE_REQ, Msg.CT_EVENTCHANGE_REQ,
+        Msg.CT_CMGIFT_REQ, Msg.CT_CMGIFTLIST_REQ, Msg.CT_CMGIFTCHARTUPDATE_REQ, Msg.CT_CMITEMGRANT_REQ, Msg.CT_EVENTCHANGE_REQ,
         Msg.CT_EVENTLIST_REQ, Msg.CT_CASHITEMLIST_REQ,
     }.Select(id => new object[] { id });
 
@@ -74,6 +74,7 @@ public class AuthorizationTests
     [InlineData(Msg.CT_SERVICEAUTOSTART_REQ)] [InlineData(Msg.CT_MONACTION_REQ)]
     [InlineData(Msg.CT_RPSGAMECHANGE_REQ)] [InlineData(Msg.CT_HELPMESSAGE_REQ)]
     [InlineData(Msg.CT_TOURNAMENTEVENT_REQ)] [InlineData(Msg.CT_CMGIFT_REQ)]
+    [InlineData(Msg.CT_CMITEMGRANT_REQ)]
     public async Task LowPrivilegeOperator_CannotUsePrivilegedCommands(ushort command)
     {
         await using var host = new ControlHarness(new TestAuthenticator((int)ManagerClass.GmLevel3));

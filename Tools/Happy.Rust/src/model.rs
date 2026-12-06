@@ -235,6 +235,7 @@ pub fn response_title(offset: u16) -> &'static str {
         0x78 => "Preversion files",
         0x7e => "Gift result",
         0x80 => "Gift catalog",
+        0x85 => "Item grant result (0 sent, 1 not online, 2 item cannot take it, 3 value out of range, 4 mail failed, 5 failed)",
         _ => "Server response",
     }
 }
