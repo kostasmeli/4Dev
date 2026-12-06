@@ -4,7 +4,7 @@
 //
 //   node tif-dedupe.mjs <in.tif> <out.tif>
 //
-// The UI compiler (Tools/TCMLParser) copies the full icon list into every slot (the 2141-icon item list
+// The UI compiler (Legacy/TCMLParser) copies the full icon list into every slot (the 2141-icon item list
 // alone is stored 320 times), so ~99% of a v1 file is duplicates. The v2 layout, read by
 // TCMLParser::Load (Lib/Own/TCML):
 //

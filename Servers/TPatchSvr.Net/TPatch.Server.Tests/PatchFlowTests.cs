@@ -6,7 +6,7 @@ namespace TPatch.Server.Tests;
 
 /// <summary>
 /// End-to-end handler tests over the real net path. Reply layouts are asserted field-by-field in the exact
-/// order the launcher reads them (<c>Tools/TLauncher/4StoryDlg.cpp::OnCT_NEWPATCH_ACK</c>) and the C++
+/// order the launcher reads them (<c>Legacy/TLauncher/4StoryDlg.cpp::OnCT_NEWPATCH_ACK</c>) and the C++
 /// server writes them (<c>TPatchSvr/Sender.cpp</c>).
 /// </summary>
 public class PatchFlowTests

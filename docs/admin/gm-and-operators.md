@@ -63,7 +63,7 @@ Connect to `127.0.0.1:3615` (or set `HAPPY_HOST` / `HAPPY_PORT`) and log in with
 
 Limits: "sent" means sent, not confirmed, because some commands have no reply. Happy cannot start or
 stop Docker containers, only monitor them; use `docker compose`. The manager link is unencrypted,
-so keep port 3615 on localhost or a private network. The old MFC tool in `Tools/Happy` is kept only
+so keep port 3615 on localhost or a private network. The old MFC tool in `Legacy/Happy` is kept only
 as reference.
 
 Control is connected on this install: its log shows it registered with `TWORLD_GSP` and `TMAP_GSP`.

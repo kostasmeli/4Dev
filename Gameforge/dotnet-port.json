@@ -46,7 +46,7 @@
     },
     {
       "name": "Native UDP log sink",
-      "native_source": "Servers/TLogSvr",
+      "native_source": "Legacy/TLogSvr",
       "status": "not_ported",
       "existing_scope": "Existing .NET application logging does not implement the legacy UDP/SQL log protocol."
     }
@@ -229,7 +229,7 @@
       "priority": 6,
       "area": "Remaining integrations",
       "required": "Audit remaining Map/World message implementations, SMS backend dependency and UDP log protocol. CS_RESETHOST_REQ is a no-op in the inherited native handler; accepting a message does not by itself add gameplay.",
-      "evidence": "Servers/TMapSvr/CSHandler.cpp, Servers/TMapSvr/SSHandler.cpp, Servers/TLogSvr"
+      "evidence": "Servers/TMapSvr/CSHandler.cpp, Servers/TMapSvr/SSHandler.cpp, Legacy/TLogSvr"
     }
   ],
   "latest_gor_reconstruction_validation": {

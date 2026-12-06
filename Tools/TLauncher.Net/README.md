@@ -1,6 +1,6 @@
 # TLauncher.Net
 
-A C# console port of the **functional core** of the 4Story launcher (`Tools/TLauncher`, the MFC
+A C# console port of the **functional core** of the 4Story launcher (`Legacy/TLauncher`, the MFC
 `4Story.exe`). It does what the launcher does minus the skinned GUI and the native anti-tamper watchdog:
 
 1. Connect to the patch server and send `CT_NEWPATCH_REQ` (current client version).

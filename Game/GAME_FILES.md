@@ -171,7 +171,7 @@ Wiring:
 - Client: `TClient.cpp:534` calls `g_Config.Init()`, then `:536` redirects MFC's `m_pszProfileName` to
   `config.ini` (no `SetRegistryKey`). `Engine Lib/TachyonApp.cpp:18,28` forwards every
   `GetProfileInt/WriteProfileInt` to `g_Config` — the choke point that moved all settings off the registry.
-- Launchers: classic `Tools/TLauncher/GameSetting.cpp:5` writes `[Settings]`; the .NET
+- Launchers: classic `Legacy/TLauncher/GameSetting.cpp:5` writes `[Settings]`; the .NET
   `Tools/TLauncher.Core/LauncherConfig.cs` reads `[Launcher]` (`address→Server`, `port→Port` default
   3716, `version`, `exe`, `homeurl/newsurl`). See [[tlauncher-net]], [[file-config-loader]].
 
@@ -192,9 +192,9 @@ Wiring:
 
 | File | Source / origin | Purpose |
 |---|---|---|
-| `TClient.exe` | `Client/TClient.sln` → `TClient` (`CTClientApp`, MFC+DX9) | The game client itself |
+| `TClient.exe` | `Client/CMakeLists.txt` → `TClient` (`CTClientApp`, bgfx) | The game client itself |
 | `TClient.pdb` | Same build | Debug symbols; read at crash time by `CTMiniDump` |
-| `4Story.exe` | `Tools/TLauncher/` (classic MFC, `CStoryApp`/`CStoryDlg`) | Legacy launcher (patch + settings + Play) |
+| `4Story.exe` | `Legacy/TLauncher/` (classic MFC, `CStoryApp`/`CStoryDlg`) | Legacy launcher (patch + settings + Play) |
 | `TLauncher.Wpf.exe` | `Tools/TLauncher.Wpf/` + `Tools/TLauncher.Core/` (WPF, net10) | **Current** launcher (newest file). Reads `config.ini` `[Launcher]`, patches, then `Patcher.Launch(exePath=TClient.exe)`. See [[tlauncher-net]] |
 | `Uninstall.exe` + `Uninstall.ini` | Third-party installer — **no source in repo** | `Uninstall.ini` `[f]` = plaintext manifest of installed files under `Araz4Story PvP\` |
 | `dbghelp.dll` | Microsoft Debug Help Library (redist) | `CTMiniDump` (`Client/TClient/TMiniDump.cpp`) calls `MiniDumpWriteDump`; wired at `TClient.cpp:618` |
@@ -231,7 +231,7 @@ Wiring:
 ## Corrections to prior notes
 - **`TClientMP.mpc` is NOT a "map/patch catalog."** It is a **Module Protector packed/anti-tamper PE
   image** (resource type `"MPCFILE"`). `CTModuleProtector::InitProtector`
-  (`Lib/Own/Engine Lib/Engine Lib/TModuleProtector.cpp`, called from `Tools/TLauncher/4StoryDlg.cpp:1732`)
+  (`Lib/Own/Engine Lib/Engine Lib/TModuleProtector.cpp`, called from `Legacy/TLauncher/4StoryDlg.cpp:1732`)
   memory-maps it, validates `IMAGE_DOS_SIGNATURE`/`IMAGE_NT_SIGNATURE`, and walks PE sections. The
   follow-on `ExecPE(".\\TClient.exe", …)` is commented out in this build.
 - **`TQuest.mpq` / `TQNode.qpd` are NOT standard Blizzard MPQ archives** — proprietary

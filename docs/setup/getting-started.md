@@ -32,9 +32,7 @@ the local install and the commands used every day.
   & "C:\Program Files (x86)\Microsoft Visual Studio\Installer\setup.exe" modify --installPath "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools" --add Microsoft.VisualStudio.Component.VC.CMake.Project --passive
   ```
 
-  Ignore the "retarget every project to v143 / build the .sln files" steps that script prints at
-  the end: they describe the old build. Servers now run in Docker and the client builds with
-  `Client\build.ps1`.
+  Servers run in Docker and the client builds with `.\Client\build.ps1`.
 - .NET 10 SDK, only for building and testing servers outside Docker.
 
 ## First-time setup

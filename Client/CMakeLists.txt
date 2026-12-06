@@ -1,4 +1,4 @@
-# CMake build of the game client. It builds the same six projects as TClient.sln
+# CMake build of the game client. It builds the same six projects as the old TClient.sln
 # (TClient, Engine Lib, TChart, TCML, TComp, HwidLib). See BUILD-CMAKE.md.
 
 cmake_minimum_required(VERSION 3.25)

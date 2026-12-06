@@ -1,27 +1,20 @@
 <#
 .SYNOPSIS
-    Build the whole 4ever solution set (Release|x86) in dependency order.
+    Build the legacy C++ server solution (Release|x86).
 
 .DESCRIPTION
     Locates MSBuild from the installed VS 2022 Build Tools (via vswhere) and
-    builds each solution in an order that satisfies cross-solution .lib
-    dependencies:
+    builds Servers\TServer.sln (servers + TNetLib + TProtocol). That is the only
+    MSBuild solution still maintained: the game client builds with CMake
+    (Client/build.ps1) and the .NET servers with Servers\Servers.Net.slnx. The
+    old TachyonControl, TLogSvr, TCMLParser, TLauncher and Happy solutions now
+    live under Legacy\ and are not built.
 
-        1. Lib\Own\TachyonControl        (standalone UI-control lib)
-        2. Servers\TServer.sln           (servers + TNetLib + TProtocol)
-        3. Servers\TLogSvr\4SLogServer   (UDP log sink; separate solution)
-        4. Client\TClient.sln            (client + Engine Lib, TChart, TCML, TComp, HwidLib)
-        5. Tools\TCMLParser              (consumes TComp / TCML / Engine Lib)
-        6. Tools\TLauncher (4Story)      (consumes Engine Lib)
-        7. Tools\Happy                   (consumes TProtocol / TNetLib)
+    It keeps going after a failure and prints a pass/fail summary at the end.
+    Use -StopOnError to halt at the first failure. Exit code is non-zero if any
+    solution failed.
 
-    By default it keeps going after a failure and prints a pass/fail summary at
-    the end (so you see every broken solution in one run). Use -StopOnError to
-    halt at the first failure. Exit code is non-zero if any solution failed.
-
-    NOT built here (no solution wraps them): Lib\Own\TServerSystem (fork addition,
-    not referenced by any .sln). The per-lib solutions under Lib\Own\* are skipped
-    on purpose -- TClient.sln / TServer.sln already build those projects.
+    NOT built here: Lib\Own\TServerSystem (not referenced by any .sln).
 
 .PARAMETER Configuration
     MSBuild configuration. Default: Release.
@@ -75,13 +68,7 @@ $target = if ($Clean) { "Rebuild" } else { "Build" }
 
 # --- Solutions, in build order ----------------------------------------------
 $solutions = @(
-    "Lib\Own\TachyonControl\TachyonControl.sln",
-    "Servers\TServer.sln",
-    "Servers\TLogSvr\4SLogServer.sln",
-    "Client\TClient.sln",
-    "Tools\TCMLParser\TCMLParser.sln",
-    "Tools\TLauncher\4Story.sln",
-    "Tools\Happy\Happy.sln"
+    "Servers\TServer.sln"
 )
 
 Write-Host ("`nConfiguration : {0}|{1}   Target: {2}" -f $Configuration, $Platform, $target)

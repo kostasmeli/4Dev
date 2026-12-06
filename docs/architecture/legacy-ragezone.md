@@ -6,6 +6,11 @@ setup see [installation](../setup/installation.md) and the other pages in this f
 The notes below describe the historical imported package and predate the .NET servers, CMake/bgfx/SDL3
 client and current Docker deployment. For current setup use `README.md` and `docs/`.
 
+The MSBuild projects of the client and its libraries were deleted (the client builds with CMake, see
+`Client/BUILD-CMAKE.md`), and the C++ tools that are replaced (launcher, Happy, TCMLParser, TLogSvr,
+TachyonControl) were moved to [`Legacy/`](../../Legacy/README.md), where they are reference only. Paths
+and build commands below that name them are historical.
+
 ## What this is
 
 The **original RageZone "4Story 5.0" release** of **4Story** (a Korean "Trickster/Tachyon-engine" MMO,
@@ -22,10 +27,10 @@ built with **MSVC** — the projects are `PlatformToolset v141` (Visual Studio 2
 ### Layout
 
 ```
-Client/    C++ game client source (TClient.sln) + TClientCmd.tif (the compiled-UI artifact shipped with source)
-Lib/       Own/ (engine + UI + net libraries, each its own .sln) and 3rdParty/
-Servers/   The ATL Windows-service cluster (TServer.sln) + TLogSvr (own sln)
-Tools/     Server-side build tools — Happy (moved here from Servers/Tools/Happy), plus TLauncher, TCMLParser
+Client/    C++ game client source (built with CMake) + TClientCmd.tif (the compiled-UI artifact shipped with source)
+Lib/       Own/ (engine + UI + net libraries) and 3rdParty/
+Servers/   The ATL Windows-service cluster (TServer.sln); TLogSvr is now in Legacy/
+Tools/     Current tools; the old C++ Happy, TLauncher and TCMLParser are in Legacy/
 Game/      The COMPILED runtime client + all assets (this is what actually runs; = 4retro's Game/)
 Install Services/   .lnk shortcuts that install each server as a Windows service
 Reg Services/       .reg files that seed each service's registry config (see "Deployment" below)
@@ -38,24 +43,17 @@ TGLOBAL_RAGEZONE.bak / TGAME_RAGEZONE.bak   SQL Server database baselines (resto
 
 ## Building
 
-No CLI/test harness — build with MSBuild or open the `.sln` in Visual Studio. All projects are **x86**.
+Historical (the client MSBuild projects are gone, the other tools moved to `Legacy/`). `Servers\TServer.sln` is the only remaining MSBuild solution. All projects are **x86**.
 The servers need the **ATL** workload installed (ATL is what `_AtlModule`/`.rgs`/`.idl` require).
 
 ```powershell
 # Server cluster — TWorldSvr, TLoginSvr, TMapSvr, TControlSvr, TPatchSvr, TBoWSvr, TBRSvr, TNetLib, TProtocol
 msbuild Servers\TServer.sln /p:Configuration=Release /p:Platform=x86
 
-# Log server is a SEPARATE solution (UDP log sink), not part of TServer.sln
-msbuild Servers\TLogSvr\4SLogServer.sln /p:Configuration=Release /p:Platform=x86
+# Client — TClient, Engine Lib, TChart, TCML, TComp, HwidLib: CMake only
+.\Client\build.ps1
 
-# Client — TClient, Engine Lib, TChart, TCML, TComp, HwidLib
-msbuild Client\TClient.sln /p:Configuration=Release /p:Platform=x86
-
-# Shared libraries can also be built standalone (each has its own .sln under Lib\Own\*)
-msbuild "Lib\Own\Engine Lib\Engine Lib.sln" /p:Configuration=Release /p:Platform=x86
-
-# Server-side tool
-msbuild Tools\Happy\Happy.sln /p:Configuration=Release /p:Platform=x86
+# Log server (Legacy/TLogSvr), Happy (Legacy/Happy) and the others in Legacy/ are no longer built
 ```
 
 ## Deployment & configuration (the important difference from 4retro)
@@ -100,7 +98,7 @@ services connect to it. Inter-server messages are split by plane in `Lib/Own/TPr
 | `TMapSvr`     | Per-map/zone game logic (mobs, NPCs, movement, quests, combat); deployed as multiple instances (`TMAP_GSP`/`TMAP2`/`TMAP3`), each connecting up to TWorldSvr. |
 | `TControlSvr` | Admin/monitoring service. |
 | `TPatchSvr`   | Client file patch distribution (see `TPatchSvr/ReadMe.txt`). |
-| `TLogSvr`     | Centralized **UDP** log sink (`4SLogServer.sln`, `LogServer.cpp`) — separate solution. |
+| `TLogSvr`     | Centralized **UDP** log sink (`LogServer.cpp`, now in `Legacy/TLogSvr`). |
 
 ### Shared server code
 
@@ -118,18 +116,18 @@ pattern is the familiar one — worker threads pull completed IOCP I/O, parse th
 
 ## Client architecture
 
-`Client/TClient.sln` builds the **MFC** game client (rendered with **DirectX 9, June 2010 SDK**) from
-these projects. The DirectX SDK these projects need was removed from the repo (the CMake client is bgfx-only), so
-the `.vcxproj`/`.sln` builds no longer work.
+The old `Client/TClient.sln` built the **MFC** game client (rendered with **DirectX 9, June 2010 SDK**) from
+these projects. The MSBuild projects and the DirectX SDK were deleted; `Client/CMakeLists.txt` builds the
+same six projects, bgfx-only.
 
 - **`TClient`** — the game client app (`Client/TClient/`, with `global/` and `History Files/`). There is **no separate launcher project** in this release (the fork added a "4Retro" launcher).
 - **`Engine Lib`** — the **Tachyon 3D engine**: D3D9 device/camera/font/light wrappers, audio, skeletal animation, crypto, and the MFC `CTachyonApp`/`CTachyonWnd` base classes.
 - **`TCML`** — parser for **TCML**, the XML-like UI markup language.
 - **`TComp`** — the UI widget toolkit built on TCML (TButton/TEdit/TList/TFrame/… : `TComponent : CWnd`).
 - **`TChart`** — loads compiled game data tables (`.tcd`) and localized strings.
-- **`HwidLib`** — hardware-ID fingerprinting for account binding / anti-cheat (also has its own `.sln` under `Lib/Own/HwidLib`).
+- **`HwidLib`** — hardware-ID fingerprinting for account binding / anti-cheat.
 
-`Lib/Own/` additionally contains **`TachyonControl`** and the **`TProtocol`** include package. Third-party
+`Lib/Own/` additionally contains the **`TProtocol`** include package (`TachyonControl` moved to `Legacy/`). Third-party
 code lives under `Lib/3rdParty/`.
 
 ## Game data formats & the `Game/` tree
@@ -153,5 +151,5 @@ runtime anti-cheat packages. The stray `TClient(...).dmp` is a leftover crash du
 
 ## Tools
 
-`Tools/Happy/` (`Happy.sln`, moved here from `Servers/Tools/Happy/`) is a server-side build tool — see its
+`Legacy/Happy/` (the old MFC operator console, replaced by `Tools/Happy.Rust`) — see its
 `ReadMe.txt` and `UserPosList.txt`.
