@@ -109,6 +109,8 @@ testing are not Gameforge content. The one shipped exception is migration 065 (u
 | 3000-3009 | Type 1 consumables (upgrade formulas, gemstones, tinctures, books, letters) at stack size |
 | 3010 | Formula of Transformation x200 (migration 066): rerolls an item's glow (random 1-39) |
 
+Migration 067 removed seven gifts whose items have no client visual (Rahu Slaughterer 22406, Pendatron's Mercy, Pendatron's Revenge, Derion's Soul, Pauldron's Protection, Pauldron's Soul, Pauldron's Revenge; gift IDs 2006, 2016, 2017, 2019, 2020, 2021, 2023), so daggers and wands have no gift and the 2000.. ID range has gaps. Refresh Happy's gift catalog after restarting World: editing a removed gift from a stale list puts it back in World's memory until the next restart (sending it still fails cleanly).
+
 Since migration 066 the +24 gear and necklaces carry glow 10 (GradeEffect); cloaks, rings and earrings have none (cloaks never glow, the +0 accessories are below the glow level). Gifts mailed before 066 keep no glow. 066 also resets the TCMGIFTCHART identity to the highest ID below 2000, so gifts added in Happy count up from there; after about 1,090 new gifts they would reach 2000 and the insert fails (World logs "TCMGiftAdd failed").
 
 All are ToolOnly=1, TakeType=0 (repeatable). Custom GM/testing content, not Gameforge baseline.
