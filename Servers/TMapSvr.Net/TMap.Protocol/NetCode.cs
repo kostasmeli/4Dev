@@ -562,6 +562,10 @@ public static class Msg
     public const ushort MW_PARTYDEL_ACK = MW_BASE + 0x0023;
     public const ushort MW_PARTYMANSTAT_REQ = MW_BASE + 0x0024;
     public const ushort MW_PARTYMANSTAT_ACK = MW_BASE + 0x0025;
+    public const ushort MW_PARTYORDERTAKEITEM_REQ = MW_BASE + 0x0048;   // world -> next member's main: ordered-loot item (MapService.LootParty.cs)
+    public const ushort MW_PARTYORDERTAKEITEM_ACK = MW_BASE + 0x0049;   // map -> world: ordered-loot drop
+    public const ushort MW_ADDITEMRESULT_REQ = MW_BASE + 0x0061;        // world -> origin map: loot result
+    public const ushort MW_ADDITEMRESULT_ACK = MW_BASE + 0x0062;        // map -> world: loot result for the origin map
     public const ushort MW_PARTYATTR_REQ = MW_BASE + 0x004A;
     public const ushort MW_PARTYMOVE_REQ = MW_BASE + 0x009F;
     public const ushort MW_PARTYMOVE_ACK = MW_BASE + 0x00A0;

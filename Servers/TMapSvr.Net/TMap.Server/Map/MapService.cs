@@ -465,6 +465,8 @@ public sealed partial class MapService
                 case Msg.MW_CASTLEENABLE_REQ: OnMW_CASTLEENABLE_REQ(r); break;
                 case Msg.MW_CASTLEAPPLY_REQ: OnMW_CASTLEAPPLY_REQ(r); break;
                 case Msg.MW_GUILDCABINETLIST_REQ: OnMW_GUILDCABINETLIST_REQ(r); break;
+                case Msg.MW_PARTYORDERTAKEITEM_REQ: OnMW_PARTYORDERTAKEITEM_REQ(r); break;
+                case Msg.MW_ADDITEMRESULT_REQ: OnMW_ADDITEMRESULT_REQ(r); break;
                 case Msg.MW_GUILDCONTRIBUTION_REQ: OnMW_GUILDCONTRIBUTION_REQ(r); break;
                 case Msg.MW_GUILDFAME_REQ: OnMW_GUILDFAME_REQ(r); break;
                 case Msg.MW_GUILDARTICLELIST_REQ: RelayToClient(r, Msg.CS_GUILDARTICLELIST_ACK); break;

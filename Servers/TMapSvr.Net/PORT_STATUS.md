@@ -1178,9 +1178,8 @@ damage half that follows). C++ `OnCS_SKILLUSE_REQ` (CSHandler.cpp:2429).
 
 > **Deferred (documented):** magic/rare option rolls (`MakeSpecialItem` / `bItemMagicOpt`/`bItemRareOpt` — a
 > dropped item is a base item, no durability/glevel/enchants set), ranged picks (`MonChoiceItem`, `wItemID` 0
-> + min/max + country/level filter), pre-built magic items (`bChartType` 0), party loot modes
-> (`PT_LOTTERY`/`CHIEF`/`HUNTER`/`ORDER`) + item owner-tags/routing, the deal guard, and the cross-map relay
-> (`SendMW_ADDITEM_ACK`). The take honors the free-slot allocator rather than the client's exact target slot.
+> + min/max + country/level filter), pre-built magic items (`bChartType` 0), and the cross-map relay
+> (`SendMW_ADDITEM_ACK`: a chief or lottery winner on another map server leaves the item on the corpse). The take honors the free-slot allocator rather than the client's exact target slot.
 
 ---
 
@@ -1809,9 +1808,9 @@ is fully local and DB-free-testable.
 > **Deferred (documented):** party **management** (`OnCS_PARTYADD`/`JOIN`/`DEL`/`MOVE` invite/accept/leave — pure
 > MW relays to the world's `CTParty`, which owns `GenPartyID`/`JoinParty`/`LeaveParty`; that logic belongs in
 > **TWorldSvr.Net**, not the map) and the inbound `MW_PARTYJOIN`/`ATTR`/`DEL` state-writes + client relays; the
-> **exotic loot modes** PT_HUNTER (`MIT_AUTHORITY` for a non-hunter) / PT_LOTTERY (roll) / PT_CHIEF
-> (`PartyChiefItemTake`) / PT_ORDER (world round-robin); the **party money level-split** (a member takes the full
-> corpse money here — the C++ splits it by member level); the **party MANSTAT/ATTR** stat/recolor broadcasts (the
+> **loot modes**: PT_HUNTER (`MIT_AUTHORITY` for a non-hunter), PT_LOTTERY, PT_CHIEF (`PartyChiefItemTake`) and PT_ORDER
+> (`MW_PARTYORDERTAKEITEM_ACK`/`_REQ`, `MW_ADDITEMRESULT_ACK`/`_REQ`) are ported (`MapService.LootParty.cs`; only the cross-map
+> `MW_ADDITEM` relay is not); the **party money level-split** is done (`TakeCorpseMoney`); the **party MANSTAT/ATTR** stat/recolor broadcasts (the
 > world fans MANSTAT to all members across maps); cross-map member exp (`SendMW_MONSTERDIE_ACK`); soulmate +10%;
 > the pcbang/scroll/skill `wBonus`; the party-kill 25-level anti-farm gate. The **client-shown** party cap is 6,
 > the server cap `MAX_PARTY_MEMBER` is 7.
@@ -2227,7 +2226,7 @@ Not needed here:
 - **`DM_*`** — the C++ queues its database calls through its own `DM_*` messages; the .NET handlers call the database
   directly, so each `DM_*` pair is covered where its feature is ported.
 - **Anti-cheat** (HackShield, nProtect, APEX) — no such client packages in this stack.
-- **Map-to-map relays** (`MW_ADDITEM*`, `MW_PARTYORDERTAKEITEM`, `MW_MONSTERDIE`, `MW_TAKEMONMONEY`, `MW_DEALITEMERROR`,
+- **Map-to-map relays** (`MW_ADDITEM_ACK`/`_REQ` (`MW_PARTYORDERTAKEITEM` and `MW_ADDITEMRESULT` are ported), `MW_MONSTERDIE`, `MW_TAKEMONMONEY`, `MW_DEALITEMERROR`,
   `MW_RELEASEMAIN`, …) — only between several map servers; this stack runs one.
 - **Empty in C++** — `CS_TOURNAMENTJOINLIST_REQ` / `CS_TOURNAMEMTMATCHLIST_REQ` (commented out), the BoW-only
   `CS_CASHBOWRESPAWN` / `CS_EXCHANGEBOWBP` / `CS_BOWRANKING` / `CS_LEAVEBATTLEFIELD`.

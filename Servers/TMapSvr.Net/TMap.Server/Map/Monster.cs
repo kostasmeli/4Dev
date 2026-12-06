@@ -163,6 +163,9 @@ public sealed class Monster
     /// wait here to be taken.</summary>
     public Inven CorpseInven { get; } = new() { InvenId = Proto.InvenDefault };
 
+    /// <summary>C++ <c>AddItemList</c> — ordered-loot (PT_ORDER) items handed to the world and awaiting the receiver's answer.</summary>
+    public List<Item> PendingItems { get; } = new();
+
     /// <summary>The money rolled onto the corpse on death (C++ <c>m_dwMoney</c>), waiting to be taken.</summary>
     public uint CorpseMoney { get; set; }
 
