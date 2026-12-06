@@ -101,7 +101,17 @@ Gift types in `TCMGIFTCHART.bGiftType`: 1 item (`dwValue` = item ID, `bCount`), 
 several level-ups included, with their skill points). Items and money arrive by mail; EXP applies directly.
 `bTakeType` 0 delivers without a take limit. World loads the chart at startup, so restart `worldsvr` after adding
 rows (`wGiftID` is an IDENTITY column: use `SET IDENTITY_INSERT dbo.TCMGIFTCHART ON`). Gift rows you add for local
-testing are not Gameforge content: never put them in a migration.
+testing are not Gameforge content. The one shipped exception is migration 065 (user-requested, tool-only):
+
+| wGiftID | Content |
+|---|---|
+| 2000-2117 | Type 2 gifts: 86 level-34 top-grade gear pieces and 2 necklaces (+24), 3 rings and 3 earrings (+0); accessories in four stat profiles (Warrior, Ranger/Archer, Wizard/Sorcerer, Priest); ties on top grade (country variants, Dawn/Twilight) are all included; templates are `TQUESTITEMCHART` 50001-50118 |
+| 3000-3009 | Type 1 consumables (upgrade formulas, gemstones, tinctures, books, letters) at stack size |
+| 3010 | Formula of Transformation x200 (migration 066): rerolls an item's glow (random 1-39) |
+
+Since migration 066 the +24 gear and necklaces carry glow 10 (GradeEffect); cloaks, rings and earrings have none (cloaks never glow, the +0 accessories are below the glow level). Gifts mailed before 066 keep no glow. 066 also resets the TCMGIFTCHART identity to the highest ID below 2000, so gifts added in Happy count up from there; after about 1,090 new gifts they would reach 2000 and the insert fails (World logs "TCMGiftAdd failed").
+
+All are ToolOnly=1, TakeType=0 (repeatable). Custom GM/testing content, not Gameforge baseline.
 
 ## Player accounts
 
