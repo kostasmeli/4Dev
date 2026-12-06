@@ -312,7 +312,6 @@ static const TConfigDefaultStr s_DefaultStrs[] =
 	// [Settings]
 	{ _T("Settings"), _T("WindowedMode"),  _T("FALSE") },
 	{ _T("Settings"), _T("UseShader"),     _T("TRUE")  },
-	{ _T("Settings"), _T("Renderer"),      _T("BGFX")  },  // BGFX or D3D9
 	{ _T("Settings"), _T("BGFXRenderer"),  _T("Auto")  },  // Auto, D3D11, D3D12, Vulkan or OpenGL
 	{ _T("Settings"), _T("OBJRange"),      _T("1.0")   },
 	{ _T("Settings"), _T("GroupMonNamesNear"),  _T("20.0") },

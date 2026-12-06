@@ -8,12 +8,8 @@
     compiler, ATL, MFC and the Windows 11 SDK (10.0.22621) that the projects
     will be pinned to.
 
-    The DirectX SDK (June 2010) is NOT installed: it is vendored in the repo at
-    'Lib\3rdParty\DirectX9 (June 2010)' and every project references it by
-    relative path, so no machine-wide DX SDK / DXSDK_DIR is needed.
-
-    Run this FIRST. Afterwards, retarget every project to v143 manually in
-    Visual Studio (Solution -> Retarget solution), then build.
+    Run this FIRST. Afterwards build the client with .\Client\build.ps1
+    (see Client\BUILD-CMAKE.md).
 
     Requires an elevated (Administrator) PowerShell session.
 
@@ -143,30 +139,10 @@ else {
 }
 
 # ---------------------------------------------------------------------------
-# NOTE: DirectX SDK (June 2010) is intentionally NOT installed here.
-# It is vendored in the repo at 'Lib\3rdParty\DirectX9 (June 2010)' and every
-# project references it by relative path (Include + Lib\x86), so no machine-wide
-# DX SDK or DXSDK_DIR is required.
-# ---------------------------------------------------------------------------
-Write-Step "Checking vendored DirectX SDK"
-$repoRoot   = Split-Path -Parent $PSScriptRoot
-$dxVendored = Join-Path $repoRoot "Lib\3rdParty\DirectX9 (June 2010)\Include\d3dx9.h"
-if (Test-Path $dxVendored) {
-    Write-Host "    OK: using vendored copy in repo (Lib\3rdParty\DirectX9 (June 2010))."
-}
-else {
-    Write-Warning "    Vendored DirectX SDK not found at expected path; the client build will fail without it."
-}
-
-# ---------------------------------------------------------------------------
 # Done + next steps
 # ---------------------------------------------------------------------------
 Write-Host "`nInstall complete." -ForegroundColor Green
 Write-Host "`nNext steps:" -ForegroundColor White
 Write-Host "  1. Open a fresh elevated PowerShell, then start the VS Dev Shell:"
 Write-Host "       & '$devShell'"
-Write-Host "  2. Retarget every project to v143 MANUALLY in Visual Studio:"
-Write-Host "       Right-click the solution -> 'Retarget solution' -> Windows SDK 10.0.22621.0, Toolset v143."
-Write-Host "  3. Build (x86 / Release), in dependency order:"
-Write-Host "       Lib\Own\*  ->  Servers\TServer.sln  ->  Servers\TLogSvr\4SLogServer.sln"
-Write-Host "       ->  Client\TClient.sln  ->  Tools\Happy\Happy.sln"
+Write-Host "  2. Build the client: .\Client\build.ps1   (details: Client\BUILD-CMAKE.md)"

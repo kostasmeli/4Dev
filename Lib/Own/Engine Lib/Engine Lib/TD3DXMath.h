@@ -1,17 +1,9 @@
 #pragma once
 
 // Replacement for d3dx9math.h: the same types and functions, so the call
-// sites do not change, but no d3dx9.lib code behind them (the bgfx and Linux
-// ports have no D3DX). Include it before d3dx9.h; it defines the d3dx9math.h
-// include guard so the rest of d3dx9 still compiles against these types.
+// sites do not change, but no d3dx9.lib code behind them (there is no D3DX).
 // Only what the client uses is here.
-#define __D3DX9MATH_H__
-
-#ifdef TCLIENT_NO_D3D9
 #include "TD3D9Types.h"
-#else
-#include <d3d9.h>
-#endif
 #include <math.h>
 #include <string.h>
 

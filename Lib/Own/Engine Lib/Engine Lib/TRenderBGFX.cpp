@@ -1,4 +1,4 @@
-// The bgfx backend of the render layer (Settings/Renderer=BGFX in config.ini).
+// The bgfx backend of the render layer (Settings/BGFXRenderer in config.ini picks bgfx's renderer).
 //
 // It emulates the Direct3D 9 fixed-function pipeline the engine draws with:
 // the D3D9 state is recorded as the engine sets it, and each draw call turns
@@ -1735,32 +1735,12 @@ namespace
 			m_vMAIN.m_bValid = (bPosition || bRHW) && m_dwStreams < (1 << 4);
 		}
 
-#ifndef TCLIENT_NO_D3D9
-		STDMETHOD(QueryInterface)( REFIID riid, void **ppvObj) override
-		{
-			if(!ppvObj)
-				return E_POINTER;
-
-			if( riid == __uuidof(IUnknown) )
-			{
-				AddRef();
-				*ppvObj = this;
-
-				return S_OK;
-			}
-
-			*ppvObj = NULL;
-			return E_NOINTERFACE;
-		}
-
-#endif
-
-		STDMETHOD_(ULONG, AddRef)() override
+		ULONG AddRef() override
 		{
 			return ULONG(InterlockedIncrement(&m_nRef));
 		}
 
-		STDMETHOD_(ULONG, Release)() override
+		ULONG Release() override
 		{
 			LONG nRef = InterlockedDecrement(&m_nRef);
 
@@ -1770,17 +1750,7 @@ namespace
 			return ULONG(nRef);
 		}
 
-#ifndef TCLIENT_NO_D3D9
-		STDMETHOD(GetDevice)( IDirect3DDevice9 **ppDevice) override
-		{
-			if(ppDevice)
-				*ppDevice = NULL;
-
-			return D3DERR_INVALIDCALL;
-		}
-#endif
-
-		STDMETHOD(GetDeclaration)( D3DVERTEXELEMENT9 *pElement, UINT *pNumElements) override
+		HRESULT GetDeclaration( D3DVERTEXELEMENT9 *pElement, UINT *pNumElements) override
 		{
 			if(!pNumElements)
 				return D3DERR_INVALIDCALL;
