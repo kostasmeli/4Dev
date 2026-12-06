@@ -314,7 +314,7 @@
         "Gameforge/sql-save-queue.json",
         "Gameforge/wolverine-mail.json"
       ],
-      "remaining_verification": "Quest dispatch, event checkpoints, reward choices and synthetic SQL/process-exit recovery, including character/mail continuations with sibling/nested issuance IDs and receipts, are covered. External world-effect continuations remain explicitly pending/blocked; finish their replay contract and cross-Map owner fencing. Resolve 12 RT_SOUL mission rewards and 16 TT_WARREGION mail templates with compatible evidence, then verify full MapWorker/client quest journeys, logout/restart, content graphs and official balance. Current source and migrations 041 through 046 are deployed; real-client acceptance remains pending."
+      "remaining_verification": "Quest dispatch, event checkpoints, reward choices and synthetic SQL/process-exit recovery, including character/mail continuations with sibling/nested issuance IDs and receipts, are covered. No deployed SendPost quest has TT_EXECQUEST children (verified 2026-12-06 against the live chart: 35 roots, 0 descendants); the runtime refusal is retained and Map now refuses to load a chart with world-effect TT_EXECQUEST descendants under SendPost, so a durable replay contract is only needed if such content is restored. Cross-Map owner fencing remains open. Resolve 12 RT_SOUL mission rewards and 16 TT_WARREGION mail templates with compatible evidence, then verify full MapWorker/client quest journeys, logout/restart, content graphs and official balance. Current source and migrations 041 through 046 are deployed; real-client acceptance remains pending."
     },
     {
       "priority": 4,

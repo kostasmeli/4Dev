@@ -57,8 +57,8 @@ Recovery now uses SQL only. Migration 043 adds `TCharacterSaveOwner`/`TCharacter
 snapshots are committed before acknowledging quest changes, and replay remains on the single DB lane.
 Character/item state, sibling/nested mail intents and receipts need no filesystem journal. The Map save
 directory setting and `map-state` mount are removed. Evidence: `Gameforge/sql-save-queue.json`.
-Migrations 041/042/043 and this source are not deployed; real-client/MapWorker restart and external
-world-effect continuations remain open. The validation notes below record earlier implementation
+Migrations 041/042/043 and this source are not deployed; real-client/MapWorker restart remains open. World-effect
+continuations: no deployed SendPost quest has TT_EXECQUEST children (verified 2026-12-06 against the live chart: 35 roots, 0 descendants); the runtime refusal is retained and Map now refuses to load a chart with world-effect TT_EXECQUEST descendants under SendPost (see PORT_STATUS.md, 2026-12-06). A durable replay contract is only needed if such content is ever restored. The validation notes below record earlier implementation
 stages; their filesystem journal design is superseded by this SQL-only queue.
 
 Quest mail continuation recovery: migration 042 adds an atomic SQL outbox/issuance ledger. A version-2
@@ -67,7 +67,7 @@ unfinished character/mail actions after the save-recovery barrier. SQL/file fail
 replies and prevent partial state from escaping through logout or direct saves. All 1,731 Map tests
 and 27 isolated SQL scenarios pass (6 new unit cases, 11 new mail scenarios). See
 `Gameforge/quest-mail-recovery.json`. NOT deployed: migrations 041/042 are required. World-effect
-children remain explicitly pending/blocked; cross-Map ownership and real-client acceptance remain open.
+children: none exist in the deployed chart; see the 2026-12-06 note above. Cross-Map ownership and real-client acceptance remain open.
 
 Quest event checkpoints and selected reward validation are implemented. All 1,725 Map tests pass
 (22 new cases). Six new SQL lifecycle scenarios pass alongside the ten full-save checks: actual

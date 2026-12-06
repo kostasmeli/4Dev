@@ -189,4 +189,58 @@ public class QuestContinuationTests
         q.Terms.Add(new(300, 4, level)); t.Quests[100] = q;
         t.Quests[101] = new QuestTemplate { QuestId = 101, Type = (byte)QuestType.ChapterMsg, TriggerType = 1, TriggerId = 100 };
     }
+
+    private static QuestTemplate Q(uint id, QuestType type, uint trigId, byte trigType = 1) =>
+        new() { QuestId = id, Type = (byte)type, TriggerType = trigType, TriggerId = trigId };
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public async Task ChartLoadRejectsWorldEffectUnderSendPost(bool viaIntermediate)
+    {
+        var x = await Setup();
+        x.T.Quests[100] = Q(100, QuestType.SendPost, 500, 3);
+        uint parent = 100;
+        if (viaIntermediate) { x.T.Quests[101] = Q(101, QuestType.Mission, 100); parent = 101; }
+        x.T.Quests[102] = Q(102, QuestType.Teleport, parent);
+        var ex = Assert.Throws<InvalidDataException>(() => x.H.Service.InitQuests());
+        Assert.Contains("SendPost 100", ex.Message); Assert.Contains("quest 102", ex.Message);
+    }
+
+    [Fact]
+    public async Task ChartLoadAllowsSafeSendPostChildrenAndWorldEffectsOutsideSendPost()
+    {
+        var x = await Setup();
+        x.T.Quests[100] = Q(100, QuestType.SendPost, 500, 3);
+        x.T.Quests[101] = Q(101, QuestType.Mission, 100);
+        x.T.Quests[102] = Q(102, QuestType.SendPost, 101);
+        x.T.Quests[200] = Q(200, QuestType.Mission, 500, 3);
+        x.T.Quests[201] = Q(201, QuestType.Teleport, 200);
+        x.H.Service.InitQuests();
+        await x.H.Service.DispatchClientAsync(x.S, MapTestHarness.QuestExecReq(200));
+        Assert.True(x.C.Has(Msg.CS_QUESTADD_ACK));   // chart loads and quest 200 runs: world effects outside SendPost are not rejected
+    }
+
+    [Fact]
+    public async Task ChartLoadSurvivesExecQuestCycleUnderSendPost()
+    {
+        var x = await Setup();
+        x.T.Quests[100] = Q(100, QuestType.SendPost, 102);   // 100 -> 101 -> 102 -> 100; one trigger per quest, so any reachable cycle passes the root
+        x.T.Quests[101] = Q(101, QuestType.Mission, 100);
+        x.T.Quests[102] = Q(102, QuestType.Mission, 101);
+        x.T.Quests[103] = Q(103, QuestType.Teleport, 102);   // the walk still reports it and terminates
+        var ex = Assert.Throws<InvalidDataException>(() => x.H.Service.InitQuests());
+        Assert.Contains("quest 103", ex.Message);
+    }
+
+    [Fact]
+    public async Task ChartLoadAttributesWorldEffectToNearestSendPostRoot()
+    {
+        var x = await Setup();
+        x.T.Quests[100] = Q(100, QuestType.SendPost, 500, 3);
+        x.T.Quests[101] = Q(101, QuestType.Mission, 100);
+        x.T.Quests[102] = Q(102, QuestType.SendPost, 101);
+        x.T.Quests[103] = Q(103, QuestType.Teleport, 102);
+        var ex = Assert.Throws<InvalidDataException>(() => x.H.Service.InitQuests());
+        Assert.Contains("SendPost 102", ex.Message); Assert.DoesNotContain("SendPost 100", ex.Message);
+    }
 }

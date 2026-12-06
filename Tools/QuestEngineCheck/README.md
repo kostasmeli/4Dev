@@ -197,7 +197,7 @@ an independent direct-item record. Each successful recovery enters through CS_CO
 entry must leave all counts/items/money unchanged. Same-ID concurrent uncapped requests deduplicate;
 an outbox constraint rolls attachments/counter back. A missing outbox fails as a required query.
 The tool also verifies that unsupported world-effect children remain pending and cannot leak partial
-character state. It does not certify those world effects, multi-Map ownership, real-client play or a
+character state. No deployed SendPost quest has TT_EXECQUEST children (live chart checked 2026-12-06: 35 roots, 0 descendants); the runtime refusal is retained and Map refuses at chart load a world-effect TT_EXECQUEST descendant under SendPost (PR #56, not yet deployed); a replay contract is only needed if such content is restored. It does not certify multi-Map ownership, real-client play or a
 full MapWorker restart. Migrations 041/042/043 are applied only to the disposable instance.
 
 Five `SqlSaveQueueCheck` scenarios verify actual SQL queue persistence, exclusive ownership/release,
