@@ -92,6 +92,7 @@ public sealed partial class MapService
     {
         // shortcut: only TT_EXECQUEST edges are walked; TT_GETITEM/TT_COMPLETE quests fired by captured children
         // can still reach the runtime refusal. Upgrade if any SendPost quest gains children (none in the 2026-12-06 chart).
+        // The walk also follows children of NpcTalk, DefTalk and DropItem, which never recurse during capture, so it may over-reject; that fails safe at startup.
         var bad = new List<string>();
         foreach (var root in _templates.Quests.Values.Where(q => q.Type == (byte)QuestType.SendPost))
         {
@@ -101,7 +102,7 @@ public sealed partial class MapService
             while (stack.Count > 0)
                 foreach (var child in TriggerQuests(TtExecQuest, stack.Pop().QuestId))
                 {
-                    if (!seen.Add(child.QuestId)) continue;
+                    if (child.Type == (byte)QuestType.SendPost || !seen.Add(child.QuestId)) continue;   // nested SendPost is its own root
                     if (IsWorldEffectQuest(child)) bad.Add($"SendPost {root.QuestId} -> quest {child.QuestId} (type {child.Type})");
                     stack.Push(child);
                 }

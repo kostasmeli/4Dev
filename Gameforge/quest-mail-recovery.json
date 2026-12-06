@@ -60,7 +60,7 @@
     "evidence": "Gameforge/sql-save-queue.json"
   },
   "remaining": [
-    "Continuations that invoke Teleport, Switch, SpawnMon, DieMon, DropItem or Regen have external/world effects without a durable replay contract. They are explicitly blocked and left pending, rather than acknowledged or blindly replayed. Supporting these graphs needs a separate world-effect protocol; the audited 35 inherited SendPost templates currently have no TT_EXECQUEST children.",
+    "No deployed SendPost quest has TT_EXECQUEST children (live chart checked 2026-12-06: 35 roots, 0 descendants); the runtime refusal is retained and Map refuses at chart load a world-effect TT_EXECQUEST descendant under SendPost (PR #56, not yet deployed); a replay contract is only needed if such content is restored.",
     "Cross-Map owner fencing/routing is still incomplete. This implementation does not claim coordination or exactly-once gameplay across independently writing Map servers.",
     "Real-client startup/admission, mailed-reward collection, complete logout/restart and pinned Gameforge compatibility remain acceptance gates. The actual MapWorker process has not been restarted with this build.",
     "RT_SOUL mission rewards and TT_WARREGION event rules still lack compatible reference evidence. No EXP/soul substitute or conquest trigger was guessed.",

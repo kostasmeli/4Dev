@@ -54,7 +54,7 @@
   },
   "remaining": [
     "Native character/global/item/pet/companion application still comprises multiple SQL transactions. The SQL queue makes ordered replay durable; it does not turn all stages into one atomic gameplay transaction.",
-    "External world-effect mail children (teleport, switches, spawns, monster death/regen/corpse drops) remain explicitly pending/blocked until a durable world-effect protocol exists. Cross-Map character-owner fencing/routing remains incomplete; the queue lease is not universal distributed character ownership.",
+    "No deployed SendPost quest has TT_EXECQUEST children (live chart checked 2026-12-06: 35 roots, 0 descendants); the runtime refusal is retained and Map refuses at chart load a world-effect TT_EXECQUEST descendant under SendPost (PR #56, not yet deployed); a replay contract is only needed if such content is restored. Cross-Map character-owner fencing/routing remains incomplete; the queue lease is not universal distributed character ownership.",
     "RT_SOUL and TT_WARREGION reference contracts remain unresolved. Full real-client journeys and actual MapWorker shutdown/restart with this build remain acceptance gates.",
     "Migrations 041 through 046 and current Map/World source are deployed (Gameforge/deployments/2026-10-30-wolverine.json). The earlier filesystem implementation was never deployed; no production file queue was imported or discarded. Old ignored test artifacts are historical evidence, not runtime state.",
     "Back up queued rows and TQuestPostOperation with the matching game/global databases. SQL lease loss requires a fresh worker ownership session; the old owner does not reconnect and resume writes automatically."

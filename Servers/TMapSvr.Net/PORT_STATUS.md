@@ -6,7 +6,9 @@ descendants, so mail-continuation recovery never meets a world-effect child toda
 SpawnMon, DieMon, DropItem or Regen children under SendPost. A durable replay contract is only needed if such content is
 ever restored. Regression tests added in `QuestContinuationTests`. Scope: only TT_EXECQUEST edges are walked;
 quests that captured children fire through TT_GETITEM/TT_COMPLETE can still reach the runtime refusal (recorded as a
-`shortcut:` in `RejectSendPostWorldEffects`). Evidence query (TGame_gsp, read-only): a recursive CTE from every
+`shortcut:` in `RejectSendPostWorldEffects`). A nested SendPost is checked as its own root (its continuation
+runs under its own capture); children of NpcTalk/DefTalk/DropItem are still walked, which may over-reject at
+startup. Not yet deployed. Evidence query (TGame_gsp, read-only): a recursive CTE from every
 `TQUESTCHART` row with `bType=17` following `bTriggerType=1 AND dwTriggerID=<parent>` (and separately `dwParentID`)
 returned only the 35 depth-0 roots.
 
