@@ -163,6 +163,7 @@ public sealed partial class ControlService
             case Msg.CT_CMGIFT_REQ: OnCT_CMGIFT_REQ(mgr, r); break;
             case Msg.CT_CMGIFTLIST_REQ: OnCT_CMGIFTLIST_REQ(mgr, r); break;
             case Msg.CT_CMGIFTCHARTUPDATE_REQ: OnCT_CMGIFTCHARTUPDATE_REQ(mgr, r, packet); break;
+            case Msg.CT_CMITEMGRANT_REQ: OnCT_CMITEMGRANT_REQ(mgr, r); break;
 
             // --- event admin (.Event.cs) ---
             case Msg.CT_EVENTCHANGE_REQ: await OnCT_EVENTCHANGE_REQ(mgr, r); break;
@@ -192,6 +193,7 @@ public sealed partial class ControlService
             case Msg.CT_TOURNAMENTEVENT_ACK: OnCT_TOURNAMENTEVENT_ACK(r, packet); break;
             case Msg.CT_RPSGAMEDATA_ACK: OnCT_RPSGAMEDATA_ACK(packet); break;
             case Msg.CT_CMGIFT_ACK: OnCT_CMGIFT_ACK(r); break;
+            case Msg.CT_CMITEMGRANT_ACK: OnCT_CMITEMGRANT_ACK(r); break;
             case Msg.CT_CMGIFTLIST_ACK: OnCT_CMGIFTLIST_ACK(r); break;
             case Msg.CT_CASHITEMSALE_ACK: /* no-op cleanup (C++ OnCT_CASHITEMSALE_ACK) */ break;
             default:
@@ -229,7 +231,8 @@ public sealed partial class ControlService
                 or Msg.CT_ITEMFIND_REQ or Msg.CT_ITEMSTATE_REQ or Msg.CT_CASTLEINFO_REQ or Msg.CT_CASTLEGUILDCHG_REQ
                 or Msg.CT_CASTLEENABLE_REQ or Msg.CT_HELPMESSAGE_REQ or Msg.CT_RPSGAMEDATA_REQ or Msg.CT_RPSGAMECHANGE_REQ
                 or Msg.CT_TOURNAMENTEVENT_REQ or Msg.CT_EVENTQUARTERLIST_REQ or Msg.CT_EVENTQUARTERUPDATE_REQ
-                or Msg.CT_CMGIFT_REQ or Msg.CT_CMGIFTLIST_REQ or Msg.CT_CMGIFTCHARTUPDATE_REQ => ManagerClass.All,
+                or Msg.CT_CMGIFT_REQ or Msg.CT_CMGIFTLIST_REQ or Msg.CT_CMGIFTCHARTUPDATE_REQ
+                or Msg.CT_CMITEMGRANT_REQ => ManagerClass.All,
             _ => null,
         };
         if (required is { } permission && (!mgr.ReadOnly || id == Msg.CT_SERVICESTAT_REQ))

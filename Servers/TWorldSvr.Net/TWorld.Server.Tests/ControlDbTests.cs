@@ -14,16 +14,16 @@ public class ControlDbTests
     private const byte ServerId = 1, ServerType = 4;
     private static ushort WId => (ushort)((ServerType << 8) | ServerId);
 
-    private static void ConnectMap(TcpTestClient client)
+    internal static void ConnectMap(TcpTestClient client)
     {
         var c = new PacketWriter(Msg.MW_CONNECT_ACK);
         c.WriteUInt16(WId); c.WriteByte(1); c.WriteByte(0);
         client.Send(c);
     }
 
-    private static void RegisterControl(TcpTestClient client) => client.Send(new PacketWriter(Msg.CT_CTRLSVR_REQ));
+    internal static void RegisterControl(TcpTestClient client) => client.Send(new PacketWriter(Msg.CT_CTRLSVR_REQ));
 
-    private static void EnterChar(TcpTestClient client, uint charId, uint key)
+    internal static void EnterChar(TcpTestClient client, uint charId, uint key)
     {
         var add = new PacketWriter(Msg.MW_ADDCHAR_ACK);
         add.WriteUInt32(charId); add.WriteUInt32(key); add.WriteUInt32(0x0100007F); add.WriteUInt16(5816); add.WriteUInt32(charId + 1000);

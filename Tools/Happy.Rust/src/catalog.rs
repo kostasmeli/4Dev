@@ -564,6 +564,39 @@ pub fn commands() -> Vec<Command> {
         vec![group(), f("target", Text), f("gift_id", U16)]
     );
     cmd!(
+        "itemgrant",
+        "Grant item by mail",
+        "Gifts",
+        0x84,
+        1,
+        true,
+        "Mails one built item to one ONLINE character; the Map validates every value and each attempt is audited (TGMITEMGRANTLOG). Result: 0 sent, 1 not online, 2 item cannot take it, 3 value out of range, 4 mail failed, 5 failed. group: 0 asks all connected Worlds.",
+        vec![
+            group(),
+            f("target", Text),
+            f("item_id", U16),
+            f("count", U8).with(1),
+            f("level", U8),
+            f("glow", U8),
+            f("gem", U8),
+            f("refine", U8),
+            f("magic1", U8),
+            f("magic2", U8),
+            f("magic3", U8),
+            f("magic4", U8),
+            f("magic5", U8),
+            f("magic6", U8),
+            f("value1", U16),
+            f("value2", U16),
+            f("value3", U16),
+            f("value4", U16),
+            f("value5", U16),
+            f("value6", U16),
+            f("title", Text).with("GM delivery"),
+            f("message", Text)
+        ]
+    );
+    cmd!(
         "gifts",
         "Gift catalog",
         "Gifts",
@@ -739,7 +772,7 @@ pub fn response_schema(offset: u16) -> Option<Vec<Field>> {
             vec![list("files", fields)]
         }
         0x80 => vec![list("gifts", gift())],
-        0x3b | 0x4d | 0x7e | 0x09 | 0x22 | 0x26 => vec![f("result", U8)],
+        0x3b | 0x4d | 0x7e | 0x85 | 0x09 | 0x22 | 0x26 => vec![f("result", U8)],
         _ => return None,
     })
 }

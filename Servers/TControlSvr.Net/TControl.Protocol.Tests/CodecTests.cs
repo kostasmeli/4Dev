@@ -73,6 +73,8 @@ public class CodecTests
     [InlineData(Msg.CT_CHATBAN_ACK, 0x934E)]
     [InlineData(Msg.CT_CMGIFTLIST_ACK, 0x9381)]
     [InlineData(Msg.CT_CMGIFTCHARTUPDATE_REQ, 0x9382)]
+    [InlineData(Msg.CT_CMITEMGRANT_REQ, 0x9385)]
+    [InlineData(Msg.CT_CMITEMGRANT_ACK, 0x9386)]
     [InlineData(Msg.SM_BATTLESTATUS_REQ, 0x159D)]
     public void Golden_message_ids(ushort actual, int expected) => Assert.Equal((ushort)expected, actual);
 

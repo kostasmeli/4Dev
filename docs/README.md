@@ -16,6 +16,7 @@ Everything needed to run, change and administer 4Dev locally. Start with
 | Development | [Workflow](development/workflow.md) | Repo layout, building and testing servers, project rules, git |
 | Development | [Game client](development/client.md) | Building, running and configuring `TClient.exe` |
 | Development | [Client language](development/client.md#client-language) | English client text, draft translations and the restore tools |
+| Development | [GM item grant](development/gm-item-grant.md) | Plan for the Happy item editor: build an item and mail it to a player, audited |
 | Admin | [GM and operators](admin/gm-and-operators.md) | Happy console, operator levels, in-game GMs, player accounts |
 | Tools | [WEB item browser](tools/web-item-browser.md) | The item catalogue site in `WEB/` |
 
