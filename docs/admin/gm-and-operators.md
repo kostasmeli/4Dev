@@ -118,7 +118,7 @@ All are `bToolOnly=1`, `bTakeType=0` (repeatable). Custom GM/testing content, no
 ### Item grant (Happy "Grant item" screen, authority 1)
 
 Open **Grant item** in Happy's left menu (the raw `itemgrant` form is no longer listed under Operator commands). Sections, top to bottom:
-Recipient (World group and character name; the character must be online), Item (a picture grid with filters: search by name or id, category, class,
+Recipient (World group and character name; the character must be online), Item (a picture grid with filters: search by name or id, category (the broad group: Weapon, Defensive, Usable, ...), kind (the specific sort, named from the client's own item descriptions: One-Handed Sword, Bow, Ring, ...; it lists only kinds in the chosen category), class,
 item level range, and "can be upgraded" / "takes magic options" / "stackable"; **Clear filters** resets them; click a picture, and the card shows the
 picture, level, type and what the item can take), Enhancement (count, upgrade +0 to +24, glow, gem, refine; each dropdown shows only legal values and a disabled one
 says why, for example glow needs +17), Magic options (six rows: an option dropdown that lists only options that fit the item and are not already

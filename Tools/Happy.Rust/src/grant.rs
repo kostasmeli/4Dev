@@ -97,6 +97,7 @@ pub const CLASS_NAMES: [&str; 6] = ["Warrior", "Night Walker", "Archer", "Magici
 pub struct Filters {
     pub text: String,
     pub category: Option<u8>,
+    pub kind: Option<u8>,
     pub class: Option<u8>,
     pub min_level: u8,
     pub max_level: u8,
@@ -106,7 +107,7 @@ pub struct Filters {
 }
 impl Default for Filters {
     fn default() -> Self {
-        Self { text: String::new(), category: None, class: None, min_level: 0, max_level: 255, grade: false, magic: false, stack: false }
+        Self { text: String::new(), category: None, kind: None, class: None, min_level: 0, max_level: 255, grade: false, magic: false, stack: false }
     }
 }
 impl Filters {
@@ -114,6 +115,7 @@ impl Filters {
         let q = self.text.trim().to_lowercase();
         (q.is_empty() || q.parse::<u16>().is_ok_and(|id| id == i.id) || i.name.to_lowercase().contains(&q))
             && self.category.is_none_or(|c| c == i.ty)
+            && self.kind.is_none_or(|k| k == i.kind)
             && self.class.is_none_or(|c| i.cls == 0 || i.cls & (1 << c) != 0)
             && (self.min_level..=self.max_level).contains(&i.level)
             && (!self.grade || i.grade)
@@ -155,8 +157,21 @@ pub struct Data {
     index: HashMap<u16, usize>,
     pub magic: Vec<MagicInfo>,
     pub type_names: HashMap<u8, String>,
-    /// Item types present, with names, for the category filter.
+    /// Item types present, with names, for the category filter (named ones by id, then "Other (type N)").
     pub categories: Vec<(u8, String)>,
+    /// Every item kind present with its readable name, and the kinds present per item type (the Kind filter).
+    pub kinds: Vec<(u8, String)>,
+    kinds_by_type: HashMap<u8, Vec<(u8, String)>>,
+}
+/// The n-th "Type : X" line of an item description (the client's own wording): 0 = category-like, 1 = the finer kind.
+fn desc_type(desc: &str, n: usize) -> Option<&str> {
+    desc.lines().filter_map(|l| l.strip_prefix("Type : ")).nth(n).map(str::trim).filter(|s| !s.is_empty())
+}
+/// Readable names for the weapon/armour/accessory kinds, from the client enum TITEM_KIND (Lib/Own/TProtocol/include/NetCode.h:1182);
+/// only a fallback for kinds whose items carry no "Type :" description line.
+fn ik_name(kind: u8) -> Option<&'static str> {
+    const NAMES: [&str; 26] = ["", "One-handed weapon", "Left-hand weapon", "Two-handed weapon", "Chakram", "Axe", "Bow", "Crossbow", "Wand", "Sceptre", "Vajra", "Magic shield", "Shield", "Cloth armour", "Uniform", "Light leather armour", "Heavy leather armour", "Light armour", "Heavy armour", "Cloak", "Necklace", "Ring", "Orb", "Pet", "Arrow", "Bolt"];
+    NAMES.get(kind as usize).copied().filter(|n| !n.is_empty())
 }
 fn num(v: &Value, key: &str) -> u64 {
     v.get(key).and_then(Value::as_u64).unwrap_or(0)
@@ -170,7 +185,6 @@ impl Data {
         };
         let mut data = Data::parse(&read("items.json")?, &read("magic.json")?)?;
         data.dir = dir.to_owned();
-        data.refresh_categories();
         if let Ok(meta) = read("meta.json").and_then(|s| serde_json::from_str::<Value>(&s).map_err(|e| e.to_string())) {
             if let Some(types) = meta.get("types").and_then(Value::as_object) {
                 data.type_names = types
@@ -179,6 +193,7 @@ impl Data {
                     .collect();
             }
         }
+        data.refresh_categories(); // after meta.json: the names come from it
         Ok(data)
     }
     pub fn parse(items: &str, magic: &str) -> Result<Data, String> {
@@ -249,12 +264,74 @@ impl Data {
     pub fn filter(&self, f: &Filters) -> Vec<usize> {
         self.items.iter().enumerate().filter(|(_, i)| f.matches(i)).map(|(n, _)| n).collect()
     }
-    /// Computes `categories` (the item types present, with readable names from meta.json); once per load, not per frame.
+    /// Computes the category and kind lists once per load (not per frame). Categories are named from meta.json (the client's
+    /// TITEM_TYPE); a type it lacks is named by the client's own item descriptions when every item of the type agrees, else "Other
+    /// (type N)", listed last. Kinds are named by the most common second "Type : X" line of their items' descriptions.
     fn refresh_categories(&mut self) {
         let mut types: Vec<u8> = self.items.iter().map(|i| i.ty).collect();
         types.sort_unstable();
         types.dedup();
-        self.categories = types.into_iter().map(|t| (t, self.type_names.get(&t).cloned().unwrap_or_else(|| format!("Type {t}")))).collect();
+        let (mut named, mut other) = (vec![], vec![]);
+        for t in types {
+            if let Some(n) = self.type_names.get(&t) {
+                named.push((t, n.clone()));
+                continue;
+            }
+            let labels: std::collections::BTreeSet<&str> = self.items.iter().filter(|i| i.ty == t).filter_map(|i| desc_type(&i.desc, 0)).collect();
+            if labels.len() == 1 {
+                named.push((t, labels.into_iter().next().unwrap().to_owned()));
+            } else {
+                other.push((t, format!("Other (type {t})")));
+            }
+        }
+        named.extend(other);
+        self.categories = named;
+
+        let mut votes: HashMap<u8, HashMap<&str, usize>> = HashMap::new();
+        for i in &self.items {
+            if let Some(l) = desc_type(&i.desc, 1) {
+                *votes.entry(i.kind).or_default().entry(l).or_default() += 1;
+            }
+        }
+        let mut names: HashMap<u8, String> = HashMap::new();
+        let mut present: Vec<u8> = self.items.iter().map(|i| i.kind).collect();
+        present.sort_unstable();
+        present.dedup();
+        for k in &present {
+            let best = votes.get(k).and_then(|v| v.iter().max_by(|a, b| a.1.cmp(b.1).then(b.0.cmp(a.0)))).map(|(l, _)| (*l).to_owned());
+            names.insert(*k, best.or_else(|| ik_name(*k).map(str::to_owned)).unwrap_or_else(|| format!("Kind {k}")));
+        }
+        names.insert(0, "No kind".into());
+        // Two kinds with the same label (for example the four "Companion Skill" kinds) get their number added.
+        let mut count: HashMap<String, usize> = HashMap::new();
+        for n in names.values() {
+            *count.entry(n.clone()).or_default() += 1;
+        }
+        let label = |k: u8| if count[&names[&k]] > 1 { format!("{} (kind {k})", names[&k]) } else { names[&k].clone() };
+        self.kinds = present.iter().map(|&k| (k, label(k))).collect();
+        self.kinds_by_type.clear();
+        for i in &self.items {
+            let list = self.kinds_by_type.entry(i.ty).or_default();
+            if !list.iter().any(|(k, _)| *k == i.kind) {
+                list.push((i.kind, label(i.kind)));
+            }
+        }
+        for l in self.kinds_by_type.values_mut() {
+            l.sort_by_key(|(k, _)| *k);
+        }
+    }
+    /// The kinds to offer for a category (all kinds when none is chosen).
+    pub fn kinds_for(&self, category: Option<u8>) -> &[(u8, String)] {
+        match category {
+            None => &self.kinds,
+            Some(t) => self.kinds_by_type.get(&t).map(Vec::as_slice).unwrap_or(&[]),
+        }
+    }
+    pub fn category_name(&self, ty: u8) -> String {
+        self.categories.iter().find(|c| c.0 == ty).map(|c| c.1.clone()).unwrap_or_else(|| format!("Type {ty}"))
+    }
+    pub fn kind_name(&self, kind: u8) -> String {
+        self.kinds.iter().find(|c| c.0 == kind).map(|c| c.1.clone()).unwrap_or_else(|| format!("Kind {kind}"))
     }
 }
 
@@ -856,6 +933,51 @@ mod tests {
         let Ok(d) = Data::load(&dir) else { return };
         let (Some(a), Some(b), Some(m)) = (d.item(1312), d.item(1355), d.magic(86)) else { return };
         assert_eq!((game_value(a, m, 213), game_value(b, m, 213)), (102, 1));
+    }
+    fn named_dir(meta: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("happy-grant-test-{}-{}", std::process::id(), meta.len()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let items = r#"[
+          {"id":1,"name":"Iron Sword","type":1,"kind":1,"det":{"desc":"Type : Weapons\nType : One-Handed Sword"}},
+          {"id":2,"name":"Old Sword","type":1,"kind":1,"det":{"desc":"Type : Weapons\nType : One-Handed Sword"}},
+          {"id":3,"name":"Rare Sword","type":1,"kind":1,"det":{"desc":"Type : Weapons\nType : Sword"}},
+          {"id":4,"name":"Oak Bow","type":4,"kind":6,"det":{"desc":"Type : Weapons\nType : Bow"}},
+          {"id":5,"name":"Mystery","type":41,"kind":0,"det":{"desc":"Type : Stuff\nType : Thing"}},
+          {"id":6,"name":"Mystery 2","type":41,"kind":0,"det":{"desc":"Type : Stuff"}},
+          {"id":7,"name":"Odd","type":19,"kind":0,"det":{"desc":"Type : Bits"}},
+          {"id":8,"name":"Odd 2","type":19,"kind":0,"det":{"desc":"Type : Other things"}},
+          {"id":9,"name":"Silent","type":20,"kind":99}
+        ]"#;
+        std::fs::write(dir.join("items.json"), items).unwrap();
+        std::fs::write(dir.join("magic.json"), "[]").unwrap();
+        std::fs::write(dir.join("meta.json"), meta).unwrap();
+        dir
+    }
+    #[test]
+    fn categories_and_kinds_get_readable_names_when_loaded_from_a_folder() {
+        let dir = named_dir(r#"{"types":{"1":"Weapon","4":"Long-range Weapon"}}"#);
+        let d = Data::load(&dir).unwrap();
+        std::fs::remove_dir_all(&dir).ok();
+        // meta names win; type 41 has one consistent client label ("Stuff"); 19 disagrees and 20 has none: "Other", last.
+        assert_eq!(d.categories, vec![(1, "Weapon".into()), (4, "Long-range Weapon".into()), (41, "Stuff".into()), (19, "Other (type 19)".into()), (20, "Other (type 20)".into())]);
+        // the most common label wins (2 of 3), kind 0 is "No kind", an unlabelled unknown kind is "Kind N"
+        assert_eq!(d.kind_name(1), "One-Handed Sword");
+        assert_eq!((d.kind_name(6).as_str(), d.kind_name(0).as_str(), d.kind_name(99).as_str()), ("Bow", "No kind", "Kind 99"));
+        let ids = |k: &[(u8, String)]| k.iter().map(|x| x.0).collect::<Vec<_>>();
+        assert_eq!(ids(d.kinds_for(None)), vec![0, 1, 6, 99]);
+        assert_eq!(ids(d.kinds_for(Some(1))), vec![1]);
+        assert_eq!(ids(d.kinds_for(Some(4))), vec![6]);
+        let f = |f: Filters| d.filter(&f).iter().map(|&n| d.items[n].id).collect::<Vec<_>>();
+        assert_eq!(f(Filters { category: Some(1), kind: Some(1), ..Default::default() }), vec![1, 2, 3]);
+        assert_eq!(f(Filters { kind: Some(6), ..Default::default() }), vec![4]);
+        assert_eq!(f(Filters { category: Some(4), kind: Some(1), ..Default::default() }), Vec::<u16>::new());
+    }
+    #[test]
+    fn duplicate_kind_labels_get_their_number() {
+        let items = r#"[{"id":1,"name":"A","type":12,"kind":111,"det":{"desc":"Type : X\nType : Companion Skill"}},
+                         {"id":2,"name":"B","type":12,"kind":112,"det":{"desc":"Type : X\nType : Companion Skill"}}]"#;
+        let d = Data::parse(items, "[]").unwrap();
+        assert_eq!((d.kind_name(111).as_str(), d.kind_name(112).as_str()), ("Companion Skill (kind 111)", "Companion Skill (kind 112)"));
     }
     #[test]
     fn a_stale_extract_without_maxvalue_is_refused() {

@@ -404,6 +404,17 @@ fn filter_bar(ui: &mut Ui, data: &Data, f: &mut Filters) {
                 ui.selectable_value(&mut f.category, Some(*t), name);
             }
         });
+        // The kinds offered depend on the category; a kind that no longer fits is dropped.
+        if f.kind.is_some_and(|k| !data.kinds_for(f.category).iter().any(|x| x.0 == k)) {
+            f.kind = None;
+        }
+        ui.label("Kind");
+        egui::ComboBox::from_id_salt("grant-kind").selected_text(f.kind.map(|k| data.kind_name(k)).unwrap_or_else(|| "Any".into())).show_ui(ui, |ui| {
+            ui.selectable_value(&mut f.kind, None, "Any");
+            for (k, name) in data.kinds_for(f.category) {
+                ui.selectable_value(&mut f.kind, Some(*k), name);
+            }
+        });
         ui.label("Class");
         egui::ComboBox::from_id_salt("grant-class").selected_text(f.class.map(|c| grant::CLASS_NAMES[c as usize]).unwrap_or("Any")).show_ui(ui, |ui| {
             ui.selectable_value(&mut f.class, None, "Any");
@@ -423,7 +434,7 @@ fn filter_bar(ui: &mut Ui, data: &Data, f: &mut Filters) {
             *f = Filters::default();
         }
     });
-    hint(ui, "Type part of a name or an exact id; the filters narrow the list further. Level 255 means no upper limit.");
+    hint(ui, "Type part of a name or an exact id; the filters narrow the list further. Category is the broad group (Weapon, Armour, ...), Kind the specific sort (One-Handed Sword, Bow, ...). Level 255 means no upper limit.");
 }
 /// One picture tile of the grid: the icon with its name under it; the full name is in the tooltip.
 fn tile(ui: &mut Ui, data: &Data, icons: &mut Icons, item: &ItemInfo, selected: bool, w: f32, h: f32) -> bool {
@@ -445,9 +456,10 @@ fn item_card(ui: &mut Ui, data: &Data, icons: &mut Icons, item: &ItemInfo) {
             ui.vertical(|ui| {
                 ui.label(RichText::new(&item.name).heading());
                 ui.label(RichText::new(format!(
-                    "#{}  ·  {}{}",
+                    "#{}  ·  {}  ·  {}{}",
                     item.id,
-                    data.type_names.get(&item.ty).cloned().unwrap_or_else(|| format!("type {}", item.ty)),
+                    data.category_name(item.ty),
+                    data.kind_name(item.kind),
                     if item.level > 0 { format!("  ·  level {}", item.level) } else { String::new() }
                 )).color(DIM));
                 ui.horizontal_wrapped(|ui| {
