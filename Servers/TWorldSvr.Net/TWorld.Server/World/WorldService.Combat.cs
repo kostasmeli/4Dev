@@ -117,18 +117,17 @@ public sealed partial class WorldService
         // The remainder of the packet is the wrapped item; we forward it verbatim (no item-format port).
         byte[] item = r.ReadRemaining().ToArray();
 
+        // The item's slot (bItemID) follows its int64 dlID; the reporting server finds its pending item by it (C++ SSHandler.cpp:5733).
+        byte itemId = item.Length > 8 ? item[8] : (byte)0;
         var party = _state.FindParty(partyId);
-        if (party is null)
+        var next = party?.GetNextOrder(eligible);
+        var main = next is null ? null : _state.FindMapSvr(next.MainId);
+        if (next is null || main is null)
         {
-            // No party to distribute to -> NOTFOUND back to the reporting server (item id unknown without parsing).
-            session.Send(BuildAddItemResult(charId, key, channel, mapId, monId, 0, MonItemTake.NotFound));
+            // Deliberate deviation: C++ answers only a missing party; a missing receiver/main also gets NOTFOUND so the item isn't stranded.
+            session.Send(BuildAddItemResult(charId, key, channel, mapId, monId, itemId, MonItemTake.NotFound));
             return;
         }
-
-        var next = party.GetNextOrder(eligible);
-        if (next is null) return;
-        var main = _state.FindMapSvr(next.MainId);
-        if (main is null) return;
 
         var w = new PacketWriter(Msg.MW_PARTYORDERTAKEITEM_REQ);
         w.WriteUInt32(next.CharId); w.WriteUInt32(next.Key);

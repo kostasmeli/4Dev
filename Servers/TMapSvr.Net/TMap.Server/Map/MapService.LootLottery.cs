@@ -14,7 +14,7 @@ namespace TMap.Server.Map;
 /// </list>
 /// <para>Fixed C++ bugs: only the members asked may answer, and once each (the C++ took a "no" from anyone, any number of times,
 /// and could close the draw early); and the answer goes to the item being drawn for, not the corpse's first item of that kind.
-/// A winner on another map server (the C++ <c>MW_ADDITEM_ACK</c>) is not ported: the item stays on the corpse.</para>
+/// A winner on another map server (the C++ <c>MW_ADDITEM_ACK</c>) is not ported (issue #50): the item stays on the corpse.</para>
 /// </summary>
 public sealed partial class MapService
 {

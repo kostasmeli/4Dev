@@ -378,6 +378,7 @@ public sealed partial class MapService
         {
             if (item.OwnerId != ch.CharId) { SendCS_MONITEMTAKE_ACK(s, MonItemTakeResult.NotFound); return; }
         }
+        else if (CanLootKeeper(mon, ch) && HunterDenied(mon, ch)) { SendCS_MONITEMTAKE_ACK(s, MonItemTakeResult.Authority); return; }   // MIT_AUTHORITY
         else if (!CanLootKeeper(mon, ch) || !CanTakePartyLoot(mon, ch))
         {
             SendCS_MONITEMTAKE_ACK(s, MonItemTakeResult.NotFound);
@@ -385,6 +386,12 @@ public sealed partial class MapService
         }
         if (item.MaxRouting != 0) return;     // being drawn for (C++ TMapSvr.cpp:9139)
         if (StartLootLottery(s, ch, mon, item))   // PT_LOTTERY (MapService.LootLottery.cs)
+        {
+            SendCS_MONITEMLIST_ACK(s, mon, update: 1);
+            SendCS_MONITEMTAKE_ACK(s, MonItemTakeResult.Success);
+            return;
+        }
+        if (TakePartyLoot(s, ch, mon, item))   // PT_CHIEF / PT_ORDER (MapService.LootParty.cs); C++ ends every take with the list + MIT_SUCCESS
         {
             SendCS_MONITEMLIST_ACK(s, mon, update: 1);
             SendCS_MONITEMTAKE_ACK(s, MonItemTakeResult.Success);
@@ -427,8 +434,8 @@ public sealed partial class MapService
 
     /// <summary>C++ corpse keeper access rule: for a public (owner-0) corpse item, the private keeper char may
     /// take it (OWNER_PRIVATE) or any member of the keeper party may (OWNER_PARTY); an unkept corpse (OWNER_NONE)
-    /// is open. This is PT_FREE free-for-all among the party — the PT_HUNTER/LOTTERY/CHIEF/ORDER modes are
-    /// deferred (documented, PORT_STATUS.md).</summary>
+    /// is open. The PT_HUNTER / LOTTERY / CHIEF / ORDER modes narrow who gets the item on top of this
+    /// (<see cref="HunterDenied"/>, MapService.LootLottery.cs, MapService.LootParty.cs).</summary>
     private static bool CanLootKeeper(Monster mon, Character ch)
     {
         if (mon.KeeperType == OwnerParty) return ch.GetPartyId() != 0 && ch.GetPartyId() == mon.KeeperId;
@@ -437,8 +444,11 @@ public sealed partial class MapService
     }
 
     private static bool CanTakePartyLoot(Monster mon, Character ch) =>
-        (mon.InvenLock == 0 || mon.InvenLock == ch.CharId)
-        && (mon.KeeperType != OwnerParty || ch.PartyType != PtHunter || ch.CharId == GetHunter(mon));
+        (mon.InvenLock == 0 || mon.InvenLock == ch.CharId) && !HunterDenied(mon, ch);
+
+    /// <summary>PT_HUNTER: only the corpse's top-hate host takes a party item (C++ answers <c>MIT_AUTHORITY</c>).</summary>
+    private static bool HunterDenied(Monster mon, Character ch) =>
+        mon.KeeperType == OwnerParty && ch.PartyType == PtHunter && ch.CharId != GetHunter(mon);
 
     /// <summary>C++ <c>SendCS_PARTYITEMTAKE_ACK</c> (CSSender.cpp:4303) — <c>dwCharID</c> (the looter) + the item
     /// block via <see cref="Item.WrapPacketClient"/> with <c>addItemId=false</c> (the leading slot byte omitted).</summary>

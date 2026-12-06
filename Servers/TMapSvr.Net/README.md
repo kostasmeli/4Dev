@@ -483,7 +483,7 @@ DB queries), so — like `TWorldSvr.Net` before it — it is being ported in pha
   kill makes the party the monster's keeper (`OWNER_PARTY`); its exp splits among near members (size-bonus ×
   level-weighted share × level-gap scale), and its corpse is lootable by any member (PT_FREE) with a
   `CS_PARTYITEMTAKE` broadcast. PT_SOLO opts out. Management (invite/join/leave — MW relays to the world's
-  `CTParty`), the exotic loot modes (HUNTER/LOTTERY/CHIEF/ORDER), and the party money-split are deferred.
+  `CTParty`) is deferred (the party money-split is done). The loot modes HUNTER/LOTTERY/CHIEF/ORDER are ported; only the cross-map `MW_ADDITEM` relay (a chief or lottery winner on another map server) is not.
 - **Phase 39** — player-to-player **deal (trade)**: a same-map, in-memory two-party state machine (ASK →
   accept → one-shot offer → two-phase confirm → atomic swap). Offered items are staged as copies and only leave
   the bag at execution; a full guard (both offers re-validated + both bags fit via `CanPush`) precedes any

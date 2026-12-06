@@ -103,6 +103,29 @@ public class CombatTests
     }
 
     [Fact]
+    public async Task PartyOrderTakeItem_NoParty_RepliesNotFoundWithTheItemSlot()
+    {
+        const uint idA = 26, keyA = 0xAA07;
+        await using var host = new WorldTestHost();
+        using var client = await host.ConnectAsync();
+        Connect(client);
+        EnterChar(client, idA, keyA);
+
+        var ot = new PacketWriter(Msg.MW_PARTYORDERTAKEITEM_ACK);
+        ot.WriteUInt32(idA); ot.WriteUInt32(keyA); ot.WriteUInt16(0x777);   // no such party
+        ot.WriteByte(ServerId); ot.WriteByte(0); ot.WriteUInt16(2); ot.WriteUInt32(0x999); ot.WriteUInt16(0);
+        ot.WriteByte(1); ot.WriteUInt32(idA);
+        ot.WriteRaw(new byte[] { 0, 0, 0, 0, 0, 0, 0, 0, 77, 0, 0, 0 });    // dlID, then bItemID 77
+        client.Send(ot);
+
+        var res = client.Receive(TimeSpan.FromSeconds(5));
+        Assert.Equal(Msg.MW_ADDITEMRESULT_REQ, res.Id);
+        res.ReadUInt32(); res.ReadUInt32(); res.ReadByte(); res.ReadUInt16(); res.ReadUInt32();
+        Assert.Equal((byte)77, res.ReadByte());
+        Assert.Equal((byte)MonItemTake.NotFound, res.ReadByte());
+    }
+
+    [Fact]
     public async Task AddItem_UnknownChar_RepliesNotFound()
     {
         const uint charId = 22, key = 0xAA03;
