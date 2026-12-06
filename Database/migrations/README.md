@@ -401,3 +401,5 @@ Restart `mapsvr` (templates) and `worldsvr` (gift chart) after applying.
 their templates (items 22406, 23206, 23306, 23506, 23606, 23706, 23906: unfinished RageZone grade-42 items with no
 visual in the client's `TItem.tcd`, which show an empty icon and crash on delete). No replacements, so daggers and
 wands have no gift; `TITEMCHART` is untouched. Leaves 111 templates and 122 GM gifts. Restart `mapsvr` and `worldsvr`.
+After 066/067, hand re-runs of 065 and 066 are expected to fail (THROW 51065/51066) rather than restore the removed
+rows.
