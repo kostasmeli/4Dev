@@ -2,9 +2,8 @@
 
 // The render layer: every draw call, render state and resource of the engine
 // goes through these interfaces instead of the D3D9 ones. They keep the D3D9
-// methods, signatures and types, so the engine code did not change. Two
-// implementations exist: TRenderD3D9.cpp forwards to Direct3D 9, and
-// TRenderBGFX.cpp draws with bgfx (Settings/Renderer=BGFX in config.ini).
+// methods, signatures and types, so the engine code did not change.
+// TRenderBGFX.cpp implements them with bgfx.
 
 class CTSurface
 {
@@ -152,10 +151,7 @@ protected:
 
 typedef CTRenderDevice *LPTRENDERDEVICE;
 
-// The two backends. CreateRenderDeviceBGFX exists only in the CMake build (TCLIENT_BGFX).
-#ifndef TCLIENT_NO_D3D9
-LPTRENDERDEVICE CreateRenderDeviceD3D9( LPDIRECT3DDEVICE9 pD3D9);
-#endif
+// The backend.
 LPTRENDERDEVICE CreateRenderDeviceBGFX( HWND hWnd, const D3DPRESENT_PARAMETERS *pPresent, const D3DCAPS9 *pCaps);
 // bgfx's renderer: Auto (default), D3D11, D3D12, Vulkan or OpenGL (Settings/BGFXRenderer).
 void SetRenderDeviceBGFXType( LPCSTR lpszRenderer);
@@ -266,7 +262,6 @@ inline HRESULT D3DXSaveTextureToFileA( LPCSTR pDestFile, D3DXIMAGE_FILEFORMAT De
 	return CTRenderDevice::m_pCURRENT->SaveTextureToFile( pDestFile, DestFormat, pSrcTexture, pSrcPalette);
 }
 
-#ifdef TCLIENT_NO_D3D9
 // Without D3DX: the header reader of TImageInfo.h, and d3dx9tex.h's names for the functions above.
 #include "TImageInfo.h"
 
@@ -278,4 +273,3 @@ inline HRESULT D3DXGetImageInfoFromFileInMemory( LPCVOID pSrcData, UINT SrcDataS
 #define D3DXCreateTextureFromFile	D3DXCreateTextureFromFileA
 #define D3DXSaveSurfaceToFile		D3DXSaveSurfaceToFileA
 #define D3DXSaveTextureToFile		D3DXSaveTextureToFileA
-#endif

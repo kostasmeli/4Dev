@@ -1,9 +1,9 @@
 # Building the client with CMake
 
-`Client/CMakeLists.txt` builds the same six projects as `TClient.sln` (TClient, Engine Lib, TChart,
-TCML, TComp, HwidLib) with the same Release|Win32 flags. The resulting `TClient.exe` matches the
-MSBuild one (same objects, same link options, same manifest). `TClient.sln` still works and is
-unchanged.
+`Client/CMakeLists.txt` builds the six client projects (TClient, Engine Lib, TChart, TCML, TComp,
+HwidLib) with the Release|Win32 flags of the old `.vcxproj` files. CMake is the only supported
+client build: the legacy MSBuild projects (`TClient.sln`, ...) no longer build, see the Notes at the
+end.
 
 ## Requirements
 
@@ -15,7 +15,7 @@ The repo-root `.vsconfig` lists exactly these components: in the Visual Studio I
 *More > Import configuration* and pick it (Visual Studio also offers to install them when it opens
 the repo). ATL is there for the servers.
 
-CMake and Ninja come with Visual Studio. Everything else (DirectX 9 SDK, zlib, HShield) is in
+CMake and Ninja come with Visual Studio. Everything else (zlib, HShield) is in
 `Lib/3rdParty`.
 
 ## Build
@@ -65,9 +65,9 @@ the Linux/macOS port, so keep this preset building. What it requires from the co
 
 ## Notes
 
-- 32-bit only for now; configuring for x64 stops with an error.
-- The old DirectX SDK include folder must come after the Windows SDK one (its dxgi headers are
-  older). `cmake/TClientCommon.cmake` handles that for both generators.
+- bgfx is the only renderer: there is no Direct3D 9 backend and no DirectX SDK. The engine takes the
+  D3D9 types from `TD3D9Types.h` and the D3DX math from `TD3DXMath.h`. The legacy MSBuild projects
+  (`TClient.sln`, `Engine Lib.vcxproj`, ...) still point at the removed SDK and no longer build.
 - Do not add `/Gy-`: `/O2` implies `/Gy`, which `/OPT:REF` needs to drop unused functions
   (without it the exe grows by about 490 KB).
 - Source files are listed explicitly in each `CMakeLists.txt`. When adding a file to the

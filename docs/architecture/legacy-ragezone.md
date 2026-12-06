@@ -119,7 +119,8 @@ pattern is the familiar one — worker threads pull completed IOCP I/O, parse th
 ## Client architecture
 
 `Client/TClient.sln` builds the **MFC** game client (rendered with **DirectX 9, June 2010 SDK**) from
-these projects:
+these projects. The DirectX SDK these projects need was removed from the repo (the CMake client is bgfx-only), so
+the `.vcxproj`/`.sln` builds no longer work.
 
 - **`TClient`** — the game client app (`Client/TClient/`, with `global/` and `History Files/`). There is **no separate launcher project** in this release (the fork added a "4Retro" launcher).
 - **`Engine Lib`** — the **Tachyon 3D engine**: D3D9 device/camera/font/light wrappers, audio, skeletal animation, crypto, and the MFC `CTachyonApp`/`CTachyonWnd` base classes.
@@ -133,7 +134,7 @@ code lives under `Lib/3rdParty/`.
 
 ## Game data formats & the `Game/` tree
 
-`Game/` is the **compiled, runnable client** (DLLs `d3d9`/`d3dx9_34`/`d3dx9_43`/`GdiPlus`/`dbghelp`,
+`Game/` is the **compiled, runnable client** (DLLs `GdiPlus`/`dbghelp`; the `d3d9`/`d3dx9` DLLs are gone with the Direct3D 9 renderer,
 `Uninstall.exe`, the anti-cheat packages, and all assets). Custom binary formats:
 
 | Format        | Location                       | Holds |

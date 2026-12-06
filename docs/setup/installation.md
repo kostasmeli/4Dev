@@ -21,7 +21,7 @@ servers, build and launch the game.
 > Tip: from an **administrator** PowerShell, `scripts\install-build-deps.ps1` installs the Visual Studio
 > part for you.
 
-Everything else (DirectX SDK, SDL3, bgfx, zlib…) is already included in the repo.
+Everything else (SDL3, bgfx, zlib…) is already included in the repo.
 
 ---
 
