@@ -1,7 +1,7 @@
 # TPatchSvr → TPatchSvr.Net — Port Status
 
 Faithful C#/.NET 10 port of the C++/ATL `TPatchSvr` (the client patch/version server). Byte-exact wire/DB
-compat with this repo's launcher (`Tools/TLauncher`) + SQL baselines. **14 tests passing** (xUnit, DB-free
+compat with this repo's launcher (`Legacy/TLauncher`) + SQL baselines. **14 tests passing** (xUnit, DB-free
 harness) · boots + listens on **:3715**.
 
 **Every `TPatchSvr` handler is ported.** This is a small, self-contained, client-facing server: the launcher
@@ -13,7 +13,7 @@ newer than the client's version. There is no game state — each handler runs on
 ## Wire format (verified byte-exact against the launcher)
 
 - **Plaintext TCP, no cipher.** The C++ `CSession::Say`→`Post` sends the raw buffer; the checksum field is
-  written `0` and never validated (confirmed in both `TPatchSvr/Session.cpp` and `Tools/TLauncher/Packet.h`).
+  written `0` and never validated (confirmed in both `TPatchSvr/Session.cpp` and `Legacy/TLauncher/Packet.h`).
 - **8-byte header** (`WORD wSize · WORD wID · DWORD dwChkSUM`) — deliberately **not** TWorldSvr.Net's 16-byte
   header. `TPatch.Protocol` therefore has its own header/framer/reader/writer (it does not reuse `TWorld.Protocol`).
 - **Strings** = 4-byte LE length prefix + raw CP949/Latin1 bytes, no NUL. Scalars little-endian.

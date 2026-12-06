@@ -4,7 +4,7 @@ namespace TPatch.Protocol;
 /// Patch-plane and control-plane message IDs handled by TPatchSvr. Values are computed from the plane
 /// bases in this repo's <c>Lib/Own/TProtocol/include/ProtocolBase.h</c> (<c>CT_PATCH = 0x4201</c>,
 /// <c>CT_CONTROL = 0x9301</c>) and the offsets in <c>CTProtocol.h</c>. Cross-checked against the launcher
-/// (<c>Tools/TLauncher/4StoryDlg.cpp</c>) and the C++ handler switch (<c>TPatchSvr/TPatchSvr.cpp</c>).
+/// (<c>Legacy/TLauncher/4StoryDlg.cpp</c>) and the C++ handler switch (<c>TPatchSvr/TPatchSvr.cpp</c>).
 /// </summary>
 public static class Msg
 {

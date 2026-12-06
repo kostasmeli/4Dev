@@ -12,7 +12,8 @@ container; data changes ship as a new numbered migration.
 | `Lib/Own/`, `Lib/3rdParty/` | Engine, UI, chart and network libraries; bundled SDL3, bgfx, zlib |
 | `Game/` | Runtime client: executable, assets, `config.ini` |
 | `Database/` | Restore script, migration runner, `migrations/` |
-| `Tools/` | Happy admin console (C++ and Rust), launcher, Gameforge import/probe tools, UI editor, string export |
+| `Tools/` | Happy admin console (Rust), .NET launcher, Gameforge import/probe tools, UI editor, string export |
+| `Legacy/` | Reference-only C++ tools (old launcher, Happy, TCMLParser, TLogSvr, TachyonControl), not built |
 | `Gameforge/` | Evidence and reports comparing against the official Gameforge client; `baseline-readiness.json` tracks progress |
 | `WEB/` | Item browser, see [WEB item browser](../tools/web-item-browser.md) |
 | `scripts/` | Local setup: `configure-local-server.ps1`, `install-build-deps.ps1` |

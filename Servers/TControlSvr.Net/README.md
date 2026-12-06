@@ -191,7 +191,7 @@ The topology (which servers to dial, at which private IP:port) comes from the DB
   fabricated. Windows uses system counters; Linux uses `/proc` and interface byte counters.
 - Every manager command has a central authorization policy. Unauthenticated/invalid-authority sessions
   are denied; `CT_STLOGIN` can read service status and receive updates but cannot issue mutations.
-- The current GM client is [Happy in Rust](../../Tools/Happy.Rust/README.md); `Tools/Happy` keeps the
+- The current GM client is [Happy in Rust](../../Tools/Happy.Rust/README.md); `Legacy/Happy` keeps the
   legacy MFC source. The Rust UI and socket worker follow this server's authorization policy, including
   read-only status sessions. Both login modes receive topology. Groups without a connected relay use
   map/world fallback for announcements/character messages, including deployments without relay rows.

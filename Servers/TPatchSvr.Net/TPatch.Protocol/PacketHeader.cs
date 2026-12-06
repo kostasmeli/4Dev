@@ -5,7 +5,7 @@ namespace TPatch.Protocol;
 /// <summary>
 /// The fixed <b>8-byte</b> little-endian TNetLib packet header used by the patch plane, mirroring
 /// <c>struct _tagPACKETHEADER</c> in <c>TPatchSvr/Packet.h</c> (and the identical copy in
-/// <c>Tools/TLauncher/Packet.h</c>):
+/// <c>Legacy/TLauncher/Packet.h</c>):
 /// <code>
 /// offset 0  WORD  m_wSize     // total packet length including this header
 /// offset 2  WORD  m_wID       // message id

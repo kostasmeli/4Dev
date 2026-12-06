@@ -1,7 +1,7 @@
 # TPatchSvr.Net
 
 A C#/.NET 10 port of the C++/ATL **TPatchSvr** — the 4Story client **patch/version server**. The launcher
-(`Tools/TLauncher`, `4Story.exe`) connects on boot and the server replies with the download base URL, the
+(`Legacy/TLauncher`, `4Story.exe`) connects on boot and the server replies with the download base URL, the
 login-server endpoint, and the list of patch files newer than the client's current version.
 
 See **[PORT_STATUS.md](PORT_STATUS.md)** for the handler-by-handler port map and wire-format notes.
