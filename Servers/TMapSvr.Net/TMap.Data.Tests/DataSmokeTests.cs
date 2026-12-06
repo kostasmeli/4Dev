@@ -209,8 +209,9 @@ WHERE x.bDelete = 0 AND y.bDelete = 0", c);
         if (!Configured()) return;
         var store = await new GameDatabase(GameCs!).LoadTemplatesAsync();
 
-        Assert.Equal(417, store.SpawnPositions.Count);
-        Assert.Equal(529, store.Portals.Count);
+        // 417 -> 427: migration 064 adds 9 spawn points (4700-4704, 6013-6015, 20178), migration 058 adds 4509.
+        Assert.Equal(427, store.SpawnPositions.Count);
+        Assert.Equal(538, store.Portals.Count);   // 529 -> 538: migration 064's nine portals
         Assert.NotEmpty(store.Portals[1001].Destinations);
         Assert.All(store.Portals.Values.SelectMany(p => p.Destinations.Keys), d => Assert.True(store.Portals.ContainsKey(d)));
         Assert.All(store.Portals.Values.SelectMany(p => p.Destinations.Values), d => Assert.Equal(3, d.Conditions.Length));
