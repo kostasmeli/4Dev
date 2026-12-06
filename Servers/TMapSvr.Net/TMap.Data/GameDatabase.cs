@@ -1859,19 +1859,21 @@ FROM TSKILLMAINTAINTABLE WHERE dwCharID = @dwCharID";
     }
 
     private const string QuestTableSql =
-        @"SELECT dwQuestID, dwTick, bCompleteCount, bTriggerCount FROM TQUESTTABLE WHERE dwCharID = @dwCharID";
+        @"SELECT dwQuestID, dwTick, bCompleteCount, bTriggerCount FROM TQUESTTABLE WITH (HOLDLOCK) WHERE dwCharID = @dwCharID";
     private const string QuestTermTableSql =
-        @"SELECT dwQuestID, dwTermID, bTermType, bCount FROM TQUESTTERMTABLE WHERE dwCharID = @dwCharID";
+        @"SELECT dwQuestID, dwTermID, bTermType, bCount FROM TQUESTTERMTABLE WITH (HOLDLOCK) WHERE dwCharID = @dwCharID";
 
     /// <summary>C++ <c>CTBLQuestTable</c> + <c>CTBLQuestTermTable</c> (DBAccess.h:2410-2468) — the character's
     /// saved quest progress (headers + running term counters), keyed by <c>dwCharID</c>. The read-back
-    /// counterpart of the <c>TSaveQuest</c>/<c>TSaveQuestTerm</c> write. Hold a serializable read transaction
-    /// across both tables so concurrent saves cannot mix headers and counters from different commits.</summary>
+    /// counterpart of the <c>TSaveQuest</c>/<c>TSaveQuestTerm</c> write. Hold a read transaction with HOLDLOCK
+    /// (serializable range locks) on both tables so concurrent saves cannot mix headers and counters from different
+    /// commits. HOLDLOCK is used instead of a SERIALIZABLE transaction because SQL Server keeps a session's isolation
+    /// level across pooled reuse and Wolverine shares the pool (issue #5).</summary>
     public async Task<(List<QuestLoadRow> quests, List<QuestTermLoadRow> terms)> LoadQuestsAsync(
         uint charId, CancellationToken ct = default)
     {
         await using var c = await OpenAsync(ct);
-        await using var tx = (SqlTransaction)await c.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        await using var tx = (SqlTransaction)await c.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         var quests = new List<QuestLoadRow>();
         var terms = new List<QuestTermLoadRow>();
         int cid = unchecked((int)charId);
