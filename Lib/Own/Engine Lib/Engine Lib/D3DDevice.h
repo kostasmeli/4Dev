@@ -198,11 +198,7 @@ public:
 	DWORD m_dwBonesIndex;
 	BYTE m_bGPUSkinReady;
 
-	CString m_strResourceType;
 	BYTE m_bEnableSHADER;
-
-	DWORD m_dwVertexShader[VS_COUNT];
-	DWORD m_dwPixelShader[PS_COUNT];
 
 	WORD m_vConstantVS[VC_COUNT];
 	WORD m_vConstantPS[PC_COUNT];

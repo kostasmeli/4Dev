@@ -56,16 +56,10 @@ CD3DDevice::CD3DDevice()
 	{
 		m_pVertexShader[i] = NULL;
 		m_pDECL[i] = NULL;
-
-		m_dwVertexShader[i] = 0;
 	}
 
 	for(auto i=0; i<PS_COUNT; i++)
-	{
 		m_pPixelShader[i] = NULL;
-		m_dwPixelShader[i] = 0;
-	}
-	m_strResourceType.Empty();
 
 	m_pSkinnedVS = NULL;
 	m_pSkinnedDECL = NULL;
