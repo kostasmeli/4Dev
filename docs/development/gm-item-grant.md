@@ -1,0 +1,72 @@
+# GM item grant (Happy item editor)
+
+Status: **planned** (PR 1 in progress). Custom GM/admin tooling, not Gameforge baseline content.
+
+An operator builds one item in Happy (item, count, upgrade level, glow, gem, refine, up to six magic
+options) and sends it by mail to one online character. Every attempt is audited in the database.
+
+## Decisions (agreed 2026-12-06)
+
+| Topic | Decision |
+|---|---|
+| Editor | In Happy (Rust/egui); icons and `items.json` read from `WEB/public` (path in Happy settings) |
+| Editable fields | item, count, upgrade level, glow, gem, refine, 6 magic options with values. Durability = template max. No use time / expiry |
+| Delivery | Mail through Control → World → Map. **Online targets only** in v1; offline = follow-up |
+| Target | One character per send |
+| Validation | Legal values only, checked in Happy and again on Map (trust boundary) |
+| Authority | Level 1 (`ManagerClass.All`), same as gifts |
+| Marking | None; items are normal items |
+| Audit | New `TGame_gsp` table, one row per attempt including failures: operator login, target, all item fields, result, time |
+| Presets | None (Happy's form JSON export/import is enough) |
+| Gift catalog | Kept; shown with icons in PR 2 |
+| Mail text | Editable, default "GM delivery" |
+
+## Validation rules (server side, Map)
+
+Reuse existing constants and chart data; do not introduce new magic numbers.
+
+- Item template exists (`_templates.Item`). Count: 1 for non-stackable items, otherwise 1..template stack max.
+- Upgrade level: 0..`ItemLevelMax` (24, `MapService.Craft.cs`), and only if the template can be graded.
+- Glow (`GradeEffect`): 0 or allowed only when level ≥ `MinGradeEffectLevel` (17) and the item is not a cloak,
+  mirroring `IkChgGradeEffect` in `MapService.Craft.cs`; range taken from the existing glow roll.
+- Gem: within the range the craft code handles (`MapService.Craft.cs` gem branch).
+- Refine: 0..template refine max.
+- Magic options (`TITEMMAGICCHART`): option exists; template can take magic; `dwKind` matches the item kind;
+  1 ≤ value ≤ `wMaxValue`; item level ≥ `bMinLevel`; no duplicate ID; no two options sharing a non-zero
+  `bExclIndex` (same rule as `MapService.Drops.cs` / `MapService.Craft.cs`). Rare options allowed. Up to 6.
+
+Shared limit constants move to one place if both craft code and the grant need them.
+
+## PR 1: server (this PR)
+
+1. **Migration `068_gm_item_grant_log.sql`**: table `TGMITEMGRANTLOG` (identity id, `dtTime`, `szOperator`,
+   `dwCharID` (0 if unknown), `szTarget`, `wItemID`, `bCount`, `bLevel`, `bGradeEffect`, `bGem`, `bRefine`,
+   `bMagic1..6`, `wValue1..6`, `bResult`) and an insert procedure. Idempotent, per `Database/migrations/README.md`.
+2. **Control**: new manager packet `CT_CMITEMGRANT_REQ/ACK` (free `CT_CONTROL` offsets). Checks
+   `ManagerClass.All`, forwards to the group's World(s) with `mgr.Id` and `mgr.StrId` (login name).
+3. **World**: looks up the online character; not online → result `Target`, audit row, ACK to Control.
+   Otherwise forwards to the character's Map via new `MW_CMITEMGRANT_REQ` (free ID, same value in World and Map
+   `NetCode.cs`). Relays Map's result back to Control.
+4. **Map**: validates (rules above), builds the item through the same path as `ItemFromRow`
+   (`LinkItemAttr`, durability = template max), mails it with `MailGift` (`PostPackage`), writes the audit row
+   through the DB write queue, replies with the result code.
+5. **Happy**: one raw `cmd!` entry in `catalog.rs` (form fields only) so PR 1 can be exercised end to end.
+6. **Tests**: Map validation (each rule accepts/rejects), item built correctly, mail sent, audit write on
+   success and failure; World offline-target path; Control authority check.
+7. **Docs**: `docs/admin/gm-and-operators.md` gets the command and the audit table.
+
+Result codes: Success, Target (not online), InvalidItem, InvalidValue, MailFailed, Fail.
+
+## PR 2: Happy editor (after PR 1 is merged)
+
+- WEB extract writes `public/magic.json` (option id, name from the client string table, max value, kinds,
+  exclusion group, rare flag, min level).
+- Happy loads `items.json`, icons and `magic.json` from the configured `WEB/public` path; item search grid,
+  property editor that greys out fields the item cannot take, option dropdown, client-side validation,
+  review dialog, then send.
+- Gift catalog shown with icons and names.
+
+## Done means
+
+Tests pass; an audit row round-trips through the database; the user receives a built item by mail in the
+real client and confirms its upgrade level, glow and options.
