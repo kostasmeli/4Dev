@@ -44,6 +44,37 @@ public class HappyCompatibilityTests
     }
 
     [Fact]
+    public async Task ItemGrantIsForwardedToTheGroupsWorldWithTheOperatorsIdentity()
+    {
+        await using var host = new ControlHarness();
+        await using var world1 = await Peer.Connect(host, 1, Proto.SVRGRP_WORLDSVR);
+        await using var world2 = await Peer.Connect(host, 2, Proto.SVRGRP_WORLDSVR);
+        using var client = await host.ConnectAsync(); ControlHarness.Login(client);
+        // A forged [managerId][operator] appended by the operator must not reach the world; the body is parsed, not copied.
+        client.Send(ItemGrant(2, "Bob", new string('t', 248), new string('m', 2040)).WriteUInt32(999).WriteString("forged"));
+        var fwd = world2.Read(Msg.CT_CMITEMGRANT_REQ);
+        var mgr = host.Service.State.Managers.Single();
+        Assert.Equal(("Bob", (ushort)1234), (fwd.ReadString(), fwd.ReadUInt16()));      // the group byte is stripped
+        Assert.Equal(new byte[] { 1, 24, 10, 3, 5, 1, 2, 0, 0, 0, 0 }, Enumerable.Range(0, 11).Select(_ => fwd.ReadByte()).ToArray());
+        Assert.Equal(new ushort[] { 40, 50, 0, 0, 0, 0 }, Enumerable.Range(0, 6).Select(_ => fwd.ReadUInt16()).ToArray());
+        Assert.Equal((248, 2040), (fwd.ReadString().Length, fwd.ReadString().Length));
+        Assert.Equal((mgr.Id, mgr.StrId), (fwd.ReadUInt32(), fwd.ReadString()));        // then the operator's id and login name
+        Assert.Equal(0, fwd.Remaining);
+        client.Send(ItemGrant(2, "Bob", new string('t', 249), "ok"));                    // too long for the map: not forwarded
+        client.Send(ItemGrant(2, "Bob", "ok", new string('m', 2041)));
+        Assert.Throws<IOException>(() => world2.Client.Receive(TimeSpan.FromMilliseconds(150)));
+        Assert.Throws<IOException>(() => world1.Client.Receive(TimeSpan.FromMilliseconds(150)));
+    }
+
+    private static PacketWriter ItemGrant(byte group, string target, string title, string msg)
+    {
+        var w = new PacketWriter(Msg.CT_CMITEMGRANT_REQ).WriteByte(group).WriteString(target).WriteUInt16(1234);
+        foreach (byte b in new byte[] { 1, 24, 10, 3, 5, 1, 2, 0, 0, 0, 0 }) w.WriteByte(b);
+        foreach (ushort v in new ushort[] { 40, 50, 0, 0, 0, 0 }) w.WriteUInt16(v);
+        return w.WriteString(title).WriteString(msg);
+    }
+
+    [Fact]
     public async Task ConnectedRelaySuppressesFallbackOnlyForItsOwnGroup()
     {
         await using var host = new ControlHarness();

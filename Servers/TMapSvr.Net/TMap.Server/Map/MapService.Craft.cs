@@ -40,7 +40,7 @@ public sealed partial class MapService
     private const byte IkMultiVajra = 11, IkShieldKind = 12, Ik1Hand = 1, Ik2Hand = 3, IkAx = 5, IkMBar = 8, IkBack = 19,
         IkUpgrade = 29, IkDowngrade = 30, IkMagicGrade = 31, IkRareGrade = 32, IkClearMagic = 77,
         IkChange = 78, IkWrap = 79, IkEld = 80, IkClearRefine = 82, IkChgGradeEffect = 83, IkColor = 85,
-        IkGem = 102, IkDelEffect = 104, IkCloakEffect = 105, IkAccessoryScroll = 205;
+        IkGem = 102, IkDelEffect = 104, IkCloakEffect = 105, IkAccessoryScroll = 205, IkNoGradeEffect = 90;
     private const byte EsPrmWeapon = 0, EsSndWeapon = 1, EsLongWeapon = 2, EsHead = 3, EsBody = 5, EsPants = 6,
         EsFoot = 7, EsHand = 8;
     private const int IeCount = 40, MinGradeEffectLevel = 17, TmaxItemLevelDown = 9, TmagicMax = 6, ItemLevelMax = 24,
@@ -134,7 +134,7 @@ public sealed partial class MapService
                 if (item.RefineCur == 0) { SendUpgradeFail(s, UpgNoRefine); return; }
                 break;
             case IkChgGradeEffect:
-                if (it.Kind is 90 or IkBack) { SendUpgradeFail(s, UpgCannotColor); return; }
+                if (it.Kind is IkNoGradeEffect or IkBack) { SendUpgradeFail(s, UpgCannotColor); return; }
                 if ((item.Level < MinGradeEffectLevel && it.Type != ItCostume) || it.Kind == IkBack)
                 { SendUpgradeFail(s, UpgNoGradeEffect); return; }
                 break;

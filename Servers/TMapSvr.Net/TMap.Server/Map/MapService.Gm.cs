@@ -173,21 +173,28 @@ public sealed partial class MapService
     }
 
     /// <summary>C++ <c>SendDM_POSTRECV_REQ</c> from the operator: the gift's letter, with its money or item.</summary>
-    private async Task MailGift(uint charId, string name, string title, string body, byte type, uint gold, uint silver, uint cooper, Item? item)
+    private async Task<bool> MailGift(uint charId, string name, string title, string body, byte type, uint gold, uint silver, uint cooper, Item? item, bool dropIfItemLost = false)
     {
-        if (PostStore is not { } db) return;
+        if (PostStore is not { } db) return false;
         string sender = SvrMsg(MsgNameOperator), head = NetString(title), text = NetString(body);
         long now = UnixNow();
         (int saved, uint postId, _) = await Safe(() => db.SavePostAsync(0, charId, name, sender, head, text, 0, type, gold, silver, cooper, now),
             (PostInternal, 0u, 0u));
-        if (saved != 0 || postId == 0) return;
+        if (saved != 0 || postId == 0) return false;
+        bool itemSaved = true;
         if (item is not null)
         {
             if (item.DlId == 0) item.DlId = GenItemId();
             var row = BuildItemSave(0, item) with { StorageType = Proto.StoragePost, StorageId = postId, ItemSlot = 0 };
-            await Safe(async () => { await db.SavePostItemAsync(charId, row); return 0; }, 0);
+            itemSaved = await Safe(async () => { await db.SavePostItemAsync(charId, row); return true; }, false);
+            if (!itemSaved && dropIfItemLost)                                  // the GM grant: no empty package letter
+            {
+                await Safe(() => db.PostDeleteAsync(charId, postId), PostInternal);
+                return false;
+            }
         }
         NotifyPostRecv(postId, sender, name, head, type, now);
+        return itemSaved;
     }
 
     /// <summary>C++ <c>OnMW_CMGIFTRESULT_REQ</c>: a gift's result for a GM here.</summary>

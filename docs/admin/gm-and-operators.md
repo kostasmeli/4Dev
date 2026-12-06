@@ -115,6 +115,32 @@ Since migration 066 the +24 gear and necklaces carry glow 10 (`bGradeEffect`); c
 
 All are `bToolOnly=1`, `bTakeType=0` (repeatable). Custom GM/testing content, not Gameforge baseline.
 
+### Item grant (Happy "Grant item by mail", authority 1)
+
+Custom GM tooling, not Gameforge baseline (plan: [`docs/development/gm-item-grant.md`](../development/gm-item-grant.md)). Mails one built item to
+one **online** character: Happy `itemgrant` (`CT_CMITEMGRANT_REQ`) goes Control, World, then the character's Map, which validates, builds the item
+and mails it as a package (sender "operator"; the mail title defaults to "GM delivery"). Fields: `group` (0 = all Worlds), `target` (character
+name), `item_id`, `count`, `level`, `glow`, `gem`, `refine`, `magic1..6` and `value1..6` (option id and value; 0 = empty slot), `title`, `message`.
+The item gets the template's maximum durability and the template's own expiry, if it has one.
+
+The Map checks every value again (it never trusts Happy): the item exists; count is 1 for a non-stackable item, else up to its stack size; level 0-24 and
+gem 0-5 only on an item that can be graded; refine up to the template's maximum; glow 1-39 only at level 17 or higher (any level on a costume) and never on a
+cloak; each option must exist, fit the item's kind, appear once, not share an exclusion group with another, have a value from 1 to
+`max(wRareBound, wMaxBound)` (the largest value the drop and craft rolls produce; `wMaxValue` is only a display scale), and an item with a level or gem
+cannot carry an `bOptionKind` option. `bMinLevel` is not checked (it is 1 on every row of `TITEMMAGICCHART`).
+
+The Map also rejects a mail title over 248 or text over 2040 characters (Control rejects the same lengths without an answer), and a level whose lower step has no `TITEMGRADECHART.bProb` (every level 0-23 has one on this install; level 24 itself has 0, which is why the check is on the level below).
+
+Limits: if the Map connection drops after World forwarded the request, there is no ACK and no audit row for that attempt. If the item row cannot be saved after the letter, the Map deletes the letter and answers 4; if that delete also fails, an empty package letter can remain (result 4 then means "letter delivered without item").
+
+Happy shows the result code: 0 sent, 1 target not online, 2 item cannot take it (unknown item, or no grading/options), 3 value out of range or illegal
+combination, 4 mail failed, 5 failed. Only online characters work: an offline name answers 1.
+
+Every attempt, successful or not, is one row in `TGame_gsp.dbo.TGMITEMGRANTLOG` (migration 068): `dwID`, `dtTime`, `szOperator` (the Happy login name),
+`dwCharID` (0 if the name was not online), `szTarget`, `wItemID`, `bCount`, `bLevel`, `bGradeEffect`, `bGem`, `bRefine`, `bMagic1..6`, `wValue1..6`,
+`bResult` (the code above). World writes the rows for "not online"; Map writes all others. Look at them with
+`SELECT TOP 50 * FROM dbo.TGMITEMGRANTLOG ORDER BY dwID DESC` (see the `4dev-admin` skill for the `docker exec` shape).
+
 ## Player accounts
 
 - **Create**: the client sends passwords as an uppercase SHA-1 hex string, so store them that way

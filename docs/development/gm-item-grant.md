@@ -1,6 +1,6 @@
 # GM item grant (Happy item editor)
 
-Status: **planned** (PR 1 in progress). Custom GM/admin tooling, not Gameforge baseline content.
+Status: **PR 1 implemented in the working tree** (server, migration 068, Happy raw command; tests pass; not deployed, not verified in the real client). PR 2 (editor) planned. Custom GM/admin tooling, not Gameforge baseline content.
 
 An operator builds one item in Happy (item, count, upgrade level, glow, gem, refine, up to six magic
 options) and sends it by mail to one online character. Every attempt is audited in the database.
@@ -31,9 +31,12 @@ Reuse existing constants and chart data; do not introduce new magic numbers.
   mirroring `IkChgGradeEffect` in `MapService.Craft.cs`; range taken from the existing glow roll.
 - Gem: within the range the craft code handles (`MapService.Craft.cs` gem branch).
 - Refine: 0..template refine max.
-- Magic options (`TITEMMAGICCHART`): option exists; template can take magic; `dwKind` matches the item kind;
-  1 ≤ value ≤ `wMaxValue`; item level ≥ `bMinLevel`; no duplicate ID; no two options sharing a non-zero
-  `bExclIndex` (same rule as `MapService.Drops.cs` / `MapService.Craft.cs`). Rare options allowed. Up to 6.
+- Magic options (`TITEMMAGICCHART`): option exists; template can take magic; the option's `dwKind` includes the item kind;
+  1 ≤ value ≤ `max(wRareBound, wMaxBound)`; no duplicate ID; no two options sharing a non-zero `bExclIndex`; an item with
+  level or gem carries no `bOptionKind` option (the craft code's `hasOptionKind`). Rare options allowed. Up to 6.
+  **Deviations from the first plan, found while implementing:** `wMaxValue` is only a display scale (12 for options whose
+  drops roll up to 100-133), so the legal ceiling is the larger roll bound used by `MakeItemMagicValue`; `bMinLevel` is
+  1 on all 27 rows and the drop code compares it to a monster level, so it is not checked for a grant.
 
 Shared limit constants move to one place if both craft code and the grant need them.
 
@@ -54,6 +57,18 @@ Shared limit constants move to one place if both craft code and the grant need t
 6. **Tests**: Map validation (each rule accepts/rejects), item built correctly, mail sent, audit write on
    success and failure; World offline-target path; Control authority check.
 7. **Docs**: `docs/admin/gm-and-operators.md` gets the command and the audit table.
+
+### Implemented (PR 1)
+
+- Packets (all custom, free in `Lib/Own/TProtocol` and in every server's `NetCode.cs`): `CT_CMITEMGRANT_REQ/ACK` = `CT_CONTROL + 0x0084/0x0085`
+  (0x9385/0x9386; 0x0082/0x0083 stay reserved by commented-out C++ ids), `MW_CMITEMGRANT_REQ/ACK` = `MW_BASE + 0x0230/0x0231`, identical in World and Map.
+- Happy to Control: `[group][strTarget][wItemID][bCount][bLevel][bGlow][bGem][bRefine][6 x bMagic][6 x wValue][strTitle][strMsg]`.
+  Control strips `group` and appends `[dwManagerID][strOperator login]`; the ACK is `[bResult]` (World to Control adds `dwManagerID`).
+- Code: `ControlService.Relay.cs` (`OnCT_CMITEMGRANT_*`), `WorldService.ItemGrant.cs`, `MapService.ItemGrant.cs` (`ValidateItemGrant`),
+  `TWorld.Data/GmItemGrantStore.cs`, `GmStore.cs` (Map). `MailGift` now returns whether the mail and its item were saved.
+- Tests: `TMap.Server.Tests/ItemGrantTests.cs`, `TWorld.Server.Tests/ItemGrantTests.cs`, Control `AuthorizationTests` / `HappyCompatibilityTests`.
+- Not done: applying 068, rebuilding `controlsvr`/`worldsvr`/`mapsvr`, and a real-client check. With `group = 0` and several Worlds each answers, so Happy
+  may show more than one result; use the group of the target's World.
 
 Result codes: Success, Target (not online), InvalidItem, InvalidValue, MailFailed, Fail.
 

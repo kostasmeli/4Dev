@@ -438,6 +438,11 @@ public static class Msg
     public const ushort MW_CMGIFT_ACK = MW_BASE + 0x0176;            // map -> world: char takes a cash-mall gift
     public const ushort MW_CMGIFTRESULT_REQ = MW_BASE + 0x0177;      // world -> GM map: gift result (NOTE: same id as ACK)
     public const ushort MW_CMGIFTRESULT_ACK = MW_BASE + 0x0177;      // map -> world: gift delivery result
+    // Custom GM item grant (no C++ original; docs/development/gm-item-grant.md). The same two values are in TMap.Protocol.
+    public const ushort MW_CMITEMGRANT_REQ = MW_BASE + 0x0230;       // world -> target map: build the item and mail it
+    public const ushort MW_CMITEMGRANT_ACK = MW_BASE + 0x0231;       // map -> world: bResult · dwManagerID
+    public const ushort CT_CMITEMGRANT_REQ = CT_CONTROL + 0x0084;    // control -> world: grant an item to a named char
+    public const ushort CT_CMITEMGRANT_ACK = CT_CONTROL + 0x0085;    // world -> control: bResult · dwManagerID
     public const ushort MW_BATTLEMODESTATUS_REQ = MW_BASE + 0x0220;  // world -> map: BoW/BR status snapshot
     public const ushort MW_BATTLEMODESTATUS_ACK = MW_BASE + 0x0221;  // map -> world: char asks for BoW/BR status
 
@@ -591,6 +596,17 @@ public enum CmGiftResult : byte
     Duplicate,   // CMGIFT_DUPLICATE
     ErrPost,     // CMGIFT_ERRPOST
     Fail,        // CMGIFT_FAIL
+}
+
+/// <summary>Result of a GM item grant (custom; the same codes are in the audit table's bResult).</summary>
+public enum GmItemGrantResult : byte
+{
+    Success = 0,
+    Target,       // the character is not online
+    InvalidItem,  // unknown item, count, or an item that cannot take the level/gem/refine/options asked
+    InvalidValue, // a value out of its legal range
+    MailFailed,
+    Fail,
 }
 
 /// <summary>enum TGUILD_RESULT (NetCode.h).</summary>

@@ -128,6 +128,9 @@ public static class Msg
     public const ushort CT_CMGIFTLIST_REQ = CT_CONTROL + 0x007F;         // manager -> control (-> world): gift catalog
     public const ushort CT_CMGIFTLIST_ACK = CT_CONTROL + 0x0080;
     public const ushort CT_CMGIFTCHARTUPDATE_REQ = CT_CONTROL + 0x0081;  // manager -> control (-> world): gift catalog edit
+    // 0x0082/0x0083 stay reserved (commented-out CT_USERMOVE_REQ2/CT_USERPOSITION_REQ2 in CTProtocol.h). Custom, not in the C++:
+    public const ushort CT_CMITEMGRANT_REQ = CT_CONTROL + 0x0084;        // manager -> control (-> world): GM item grant by mail (docs/development/gm-item-grant.md)
+    public const ushort CT_CMITEMGRANT_ACK = CT_CONTROL + 0x0085;        // world -> control -> manager: bResult
 }
 
 /// <summary>

@@ -19,7 +19,7 @@ internal sealed class FakePostStore : IPostStore
     public readonly Dictionary<string, uint> Chars = new();
     public readonly List<Mail> Mails = new();
     public int FailSave;
-    public bool FailRelease;
+    public bool FailRelease, FailItem;
     private uint _next = 100;
 
     public Task<(int, uint)> PostCanSendAsync(string sender, string target, byte type)
@@ -39,6 +39,7 @@ internal sealed class FakePostStore : IPostStore
 
     public Task SavePostItemAsync(uint recvId, ItemSaveData item)
     {
+        if (FailItem) throw new InvalidOperationException("item save failed");
         Mails.Single(m => m.Id == item.StorageId).Items.Add(item);
         return Task.CompletedTask;
     }
