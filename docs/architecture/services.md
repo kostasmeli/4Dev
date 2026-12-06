@@ -52,6 +52,12 @@ World must start before Map, because only World consumes mail notifications.
 SQL Server storage (schemas `fourdev_mail` and `fourdev_mail_transport`). It needs migrations
 041–046.
 
+All Map code on the game connection string (`GameDatabase` and the other `TMap.Data` stores) shares one
+ADO.NET connection pool with Wolverine. SQL Server keeps a session's isolation level when a pooled connection
+is reused, and Wolverine runs `READPAST` without a transaction (SQL error 650 under SERIALIZABLE, issue #5).
+Rule: don't change the session isolation level on pooled connections; use table hints such as `HOLDLOCK`
+instead (see `LoadQuestsAsync`).
+
 ## Logs
 
 All servers log to stdout with Serilog: `docker compose logs -f <service>`.

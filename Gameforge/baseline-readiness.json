@@ -589,11 +589,12 @@
     },
     {
       "area": "Intermittent Wolverine SQL scheduled-mail isolation failure",
-      "status": "observed_runtime_fault_pending_reproduction",
+      "status": "implemented_db_tested_pending_deployment_and_live_verification",
       "evidence": [
-        "Gameforge/deployments/2026-10-30-inventory.json"
+        "Gameforge/deployments/2026-10-30-inventory.json",
+        "Servers/TMapSvr.Net/TMap.Data.Tests/PooledIsolationTests.cs"
       ],
-      "detail": "Initial inspection of Map logs showed SQL650 at 2026-10-30T18:32:06Z in SqlServerQueueListener.MoveScheduledToReadyQueueAsync: READPAST was used under an unsupported isolation level. It appeared alongside character entry. Root cause and effect on actual scheduled mail have not been established; this inventory-capacity repair does not fix or certify that path. Current post-inventory startup checks pass."
+      "detail": "Initial inspection of Map logs showed SQL650 at 2026-10-30T18:32:06Z in SqlServerQueueListener.MoveScheduledToReadyQueueAsync: READPAST was used under an unsupported isolation level. It appeared alongside character entry (GitHub issue #5). Root cause: GameDatabase.LoadQuestsAsync (run on character entry) uses a SERIALIZABLE transaction, and SQL Server does not reset the session isolation level when a pooled connection is reused; Map GameDatabase and the Wolverine mail transport share one ADO.NET pool, and Wolverine runs its READPAST statement without a transaction on whatever connection it gets. Fix: LoadQuestsAsync now runs in a READ COMMITTED transaction and reads both quest tables WITH (HOLDLOCK) (serializable range locks, same consistent read), so the session isolation level is never changed (regression test TMap.Data.Tests/PooledIsolationTests.cs). DB-tested only; not yet deployed or observed live, and the effect on actual scheduled mail delivery has not been verified."
     }
   ],
   "reference_limitations": [
