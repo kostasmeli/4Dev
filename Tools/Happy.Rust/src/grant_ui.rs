@@ -1,6 +1,6 @@
 //! The "Grant item" screen and the gift catalog list. All rules live in `happy::grant`; this file only draws them.
 use eframe::egui::{self, Color32, RichText, TextureHandle, Ui};
-use happy::grant::{self, Data, GrantState, ItemInfo, MAGIC_SLOTS};
+use happy::grant::{self, Data, Filters, GrantState, ItemInfo, MAGIC_SLOTS};
 use serde_json::Value;
 use std::{collections::{BTreeMap, HashMap}, path::{Path, PathBuf}};
 
@@ -41,9 +41,9 @@ pub struct GrantScreen {
     pub web_dir: String,
     pub data: Result<Data, String>,
     pub icons: Icons,
-    query: String,
+    filters: Filters,
     hits: Vec<usize>,
-    hits_for: String,
+    hits_for: Option<Filters>,
     option_filter: [String; MAGIC_SLOTS],
 }
 impl GrantScreen {
@@ -54,9 +54,9 @@ impl GrantScreen {
             web_dir: dir.to_string_lossy().into_owned(),
             data: Err(String::new()),
             icons: Icons::default(),
-            query: String::new(),
+            filters: Filters::default(),
             hits: vec![],
-            hits_for: "\u{0}".into(),
+            hits_for: None,
             option_filter: Default::default(),
         };
         screen.reload();
@@ -64,7 +64,7 @@ impl GrantScreen {
     }
     pub fn reload(&mut self) {
         self.data = Data::load(&PathBuf::from(self.web_dir.trim()));
-        self.hits_for = "\u{0}".into();
+        self.hits_for = None;
         self.icons = Icons::default();
     }
     pub fn data(&self) -> Option<&Data> {
@@ -174,30 +174,30 @@ impl GrantScreen {
                 hint(ui, "The item's number from TITEMCHART. Without the item data the editor cannot check what the item allows.");
                 return;
             };
-            ui.horizontal(|ui| {
-                ui.label("Search");
-                ui.add(egui::TextEdit::singleline(&mut self.query).desired_width(260.0).hint_text("name or id"));
-            });
-            hint(ui, "Type part of the item's name, or its exact id, then click it in the list.");
-            if self.hits_for != self.query {
-                self.hits = data.search(&self.query);
-                self.hits_for = self.query.clone();
+            filter_bar(ui, data, &mut self.filters);
+            if self.hits_for.as_ref() != Some(&self.filters) {
+                self.hits = data.filter(&self.filters);
+                self.hits_for = Some(self.filters.clone());
             }
+            ui.label(RichText::new(format!("{} matching items. Click a picture to choose it.", self.hits.len())).small().color(DIM));
             let mut chosen = None;
-            let row = 38.0;
-            egui::ScrollArea::vertical().id_salt("grant-items").max_height(230.0).auto_shrink([false, true]).show_rows(ui, row, self.hits.len(), |ui, range| {
-                for n in range {
-                    let item = &data.items[self.hits[n]];
+            let (tile_w, tile_h) = (84.0, 92.0); // one height for the row and the tile (show_rows needs the real row height incl. spacing)
+            let cols = ((ui.available_width() - 16.0) / tile_w).floor().max(1.0) as usize;
+            let rows = self.hits.len().div_ceil(cols);
+            egui::ScrollArea::vertical().id_salt("grant-items").max_height(300.0).auto_shrink([false, true]).show_rows(ui, tile_h, rows, |ui, range| {
+                ui.spacing_mut().item_spacing.y = 0.0; // a row is exactly tile_h tall, as show_rows assumes
+                for row in range {
                     ui.horizontal(|ui| {
-                        self.icons.show(ui, data, item.icon, 32.0);
-                        let text = if item.level > 0 { format!("{}  ·  #{}  ·  level {}", item.name, item.id, item.level) } else { format!("{}  ·  #{}", item.name, item.id) };
-                        if ui.selectable_label(self.state.item == Some(item.id), text).clicked() {
-                            chosen = Some(item.id);
+                        ui.spacing_mut().item_spacing.x = 0.0;
+                        for n in row * cols..((row + 1) * cols).min(self.hits.len()) {
+                            let item = &data.items[self.hits[n]];
+                            if tile(ui, data, &mut self.icons, item, self.state.item == Some(item.id), tile_w, tile_h) {
+                                chosen = Some(item.id);
+                            }
                         }
                     });
                 }
             });
-            ui.label(RichText::new(format!("{} matching items", self.hits.len())).small().color(DIM));
             if let Some(id) = chosen {
                 self.state.set_item(id);
             }
@@ -249,9 +249,9 @@ impl GrantScreen {
             let glow_reason = item.glow_blocked(s.level);
             ui.horizontal(|ui| {
                 ui.label("Glow");
-                ui.add_enabled_ui(glow_reason.is_none(), |ui| pick(ui, "grant-glow", &mut s.glow, grant::GLOW_MAX, |n| if n == 0 { "None".into() } else { format!("Effect {n}") }));
+                ui.add_enabled_ui(glow_reason.is_none(), |ui| pick(ui, "grant-glow", &mut s.glow, grant::GLOW_MAX, grant::glow_label));
             });
-            hint(ui, glow_reason.unwrap_or("A visual glow effect around the item (39 styles). Cosmetic only; needs upgrade +17."));
+            hint(ui, glow_reason.unwrap_or("A coloured glow around the item (names from the game; the E-numbered ones have no game name). Cosmetic only; needs upgrade +17."));
 
             ui.horizontal(|ui| {
                 ui.label("Gem");
@@ -280,22 +280,21 @@ impl GrantScreen {
                 hint(ui, "Option id 0 = empty. The ids and their maximum strengths are in TITEMMAGICCHART.");
                 return;
             };
-            let item = self.state.item.and_then(|id| data.item(id));
-            if item.is_none() {
+            let Some(item) = self.state.item.and_then(|id| data.item(id)) else {
                 hint(ui, "Choose an item first.");
                 return;
-            }
-            if !item.is_some_and(|i| i.magic) {
+            };
+            if !item.magic {
                 ui.colored_label(WARN, "This item cannot take magic options.");
                 return;
             }
             for slot in 0..MAGIC_SLOTS {
-                let legal: Vec<(u8, String, u16)> = self.state.legal_options(data, slot).iter().map(|m| (m.id, format!("{}{}", m.name, m.tag()), m.max)).collect();
+                let legal: Vec<(u8, String)> = self.state.legal_options(data, slot).iter().map(|m| (m.id, option_label(item, m))).collect();
                 let current = data.magic(self.state.magic[slot]);
                 let mut picked = None;
                 ui.horizontal(|ui| {
                     ui.label(format!("Option {}", slot + 1));
-                    let text = current.map(|m| format!("{}{}", m.name, m.tag())).unwrap_or_else(|| "— none —".into());
+                    let text = current.map(|m| option_label(item, m)).unwrap_or_else(|| "— none —".into());
                     egui::ComboBox::from_id_salt(("grant-option", slot)).width(220.0).selected_text(text).show_ui(ui, |ui| {
                         ui.add(egui::TextEdit::singleline(&mut self.option_filter[slot]).hint_text("search"));
                         let f = self.option_filter[slot].to_lowercase();
@@ -303,9 +302,9 @@ impl GrantScreen {
                             picked = Some(0);
                             ui.close();
                         }
-                        for (id, name, max) in &legal {
+                        for (id, name) in &legal {
                             if f.is_empty() || name.to_lowercase().contains(&f) {
-                                if ui.selectable_label(self.state.magic[slot] == *id, format!("{name}  (max {max})")).clicked() {
+                                if ui.selectable_label(self.state.magic[slot] == *id, name).clicked() {
                                     picked = Some(*id);
                                     ui.close();
                                 }
@@ -314,14 +313,23 @@ impl GrantScreen {
                     });
                     if let Some(m) = current {
                         ui.label("Strength");
-                        ui.add(egui::Slider::new(&mut self.state.value[slot], 1..=m.max.max(1)));
+                        ui.add(
+                            egui::Slider::new(&mut self.state.value[slot], 1..=m.max.max(1))
+                                .custom_formatter(|v, _| format!("{} in game", grant::game_value(item, m, v as u16)))
+                                .custom_parser(|text| text.trim().parse::<u16>().ok().map(|g| grant::stored_for_game(item, m, g) as f64)),
+                        );
                         if ui.button("Clear").clicked() {
                             picked = Some(0);
                         }
                     }
                 });
                 if let Some(m) = current {
-                    hint(ui, &format!("How strong the bonus is: 1 to {}. {}", m.max, if m.option_kind { "Attack/armour options cannot be combined with an upgrade level or gem." } else { "" }));
+                    let value = self.state.value[slot];
+                    hint(ui, &format!(
+                        "How strong the bonus is. The slider shows the number the player will see (here {}, up to {}); the server stores {} of {}. {}{}",
+                        grant::game_value(item, m, value), grant::game_value(item, m, m.max), value, m.max,
+                        if grant::has_effect(item, m) { "" } else { "This option has no effect on this item: it always shows 1. " },
+                        if m.option_kind { "Attack/armour options cannot be combined with an upgrade level or gem." } else { "" }));
                 }
                 if let Some(id) = picked {
                     self.state.set_option(data, slot, id);
@@ -374,6 +382,60 @@ impl GrantScreen {
             ui.colored_label(if results.contains(&0) { ACCENT } else { WARN }, format!("Result: {text}"));
         }
     }
+}
+
+/// "Name (up to N)" with N the in-game maximum; an option that cannot show anything on this item says so.
+fn option_label(item: &ItemInfo, m: &grant::MagicInfo) -> String {
+    if grant::has_effect(item, m) {
+        format!("{}{} (up to {})", m.name, m.tag(), grant::game_value(item, m, m.max))
+    } else {
+        format!("{} — no effect on this item (shows 1)", m.name)
+    }
+}
+fn filter_bar(ui: &mut Ui, data: &Data, f: &mut Filters) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label("Search");
+        ui.add(egui::TextEdit::singleline(&mut f.text).desired_width(180.0).hint_text("name or id"));
+        ui.label("Category");
+        let cat = |c: Option<u8>| c.map(|t| data.categories.iter().find(|x| x.0 == t).map(|x| x.1.clone()).unwrap_or_default()).unwrap_or_else(|| "Any".into());
+        egui::ComboBox::from_id_salt("grant-cat").selected_text(cat(f.category)).show_ui(ui, |ui| {
+            ui.selectable_value(&mut f.category, None, "Any");
+            for (t, name) in &data.categories {
+                ui.selectable_value(&mut f.category, Some(*t), name);
+            }
+        });
+        ui.label("Class");
+        egui::ComboBox::from_id_salt("grant-class").selected_text(f.class.map(|c| grant::CLASS_NAMES[c as usize]).unwrap_or("Any")).show_ui(ui, |ui| {
+            ui.selectable_value(&mut f.class, None, "Any");
+            for (c, name) in grant::CLASS_NAMES.iter().enumerate() {
+                ui.selectable_value(&mut f.class, Some(c as u8), *name);
+            }
+        });
+    });
+    ui.horizontal_wrapped(|ui| {
+        ui.label("Item level");
+        ui.add(egui::DragValue::new(&mut f.min_level).range(0..=255).prefix("from "));
+        ui.add(egui::DragValue::new(&mut f.max_level).range(0..=255).prefix("to "));
+        ui.checkbox(&mut f.grade, "can be upgraded");
+        ui.checkbox(&mut f.magic, "takes magic options");
+        ui.checkbox(&mut f.stack, "stackable");
+        if ui.button("Clear filters").clicked() {
+            *f = Filters::default();
+        }
+    });
+    hint(ui, "Type part of a name or an exact id; the filters narrow the list further. Level 255 means no upper limit.");
+}
+/// One picture tile of the grid: the icon with its name under it; the full name is in the tooltip.
+fn tile(ui: &mut Ui, data: &Data, icons: &mut Icons, item: &ItemInfo, selected: bool, w: f32, h: f32) -> bool {
+    let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, h), egui::Sense::click());
+    if selected || resp.hovered() {
+        ui.painter().rect_filled(rect, 4.0, if selected { Color32::from_rgb(34, 91, 89) } else { Color32::from_rgb(36, 48, 66) });
+    }
+    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(rect.shrink(3.0)).layout(egui::Layout::top_down(egui::Align::Center)));
+    icons.show(&mut child, data, item.icon, 48.0);
+    child.add(egui::Label::new(RichText::new(&item.name).small()).truncate());
+    resp.on_hover_text(if item.level > 0 { format!("{}\n#{} · level {}", item.name, item.id, item.level) } else { format!("{}\n#{}", item.name, item.id) })
+        .clicked()
 }
 
 fn item_card(ui: &mut Ui, data: &Data, icons: &mut Icons, item: &ItemInfo) {
@@ -451,7 +513,7 @@ mod tests {
     #[test]
     fn the_screen_renders_with_and_without_item_data() {
         let items = r#"[{"id":1000,"name":"Sword","type":1,"kind":1,"iconBest":5,"ed":{"kind":1,"stack":1,"refine":5,"grade":1,"magic":1,"rare":1}}]"#;
-        let magic = r#"[{"id":1,"name":"Strength","max":133,"kinds":[1],"excl":1,"rare":1,"magic":1,"optionKind":0}]"#;
+        let magic = r#"[{"id":1,"name":"Strength","max":133,"maxValue":50,"kinds":[1],"excl":1,"rare":1,"magic":1,"optionKind":0}]"#;
         let ctx = egui::Context::default();
         let mut screen = GrantScreen::new();
         let groups = BTreeMap::from([(1u8, "World".to_owned())]);

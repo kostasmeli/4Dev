@@ -43,6 +43,8 @@ export interface ItemEditInfo {
   grade: number; // bCanGrade: upgrade level and gem
   magic: number; // bCanMagic: magic options
   rare: number; // bCanRare
+  /** fRevision, fMRevision, fAtRate, fMAtRate: scale a magic option's displayed value (Item.MagicValue); only when any is non-zero. */
+  rev?: number[];
 }
 
 export function buildItem(db: DbItem, tcd: RawItem | undefined, g: GameData, icon: number | null): OutItem {
@@ -101,5 +103,8 @@ function editInfo(db: DbItem): ItemEditInfo | undefined {
   const stack = Math.max(db.stack ?? 1, 1);
   const refine = db.refine ?? 0;
   if (!db.canGrade && !db.canMagic && !db.canRare && stack === 1 && refine === 0 && !glowKind) return undefined;
-  return { kind: db.kind ?? 0, stack, refine, grade: db.canGrade, magic: db.canMagic, rare: db.canRare };
+  return {
+    kind: db.kind ?? 0, stack, refine, grade: db.canGrade, magic: db.canMagic, rare: db.canRare,
+    ...(db.revision.some((r) => r !== 0) ? { rev: db.revision } : {}),
+  };
 }

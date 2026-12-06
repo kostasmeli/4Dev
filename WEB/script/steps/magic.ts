@@ -9,6 +9,9 @@ export interface MagicOption {
   id: number;
   /** Client name from TItemMagic.tcd, or "Option #N" when the client has none. */
   name: string;
+  /** wMaxValue and bRvType: with the item's revision they turn a stored value into the in-game number (Item.MagicValue). */
+  maxValue: number;
+  rvType: number;
   /** Largest value the server accepts: max(wRareBound, wMaxBound), the bounds MakeItemMagicValue rolls up to. */
   max: number;
   /** Item kinds (TITEMCHART.bKind, 1..25) the option may appear on: dwKind bit kind-1, as MagicsByKind in the Map server. */
@@ -25,6 +28,8 @@ interface ChartRow {
   bIsMagic: number;
   bIsRare: number;
   bExclIndex: number;
+  wMaxValue: number;
+  bRvType: number;
   bOptionKind: number;
   wRareBound: number;
   wMaxBound: number;
@@ -34,7 +39,7 @@ const MAX_KIND = 25; // MapService/GameDatabase: for k in 1..25
 
 export async function buildMagic(): Promise<{ options: MagicOption[]; named: number }> {
   const rows = await prisma.$queryRaw<ChartRow[]>`
-    SELECT bMagic, dwKind, bIsMagic, bIsRare, bExclIndex, bOptionKind, wRareBound, wMaxBound
+    SELECT bMagic, dwKind, bIsMagic, bIsRare, bExclIndex, wMaxValue, bRvType, bOptionKind, wRareBound, wMaxBound
     FROM TITEMMAGICCHART WHERE bMagic <> 0 ORDER BY bMagic`;
   const names = parseMagicNames(GAME_FILES.magic);
   if (names.remaining !== 0) throw new Error(`TItemMagic.tcd: ${names.remaining} unread bytes`);
@@ -49,6 +54,8 @@ export async function buildMagic(): Promise<{ options: MagicOption[]; named: num
     return {
       id,
       name: n || `Option #${id}`,
+      maxValue: Number(r.wMaxValue),
+      rvType: Number(r.bRvType),
       max: Math.max(Number(r.wRareBound), Number(r.wMaxBound)),
       kinds,
       excl: Number(r.bExclIndex),

@@ -32,6 +32,10 @@ pub struct ItemInfo {
     pub refine: u8,
     pub grade: bool,
     pub magic: bool,
+    /// TITEMCHART fRevision, fMRevision, fAtRate, fMAtRate (the server's `ItemTemplate.Revision[0..3]`).
+    pub rev: [f32; 4],
+    /// dwClassID: which classes may use it (bit 0..5, see `CLASS_NAMES`); 0 = not restricted.
+    pub cls: u32,
 }
 impl ItemInfo {
     pub fn max_count(&self) -> u8 {
@@ -49,6 +53,75 @@ impl ItemInfo {
     }
 }
 
+/// The in-game number of a stored option value, exactly `Item.MagicValue` on the server (Item.cs): `max(WORD(revision * value *
+/// wMaxValue) / 100, 1)` with float arithmetic and the float to WORD truncation; revision is 1.0 when bRvType is 0, else the item's
+/// `Revision[bRvType-1]`.
+pub fn game_value(item: &ItemInfo, m: &MagicInfo, value: u16) -> u16 {
+    let revision = revision(item, m);
+    let product = revision * value as f32 * m.max_value as f32;
+    let word = (product as i32) as u16;
+    (word / 100).max(1)
+}
+fn revision(item: &ItemInfo, m: &MagicInfo) -> f32 {
+    if m.rv_type != 0 && (m.rv_type as usize) <= item.rev.len() { item.rev[m.rv_type as usize - 1] } else { 1.0 }
+}
+/// False when the item's revision for this option is 0: it can be granted but always shows 1 in game.
+pub fn has_effect(item: &ItemInfo, m: &MagicInfo) -> bool {
+    revision(item, m) > 0.0
+}
+/// The smallest stored value that shows at least `game` in game (for typing the in-game number), within 1..=max.
+pub fn stored_for_game(item: &ItemInfo, m: &MagicInfo, game: u16) -> u16 {
+    (1..=m.max.max(1)).find(|&v| game_value(item, m, v) >= game).unwrap_or(m.max.max(1))
+}
+
+/// Glow effect names from the client enum TITEMGRADEEFFECT_TYPE (Lib/Own/TProtocol/include/NetCode.h:2317); 18.. are IE_E1..IE_E22,
+/// which have no client name. Client quirks (Client/TClient/TClientItem.cpp GetGradeVISUAL, CTChart::InitTITEMGRADEVISUAL): on gear
+/// (+17..+24) the skin switch has no case for IE_E2 and IE_E13, so they fall to skin 0 (the plain low-grade look); on costumes and
+/// cloaks E2/E13 map to skins 38/49, whose texture the loader never sets (undefined). The loader's missing `break` after the cases for
+/// E1 and E8 gives them the texture of E3 and E9.
+pub fn glow_label(n: u8) -> String {
+    const NAMES: [&str; 18] = ["None", "Sea", "Fire", "Lightning", "Ice", "Black", "Pink", "Storm", "Nature", "Magma", "Neon green", "Magic ice", "Magic blue", "Shiny pink", "Magic pink", "Gold", "Abyss", "QT pink"];
+    match n {
+        0..=17 => NAMES[n as usize].to_owned(),
+        19 | 30 => format!("Effect E{} (unreliable)", n - 17),
+        18 => "Effect E1 (looks like E3)".to_owned(),
+        25 => "Effect E8 (looks like E9)".to_owned(),
+        _ => format!("Effect E{}", n - 17),
+    }
+}
+
+pub const CLASS_NAMES: [&str; 6] = ["Warrior", "Night Walker", "Archer", "Magician", "Priest", "Evocator"];
+
+/// The item picker's filters (all optional).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Filters {
+    pub text: String,
+    pub category: Option<u8>,
+    pub class: Option<u8>,
+    pub min_level: u8,
+    pub max_level: u8,
+    pub grade: bool,
+    pub magic: bool,
+    pub stack: bool,
+}
+impl Default for Filters {
+    fn default() -> Self {
+        Self { text: String::new(), category: None, class: None, min_level: 0, max_level: 255, grade: false, magic: false, stack: false }
+    }
+}
+impl Filters {
+    pub fn matches(&self, i: &ItemInfo) -> bool {
+        let q = self.text.trim().to_lowercase();
+        (q.is_empty() || q.parse::<u16>().is_ok_and(|id| id == i.id) || i.name.to_lowercase().contains(&q))
+            && self.category.is_none_or(|c| c == i.ty)
+            && self.class.is_none_or(|c| i.cls == 0 || i.cls & (1 << c) != 0)
+            && (self.min_level..=self.max_level).contains(&i.level)
+            && (!self.grade || i.grade)
+            && (!self.magic || i.magic)
+            && (!self.stack || i.max_count() > 1)
+    }
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct MagicInfo {
     pub id: u8,
@@ -58,6 +131,9 @@ pub struct MagicInfo {
     pub excl: u8,
     pub rare: bool,
     pub magic: bool,
+    /// wMaxValue and bRvType: with the item's revision they give the number shown in game.
+    pub max_value: u16,
+    pub rv_type: u8,
     /// bOptionKind: an attack/armour style option that blocks upgrade level and gems on the item.
     pub option_kind: bool,
 }
@@ -79,6 +155,8 @@ pub struct Data {
     index: HashMap<u16, usize>,
     pub magic: Vec<MagicInfo>,
     pub type_names: HashMap<u8, String>,
+    /// Item types present, with names, for the category filter.
+    pub categories: Vec<(u8, String)>,
 }
 fn num(v: &Value, key: &str) -> u64 {
     v.get(key).and_then(Value::as_u64).unwrap_or(0)
@@ -92,6 +170,7 @@ impl Data {
         };
         let mut data = Data::parse(&read("items.json")?, &read("magic.json")?)?;
         data.dir = dir.to_owned();
+        data.refresh_categories();
         if let Ok(meta) = read("meta.json").and_then(|s| serde_json::from_str::<Value>(&s).map_err(|e| e.to_string())) {
             if let Some(types) = meta.get("types").and_then(Value::as_object) {
                 data.type_names = types
@@ -123,6 +202,12 @@ impl Data {
                 refine: ed_num("refine") as u8,
                 grade: ed_num("grade") != 0,
                 magic: ed_num("magic") != 0,
+                rev: {
+                    let r = ed.and_then(|e| e.get("rev")).and_then(Value::as_array);
+                    let at = |i: usize| r.and_then(|a| a.get(i)).and_then(Value::as_f64).unwrap_or(0.0) as f32;
+                    [at(0), at(1), at(2), at(3)]
+                },
+                cls: det.map(|d| num(d, "cls")).unwrap_or(0) as u32,
             };
             data.index.insert(info.id, data.items.len());
             data.items.push(info);
@@ -139,10 +224,16 @@ impl Data {
                     .unwrap_or_default(),
                 excl: num(v, "excl") as u8,
                 rare: num(v, "rare") != 0,
+                max_value: num(v, "maxValue") as u16,
+                rv_type: num(v, "rvType") as u8,
                 magic: num(v, "magic") != 0,
                 option_kind: num(v, "optionKind") != 0,
             });
         }
+        if !data.magic.is_empty() && data.magic.iter().all(|m| m.max_value == 0) {
+            return Err("magic.json has no maxValue: it was made by an older extract. Re-run `pnpm extract` in WEB.".into());
+        }
+        data.refresh_categories();
         Ok(data)
     }
     pub fn item(&self, id: u16) -> Option<&ItemInfo> {
@@ -154,16 +245,16 @@ impl Data {
     pub fn icon_path(&self, icon: u32) -> PathBuf {
         self.dir.join("icons").join(format!("{icon}.png"))
     }
-    /// Items whose name contains `query` (case-insensitive) or whose id equals it; items with an icon first? No: catalog order.
-    pub fn search(&self, query: &str) -> Vec<usize> {
-        let q = query.trim().to_lowercase();
-        let id = q.parse::<u16>().ok();
-        self.items
-            .iter()
-            .enumerate()
-            .filter(|(_, i)| q.is_empty() || Some(i.id) == id || i.name.to_lowercase().contains(&q))
-            .map(|(n, _)| n)
-            .collect()
+    /// Item indexes matching the filters, in catalog order.
+    pub fn filter(&self, f: &Filters) -> Vec<usize> {
+        self.items.iter().enumerate().filter(|(_, i)| f.matches(i)).map(|(n, _)| n).collect()
+    }
+    /// Computes `categories` (the item types present, with readable names from meta.json); once per load, not per frame.
+    fn refresh_categories(&mut self) {
+        let mut types: Vec<u8> = self.items.iter().map(|i| i.ty).collect();
+        types.sort_unstable();
+        types.dedup();
+        self.categories = types.into_iter().map(|t| (t, self.type_names.get(&t).cloned().unwrap_or_else(|| format!("Type {t}")))).collect();
     }
 }
 
@@ -233,12 +324,14 @@ impl GrantState {
             return vec![];
         }
         let others: Vec<&MagicInfo> = self.chosen(data).into_iter().filter(|(s, _)| *s != slot).map(|(_, m)| m).collect();
-        data.magic
+        let (useful, useless): (Vec<&MagicInfo>, Vec<&MagicInfo>) = data
+            .magic
             .iter()
             .filter(|m| m.kinds.contains(&item.kind) && m.max > 0)
             .filter(|m| others.iter().all(|o| o.id != m.id && (m.excl == 0 || o.excl != m.excl)))
             .filter(|m| !(m.option_kind && (self.level > 0 || self.gem > 0)))
-            .collect()
+            .partition(|m| has_effect(item, m)); // options that do something on this item first
+        [useful, useless].concat()
     }
     /// Picks (or clears with id 0) the option of a slot; a new option starts at its strongest value.
     pub fn set_option(&mut self, data: &Data, slot: usize, id: u8) {
@@ -384,8 +477,12 @@ impl GrantState {
         if self.refine > 0 {
             parts.push(format!("refine {}", self.refine));
         }
-        for m in self.chosen(data).into_iter().map(|(slot, m)| format!("{} {}", m.name, self.value[slot])) {
-            parts.push(m);
+        let item = self.item.and_then(|id| data.item(id));
+        for (slot, m) in self.chosen(data) {
+            parts.push(match item {
+                Some(i) => format!("{} {}", m.name, game_value(i, m, self.value[slot])),
+                None => format!("{} {}", m.name, self.value[slot]),
+            });
         }
         format!("{} to {}", parts.join(", "), self.target.trim())
     }
@@ -463,11 +560,11 @@ mod tests {
           {"id":1004,"name":"Plain","type":0,"kind":0,"iconBest":null}
         ]"#;
         let magic = r#"[
-          {"id":1,"name":"Strength","max":133,"kinds":[1],"excl":1,"rare":1,"magic":1,"optionKind":0},
-          {"id":2,"name":"Skill","max":133,"kinds":[1],"excl":1,"rare":1,"magic":1,"optionKind":0},
-          {"id":3,"name":"Endurance","max":100,"kinds":[1],"excl":2,"rare":1,"magic":1,"optionKind":0},
-          {"id":7,"name":"Damage","max":202,"kinds":[1],"excl":0,"rare":1,"magic":1,"optionKind":1},
-          {"id":6,"name":"Spirit","max":50,"kinds":[19],"excl":0,"rare":0,"magic":0,"optionKind":0}
+          {"id":1,"name":"Strength","max":133,"maxValue":50,"kinds":[1],"excl":1,"rare":1,"magic":1,"optionKind":0},
+          {"id":2,"name":"Skill","max":133,"maxValue":50,"kinds":[1],"excl":1,"rare":1,"magic":1,"optionKind":0},
+          {"id":3,"name":"Endurance","max":100,"maxValue":50,"kinds":[1],"excl":2,"rare":1,"magic":1,"optionKind":0},
+          {"id":7,"name":"Damage","max":202,"maxValue":50,"kinds":[1],"excl":0,"rare":1,"magic":1,"optionKind":1},
+          {"id":6,"name":"Spirit","max":50,"maxValue":50,"kinds":[19],"excl":0,"rare":0,"magic":0,"optionKind":0}
         ]"#;
         Data::parse(items, magic).unwrap()
     }
@@ -689,7 +786,7 @@ mod tests {
     #[test]
     fn options_without_a_maximum_are_not_offered() {
         let items = r#"[{"id":1,"name":"S","type":1,"kind":1,"ed":{"kind":1,"stack":1,"refine":0,"grade":1,"magic":1,"rare":0}}]"#;
-        let magic = r#"[{"id":1,"name":"Zero","max":0,"kinds":[1],"excl":0,"rare":0,"magic":1,"optionKind":0},{"id":2,"name":"Ok","max":5,"kinds":[1],"excl":0,"rare":0,"magic":1,"optionKind":0}]"#;
+        let magic = r#"[{"id":1,"name":"Zero","max":0,"maxValue":50,"kinds":[1],"excl":0,"rare":0,"magic":1,"optionKind":0},{"id":2,"name":"Ok","max":5,"maxValue":50,"kinds":[1],"excl":0,"rare":0,"magic":1,"optionKind":0}]"#;
         let d = Data::parse(items, magic).unwrap();
         let mut s = GrantState::default();
         s.set_item(1);
@@ -716,6 +813,82 @@ mod tests {
         let sword = d.item(101).expect("item 101");
         assert!(sword.grade && sword.magic && sword.max_count() == 1 && sword.refine > 0);
         assert!(!d.magic.is_empty() && d.magic.iter().all(|m| m.max > 0 && !m.name.is_empty()));
-        assert!(d.search("sword").len() > 1);
+        assert!(d.filter(&Filters { text: "sword".into(), ..Default::default() }).len() > 1);
+    }
+
+    fn rods() -> Data {
+        // 1312 has fMRevision 1.0, 1355 has 0.0 (live data); option 86 has wMaxValue 48, bRvType 2 (magic revision), max stored 213.
+        let items = r#"[
+          {"id":1312,"name":"Sepira Rod","type":1,"kind":9,"ed":{"kind":9,"stack":1,"refine":5,"grade":1,"magic":1,"rare":1,"rev":[0,1,0,0]}},
+          {"id":1355,"name":"Radiant Rod","type":1,"kind":9,"ed":{"kind":9,"stack":1,"refine":5,"grade":1,"magic":1,"rare":1}}
+        ]"#;
+        let magic = r#"[
+          {"id":86,"name":"Magic Hit Chance","max":213,"maxValue":48,"rvType":2,"kinds":[9],"excl":0,"rare":1,"magic":1,"optionKind":0},
+          {"id":11,"name":"Attack Rate","max":128,"maxValue":50,"rvType":0,"kinds":[9],"excl":0,"rare":1,"magic":1,"optionKind":0}
+        ]"#;
+        Data::parse(items, magic).unwrap()
+    }
+    #[test]
+    fn the_in_game_value_uses_the_servers_formula_and_the_items_revision() {
+        let d = rods();
+        let m = d.magic(86).unwrap();
+        assert_eq!(game_value(d.item(1312).unwrap(), m, 213), 102);   // 213 * 48 / 100
+        assert_eq!(game_value(d.item(1355).unwrap(), m, 213), 1);     // revision 0: always shows 1
+        assert_eq!(game_value(d.item(1355).unwrap(), d.magic(11).unwrap(), 128), 64); // bRvType 0 = revision 1.0
+        assert_eq!(game_value(d.item(1312).unwrap(), m, 1), 1);       // never below 1
+        assert_eq!(stored_for_game(d.item(1312).unwrap(), m, 102), 213);
+        assert!(has_effect(d.item(1312).unwrap(), m) && !has_effect(d.item(1355).unwrap(), m));
+    }
+    #[test]
+    fn options_with_no_effect_on_the_item_are_listed_after_the_useful_ones() {
+        let d = rods();
+        let mut s = GrantState::default();
+        s.set_item(1355);
+        assert_eq!(ids(s.legal_options(&d, 0)), vec![11, 86]);         // 86 has no effect on 1355: last
+        s.set_item(1312);
+        assert_eq!(ids(s.legal_options(&d, 0)), vec![86, 11]);         // both useful: chart order
+        s.set_option(&d, 0, 86);
+        assert!(s.summary(&d).contains("Magic Hit Chance 102"));       // the summary says what the player will see
+    }
+    #[test]
+    fn the_real_rods_show_what_the_player_saw(){
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../WEB/public");
+        let Ok(d) = Data::load(&dir) else { return };
+        let (Some(a), Some(b), Some(m)) = (d.item(1312), d.item(1355), d.magic(86)) else { return };
+        assert_eq!((game_value(a, m, 213), game_value(b, m, 213)), (102, 1));
+    }
+    #[test]
+    fn a_stale_extract_without_maxvalue_is_refused() {
+        let e = Data::parse("[]", r#"[{"id":1,"name":"A","max":5,"kinds":[1]}]"#).err().unwrap();
+        assert!(e.contains("pnpm extract"));
+    }
+    #[test]
+    fn glow_names_come_from_the_client_enum() {
+        assert_eq!((glow_label(0).as_str(), glow_label(1).as_str(), glow_label(17).as_str()), ("None", "Sea", "QT pink"));
+        assert_eq!(glow_label(15), "Gold");
+        assert_eq!(glow_label(20), "Effect E3");
+        assert_eq!(glow_label(39), "Effect E22");
+        assert!(glow_label(19).contains("unreliable") && glow_label(30).contains("unreliable"));
+        assert!(glow_label(18).contains("looks like E3") && glow_label(25).contains("looks like E9"));
+    }
+    #[test]
+    fn the_item_filters_combine() {
+        let items = r#"[
+          {"id":1,"name":"Iron Sword","type":1,"kind":1,"det":{"level":10,"cls":1},"ed":{"kind":1,"stack":1,"refine":5,"grade":1,"magic":1,"rare":0}},
+          {"id":2,"name":"Oak Staff","type":1,"kind":9,"det":{"level":40,"cls":8},"ed":{"kind":9,"stack":1,"refine":0,"grade":0,"magic":1,"rare":0}},
+          {"id":3,"name":"Potion","type":7,"kind":7,"det":{"level":1},"ed":{"kind":7,"stack":50,"refine":0,"grade":0,"magic":0,"rare":0}}
+        ]"#;
+        let d = Data::parse(items, "[]").unwrap();
+        let f = |f: Filters| d.filter(&f).iter().map(|&n| d.items[n].id).collect::<Vec<_>>();
+        assert_eq!(f(Filters::default()), vec![1, 2, 3]);
+        assert_eq!(f(Filters { text: "staff".into(), ..Default::default() }), vec![2]);
+        assert_eq!(f(Filters { text: "3".into(), ..Default::default() }), vec![3]);
+        assert_eq!(f(Filters { category: Some(1), ..Default::default() }), vec![1, 2]);
+        assert_eq!(f(Filters { class: Some(3), ..Default::default() }), vec![2, 3]);   // Magician; the unrestricted potion fits all
+        assert_eq!(f(Filters { min_level: 5, max_level: 20, ..Default::default() }), vec![1]);
+        assert_eq!(f(Filters { grade: true, ..Default::default() }), vec![1]);
+        assert_eq!(f(Filters { magic: true, ..Default::default() }), vec![1, 2]);
+        assert_eq!(f(Filters { stack: true, ..Default::default() }), vec![3]);
+        assert_eq!(d.categories.iter().map(|c| c.0).collect::<Vec<_>>(), vec![1, 7]);
     }
 }
