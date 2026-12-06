@@ -115,7 +115,22 @@ Since migration 066 the +24 gear and necklaces carry glow 10 (`bGradeEffect`); c
 
 All are `bToolOnly=1`, `bTakeType=0` (repeatable). Custom GM/testing content, not Gameforge baseline.
 
-### Item grant (Happy "Grant item by mail", authority 1)
+### Item grant (Happy "Grant item" screen, authority 1)
+
+Open **Grant item** in Happy's left menu (the raw `itemgrant` form is no longer listed under Operator commands). Sections, top to bottom:
+Recipient (World group and character name; the character must be online), Item (search by name or id, click a row; the card shows the picture,
+level, type and what the item can take), Enhancement (count, upgrade +0 to +24, glow, gem, refine; each dropdown shows only legal values and a disabled one
+says why, for example glow needs +17), Magic options (six rows: an option dropdown that lists only options that fit the item and are not already
+used or in the same family, plus **Strength**, how big the bonus is, from 1 to that option's maximum; **Clear** empties a row), and Mail (title,
+message, length counters). The bottom line shows exactly what will be sent; **Review and send** opens the usual review dialog, and the result appears
+as words ("Sent", "Character not online", ...). Changing the item resets the dependent fields. The screen applies the same rules as the server
+below, but only the Map server decides.
+
+The screen reads `items.json`, `magic.json`, `meta.json` and `icons/` from **WEB/public** (the "Item data" box at the top; default
+`WEB/public` of this repo, or the `HAPPY_WEB_PUBLIC` environment variable; **Load** remembers a new folder in `%APPDATA%\Happy\settings.json`).
+Generate them with `pnpm extract` in `WEB` (needs the game files in `Game/` and the database container; they are not committed). Option names come
+from the client's `Game/Tcd/TItemMagic.tcd`. Without that folder Happy says so and falls back to plain number fields (item id, option id,
+strength) with no pictures and no filtering. The **Gift catalog** menu entry lists the World's gifts with the item picture and name for item gifts.
 
 Custom GM tooling, not Gameforge baseline (plan: [`docs/development/gm-item-grant.md`](../development/gm-item-grant.md)). Mails one built item to
 one **online** character: Happy `itemgrant` (`CT_CMITEMGRANT_REQ`) goes Control, World, then the character's Map, which validates, builds the item

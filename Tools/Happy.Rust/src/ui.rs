@@ -1,3 +1,4 @@
+use crate::grant_ui;
 use eframe::egui::{self, Color32, RichText, Ui};
 use happy::{
     catalog::{self, Command},
@@ -19,6 +20,8 @@ enum Page {
     Commands,
     Upload,
     Results,
+    Grant,
+    Gifts,
 }
 enum Pending {
     Command(usize, Value),
@@ -53,6 +56,8 @@ pub struct Happy {
     upload_busy: bool,
     json_editor: String,
     export_path: String,
+    grant: grant_ui::GrantScreen,
+    grant_summary: String,
 }
 impl Happy {
     pub fn new(ctx: &egui::Context) -> Self {
@@ -92,6 +97,8 @@ impl Happy {
             upload_busy: false,
             json_editor: String::new(),
             export_path: "happy-services.csv".into(),
+            grant: grant_ui::GrantScreen::new(),
+            grant_summary: String::new(),
         }
     }
     fn process_events(&mut self) {
@@ -260,7 +267,7 @@ impl Happy {
             } else if ui.add_sized([216.0,36.0],egui::Button::new("Disconnect")).clicked(){if let Some(c)=&self.connection{c.disconnect();}self.pending=None;}
             ui.label(RichText::new("Uses the existing plaintext manager connection. Use localhost or a private tunnel for remote access.").small().color(DIM));
             ui.add_space(16.0);ui.separator();ui.add_space(8.0);
-            for (page,label) in [(Page::Monitor,"Overview & services"),(Page::Commands,"Operator commands"),(Page::Upload,"Deploy file"),(Page::Results,"Responses & activity")] {
+            for (page,label) in [(Page::Monitor,"Overview & services"),(Page::Commands,"Operator commands"),(Page::Grant,"Grant item"),(Page::Gifts,"Gift catalog"),(Page::Upload,"Deploy file"),(Page::Results,"Responses & activity")] {
                 ui.selectable_value(&mut self.page,page,label);
             }
             ui.add_space(18.0);ui.label(RichText::new("TControlSvr.Net · :3615").small().color(DIM));
@@ -295,6 +302,8 @@ impl Happy {
                 Page::Commands => self.commands_ui(ui),
                 Page::Upload => self.upload_ui(ui),
                 Page::Results => self.results(ui),
+                Page::Grant => self.grant_ui(ui),
+                Page::Gifts => self.gifts_ui(ui),
             }
         });
         self.review(ctx);
@@ -539,7 +548,7 @@ impl Happy {
             && let Some(index) = self
                 .commands
                 .iter()
-                .position(|c| c.category == self.category)
+                .position(|c| c.category == self.category && c.key != "itemgrant")
         {
             self.choose(index);
         }
@@ -547,7 +556,7 @@ impl Happy {
             .commands
             .iter()
             .enumerate()
-            .filter(|(_, c)| c.category == self.category)
+            .filter(|(_, c)| c.category == self.category && c.key != "itemgrant")   // has its own screen
             .map(|(i, c)| {
                 (
                     i,
@@ -635,6 +644,38 @@ impl Happy {
                 self.choose(self.command);
             }
         });
+    }
+    fn grant_ui(&mut self, ui: &mut Ui) {
+        let can_send = self
+            .commands
+            .iter()
+            .find(|c| c.key == "itemgrant")
+            .is_some_and(|c| catalog::allowed(self.model.authority, self.model.read_only, c));
+        match self.grant.show(ui, &self.model.groups, can_send, &self.model.grant_results) {
+            Some(grant_ui::Action::Send(values, summary)) => {
+                self.model.grant_results.clear();
+                self.grant_summary = summary;
+                self.action("itemgrant", values);
+            }
+            Some(grant_ui::Action::Reload) => {
+                self.grant.reload();
+                if self.grant.data().is_some()
+                    && let Err(e) = happy::grant::save_web_dir(std::path::Path::new(self.grant.web_dir.trim()))
+                {
+                    self.error = format!("Could not remember the folder: {e}");
+                }
+            }
+            None => {}
+        }
+    }
+    fn gifts_ui(&mut self, ui: &mut Ui) {
+        ui.heading("Gift catalog");
+        ui.label(RichText::new("The gifts a GM can send with /cmgift or Happy, with the item's picture and name where the gift is an item.").color(DIM));
+        if ui.button("Load gift catalog").clicked() {
+            self.action("gifts", json!({"group": self.grant.state.group}));
+        }
+        let data = self.grant.data.as_ref().ok();
+        grant_ui::gift_list(ui, data, &mut self.grant.icons, &self.model.gifts);
     }
     fn upload_ui(&mut self, ui: &mut Ui) {
         ui.heading("Deploy file");
@@ -739,6 +780,10 @@ impl Happy {
         let (title,details,help)=match pending {
             Pending::Command(i,v)=>(self.commands[*i].title.to_owned(),serde_json::to_string_pretty(v).unwrap_or_default(),self.commands[*i].help.to_owned()),
             Pending::Upload{source,machine,destination}=>("Deploy file".into(),format!("Source: {}\nMachine: {machine}\nDestination: {destination}",source.display()),"The destination is replaced only after Control accepts every chunk and commits the upload.".into()),
+        };
+        let details = match pending {
+            Pending::Command(i, _) if self.commands[*i].key == "itemgrant" => format!("{}\n\n{details}", self.grant_summary),
+            _ => details,
         };
         let mut send = false;
         let mut cancel = false;
@@ -916,7 +961,7 @@ mod tests {
     fn all_pages_and_nested_command_forms_render() {
         let ctx = egui::Context::default();
         let mut app = Happy::new(&ctx);
-        for page in [Page::Monitor, Page::Commands, Page::Upload, Page::Results] {
+        for page in [Page::Monitor, Page::Commands, Page::Upload, Page::Results, Page::Grant, Page::Gifts] {
             app.page = page;
             let _ = ctx.run(Default::default(), |ctx| app.show(ctx));
         }

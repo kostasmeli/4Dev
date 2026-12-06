@@ -19,6 +19,7 @@ export const GAME_FILES = {
   attrs: path.join(GAME, "Tcd", "TItemAttr.tcd"),
   info: path.join(GAME, "Tcd", "TInfo.tcd"),
   mounts: path.join(GAME, "Tcd", "TMount.tcd"),
+  magic: path.join(GAME, "Tcd", "TItemMagic.tcd"),
   idx: path.join(GAME, "Index", "TClientI.IDX"),
   tif: path.join(GAME, "TClientCmd.tif"),
 };
