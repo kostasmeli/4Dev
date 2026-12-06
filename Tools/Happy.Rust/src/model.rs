@@ -57,6 +57,10 @@ pub struct Model {
     pub services: BTreeMap<u32, Service>,
     pub platforms: BTreeMap<u8, Platform>,
     pub results: VecDeque<(String, Value)>,
+    /// The last item-grant answer (0x85) and the latest gift catalog rows (0x80), for the dedicated screens.
+    /// Every item-grant answer since the last send (with several Worlds each one answers).
+    pub grant_results: Vec<u8>,
+    pub gifts: Vec<Value>,
     pub log: VecDeque<String>,
 }
 impl Model {
@@ -204,6 +208,11 @@ impl Model {
                 if let Some(fields) = catalog::response_schema(offset) {
                     let value = r.fields(&fields)?;
                     r.finish()?;
+                    match offset {
+                        0x85 => self.grant_results.extend(value["result"].as_u64().map(|n| n as u8)),
+                        0x80 => self.gifts = value["gifts"].as_array().cloned().unwrap_or_default(),
+                        _ => {}
+                    }
                     self.result(title.into(), value);
                 } else {
                     self.result(format!("Unrecognized response 0x{:04X}",p.id),json!({"bytes":p.body.len(),"hex":p.body.iter().map(|b|format!("{b:02X}")).collect::<Vec<_>>().join(" ")}));

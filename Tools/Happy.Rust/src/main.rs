@@ -1,4 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod grant_ui;
 mod ui;
 fn main() -> eframe::Result {
     eframe::run_native(

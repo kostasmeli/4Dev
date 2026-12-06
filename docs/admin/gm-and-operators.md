@@ -115,7 +115,32 @@ Since migration 066 the +24 gear and necklaces carry glow 10 (`bGradeEffect`); c
 
 All are `bToolOnly=1`, `bTakeType=0` (repeatable). Custom GM/testing content, not Gameforge baseline.
 
-### Item grant (Happy "Grant item by mail", authority 1)
+### Item grant (Happy "Grant item" screen, authority 1)
+
+Open **Grant item** in Happy's left menu (the raw `itemgrant` form is no longer listed under Operator commands). Sections, top to bottom:
+Recipient (World group and character name; the character must be online), Item (a picture grid with filters: search by name or id, category (the broad group: Weapon, Defensive, Usable, ...), kind (the specific sort, named from the client's own item descriptions: One-Handed Sword, Bow, Ring, ...; it lists only kinds in the chosen category), class,
+item level range, and "can be upgraded" / "takes magic options" / "stackable"; **Clear filters** resets them; click a picture, and the card shows the
+picture, level, type and what the item can take), Enhancement (count, upgrade +0 to +24, glow, gem, refine; each dropdown shows only legal values and a disabled one
+says why, for example glow needs +17), Magic options (six rows: an option dropdown that lists only options that fit the item and are not already
+used or in the same family, plus **Strength**, how big the bonus is; **Clear** empties a row), and Mail (title,
+message, length counters). The bottom line shows exactly what will be sent; **Review and send** opens the usual review dialog, and the result appears
+as words ("Sent", "Character not online", ...). Changing the item resets the dependent fields. The screen applies the same rules as the server
+below, but only the Map server decides.
+
+Option strength is shown in **game units**: the number the player sees, not the stored value. The game displays
+`max(WORD(revision * stored * wMaxValue) / 100, 1)`, where `revision` is the item's `fRevision`/`fMRevision`/`fAtRate`/`fMAtRate`
+column picked by the option's `bRvType` (1.0 when `bRvType` is 0). An item whose revision for an option is 0 always shows 1 (for example
+Radiant Rod 1355 with Magic Hit Chance), so Happy lists such options last, marked "no effect on this item (shows 1)", and still lets you grant them;
+Sepira Rod 1312 has the revision, so stored 213 shows 102. The glow dropdown uses the client's names (`TITEMGRADEEFFECT_TYPE`: Sea, Fire, ...,
+QT pink); effects 18-39 have no client name and are "Effect E1".."E22". The client is unreliable for some of them: on gear (+17..+24) E2 and E13 have no case in
+`GetGradeVISUAL` and fall back to the plain low-grade look, on costumes and cloaks their texture is never set by `CTChart::InitTITEMGRADEVISUAL`
+(undefined), so Happy labels them "(unreliable)"; E1 and E8 get the texture of E3 and E9 (a missing `break`).
+
+The screen reads `items.json`, `magic.json`, `meta.json` and `icons/` from **WEB/public** (the "Item data" box at the top; default
+`WEB/public` of this repo, or the `HAPPY_WEB_PUBLIC` environment variable; **Load** remembers a new folder in `%APPDATA%\Happy\settings.json`).
+Generate them with `pnpm extract` in `WEB` (needs the game files in `Game/` and the database container; they are not committed). Option names come
+from the client's `Game/Tcd/TItemMagic.tcd`. Without that folder Happy says so and falls back to plain number fields (item id, option id,
+strength) with no pictures and no filtering. The **Gift catalog** menu entry lists the World's gifts with the item picture and name for item gifts.
 
 Custom GM tooling, not Gameforge baseline (plan: [`docs/development/gm-item-grant.md`](../development/gm-item-grant.md)). Mails one built item to
 one **online** character: Happy `itemgrant` (`CT_CMITEMGRANT_REQ`) goes Control, World, then the character's Map, which validates, builds the item

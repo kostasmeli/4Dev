@@ -34,7 +34,7 @@ script/db (Prisma)  -> TITEMCHART: item list + names + stats
 script/lib + tif    -> icons: m_wVisual[0] -> TItemVisual.m_wIcon (INDEX)
                        -> TClientCmd.tif item-slot list -> spriteId
                        -> TClientI.IDX -> *Img.TIM chunk -> *Src.TIS DDS page -> PNG
-script/extract.ts   -> merge -> public/{items,atlas,meta,diff,mounts,missing}.json
+script/extract.ts   -> merge -> public/{items,atlas,meta,diff,mounts,missing,magic}.json
                        + public/missing-mountpet-items.sql + public/icons/<id>.png
 src/                -> React (Vite) loads the static JSON + PNGs
 ```

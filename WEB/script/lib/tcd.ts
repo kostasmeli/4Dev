@@ -190,3 +190,19 @@ export function parseInfo(path: string): { map: Map<number, string[]>; remaining
   }
   return { map, remaining: r.remaining, count };
 }
+
+/** TItemMagic.tcd -> Map(option id -> client name) (CTChart::InitTITEMMAGIC: CString name, WORD id, BYTE optionKind, FLOAT util, BYTE sfx). */
+export function parseMagicNames(path: string): { map: Map<number, string>; remaining: number; count: number } {
+  const r = new Reader(fs.readFileSync(path));
+  const count = r.u16();
+  const map = new Map<number, string>();
+  for (let i = 0; i < count; i++) {
+    const name = r.cstring();
+    const id = r.u16();
+    r.u8(); // optionKind
+    r.f32(); // util
+    r.u8(); // sfx
+    map.set(id, name.trim());
+  }
+  return { map, remaining: r.remaining, count };
+}
