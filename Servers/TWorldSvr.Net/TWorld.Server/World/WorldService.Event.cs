@@ -326,7 +326,9 @@ public sealed partial class WorldService
         {
             var e = _state.Expired[0];
             _state.Expired.RemoveAt(0);
-            await ExpiryFire(e.Type, e.TimeExpired, e.Value1, e.Value2);
+            // One faulty expiry must not end the world loop or strand the entries behind it.
+            try { await ExpiryFire(e.Type, e.TimeExpired, e.Value1, e.Value2); }
+            catch (Exception ex) { _log.LogError(ex, "Expiry {Type} for {Value1}/{Value2} failed.", e.Type, e.Value1, e.Value2); }
         }
     }
 
