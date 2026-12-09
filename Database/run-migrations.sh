@@ -24,13 +24,15 @@ echo "== Restore (idempotent) =="
 sql -i /Database/restore.sql
 
 # The server answers SELECT 1 before user databases finish recovery (e.g. right after an mssql restart),
-# so `-d TGlobal_gsp` would fail with "Cannot open database". Wait for both to come ONLINE.
+# so `-d TGlobal_gsp` would fail with "Cannot open database". sys.databases can already say ONLINE while a
+# login is still refused (seen 2026-12-09 after a Docker Desktop start), so open each database for real.
 echo "Waiting for databases to come online..."
 for i in $(seq 1 60); do
-  online=$(sql -h -1 -W -Q "SET NOCOUNT ON; SELECT COUNT(*) FROM sys.databases WHERE name IN (N'TGlobal_gsp', N'TGame_gsp') AND state_desc = N'ONLINE';" 2>/dev/null | tr -d '[:space:]' || true)
-  if [ "$online" = "2" ]; then echo "Databases are online."; break; fi
+  if probe=$(sql -l 5 -d TGlobal_gsp -Q "SELECT 1" 2>&1 && sql -l 5 -d TGame_gsp -Q "SELECT 1" 2>&1); then
+    echo "Databases are online."; break
+  fi
   echo "  waiting ($i)..."; sleep 2
-  if [ "$i" -eq 60 ]; then echo "Databases did not come online." >&2; exit 1; fi
+  if [ "$i" -eq 60 ]; then echo "Databases did not come online: $probe" >&2; exit 1; fi
 done
 
 echo "== Migration tracking table =="
