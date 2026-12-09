@@ -8,7 +8,7 @@ namespace TWorld.Data;
 /// parameter orders are transcribed verbatim from <c>Servers/TWorldSvr/DBAccess.h</c>. Procs are called
 /// positionally (see <see cref="SqlProc"/>).
 /// </summary>
-public sealed class GuildDatabase
+public sealed partial class GuildDatabase
 {
     private readonly string _cs;
     public GuildDatabase(string connectionString) => _cs = connectionString;
@@ -267,6 +267,30 @@ FROM TGUILDMEMBER";
             SqlProc.In("@money", SqlDbType.BigInt, money), Tb("@day", day), Dt("@e", endTime), outGuild,
         }, ct);
         return outGuild.AsUInt();
+    }
+
+    /// <summary>One transaction for a hire: treasury (TGuildContribution), PvP points, the contract (TGuildTacticsAdd) and, when
+    /// the mercenary had one, the castle sign-up (TSaveCastleApplicant). A failure rolls all of it back.</summary>
+    public async Task HireTacticsAsync(GuildTacticsHire h, CancellationToken ct = default)
+    {
+        await using var c = await OpenAsync(ct);
+        await using var tx = (SqlTransaction)await c.BeginTransactionAsync(ct);
+        await SqlProc.ExecAsync(c, "TGuildContribution", null, new[]
+            { Dw("@g", h.GuildId), Dw("@c", 0), Dw("@e", h.Exp), Dw("@gold", h.Gold), Dw("@s", h.Silver), Dw("@co", h.Cooper) }, ct, tx);
+        await SqlProc.ExecAsync(c, "TSaveGuildPvPoint", null, new[]
+            { Dw("@g", h.GuildId), Dw("@t", h.PvpTotal), Dw("@u", h.PvpUseable), Dw("@m", h.PvpMonth) }, ct, tx);
+        await SqlProc.ExecAsync(c, "TGuildTacticsAdd", null, new[]
+        {
+            Dw("@g", h.GuildId), Dw("@c", h.CharId), Dw("@p", h.Point),
+            SqlProc.In("@money", SqlDbType.BigInt, h.Money), Tb("@day", h.Day), Dt("@e", h.EndTime),
+            SqlProc.Out("@charGuildId", SqlDbType.Int),
+        }, ct, tx);
+        if (h.ClearCastleApplicant)
+            await SqlProc.ExecAsync(c, "TSaveCastleApplicant", null, new[]
+            {
+                SqlProc.In("@wCastle", SqlDbType.SmallInt, (short)0), Dw("@c", h.CharId), Tb("@bCamp", 0),
+            }, ct, tx);
+        await tx.CommitAsync(ct);
     }
 
     /// <summary>TGuildTacticsDel — removes a mercenary; returns the char's prior guild id (output).</summary>

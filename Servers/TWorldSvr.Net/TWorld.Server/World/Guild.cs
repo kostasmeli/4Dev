@@ -192,12 +192,16 @@ public sealed class Guild
     /// <summary>Treasury as a single copper-denominated amount (NetCode.h CalcMoney radix MONEY_MULTIPLY).</summary>
     private long TreasuryMoney => Cooper + (long)Silver * Proto.MoneyMultiply + (long)Gold * Proto.MoneyMultiply * Proto.MoneyMultiply;
 
-    private void SetTreasury(long money)
-    {
-        Cooper = (uint)(money % Proto.MoneyMultiply);
-        Silver = (uint)(money / Proto.MoneyMultiply % Proto.MoneyMultiply);
-        Gold = (uint)(money / Proto.MoneyMultiply / Proto.MoneyMultiply);
-    }
+    private static (uint Gold, uint Silver, uint Cooper) SplitMoney(long money)
+        => ((uint)(money / Proto.MoneyMultiply / Proto.MoneyMultiply), (uint)(money / Proto.MoneyMultiply % Proto.MoneyMultiply), (uint)(money % Proto.MoneyMultiply));
+
+    private void SetTreasury(long money) => (Gold, Silver, Cooper) = SplitMoney(money);
+
+    /// <summary>The treasury as it would be after <see cref="UseMoney"/> of <paramref name="money"/>, without changing it.</summary>
+    public (uint Gold, uint Silver, uint Cooper) TreasuryAfterUse(long money) => SplitMoney(TreasuryMoney - money);
+
+    /// <summary>The useable PvP points after <see cref="UsePvPoint"/> (PVP_USEABLE) of <paramref name="point"/>, without changing them.</summary>
+    public uint UseablePointAfterUse(uint point) => PvPUseablePoint > point ? PvPUseablePoint - point : 0;
 
     /// <summary>Spend treasury money. Returns false (and changes nothing) if the guild can't afford it.
     /// CTGuild::UseMoney(INT64, bUse). The DB contribution save is the caller's job.</summary>

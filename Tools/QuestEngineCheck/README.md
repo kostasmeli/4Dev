@@ -295,3 +295,10 @@ application, no-space rollback and refusal with pending saves. Never point it at
 lots with the same leading bidder and calls the real `TAuctionBuyDirect` inside one transaction that is always rolled
 back, so it may point `QUEST_TEST_DB` at the live `TGame_gsp`. It requires that an oversized buy (`RETURN 7`) keeps both
 bids and that a direct buy drops only the bought lot's bid, returning it as the refund to mail.
+
+## Guild tactics hire check
+
+`--guild-tactics-hire-rollback` (issue #70) calls the real `GuildDatabase.HireTacticsAsync` against a scratch guild (id 990070)
+that is committed and always deleted, because the hire opens its own connection. A good hire must save the treasury, PvP points
+and contract; a hire whose end time overflows `TGuildTacticsAdd` must leave the guild unchanged with no contract. It writes
+briefly to the live `TGame_gsp` and cleans up in `finally`.
