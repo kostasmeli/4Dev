@@ -12,7 +12,7 @@ using TMap.Server.Net;
 // FullSaveCheck validates the disposable instance/catalog/marker before entering either method.
 internal static class OperatorPostRecoveryCheck
 {
-    private sealed class World : IWorldSink { public void Send(byte[] p) { } public void Send(PacketWriter p) { } }
+    private sealed class World : IWorldSink { public bool IsConnected => true; public void Send(byte[] p) { } public void Send(PacketWriter p) { } }
     private sealed class Client : IClientChannel
     {
         public IPEndPoint? RemoteEndPoint => null;

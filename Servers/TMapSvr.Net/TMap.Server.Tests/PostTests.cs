@@ -19,7 +19,7 @@ internal sealed class FakePostStore : IPostStore
     public readonly Dictionary<string, uint> Chars = new();
     public readonly List<Mail> Mails = new();
     public int FailSave;
-    public bool FailRelease, FailItem;
+    public bool FailItem;
     private uint _next = 100;
 
     public Task<(int, uint)> PostCanSendAsync(string sender, string target, byte type)
@@ -82,7 +82,6 @@ internal sealed class FakePostStore : IPostStore
 
     public Task PostGetItemAsync(uint charId, uint postId)
     {
-        if (FailRelease) return Task.FromException(new IOException("injected mail release failure"));
         var m = Mails.Single(x => x.CharId == charId && x.Id == postId);
         m.Gold = m.Silver = m.Cooper = 0;
         m.Items.Clear();
@@ -162,41 +161,16 @@ public class PostTests
 
     private static byte Result(FakeClientChannel c, ushort ack) => new PacketReader(c.Last(ack)!).ReadByte();
 
+    /// <summary>A mail from Alice to Bob already in the store (sending is a journaled operation: PostPersistenceTests).</summary>
+    private static uint Seed(FakePostStore db, string title, byte type, uint cooper, bool item = false)
+    {
+        var mail = new FakePostStore.Mail { Id = 500 + (uint)db.Mails.Count, SendId = 1, CharId = 2, Sender = "Alice", Target = "Bob", Title = title, Type = type, Cooper = cooper, Time = 1_000_000 };
+        if (item) mail.Items.Add(new ItemSaveData(900, 2, mail.Id, 0, Sword, 1, 1, 0, 0, 0, 0, 0, 0, new byte[6], new ushort[6], new uint[6], 0, 0));
+        db.Mails.Add(mail);
+        return mail.Id;
+    }
+
     // ================= send =================
-
-    [Fact]
-    public async Task ALetter_CostsPostage_AndTellsTheReceiver()
-    {
-        var (h, db, s1, c1, a, _, c2, _) = await Setup();
-
-        await h.Service.DispatchClientAsync(s1, Send("Bob", "Hi", 0 /* POST_NORMAL */));
-
-        Assert.Equal(0, Result(c1, Msg.CS_POSTSEND_ACK));
-        Assert.Equal(5000 - 100, a.MoneyTotal);
-        var mail = Assert.Single(db.Mails);
-        Assert.Equal(2u, mail.CharId);
-        var r = new PacketReader(c2.Last(Msg.CS_POSTRECV_ACK)!);
-        Assert.Equal(mail.Id, r.ReadUInt32());
-        r.ReadByte(); r.ReadByte();
-        Assert.Equal("Alice", r.ReadString());
-        Assert.Equal("Hi", r.ReadString());
-    }
-
-    [Fact]
-    public async Task APackage_MovesTheItemIntoTheMail()
-    {
-        var (h, db, s1, c1, a, _, _, _) = await Setup();
-
-        await h.Service.DispatchClientAsync(s1, Send("Bob", "Gift", 1 /* POST_PACKATE */, inven: 0, slot: 3));
-
-        Assert.Equal(0, Result(c1, Msg.CS_POSTSEND_ACK));
-        Assert.Empty(a.Invens[0].Items);
-        Assert.True(c1.Has(Msg.CS_DELITEM_ACK));
-        var item = Assert.Single(db.Mails.Single().Items);
-        Assert.Equal(Sword, item.TemplateId);
-        Assert.Equal(2, item.StorageType);                            // STORAGE_POST
-        Assert.Equal(5000 - 300, a.MoneyTotal);
-    }
 
     [Theory]
     [InlineData("Nobody", "Hi", 1)]    // POST_NORECEIVER
@@ -235,66 +209,7 @@ public class PostTests
         Assert.Equal(4, Result(c1, Msg.CS_POSTSEND_ACK));            // POST_NEEDITEM
     }
 
-    [Fact]
-    public async Task AFailedSave_KeepsTheItemAndTheMoney()
-    {
-        var (h, db, s1, c1, a, _, _, _) = await Setup();
-        db.FailSave = 11;                                              // POST_INTERNAL
-
-        await h.Service.DispatchClientAsync(s1, Send("Bob", "Gift", 1, inven: 0, slot: 3));
-
-        Assert.Equal(11, Result(c1, Msg.CS_POSTSEND_ACK));
-        Assert.Single(a.Invens[0].Items);
-        Assert.Equal(5000, a.MoneyTotal);
-    }
-
-    // ================= read, take, delete =================
-
-    [Fact]
-    public async Task FailedMailReleaseCannotGrantContentsAndCanRetryWithoutDuplicateMoney()
-    {
-        var (h, db, sender, _, _, receiver, client, ch) = await Setup();
-        await h.Service.DispatchClientAsync(sender, Send("Bob", "Gift", 1, cooper: 700, inven: 0, slot: 3));
-        uint id = Assert.Single(db.Mails).Id;
-        await h.Service.DispatchClientAsync(receiver, Id(Msg.CS_POSTVIEW_REQ, id));
-        db.FailRelease = true;
-        await h.Service.DispatchClientAsync(receiver, Id(Msg.CS_POSTGETITEM_REQ, id));
-        Assert.Equal(11, Result(client, Msg.CS_POSTGETITEM_ACK)); Assert.Equal(0, ch.MoneyTotal);
-        Assert.Empty(ch.Invens[0].Items); Assert.Single(ch.OpenPost!.Items); Assert.Single(db.Mails[0].Items);
-        db.FailRelease = false;
-        await h.Service.DispatchClientAsync(receiver, Id(Msg.CS_POSTGETITEM_REQ, id));
-        Assert.Equal(0, Result(client, Msg.CS_POSTGETITEM_ACK)); Assert.Equal(700, ch.MoneyTotal);
-        Assert.Single(ch.Invens[0].Items); Assert.Empty(db.Mails[0].Items);
-        await h.Service.DispatchClientAsync(receiver, Id(Msg.CS_POSTGETITEM_REQ, id)); Assert.Equal(700, ch.MoneyTotal);
-    }
-
-    [Fact]
-    public async Task ReadingAndTakingAPackage_GivesTheItemAndMoney()
-    {
-        var (h, db, s1, _, _, s2, c2, b) = await Setup();
-        await h.Service.DispatchClientAsync(s1, Send("Bob", "Gift", 1, cooper: 700, inven: 0, slot: 3));
-        uint id = db.Mails.Single().Id;
-        c2.Clear();
-
-        var list = new PacketWriter(Msg.CS_POSTLIST_REQ);
-        list.WriteUInt16(0);
-        await h.Service.DispatchClientAsync(s2, list.ToArray());
-        var lr = new PacketReader(c2.Last(Msg.CS_POSTLIST_ACK)!);
-        Assert.Equal(1, lr.ReadUInt16());                              // total
-        lr.ReadUInt16(); lr.ReadUInt16();
-        Assert.Equal(1, lr.ReadUInt16());                              // rows
-        Assert.Equal(id, lr.ReadUInt32());
-
-        await h.Service.DispatchClientAsync(s2, Id(Msg.CS_POSTVIEW_REQ, id));
-        Assert.NotNull(b.OpenPost);
-        Assert.Single(b.OpenPost!.Items);
-
-        await h.Service.DispatchClientAsync(s2, Id(Msg.CS_POSTGETITEM_REQ, id));
-        Assert.Equal(0, Result(c2, Msg.CS_POSTGETITEM_ACK));
-        Assert.Contains(b.Invens[0].Items, i => i.TemplateId == Sword);
-        Assert.Equal(700, b.MoneyTotal);
-        Assert.Empty(db.Mails.Single().Items);                         // released in the store
-    }
+    // ===== read, take, delete =================
 
     [Fact]
     public async Task TakingFromAMailThatIsNotOpen_IsNotFound()
@@ -309,9 +224,8 @@ public class PostTests
     [Fact]
     public async Task AMailStillHoldingMoney_CannotBeDeleted()
     {
-        var (h, db, s1, _, _, s2, c2, _) = await Setup();
-        await h.Service.DispatchClientAsync(s1, Send("Bob", "Cash", 0, cooper: 700));
-        uint id = db.Mails.Single().Id;
+        var (h, db, _, _, _, s2, c2, _) = await Setup();
+        uint id = Seed(db, "Cash", 0, cooper: 700);
 
         await h.Service.DispatchClientAsync(s2, Id(Msg.CS_POSTDEL_REQ, id));
 
@@ -321,36 +235,11 @@ public class PostTests
 
     // ================= bills =================
 
-    private static async Task<uint> SendBill(MapTestHarness h, FakePostStore db, ClientSession s1)
-    {
-        await h.Service.DispatchClientAsync(s1, Send("Bob", "Pay me", 2, cooper: 800, inven: 0, slot: 3));
-        return db.Mails.Single(m => m.Type == 2).Id;
-    }
-
-    [Fact]
-    public async Task PayingABill_SendsTheMoneyToItsSender()
-    {
-        var (h, db, s1, c1, _, s2, c2, b) = await Setup();
-        uint id = await SendBill(h, db, s1);
-        b.Cooper = 1000;
-        await h.Service.DispatchClientAsync(s2, Id(Msg.CS_POSTVIEW_REQ, id));
-
-        await h.Service.DispatchClientAsync(s2, Id(Msg.CS_POSTRETURN_REQ, id, 1 /* pay */));
-
-        Assert.Equal(200, b.MoneyTotal);                               // 1000 − 800
-        Assert.Equal(0, Result(c2, Msg.CS_POSTRETURN_ACK));
-        var paid = db.Mails.Single(m => m.Type == 4);                  // POST_PAYMENT to Alice
-        Assert.Equal(1u, paid.CharId);
-        Assert.Equal(800u, paid.Cooper);
-        Assert.True(c1.Has(Msg.CS_POSTRECV_ACK));                      // Alice is told
-        Assert.Single(db.Mails.Single(m => m.Id == id).Items);         // the item waits in the bill for Bob
-    }
-
     [Fact]
     public async Task ReturningABill_SendsTheItemBack()
     {
-        var (h, db, s1, _, _, s2, c2, _) = await Setup();
-        uint id = await SendBill(h, db, s1);
+        var (h, db, _, _, _, s2, c2, _) = await Setup();
+        uint id = Seed(db, "Pay me", 2, cooper: 800, item: true);
         await h.Service.DispatchClientAsync(s2, Id(Msg.CS_POSTVIEW_REQ, id));
 
         await h.Service.DispatchClientAsync(s2, Id(Msg.CS_POSTRETURN_REQ, id, 0 /* return */));
@@ -360,50 +249,5 @@ public class PostTests
         Assert.Equal(3, back.Type);                                    // POST_RETURN
         Assert.Equal(1u, back.CharId);                                 // now Alice's
         Assert.Single(back.Items);
-    }
-
-    [Fact]
-    public async Task AnUnpaidBill_GoesBackAfterThreeDays_WhileItsSenderIsOnline()
-    {
-        var (h, db, s1, _, _, _, _, _) = await Setup();
-        await SendBill(h, db, s1);
-
-        h.Service.UnixNow = () => 1_000_000 + 86400 * 3 - 1;
-        await h.Service.RunPostBills();
-        Assert.DoesNotContain(db.Mails, m => m.Type == 3);             // not yet
-
-        h.Service.UnixNow = () => 1_000_000 + 86400 * 3;
-        await h.Service.RunPostBills();
-        Assert.Contains(db.Mails, m => m.Type == 3 && m.CharId == 1);  // returned to Alice
-    }
-
-    [Fact]
-    public async Task TheSweep_StopsAtTheFirstBillNotYetDue()
-    {
-        // The C++ walks bills in post-id order and breaks at the first one not due — so a later bill that is
-        // already due waits behind an earlier one that is not (TMapSvr.cpp:6256). Ported as is.
-        var (h, db, s1, _, a, _, _, _) = await Setup();
-        a.Invens[0].Items.Add(new Item { ItemSlot = 4, TemplateId = Sword, Template = a.Invens[0].Items[0].Template, Count = 1 });
-        await h.Service.DispatchClientAsync(s1, Send("Bob", "Late", 2, cooper: 10, inven: 0, slot: 3));    // lower id, due later
-        h.Service.UnixNow = () => 900_000;
-        await h.Service.DispatchClientAsync(s1, Send("Bob", "Early", 2, cooper: 10, inven: 0, slot: 4));   // higher id, due first
-
-        h.Service.UnixNow = () => 900_000 + 86400 * 3;
-        await h.Service.RunPostBills();
-
-        Assert.DoesNotContain(db.Mails, m => m.Type == 3);             // "Early" is due, but waits behind "Late"
-    }
-
-    [Fact]
-    public async Task ABillIsForgotten_WhenItsSenderLogsOut()
-    {
-        var (h, db, s1, _, _, _, _, _) = await Setup();
-        await SendBill(h, db, s1);
-        h.Service.OnClientDisconnect(s1);
-
-        h.Service.UnixNow = () => 1_000_000 + 86400 * 4;
-        await h.Service.RunPostBills();
-
-        Assert.DoesNotContain(db.Mails, m => m.Type == 3);             // C++ tracks bills only while the sender is on
     }
 }

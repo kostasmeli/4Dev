@@ -142,5 +142,5 @@ SET @sql=N'SET IDENTITY_INSERT TCHARTABLE ON; INSERT TCHARTABLE('+@columns+') SE
     {
         public IPEndPoint? RemoteEndPoint => null; public void Send(byte[] p) { } public void Send(PacketWriter p) { } public void Close() { }
     }
-    private sealed class World : IWorldSink { public void Send(byte[] p) { } public void Send(PacketWriter p) { } }
+    private sealed class World : IWorldSink { public bool IsConnected => true; public void Send(byte[] p) { } public void Send(PacketWriter p) { } }
 }

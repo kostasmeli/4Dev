@@ -32,6 +32,43 @@ public sealed partial class MapService
     /// <summary>The mail store — the game database in production, a fake in tests.</summary>
     public IPostStore? PostStore { get; set; }
 
+    /// <summary>Applies a journaled send / take / pay once (migration 070 receipt) (the game database in production).</summary>
+    public IPostOperationStore? PostOperationStore { get; set; }
+    public Task VerifyPostOperationStorageAsync() => PostOperationStore?.VerifyPostOperationSchemaAsync() ?? Task.CompletedTask;
+
+    private const string RefundTitle = "Item error", RefundMessage = "Your payment has been returned.";
+
+    /// <summary>With a database, a mail operation is journaled with the character's snapshot (one version-5 queue
+    /// record) before any client response. That needs a character the snapshot may cover; otherwise it is refused
+    /// before anything changes.</summary>
+    private bool CanJournalPost(ClientSession s, Character ch) =>
+        _itemIdReady && s.IsMain && ch is { DbLoaded: true, TournamentBackup: null } && PostOperationStore is not null && _capturingQuestPost is null;
+
+    /// <summary>Operations journaled for a character whose record is not fully applied yet (the queue head can be
+    /// failing). SQL is stale for that character until then, so every mail request of it is refused: reading the
+    /// letter again would credit it twice. Keyed by character id, so quarantine, disconnect and re-entry cannot
+    /// bypass it; <see cref="CompletePostOperation"/> removes an entry only after the whole record applied.</summary>
+    private readonly Dictionary<uint, HashSet<Guid>> _unappliedPostOps = new();
+    private bool PostUnapplied(Character ch) => _unappliedPostOps.ContainsKey(ch.CharId);
+
+    /// <summary>Appends the operation + snapshot while the already-mutated responses are still held, publishes them
+    /// only once the record is durable, then waits for it to be applied. An append failure leaks nothing.</summary>
+    private async Task JournalPostOperation(ClientSession s, PostOperation op, Action mutateAndRespond)
+    {
+        Task applied;
+        using (var responses = s.DeferResponses())
+        {
+            try
+            {
+                mutateAndRespond(); applied = QueueCharacterSave(s, op);
+                if (!_unappliedPostOps.TryGetValue(op.CharId, out var pending)) _unappliedPostOps[op.CharId] = pending = new();
+                pending.Add(op.OperationId);
+            }
+            catch { responses.Discard(); QuarantinePersistence(s); throw; }
+        }
+        await applied;
+    }
+
     /// <summary>Wall clock in seconds since 1970 (C++ <c>m_timeCurrent</c>). Replaceable in tests.</summary>
     public Func<long> UnixNow { get; set; } = () => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
@@ -82,30 +119,16 @@ public sealed partial class MapService
         if (type == PostBillsType && item is null) { SendPostResult(s, Msg.CS_POSTSEND_ACK, PostNeedItem); return; }
 
         long now = UnixNow();
-        (int saved, uint postId, uint recv) = await Safe(() => db.SavePostAsync(ch.CharId, recvId, target, ch.Name, title,
-            message, 0, type, gold, silver, cooper, now), (PostInternal, 0u, 0u));
-        if (s.Char != ch) return;
-        if (saved != 0 || postId == 0) { SendPostResult(s, Msg.CS_POSTSEND_ACK, (byte)(saved != 0 ? saved : PostInternal)); return; }
-
-        if (item is not null)
+        if (!CanJournalPost(s, ch) || PostUnapplied(ch)) { SendPostResult(s, Msg.CS_POSTSEND_ACK, PostInternal); return; }
+        ItemSaveData? attachment = item is null ? null : BuildItemSave(inven, item) with { DlId = GenItemId(), StorageType = StoragePost, StorageId = 0 };
+        var op = new PostOperation(Guid.NewGuid(), PostOperationKind.Send, ch.CharId, 0, ch.Name, 0,
+            new(ch.CharId, recvId, target, ch.Name, title, message, type, gold, silver, cooper, now), attachment).Seal();
+        await JournalPostOperation(s, op, () =>
         {
-            var row = BuildItemSave(inven, item) with
-            {
-                DlId = _itemIdReady ? GenItemId() : 0, StorageType = StoragePost, StorageId = postId,
-            };
-            await Safe(async () => { await db.SavePostItemAsync(recv, row); return 0; }, 0);
-            ch.FindInven(inven)?.Items.Remove(item);
-            SendCS_DELITEM_ACK(s, inven, item);
-        }
-        if (money != 0)
-        {
-            ch.UseMoney(money, commit: true);
-            SendCS_MONEY_ACK(s, ch);
-        }
-        SendPostResult(s, Msg.CS_POSTSEND_ACK, PostSuccess);
-
-        if (type == PostBillsType) RegisterBill(ch.CharId, postId, now + PostDuration);
-        NotifyPostRecv(postId, ch.Name, target, title, type, now);
+            if (item is not null) { ch.FindInven(inven)?.Items.Remove(item); SendCS_DELITEM_ACK(s, inven, item); }
+            if (money != 0) { ch.UseMoney(money, commit: true); SendCS_MONEY_ACK(s, ch); }
+            SendPostResult(s, Msg.CS_POSTSEND_ACK, PostSuccess);
+        });
     }
 
     /// <summary>C++ <c>OnMW_POSTRECV_REQ</c> — a mail for a player on this server, sent from another one.</summary>
@@ -134,7 +157,7 @@ public sealed partial class MapService
 
     private async Task OnCS_POSTLIST_REQ(ClientSession s, PacketReader r)
     {
-        if (s.State != EnterState.InGame || !s.IsMain || s.Char is not { } ch || PostStore is not { } db) return;
+        if (s.State != EnterState.InGame || !s.IsMain || s.Char is not { } ch || PostStore is not { } db || PostUnapplied(ch)) return;
         ushort page = r.ReadUInt16();
 
         var (total, notRead, begin) = await Safe(() => db.PostInfoAsync(ch.CharId, page), ((ushort)0, (ushort)0, 0u));
@@ -154,7 +177,7 @@ public sealed partial class MapService
 
     private async Task OnCS_POSTVIEW_REQ(ClientSession s, PacketReader r)
     {
-        if (s.State != EnterState.InGame || !s.IsMain || s.Char is not { } ch || PostStore is not { } db) return;
+        if (s.State != EnterState.InGame || !s.IsMain || s.Char is not { } ch || PostStore is not { } db || PostUnapplied(ch)) return;
         uint postId = r.ReadUInt32();
 
         // One read in flight at a time; asking again for the mail already open just re-sends it.
@@ -194,7 +217,7 @@ public sealed partial class MapService
 
     private async Task OnCS_POSTDEL_REQ(ClientSession s, PacketReader r)
     {
-        if (s.State != EnterState.InGame || !s.IsMain || s.Char is not { } ch || PostStore is not { } db) return;
+        if (s.State != EnterState.InGame || !s.IsMain || s.Char is not { } ch || PostStore is not { } db || PostUnapplied(ch)) return;
         uint postId = r.ReadUInt32();
         ch.PostPending = 0;
         ch.OpenPost = null;
@@ -206,19 +229,24 @@ public sealed partial class MapService
 
     private async Task OnCS_POSTGETITEM_REQ(ClientSession s, PacketReader r)
     {
-        if (s.State != EnterState.InGame || !s.IsMain || s.Char is not { } ch || PostStore is not { } db) return;
+        if (s.State != EnterState.InGame || !s.IsMain || s.Char is not { } ch || PostStore is null) return;
         uint postId = r.ReadUInt32();
         if (ch.OpenPost is not { } post || post.PostId != postId) { SendPostResult(s, Msg.CS_POSTGETITEM_ACK, PostNotFound); return; }
 
-        byte result = PostNoItem;
         if (post.Items.Count != 0 && !CanPush(ch, post.Items)) { SendPostResult(s, Msg.CS_POSTGETITEM_ACK, PostInvenFull); return; }
 
+        if (ch.TournamentBackup is not null) return;
+        if (!CanJournalPost(s, ch) || PostUnapplied(ch)) { SendPostResult(s, Msg.CS_POSTGETITEM_ACK, PostInternal); return; }
         var items = post.Items.ToList();
         long money = ch.MoneyOf(post.Gold, post.Silver, post.Cooper);
-        // Release the mail's contents first: TPostGetItem deletes the post-storage rows these items still occupy.
-        bool released = await Safe(async () => { await db.PostGetItemAsync(ch.CharId, postId); return true; }, false);
-        if (s.Char != ch) return;
-        if (!released) { SendPostResult(s, Msg.CS_POSTGETITEM_ACK, PostInternal); return; }
+        await JournalPostOperation(s, new PostOperation(Guid.NewGuid(), PostOperationKind.Take, ch.CharId, postId, ch.Name, 0, null, null).Seal(),
+            () => GrantPostContents(s, ch, post, items, money));
+    }
+
+    /// <summary>The player's side of taking a mail's contents: empty the open mail, credit its items and money.</summary>
+    private void GrantPostContents(ClientSession s, Character ch, Post post, List<Item> items, long money)
+    {
+        byte result = PostNoItem;
         post.Items.Clear();
         post.Gold = post.Silver = post.Cooper = 0;
 
@@ -247,32 +275,39 @@ public sealed partial class MapService
         byte pay = r.ReadByte();
         if (ch.OpenPost is not { } post || post.PostId != postId || post.Read != 0) return;
 
-        uint gold = post.Gold, silver = post.Silver, cooper = post.Cooper;
-        if (pay != 0)
+        if (pay == 0)
         {
-            long money = ch.MoneyOf(gold, silver, cooper);
-            if (money != 0)
-            {
-                if (!ch.UseMoney(money, commit: true)) { SendPostResult(s, Msg.CS_POSTRETURN_ACK, PostNeedMoney); return; }
-                SendCS_MONEY_ACK(s, ch);
-            }
+            if (PostUnapplied(ch)) return;
+            await SettleBill(db, ch.Name, postId, PostReturnType);
+            return;
         }
-        await SettleBill(db, ch.CharId, ch.Name, postId, pay != 0 ? PostPayment : PostReturnType, gold, silver, cooper);
+        if (ch.TournamentBackup is not null) return;
+        if (!CanJournalPost(s, ch) || PostUnapplied(ch)) { SendPostResult(s, Msg.CS_POSTRETURN_ACK, PostInternal); return; }
+        uint gold = post.Gold, silver = post.Silver, cooper = post.Cooper;
+        long bill = ch.MoneyOf(gold, silver, cooper);
+        if (!ch.UseMoney(bill, commit: false)) { SendPostResult(s, Msg.CS_POSTRETURN_ACK, PostNeedMoney); return; }
+        var op = new PostOperation(Guid.NewGuid(), PostOperationKind.Pay, ch.CharId, postId, ch.Name, PostPayment,
+            new(0, ch.CharId, ch.Name, "Operator", RefundTitle, RefundMessage, PostPackage, gold, silver, cooper, UnixNow()), null).Seal();
+        // The payer's money moves with the bill; the result (settled, or refunded by mail) answers after the record is applied.
+        // A repeat request is refused while this operation is unapplied (PostUnapplied), so a bill is never paid twice.
+        await JournalPostOperation(s, op, () => { if (bill != 0) { ch.UseMoney(bill, commit: true); SendCS_MONEY_ACK(s, ch); } });
     }
 
     /// <summary>C++ <c>OnDM_POSTBILLUPDATE_ACK</c> + <c>PostReturn</c> (TMapSvr.cpp:7995): the bill becomes a new mail
-    /// to whoever gets its contents; the settler's open copy is emptied.</summary>
-    private async Task SettleBill(IPostStore db, uint charId, string charName, uint postId, byte type, uint gold, uint silver, uint cooper)
+    /// to whoever gets its contents; the settler's open copy is emptied. Only returns and expiries come here (no
+    /// character money moves); payments are journaled operations.</summary>
+    private async Task SettleBill(IPostStore db, string charName, uint postId, byte type)
     {
         var res = await Safe(() => db.PostBillsUpdateAsync(postId, charName, type), new PostBillResult(PostNotFound, 0, "", "", ""));
-        long now = UnixNow();
+        FinishBill(charName, postId, type, res, UnixNow());
+    }
 
+    /// <summary>What happens on the map once a bill is settled in the database, however it got there.</summary>
+    private void FinishBill(string charName, uint postId, byte type, PostBillResult res, long now)
+    {
         if (res.Result != 0)
         {
             if (FindByName(charName) is { } fs) SendPostResult(fs, Msg.CS_POSTRETURN_ACK, (byte)res.Result);
-            if (type == PostPayment)   // give the payment back, by mail (C++ an operator package)
-                await Safe(() => db.SavePostAsync(0, charId, charName, "Operator", "Item error", "Your payment has been returned.",
-                    0, PostPackage, gold, silver, cooper, now), (0, 0u, 0u));
             return;
         }
 
@@ -283,6 +318,23 @@ public sealed partial class MapService
         EraseBill(pc.CharId, postId);
         if (type == PostPayment) SendPostResult(ps, Msg.CS_POSTRETURN_ACK, PostSuccess);
         else SendCS_POSTDEL_ACK(ps, postId);
+    }
+
+    /// <summary>Batch-thread follow-up of an applied (or replayed) journaled operation: the notices and answers that
+    /// need the ids the database assigned.</summary>
+    private void CompletePostOperation(PostOperation op, PostOperationResult result)
+    {
+        if (_unappliedPostOps.TryGetValue(op.CharId, out var pending) && pending.Remove(op.OperationId) && pending.Count == 0)
+            _unappliedPostOps.Remove(op.CharId);
+        if (op.Kind == PostOperationKind.Send)
+        {
+            var mail = op.Mail!;
+            if (mail.Type == PostBillsType && FindByName(mail.Sender) is { IsMain: true }) RegisterBill(mail.SendId, result.PostId, mail.Time + PostDuration);
+            NotifyPostRecv(result.PostId, mail.Sender, mail.Target, mail.Title, mail.Type, mail.Time);
+        }
+        else if (op.Kind == PostOperationKind.Pay)
+            FinishBill(op.CharName, op.PostId, op.BillType,
+                new(result.Result, result.NewId, result.Sender, result.RecvName, result.Title), op.Mail!.Time);
     }
 
     // ================================ bills ================================
@@ -325,7 +377,7 @@ public sealed partial class MapService
         foreach (var postId in due)
         {
             _postBills.Remove(postId);
-            await SettleBill(db, 0, "", postId, PostReturnType, 0, 0, 0);
+            await SettleBill(db, "", postId, PostReturnType);
         }
     }
 

@@ -42,6 +42,7 @@ public sealed partial class MapService
         _entryStore = entryStore ?? gameDb;
         PostStore = gameDb;
         OperatorPostStore = gameDb;
+        PostOperationStore = gameDb;
         QuestPostStore = gameDb;
         TerritoryOccupationStore = gameDb;
         QuestProgressStore = gameDb;

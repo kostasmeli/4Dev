@@ -1,5 +1,19 @@
 # TMapSvr → TMapSvr.Net — Port Status
 
+2026-12-09 durable mail operations (issue #63): with a database, POSTSEND, POSTGETITEM and the pay half of POSTRETURN are one version-5
+`TCharacterSaveQueue` record (`SaveQueueEntry.CharacterPost`): the character's complete snapshot, the pending item operations and one
+immutable `PostOperation` (id, kind, every proc input, the pre-rendered refund mail), appended with the responses deferred before the
+client sees anything (an append failure quarantines the player like trade). Applying it runs the operation first in one SQL transaction
+behind a `TPostOperation` receipt (migration 070; `GameDatabase.ApplyPostOperationAsync`), then the snapshot and item operations through the
+existing replayable path, so a replay runs the procs once and nothing sits in memory only. The header + attachment insert is shared with the
+operator rewards (`InsertPostAsync`). A send's item copy (new dlID minted before the append) and header are all-or-nothing; a bill someone
+else settled first rolls back to a savepoint and refunds by mail in the same transaction (client answer 8 as before). A character that cannot
+be journaled (no item-ID seed, not DB-loaded, tournament backup) gets POST_INTERNAL before anything changes. Not changed: client packets and
+result codes, the DB-free path (`IPostStore` fakes), bill return/expiry (no character involved). Until a character's record is fully applied (the queue head can be failing), every mail request of that character is refused (`_unappliedPostOps`, cleared by the completion), so a letter is never read and credited twice from stale SQL; the receipt stores a hash stamped at creation. Known limits: the admission gate is per Map queue, so with several Maps another Map could load the sender before this Map recovers (multi-Map, #16); the snapshot step is the
+existing sequence of per-table transactions, not part of the operation transaction; it is replayable and recovery runs before admission.
+Tests: `PostPersistenceTests`, `SqlSaveQueueTests` v5, live `--post-operation-rollback` in `Tools/QuestEngineCheck`. Drain the save queue before
+deploying; an older Map rejects v5 records at startup.
+
 2026-12-09 unechoed war results (issue #71): the castle, fort, mission and Sky Garden results (`MW_*OCCUPY_ACK`, sent after the SQL
 commit) are kept per territory until World's `MW_*OCCUPY_REQ` echo arrives and are resent from `OnWorldConnectedAsync`; C++ sends once
 and drops the packet while the link is down (`SSHandler.cpp:2753-2772`), leaving SQL and the maps' memory apart. Packet layouts are

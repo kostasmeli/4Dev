@@ -296,6 +296,16 @@ lots with the same leading bidder and calls the real `TAuctionBuyDirect` inside 
 back, so it may point `QUEST_TEST_DB` at the live `TGame_gsp`. It requires that an oversized buy (`RETURN 7`) keeps both
 bids and that a direct buy drops only the bought lot's bid, returning it as the refund to mail.
 
+## Post operation check
+
+`--post-operation-rollback <Database/migrations/070_post_operation_receipts.sql>` (issue #63, migration 070) clones two characters
+and runs `GameDatabase.ApplyPostOperationAsync` (the real mail procedures) inside one transaction that is always rolled back,
+creating the `TPostOperation` table from the migration file inside that transaction when it is not applied yet, so it may
+point `QUEST_TEST_DB` at the live `TGame_gsp`. It requires: send stores header, attachment and receipt; a replayed operation id
+runs nothing and returns the stored result; a reused id with other content is refused; an attachment that cannot be stored
+leaves no header; take empties the letter; a bill is paid once and a second payment returns 8 and is refunded by mail.
+It covers `TCHARTABLE` and `TPOSTTABLE` identity seeds.
+
 ## Guild tactics hire check
 
 `--guild-tactics-hire-rollback` (issue #70) calls the real `GuildDatabase.HireTacticsAsync` against a scratch guild (id 990070)

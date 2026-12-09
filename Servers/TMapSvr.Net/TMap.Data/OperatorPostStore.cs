@@ -77,49 +77,8 @@ FROM dbo.TOperatorPostOperation WITH(UPDLOCK,HOLDLOCK) WHERE OperationId=@id", c
         uint postId = 0;
         int result = receiver is null ? 1 : 0; // a deleted recipient is a durable rejection, not an orphan mail or blocked queue
         if (result == 0)
-        {
-            var ret = SqlProc.Ret(); var post = SqlProc.Out("@make", SqlDbType.Int); var recv = SqlProc.Out("@recv", SqlDbType.Int);
-            await SqlProc.ExecAsync(c, "TSavePost", ret, new[]
-            {
-                post, recv, SqlProc.In("@sendId", SqlDbType.Int, 0), SqlProc.In("@char", SqlDbType.Int, unchecked((int)intent.CharId)),
-                SqlProc.In("@target", SqlDbType.VarChar, receiver!, 50), SqlProc.In("@sender", SqlDbType.VarChar, "Operator", 50),
-                SqlProc.In("@title", SqlDbType.VarChar, intent.Title, 256), SqlProc.In("@body", SqlDbType.VarChar, intent.Message, 2048),
-                SqlProc.In("@read", SqlDbType.TinyInt, (byte)0), SqlProc.In("@type", SqlDbType.TinyInt, intent.Type),
-                SqlProc.In("@gold", SqlDbType.Int, unchecked((int)intent.Gold)), SqlProc.In("@silver", SqlDbType.Int, unchecked((int)intent.Silver)),
-                SqlProc.In("@cooper", SqlDbType.Int, unchecked((int)intent.Cooper)), SqlProc.In("@time", SqlDbType.SmallDateTime, FromTime64(intent.Time))
-            }, default, tx);
-            postId = post.AsUInt();
-            if (ret.AsInt() != 0 || postId == 0 || recv.AsUInt() != intent.CharId)
-                throw new IOException("Native server reward mail header was rejected.");
-            foreach (var row in intent.Items)
-            {
-                var id = SqlProc.Out("@id", SqlDbType.BigInt);
-                await SqlProc.ExecAsync(c, "TGenerateDBItemID", null, [id], default, tx);
-                long itemId = Convert.ToInt64(id.Value);
-                await using (var check = new SqlCommand(@"IF @id<=0 OR EXISTS(SELECT 1 FROM dbo.TITEMTABLE WITH(UPDLOCK,HOLDLOCK) WHERE dlID=@id)
-THROW 51045,'Server reward item ID is invalid or already owned',1;", c, tx))
-                {
-                    check.Parameters.Add(SqlProc.In("@id", SqlDbType.BigInt, itemId)); await check.ExecuteNonQueryAsync();
-                }
-                var item = row with { DlId = itemId, StorageId = postId };
-                var itemRet = SqlProc.Ret();
-                await SqlProc.ExecAsync(c, "TSaveItemDirect", itemRet, ItemArgs(unchecked((int)intent.CharId), item), default, tx);
-                if (itemRet.AsInt() != 0) throw new IOException("Native server reward attachment was rejected.");
-                await using var verify = new SqlCommand(@"IF NOT EXISTS(SELECT 1 FROM dbo.TITEMTABLE WHERE dlID=@id AND dwOwnerID=@char
-AND bStorageType=2 AND dwStorageID=@post AND bItemID=@slot AND wItemID=@item AND bCount=@count)
-THROW 51045,'Server reward attachment was not stored',1;", c, tx);
-                verify.Parameters.AddRange([
-                    SqlProc.In("@id", SqlDbType.BigInt, itemId), SqlProc.In("@char", SqlDbType.Int, unchecked((int)intent.CharId)),
-                    SqlProc.In("@post", SqlDbType.Int, unchecked((int)postId)), SqlProc.In("@slot", SqlDbType.TinyInt, item.ItemSlot),
-                    SqlProc.In("@item", SqlDbType.SmallInt, unchecked((short)item.TemplateId)), SqlProc.In("@count", SqlDbType.TinyInt, item.Count)]);
-                await verify.ExecuteNonQueryAsync();
-            }
-            await using var contain = new SqlCommand(@"UPDATE dbo.TPOSTTABLE SET bContain=@contain WHERE dwPostID=@post AND dwCharID=@char;
-IF @@ROWCOUNT<>1 THROW 51045,'Server reward mail header was not stored',1;", c, tx);
-            contain.Parameters.AddRange([SqlProc.In("@contain", SqlDbType.TinyInt, intent.Items.Count == 0 ? (byte)0 : (byte)1),
-                SqlProc.In("@post", SqlDbType.Int, unchecked((int)postId)), SqlProc.In("@char", SqlDbType.Int, unchecked((int)intent.CharId))]);
-            await contain.ExecuteNonQueryAsync();
-        }
+            postId = await InsertPostAsync(c, tx, new(0, intent.CharId, receiver!, "Operator", intent.Title, intent.Message, intent.Type,
+                intent.Gold, intent.Silver, intent.Cooper, intent.Time), intent.Items, mintItemIds: true);
         await using (var receipt = new SqlCommand(@"INSERT dbo.TOperatorPostOperation(OperationId,CharId,Payload,Result,PostId,ReceiverName)
 VALUES(@id,@char,@payload,@result,@post,@name)", c, tx))
         {

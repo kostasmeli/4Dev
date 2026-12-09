@@ -463,3 +463,32 @@ but the grant feature needs `controlsvr`, `worldsvr` and `mapsvr` rebuilt. Plan 
 other lot without a refund, and ran the delete before its `RETURN 7` count check. The delete is now scoped to the bought
 lot and runs after the check. Verified with a rolled-back SQL scenario on the live database before and after
 (`dotnet run --project Tools/QuestEngineCheck -- --auction-buydirect-rollback`). No restart needed.
+
+### 070 Post operation receipts
+
+`070_post_operation_receipts.sql` (issue #63, functional defect fix) creates `TPostOperation`, the receipt table for
+player mail operations (send, take a mail's contents, pay a bill) that the Map now journals as version-5
+`TCharacterSaveQueue` records (character snapshot + item operations + one immutable mail operation) before answering
+the client. Schema only, idempotent (table guarded). **Drain the Map save queue before deploying**
+(`TCharacterSaveQueue` empty): an older Map image rejects a version-5 record at startup, and the new Map checks the
+table at startup. Apply the migration before the Map image, then rebuild `mapsvr`.
+
+Each receipt keeps `PayloadHash`, the SHA-256 of the operation content stamped when the Map created it (not recomputed
+from a later record shape), so a deploy that changes the record layout cannot make an already committed operation look
+like an id reuse.
+
+**Recovery when the mail operation at the head of the Map save queue keeps failing.** The Map logs an Error naming the
+operation (`Mail operation <id> (<Kind>) for character <id> failed; the SQL save queue is blocked behind it`), refuses
+that character's mail requests, and holds every later save record behind it (admission is denied until the queue drains).
+1. Read the Error text: an attachment id that is already owned or a missing recipient/bill needs data repair; an
+   "operation id with different content" error means the receipt in `TPostOperation` belongs to another operation.
+2. A hash mismatch is a real conflict (an operation id reused for other content) or corruption, never a stale layout:
+   the hash is stamped once and never recomputed. Inspect the `TPostOperation` row and the queued record. Never edit
+   `PayloadHash` to clear the error: the replay would adopt the other operation's result while the snapshot still
+   debits the player, so the money or item would vanish. If the receipt row for that id is the same operation, it
+   committed already and the record only needs its snapshot applied.
+3. If the operation cannot succeed (for example its attachment id collides with an existing item), fix or remove the
+   conflicting `TITEMTABLE` row in a transaction, then restart `mapsvr`; recovery replays the record before admission.
+4. Never delete the queue row by hand unless the character's snapshot in it is superseded and the operation is
+   confirmed not to have committed (no receipt, no mail row, the item still in the character's save): that discards
+   the player's money and item moves.

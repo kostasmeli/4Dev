@@ -60,5 +60,5 @@ internal static class MarkaSpawnCheck
             SpawnId = 5024, MonsterId = 800, DistanceFromHuntMarker = distance, QuestCreditAndRespawnVerified = !before, RealClientVerified = false }));
     }
     private sealed class Sink : IWorldSink, IClientChannel
-    { public List<byte[]> Packets { get; } = new(); public IPEndPoint? RemoteEndPoint => null; public void Send(byte[] p) => Packets.Add(p); public void Send(PacketWriter p) => Packets.Add(p.ToArray()); public void Close() { } }
+    { public bool IsConnected => true; public List<byte[]> Packets { get; } = new(); public IPEndPoint? RemoteEndPoint => null; public void Send(byte[] p) => Packets.Add(p); public void Send(PacketWriter p) => Packets.Add(p.ToArray()); public void Close() { } }
 }

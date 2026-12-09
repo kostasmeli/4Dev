@@ -41,5 +41,5 @@ internal static class MorayDefenseCheck
         Console.WriteLine(JsonSerializer.Serialize(new { ReadOnlySql = true, PlayerRowsModified = 0, BeforeProposal = before, Samples = samples,
             OriginalDefenseValueVerified = false, RealClientVerified = false }));
     }
-    private sealed class Sink : IWorldSink { public void Send(byte[] p) { } public void Send(PacketWriter p) { } }
+    private sealed class Sink : IWorldSink { public bool IsConnected => true; public void Send(byte[] p) { } public void Send(PacketWriter p) { } }
 }

@@ -295,18 +295,20 @@ public sealed partial class MapService
     /// periodic throttle — used by the disconnect/logout path (C++ <c>SetEventCloseSession</c>).</summary>
     private void SaveCharData(ClientSession s) => QueueCharacterSave(s);
 
-    private Task QueueCharacterSave(ClientSession s)
+    private Task QueueCharacterSave(ClientSession s, PostOperation? post = null)
     {
-        if (_capturingQuestPost is not null) return Task.CompletedTask;
-        if (_gameDb is null || !s.IsMain || s.Char is not { DbLoaded: true, TournamentBackup: null } ch)
-            return Task.CompletedTask;
+        if (_capturingQuestPost is not null || _gameDb is null || !s.IsMain || s.Char is not { DbLoaded: true, TournamentBackup: null } ch)
+        {
+            // A mail operation must never be silently skipped: the caller discards its responses and quarantines the player.
+            return post is null ? Task.CompletedTask : throw new InvalidOperationException("A mail operation cannot be journaled for this character.");
+        }
         // Item packets accumulated earlier in this batch must precede the full inventory snapshot.
         bool postSnapshot = _questPostReceipts.ContainsKey(ch) || _questPostRequests.ContainsKey(ch);
-        bool combinedItems = postSnapshot || _pendingItemUpserts.Count != 0 || _pendingItemDeletes.Count != 0;
+        bool combinedItems = post is not null || postSnapshot || _pendingItemUpserts.Count != 0 || _pendingItemDeletes.Count != 0;
         var snapshot = CaptureCharacterSave(ch);
-        SaveQueue.Append(SaveQueueEntry.Full(snapshot,
-            combinedItems ? _pendingItemUpserts.Values.Select(x => new DirectItemSave(x.charId, x.data)).ToList() : null,
-            combinedItems ? _pendingItemDeletes.Keys.ToList() : null));
+        var upserts = combinedItems ? _pendingItemUpserts.Values.Select(x => new DirectItemSave(x.charId, x.data)).ToList() : null;
+        var deletes = combinedItems ? _pendingItemDeletes.Keys.ToList() : null;
+        SaveQueue.Append(post is null ? SaveQueueEntry.Full(snapshot, upserts, deletes) : SaveQueueEntry.CharacterPost(snapshot, post, upserts!, deletes!));
         if (combinedItems) { _pendingItemUpserts.Clear(); _pendingItemDeletes.Clear(); }
         if (postSnapshot) _unpublishedQuestPost = null;
         CompleteCharacterCheckpoint(ch, snapshot);
@@ -353,6 +355,21 @@ public sealed partial class MapService
     private async Task ApplyQueuedSaveAsync(SaveQueueEntry entry)
     {
         var db = _gameDb ?? throw new InvalidOperationException("Save recovery requires the game database.");
+        Action? completion = null;
+        if (entry.Post is { } mail)
+        {
+            // The receipt-guarded operation first: an item attached to a letter exists before the bag row below is removed.
+            var mailStore = PostOperationStore ?? throw new InvalidOperationException("Durable mail operation store required.");
+            PostOperationResult outcome;
+            try { outcome = await mailStore.ApplyPostOperationAsync(mail); }
+            catch (Exception ex)
+            {
+                // A failing operation holds the queue head: say exactly which one so it can be recovered (Database/migrations/README.md, 070).
+                _log.LogError(ex, "Mail operation {Operation} ({Kind}) for character {Character} failed; the SQL save queue is blocked behind it.", mail.OperationId, mail.Kind, mail.CharId);
+                throw;
+            }
+            completion = () => CompletePostOperation(mail, outcome); // at most once per successful application of the whole record (a crash after it, before the acknowledgement, replays it)
+        }
         if (entry.OperatorPosts is { } serverPosts)
         {
             var posts = OperatorPostStore ?? throw new InvalidOperationException("Durable server reward mail store required.");
@@ -370,6 +387,16 @@ public sealed partial class MapService
                     _dbResults.Enqueue(() => NotifyPostRecv(result.PostId, "Operator", result.Receiver, intent.Title, intent.Type, intent.Time));
             }
         }
+        await (SnapshotWriter?.Invoke(entry) ?? ApplyCharacterStateAsync(db, entry));
+        if (completion is not null) _dbResults.Enqueue(completion);
+    }
+
+    /// <summary>Test seam: replaces the SQL writes of the item operations and snapshots (the mail operation and its receipt
+    /// still go through <see cref="PostOperationStore"/>), so the map-side completion can be exercised without a database.</summary>
+    public Func<SaveQueueEntry, Task>? SnapshotWriter { get; set; }
+
+    private async Task ApplyCharacterStateAsync(GameDatabase db, SaveQueueEntry entry)
+    {
         // Version 2 mail checkpoints include direct item operations and the full result in ONE
         // record. Applying the operations first preserves cabinet/storage moves and the existing
         // direct-before-full order without a crash gap between two SQL queue commits.

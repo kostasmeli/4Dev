@@ -13,7 +13,7 @@ public sealed record CharacterSaveSnapshot(CharSaveData Character, List<QuestSav
 public sealed record DirectItemSave(uint CharId, ItemSaveData Item);
 public sealed record SaveQueueEntry(int Version, CharacterSaveSnapshot? Character,
     List<DirectItemSave>? Upserts, List<long>? Deletes, List<OperatorPostIntent>? OperatorPosts = null,
-    List<CharacterSaveSnapshot>? Exchange = null)
+    List<CharacterSaveSnapshot>? Exchange = null, PostOperation? Post = null)
 {
     public static SaveQueueEntry Full(CharacterSaveSnapshot snapshot, List<DirectItemSave>? upserts = null, List<long>? deletes = null) => new(
         snapshot.QuestPostRequests is not null || snapshot.QuestPostReceipts is not null || upserts is not null ? 2 : 1, snapshot, upserts, deletes);
@@ -21,6 +21,9 @@ public sealed record SaveQueueEntry(int Version, CharacterSaveSnapshot? Characte
     public static SaveQueueEntry ServerPosts(List<OperatorPostIntent> posts) => new(3, null, null, null, posts);
     public static SaveQueueEntry PlayerExchange(List<CharacterSaveSnapshot> characters,
         List<DirectItemSave> upserts, List<long> deletes) => new(4, null, upserts, deletes, Exchange: characters);
+    /// <summary>One character's complete snapshot, its pending item operations and one mail operation (issue #63).</summary>
+    public static SaveQueueEntry CharacterPost(CharacterSaveSnapshot snapshot, PostOperation post,
+        List<DirectItemSave> upserts, List<long> deletes) => new(5, snapshot, upserts, deletes, Post: post);
 }
 
 /// <summary>Immutable snapshots committed to SQL before acknowledging gameplay. The failed head
@@ -47,6 +50,17 @@ public sealed class SqlSaveQueue : IDisposable
     }
     private static void Validate(SaveQueueEntry entry)
     {
+        if (entry.Post is not null && entry.Version != 5) throw new InvalidDataException("Mail operation requires SQL save version 5.");
+        if (entry.Version == 5)
+        {
+            if (entry.Character is not { Inventory: not null, Items: not null } character || entry.Upserts is null || entry.Deletes is null
+                || entry.OperatorPosts is not null || entry.Exchange is not null || entry.Post is not { } post)
+                throw new InvalidDataException("Incomplete mail operation SQL save entry.");
+            post.Validate();
+            if (post.CharId != character.Character.CharId) throw new InvalidDataException("Mail operation owner mismatch.");
+            Validate(SaveQueueEntry.Full(character, entry.Upserts, entry.Deletes)); // the version-2 snapshot/receipt contract
+            return;
+        }
         if (entry.Version == 4)
         {
             if (entry.Character is not null || entry.OperatorPosts is not null || entry.Upserts is null || entry.Deletes is null
