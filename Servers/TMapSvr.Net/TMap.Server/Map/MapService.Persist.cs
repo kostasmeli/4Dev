@@ -295,18 +295,18 @@ public sealed partial class MapService
     /// periodic throttle — used by the disconnect/logout path (C++ <c>SetEventCloseSession</c>).</summary>
     private void SaveCharData(ClientSession s) => QueueCharacterSave(s);
 
-    private Task QueueCharacterSave(ClientSession s)
+    private Task QueueCharacterSave(ClientSession s, PostOperation? post = null)
     {
         if (_capturingQuestPost is not null) return Task.CompletedTask;
         if (_gameDb is null || !s.IsMain || s.Char is not { DbLoaded: true, TournamentBackup: null } ch)
             return Task.CompletedTask;
         // Item packets accumulated earlier in this batch must precede the full inventory snapshot.
         bool postSnapshot = _questPostReceipts.ContainsKey(ch) || _questPostRequests.ContainsKey(ch);
-        bool combinedItems = postSnapshot || _pendingItemUpserts.Count != 0 || _pendingItemDeletes.Count != 0;
+        bool combinedItems = post is not null || postSnapshot || _pendingItemUpserts.Count != 0 || _pendingItemDeletes.Count != 0;
         var snapshot = CaptureCharacterSave(ch);
-        SaveQueue.Append(SaveQueueEntry.Full(snapshot,
-            combinedItems ? _pendingItemUpserts.Values.Select(x => new DirectItemSave(x.charId, x.data)).ToList() : null,
-            combinedItems ? _pendingItemDeletes.Keys.ToList() : null));
+        var upserts = combinedItems ? _pendingItemUpserts.Values.Select(x => new DirectItemSave(x.charId, x.data)).ToList() : null;
+        var deletes = combinedItems ? _pendingItemDeletes.Keys.ToList() : null;
+        SaveQueue.Append(post is null ? SaveQueueEntry.Full(snapshot, upserts, deletes) : SaveQueueEntry.CharacterPost(snapshot, post, upserts!, deletes!));
         if (combinedItems) { _pendingItemUpserts.Clear(); _pendingItemDeletes.Clear(); }
         if (postSnapshot) _unpublishedQuestPost = null;
         CompleteCharacterCheckpoint(ch, snapshot);
@@ -353,6 +353,14 @@ public sealed partial class MapService
     private async Task ApplyQueuedSaveAsync(SaveQueueEntry entry)
     {
         var db = _gameDb ?? throw new InvalidOperationException("Save recovery requires the game database.");
+        Action? completion = null;
+        if (entry.Post is { } mail)
+        {
+            // The receipt-guarded operation first: an item attached to a letter exists before the bag row below is removed.
+            var mailStore = PostOperationStore ?? throw new InvalidOperationException("Durable mail operation store required.");
+            var outcome = await mailStore.ApplyPostOperationAsync(mail);
+            completion = () => CompletePostOperation(mail, outcome); // only once the whole record is applied: a replay must not notify twice
+        }
         if (entry.OperatorPosts is { } serverPosts)
         {
             var posts = OperatorPostStore ?? throw new InvalidOperationException("Durable server reward mail store required.");
@@ -403,6 +411,7 @@ public sealed partial class MapService
                 await posts.AcknowledgeQuestPostOperationsAsync(id, s.QuestPostReceipts ?? []);
             }
         }
+        if (completion is not null) _dbResults.Enqueue(completion);
     }
 
     private SqlSaveQueue? _saveQueue;

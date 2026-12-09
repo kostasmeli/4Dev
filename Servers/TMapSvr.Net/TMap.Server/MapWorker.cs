@@ -112,6 +112,7 @@ public sealed class MapWorker : BackgroundService
         }
         using var saveQueue = service.OpenSaveQueue();
         await service.VerifyOperatorPostStorageAsync(); // migration 045 is required before any new reward can be accepted
+        await service.VerifyPostOperationStorageAsync(); // migration 070: player mail operations are journaled with a receipt
         await service.RecoverPendingSavesAsync(); // before auction state, world registration or client acceptance
         await service.VerifyWelcomeMailStorageAsync(); // migration 048: no silently missing first-entry records
         await service.RecoverWelcomeMailAsync();

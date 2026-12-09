@@ -463,3 +463,12 @@ but the grant feature needs `controlsvr`, `worldsvr` and `mapsvr` rebuilt. Plan 
 other lot without a refund, and ran the delete before its `RETURN 7` count check. The delete is now scoped to the bought
 lot and runs after the check. Verified with a rolled-back SQL scenario on the live database before and after
 (`dotnet run --project Tools/QuestEngineCheck -- --auction-buydirect-rollback`). No restart needed.
+
+### 070 Post operation receipts
+
+`070_post_operation_receipts.sql` (issue #63, functional defect fix) creates `TPostOperation`, the receipt table for
+player mail operations (send, take a mail's contents, pay a bill) that the Map now journals as version-5
+`TCharacterSaveQueue` records (character snapshot + item operations + one immutable mail operation) before answering
+the client. Schema only, idempotent (table guarded). **Drain the Map save queue before deploying**
+(`TCharacterSaveQueue` empty): an older Map image rejects a version-5 record at startup, and the new Map checks the
+table at startup. Apply the migration before the Map image, then rebuild `mapsvr`.
