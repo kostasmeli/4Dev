@@ -150,11 +150,15 @@ public sealed partial class MapService
         var msg = w.ToArray();
         foreach (var s in PlayersOnMap(c.Zone.MapId)) if (s.IsMain) s.Send(msg);
 
+        // C++ picks the recipients here, at the war's end; the rewards still wait for the SQL occupation save (2026-10-30 rule).
+        // Stat exp is still applied only to snapshotted winners online at the callback (C++ applies it now): offline ones lose it, tracked apart.
+        var rewardees = CastleRewardees(c, win);
+        var statExpChars = _state.AllInGame().Where(s => s.Char is { } ch && ch.LocalId == c.Id && ch.GuildId == win).Select(s => s.CharId).ToList();
         CastleOccupy(c, win == c.Guild ? OccupyDefend : OccupyAccept, win, win == c.DefGuildId ? c.AtkGuildId : c.DefGuildId, () =>
         {
-            CastleReward(c, win);
-            foreach (var s in _state.AllInGame().ToList())
-                if (s.Char is { } ch && ch.LocalId == c.Id && ch.GuildId == win) IncreaseStatExp(ch, CastleOccupyStatExp / 2);
+            CastleReward(c, rewardees);
+            foreach (var id in statExpChars)
+                if (_state.FindByChar(id)?.Char is { } ch) IncreaseStatExp(ch, CastleOccupyStatExp / 2);
         });
         EndMapWar(c);
         foreach (var id in ZoneSpawnIds(c)) ReleaseWarSpawn(id);
@@ -177,22 +181,36 @@ public sealed partial class MapService
             if (s.IsMain && s.Char is { GodBall: not 0 } ch) RemoveGodBall(c, ch, null);
     }
 
-    /// <summary>C++ <c>CastleReward</c> (TMapSvr.cpp:9954): to every member of the winning guild in the castle, the castle's item by
-    /// mail (the chief the chief's); to anyone else of it there, 5 × item 18044 and 500 silver.</summary>
-    private void CastleReward(Territory c, uint guild)
+    /// <summary>One member of the winning guild in the castle when the war ended: what <c>CastleReward</c> needs to address and
+    /// choose the mail.</summary>
+    private readonly record struct CastleRewardee(uint CharId, string Name, bool Chief, bool Member);
+
+    /// <summary>The selection half of C++ <c>CastleReward</c> (TMapSvr.cpp:9954): every main character of the winning guild on the
+    /// castle's map, taken at the war's end.</summary>
+    private List<CastleRewardee> CastleRewardees(Territory c, uint guild)
     {
-        if (guild == 0) return;
+        var list = new List<CastleRewardee>();
+        if (guild == 0) return list;
+        foreach (var s in PlayersOnMap(c.Zone.MapId))
+            if (s.IsMain && s.Char is { } ch && GuildOf(ch) == guild)
+                list.Add(new(ch.CharId, ch.Name, ch.GuildDuty == GuildDutyChief && ch.GuildId == guild, ch.GuildId == guild));
+        return list;
+    }
+
+    /// <summary>The mail half of <c>CastleReward</c>: to each of those the castle's item (the chief the chief's); to anyone else of
+    /// the guild there (a tactics mercenary), 5 × item 18044 and 500 silver.</summary>
+    private void CastleReward(Territory c, IReadOnlyList<CastleRewardee> rewardees)
+    {
         var normal = c.Zone.NormalItem != 0 ? _templates.Item(c.Zone.NormalItem) : null;
         var chief = c.Zone.ChiefItem != 0 ? _templates.Item(c.Zone.ChiefItem) : null;
-        foreach (var s in PlayersOnMap(c.Zone.MapId).ToList())
+        foreach (var r in rewardees)
         {
-            if (!s.IsMain || s.Char is not { } ch || GuildOf(ch) != guild) continue;
-            if (ch.GuildDuty == GuildDutyChief && ch.GuildId == guild && chief is not null)
-                _ = MailOperatorItem(ch.CharId, ch.Name, "Castle reward", "", chief, 1);
-            else if (normal is not null && ch.GuildId == guild)
-                _ = MailOperatorItem(ch.CharId, ch.Name, "Castle reward", "", normal, 1);
+            if (r.Chief && chief is not null)
+                _ = MailOperatorItem(r.CharId, r.Name, "Castle reward", "", chief, 1);
+            else if (normal is not null && r.Member)
+                _ = MailOperatorItem(r.CharId, r.Name, "Castle reward", "", normal, 1);
             else if (_templates.Item(ConsolationItem) is { } consolation)
-                _ = MailOperatorItem(ch.CharId, ch.Name, "Castle reward", "", consolation, 5, silver: 500);
+                _ = MailOperatorItem(r.CharId, r.Name, "Castle reward", "", consolation, 5, silver: 500);
         }
     }
 

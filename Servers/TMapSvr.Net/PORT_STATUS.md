@@ -1,5 +1,15 @@
 # TMapSvr → TMapSvr.Net — Port Status
 
+2026-12-09 castle reward recipients (issue #72): `EndCastleWar` now snapshots the winning guild's members on the castle map
+(and the stat-exp characters) at war end, as C++ `EndWar`/`CastleReward` select them; the SQL-success callback mails that list.
+The 2026-10-30 rule (no reward before the occupation save succeeds) is unchanged, so a winner who logs out while the DB lane is
+backed up is still mailed, and one who arrives after the war end is not. Stat exp is only partly fixed: it goes to the snapshotted
+winners who are still online when the SQL callback runs (the C++ applies it at war end), so a winner offline at the callback loses it
+(pre-existing, tracked separately). Forts, missions and the Sky Garden are unchanged: their C++ rewards/stat exp run after the save,
+in the DM occupation-ack handlers (fort `OnDM_LOCALOCCUPY_ACK`, mission `MissionReward` at SSHandler.cpp:3049) and the World
+occupation relay `OnMW_SKYGARDENOCCUPY_REQ` (Sky Garden, `SkygardenReward` at :11608), where the .NET already selects them.
+Reward values are the inherited ones.
+
 2026-12-06 SendPost world-effect guard (issue #14): a read-only query of the live chart found 35 SendPost roots and 0 exec-quest
 descendants, so mail-continuation recovery never meets a world-effect child today. The runtime refusal is retained and
 `InitQuests` now throws `InvalidDataException` (naming the SendPost root and child) for a chart that adds Teleport, Switch,

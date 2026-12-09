@@ -9,6 +9,46 @@ namespace TMap.Server.Tests;
 /// result.</summary>
 public class CastleTests
 {
+    /// <summary>Issue #72: the recipients are those on the map when the war ends, not when the SQL save returns.</summary>
+    [Fact]
+    public async Task CastleRewardGoesToTheWinnersAtWarEnd_NotToThoseOnTheMapAfterTheSave()
+    {
+        var (h, a, _, _, _) = await Setup();
+        var post = new FakePostStore(); h.Service.PostStore = post;
+        var store = new HeldTerritoryStore(0); h.Service.TerritoryOccupationStore = store;
+        await h.Service.DispatchWorldAsync(CastleEnable(1));
+        War(h).DefPower = War(h).AtkPower + 1;
+        var finish = h.Service.DispatchWorldAsync(CastleEnable(4));
+        await store.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await h.Service.OnClientDisconnectAsync(a);                                            // the winning chief logs out while the save waits
+        var (c, _) = await h.EnterAsync(3, 3, 3, x: 102, z: 100, name: "Cy", preSeeded: new Character { CharId = 3, Name = "Cy", Level = 19, MaxHp = 100, Hp = 100 });
+        (c.Char!.MapId, c.Char.GuildId, c.Char.Castle, c.Char.Country) = (Map, DefGuild, Castle, D);   // a winner's guildmate who arrives after the end
+        store.Release.TrySetResult();
+        await finish;
+        var mail = Assert.Single(post.Mails);
+        Assert.Equal(1u, mail.CharId);
+        Assert.EndsWith("Castle reward", mail.Title);                                          // the net string's length prefix aside
+    }
+
+    [Fact]
+    public async Task CastleStatExpGoesToTheSnapshottedWinnersOnline_NotToALateArrival()
+    {
+        var (h, a, _, _, _) = await Setup();
+        a.Char!.LocalId = Castle; a.Char.Persist.StatLevel = 1;
+        var store = new HeldTerritoryStore(0); h.Service.TerritoryOccupationStore = store;
+        await h.Service.DispatchWorldAsync(CastleEnable(1));
+        War(h).DefPower = War(h).AtkPower + 1;
+        var finish = h.Service.DispatchWorldAsync(CastleEnable(4));
+        await store.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var (c, _) = await h.EnterAsync(3, 3, 3, x: 102, z: 100, name: "Cy", preSeeded: new Character { CharId = 3, Name = "Cy", Level = 19, MaxHp = 100, Hp = 100 });
+        (c.Char!.MapId, c.Char.GuildId, c.Char.Castle, c.Char.Country, c.Char.LocalId) = (Map, DefGuild, Castle, D, Castle);
+        c.Char.Persist.StatLevel = 1;
+        store.Release.TrySetResult();
+        await finish;
+        Assert.Equal(1000u, a.Char.Persist.StatExp);                                           // CastleOccupyStatExp / 2
+        Assert.Equal(0u, c.Char.Persist.StatExp);
+    }
+
     [Theory]
     [InlineData(0)] [InlineData(1)] [InlineData(-1)]
     public async Task CastleStatRewardWaitsForSqlConfirmation(int result)
@@ -67,6 +107,7 @@ public class CastleTests
         t.GodBallSpots.Add(new GodBallSpotRow(2, CampDefend, Map, 101, 0, 100));
         t.GodBallSpots.Add(new GodBallSpotRow(3, CampAttack, Map, 102, 0, 100));
         t.GodBallSpots.Add(new GodBallSpotRow(4, CampAttack, Map, 103, 0, 100));
+        t.Items[18044] = new ItemTemplate(18044, 0, new float[4], Type: 7);   // the consolation reward
         t.LevelPvPoint[19] = 14;
         t.PvPointKill[(1, 2)] = (80, 20);
         t.LocalPvPoints[(Castle, 2, 6)] = (1770, 900);                     // WIN
