@@ -71,7 +71,7 @@ public class BowTests
         Assert.Equal((byte)BowReg.Success, ack.ReadByte());
         Assert.Equal(charId, ack.ReadUInt32());
 
-        await Task.Delay(80);
+        await host.SettleAsync();
         Assert.True(host.State.Bow!.Reg.ContainsKey(charId));
 
         var cancel = new PacketWriter(Msg.MW_CANCELBOWQUEUE_REQ);
@@ -82,7 +82,7 @@ public class BowTests
         Assert.Equal(Msg.MW_CANCELBOWQUEUE_ACK, cack.Id);
         Assert.Equal((byte)BowReg.Success, cack.ReadByte());
 
-        await Task.Delay(80);
+        await host.SettleAsync();
         Assert.False(host.State.Bow!.Reg.ContainsKey(charId));
     }
 
@@ -98,7 +98,7 @@ public class BowTests
         });
         using var bowServer = await host.ConnectAsync();
         Connect(bowServer, Proto.BowServerId);     // server id 30 -> registers as the BoW battle host
-        await Task.Delay(100);
+        await host.SettleAsync();
         Assert.NotNull(host.State.Bow!.BowServer);
 
         // Drive the schedule: alarm (101-102), peace (103-104), battle (105-106).

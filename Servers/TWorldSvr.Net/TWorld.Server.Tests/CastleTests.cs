@@ -138,7 +138,7 @@ public class CastleTests
         Assert.Equal((byte)Contry.Craxion, req.ReadByte());
         Assert.Equal("Knights", req.ReadString());
 
-        await Task.Delay(40);
+        await host.SettleAsync();
         Assert.Equal(Proto.CastleOccupyStatExp, host.State.Guilds[5].StatExp);
     }
 
@@ -244,7 +244,7 @@ public class CastleTests
 
         Assert.Equal(Msg.MW_CASTLEOCCUPY_REQ, client.Receive(TimeSpan.FromSeconds(5)).Id);
 
-        await Task.Delay(40);
+        await host.SettleAsync();
         Assert.Equal((ushort)0, guild.Members[memberId].Castle);
     }
 

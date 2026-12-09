@@ -186,7 +186,7 @@ public class EndToEndCharEnterTests
         enterAck.WriteUInt32(charId); enterAck.WriteUInt32(key);
         client.Send(enterAck);
 
-        await Task.Delay(80);
+        await host.SettleAsync();
         Assert.True(host.State.Characters.ContainsKey(charId));
     }
 
@@ -281,7 +281,7 @@ public class EndToEndCharEnterTests
         Assert.Equal(1, conResult.ReadByte());     // one connection
         Assert.Equal(serverId, conResult.ReadByte());
 
-        await Task.Delay(80);
+        await host.SettleAsync();
         Assert.True(host.State.Characters.TryGetValue(charId, out var ch));
         Assert.Equal("Pittt", ch!.Name);
         Assert.Equal(19, ch.Level);

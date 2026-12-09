@@ -51,7 +51,7 @@ public class ControlDbTests
         await using var host = new WorldTestHost();
         using var ctrl = await host.ConnectAsync();
         RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         var w = new PacketWriter(Msg.CT_CMGIFTCHARTUPDATE_REQ);
         w.WriteUInt16(1);                              // one op
@@ -87,7 +87,7 @@ public class ControlDbTests
             s.CmGifts[7] = new CmGift { GiftId = 7, Title = "X" });
         using var ctrl = await host.ConnectAsync();
         RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         var w = new PacketWriter(Msg.CT_CMGIFTCHARTUPDATE_REQ);
         w.WriteUInt16(1);
@@ -114,7 +114,7 @@ public class ControlDbTests
 
         using var ctrl = await host.ConnectAsync();
         RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         var w = new PacketWriter(Msg.CT_CMGIFT_REQ);
         w.WriteString("Tgt"); w.WriteUInt16(10); w.WriteUInt32(99);
@@ -135,7 +135,7 @@ public class ControlDbTests
         ConnectMap(map);
         using var ctrl = await host.ConnectAsync();
         RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         var w = new PacketWriter(Msg.CT_ITEMSTATE_REQ);
         w.WriteUInt32(99);            // dwID
@@ -163,7 +163,7 @@ public class ControlDbTests
         await using var host = new WorldTestHost();
         using var ctrl = await host.ConnectAsync();
         RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         var w = new PacketWriter(Msg.CT_ITEMFIND_REQ);
         w.WriteUInt32(3); w.WriteUInt16(7); w.WriteString("sword");

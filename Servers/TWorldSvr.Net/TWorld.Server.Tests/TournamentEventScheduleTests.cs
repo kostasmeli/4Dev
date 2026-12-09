@@ -41,7 +41,7 @@ public class TournamentEventScheduleTests
         await using var host = new WorldTestHost();
         using var ctrl = await host.ConnectAsync();
         RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         ScheduleAdd(ctrl, 5, week: 1, day: 1, battleStart: 3600);
 
@@ -64,7 +64,7 @@ public class TournamentEventScheduleTests
         await using var host = new WorldTestHost();
         using var ctrl = await host.ConnectAsync();
         RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
         ScheduleAdd(ctrl, 5, 1, 1, 3600);
         ctrl.Receive(TimeSpan.FromSeconds(5)); // schedule-add ack
 
@@ -92,7 +92,7 @@ public class TournamentEventScheduleTests
         await using var host = new WorldTestHost();
         using var ctrl = await host.ConnectAsync();
         RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
         ScheduleAdd(ctrl, 5, 1, 1, 3600);
         ctrl.Receive(TimeSpan.FromSeconds(5));
 
@@ -100,7 +100,7 @@ public class TournamentEventScheduleTests
         w.WriteUInt32(1); w.WriteByte((byte)TournamentEventCmd.ScheduleDel); w.WriteUInt16(5);
         ctrl.Send(w);
         ctrl.Receive(TimeSpan.FromSeconds(5)); // del ack
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         Assert.False(host.State.EventSchedules.ContainsKey(5));
     }
@@ -111,12 +111,12 @@ public class TournamentEventScheduleTests
         await using var host = new WorldTestHost();
         using var ctrl = await host.ConnectAsync();
         RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         EntryAdd(ctrl, 5, 2, "Alpha");
         ScheduleAdd(ctrl, 5, 1, 1, 3600);
         ctrl.Receive(TimeSpan.FromSeconds(5)); // schedule-add ack
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         Assert.NotNull(host.State.Tournament);
         Assert.Equal((ushort)5, host.State.Tournament!.Id);
@@ -131,12 +131,12 @@ public class TournamentEventScheduleTests
         await using var host = new WorldTestHost();
         using var ctrl = await host.ConnectAsync();
         RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         EntryAdd(ctrl, 5, 2, "Alpha");
         ScheduleAdd(ctrl, 5, 1, 1, 3600);
         ctrl.Receive(TimeSpan.FromSeconds(5)); // schedule-add ack
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         var w = new PacketWriter(Msg.CT_TOURNAMENTEVENT_REQ);
         w.WriteUInt32(3); w.WriteByte((byte)TournamentEventCmd.PlayerAdd);

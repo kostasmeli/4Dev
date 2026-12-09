@@ -54,7 +54,7 @@ public class NationTests
         EnterChar(client, 3, 0xA3, level: 132, country: (byte)Contry.Craxion);
         EnterChar(client, 4, 0xA4, level: 145, country: (byte)Contry.Defugel);
 
-        await Task.Delay(40);
+        await host.SettleAsync();
         Assert.Equal(2, host.State.WarCountry[(byte)Contry.Defugel][0].Count);
         Assert.Single(host.State.WarCountry[(byte)Contry.Craxion][0]);
         Assert.Single(host.State.WarCountry[(byte)Contry.Defugel][1]);
@@ -81,7 +81,7 @@ public class NationTests
         Connect(client);
 
         EnterChar(client, 5, 0xB5, level: 20, country: (byte)Contry.Defugel);   // below base level -> gap = MaxGap
-        await Task.Delay(40);
+        await host.SettleAsync();
         Assert.True(host.State.WarCountry[(byte)Contry.Defugel].All(b => b.Count == 0));
 
         var q = new PacketWriter(Msg.MW_WARCOUNTRYBALANCE_ACK);

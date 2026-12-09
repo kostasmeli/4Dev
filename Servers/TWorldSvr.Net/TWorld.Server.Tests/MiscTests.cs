@@ -100,7 +100,7 @@ public class MiscTests
         while ((id = client.Receive(TimeSpan.FromSeconds(5)).Id) is Msg.MW_DELCORPSUNIT_REQ or Msg.MW_DELSQUAD_REQ or Msg.MW_CORPSJOIN_REQ) { }
         Assert.Equal(Msg.MW_PARTYDEL_REQ, id);
 
-        await Task.Delay(40);
+        await host.SettleAsync();
         Assert.Equal((byte)1, party.Arena);
         Assert.NotNull(party.FindMember(72));
         Assert.NotNull(party.FindMember(73));

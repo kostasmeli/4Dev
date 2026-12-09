@@ -142,7 +142,7 @@ public class TmsTests
         Assert.Equal(Msg.MW_TMSOUT_REQ, client.Receive(TimeSpan.FromSeconds(5)).Id);
         Assert.Equal(Msg.MW_TMSOUT_REQ, client.Receive(TimeSpan.FromSeconds(5)).Id);
 
-        await Task.Delay(40);
+        await host.SettleAsync();
         var tms = host.State.TmsMap[tmsId];
         Assert.DoesNotContain(64u, tms.Members.Keys);
         Assert.Contains(65u, tms.Members.Keys);

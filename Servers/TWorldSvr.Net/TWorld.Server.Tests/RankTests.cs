@@ -97,7 +97,7 @@ public class RankTests
         Assert.Equal((byte)6, resp.ReadByte());   // month
         Assert.Equal((byte)0, resp.ReadByte());   // country
 
-        await Task.Delay(100);
+        await host.SettleAsync();
         Assert.Equal(200u, host.State.MonthRank[0][1].CharId);   // new top of the monthly ladder
         Assert.Equal(20u, host.State.MonthRank[0][1].MonthPoint);
     }

@@ -90,7 +90,7 @@ public class SocialTests
         var addA = ca.Receive(TimeSpan.FromSeconds(5));
         Assert.Equal(Msg.MW_FRIENDADD_REQ, addA.Id);
 
-        await Task.Delay(100);
+        await host.SettleAsync();
         Assert.True(host.State.Characters[a].Friends.ContainsKey(b));
         Assert.Equal(FriendType.FriendFriend, host.State.Characters[a].Friends[b].Type);
         Assert.Equal(FriendType.FriendFriend, host.State.Characters[b].Friends[a].Type);
@@ -106,7 +106,7 @@ public class SocialTests
         EnterNamed(ca, a, ka, 15, 4);
 
         // Seed an in-memory friend + a group on the live character, then ask for the list.
-        await Task.Delay(50);
+        await host.SettleAsync();
         var ch = host.State.Characters[a];
         ch.FriendGroups[1] = "Buddies";
         ch.Friends[7777] = new Friend { Id = 7777, Name = "Pal", Level = 12, Group = 1, Class = 2, Type = FriendType.FriendFriend, Connected = false };
@@ -139,7 +139,7 @@ public class SocialTests
         EnterNamed(ca, a, ka, 30, 4);
         EnterNamed(cb, b, kb, 30, 4);
 
-        await Task.Delay(50);
+        await host.SettleAsync();
         host.State.Characters[a].RealSex = 0; host.State.Characters[a].Sex = 0;
         host.State.Characters[b].RealSex = 1; host.State.Characters[b].Sex = 1;
 
@@ -157,7 +157,7 @@ public class SocialTests
         Assert.Equal(b, resp.ReadUInt32());
         Assert.Equal("Yang", resp.ReadString());
 
-        await Task.Delay(100);
+        await host.SettleAsync();
         Assert.True(host.State.Characters[a].Soulmates.ContainsKey(a));
         Assert.Equal(b, host.State.Characters[a].Soulmates[a].Target);
         Assert.True(host.State.Characters[b].Soulmates.ContainsKey(a));

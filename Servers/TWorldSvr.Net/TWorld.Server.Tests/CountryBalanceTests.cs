@@ -36,7 +36,7 @@ public class CountryBalanceTests
         await using var host = new WorldTestHost(Seed);
         using var map = await host.ConnectAsync();
         ConnectMap(map);
-        await Task.Delay(40);
+        await host.SettleAsync();
         await host.Service.OnTimerAsync();
         var r = Next(map, Msg.MW_RECALCCOUNTRYBALANCE_ACK);
         Assert.NotNull(r);
@@ -49,7 +49,7 @@ public class CountryBalanceTests
         await using var host = new WorldTestHost(s => { Seed(s); s.CountryBalanceServers = new HashSet<byte> { 9 }; });
         using var map = await host.ConnectAsync();
         ConnectMap(map);
-        await Task.Delay(40);
+        await host.SettleAsync();
         await host.Service.OnTimerAsync();
         var r = Next(map, Msg.MW_RECALCCOUNTRYBALANCE_ACK);
         Assert.Equal(((byte)0, (byte)1), (r!.ReadByte(), r.ReadByte()));

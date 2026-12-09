@@ -12,6 +12,10 @@ public sealed class TcpTestClient : IDisposable
 {
     private readonly TcpClient _tcp;
     private readonly Stream _stream;
+    private int _sent;
+
+    /// <summary>How many packets this client has written (read by <see cref="WorldTestHost.SettleAsync"/>).</summary>
+    public int SentPackets => Volatile.Read(ref _sent);
 
     public TcpTestClient(string host, int port, PeerTlsClientOptions? tls = null)
     {
@@ -26,6 +30,7 @@ public sealed class TcpTestClient : IDisposable
         byte[] buf = w.ToArray();
         _stream.Write(buf, 0, buf.Length);
         _stream.Flush();
+        Interlocked.Increment(ref _sent);
     }
 
     /// <summary>Reads the next framed packet (by wSize) and returns a reader over it.</summary>

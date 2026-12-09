@@ -56,7 +56,7 @@ public class CombatTests
         lu.WriteUInt32(charId); lu.WriteUInt32(key); lu.WriteByte(41);
         client.Send(lu);
 
-        await Task.Delay(80);
+        await host.SettleAsync();
         Assert.Equal((byte)41, host.State.Characters[charId].Level);
     }
 

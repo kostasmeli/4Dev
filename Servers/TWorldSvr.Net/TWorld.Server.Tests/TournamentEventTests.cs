@@ -30,10 +30,10 @@ public class TournamentEventTests
         await using var host = new WorldTestHost();
         using var ctrl = await host.ConnectAsync();
         RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         EntryAdd(ctrl, 10, 2, "Alpha");
-        await Task.Delay(60);
+        await host.SettleAsync();
 
         Assert.True(host.State.EventTournaments.ContainsKey(10));
         Assert.True(host.State.EventTournaments[10].ContainsKey(2));
@@ -47,9 +47,9 @@ public class TournamentEventTests
         await using var host = new WorldTestHost();
         using var ctrl = await host.ConnectAsync();
         RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
         EntryAdd(ctrl, 10, 2, "Alpha");
-        await Task.Delay(60);
+        await host.SettleAsync();
 
         var w = new PacketWriter(Msg.CT_TOURNAMENTEVENT_REQ);
         w.WriteUInt32(7); w.WriteByte((byte)TournamentEventCmd.List);
@@ -73,15 +73,15 @@ public class TournamentEventTests
         await using var host = new WorldTestHost();
         using var ctrl = await host.ConnectAsync();
         RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
         EntryAdd(ctrl, 10, 2, "Alpha");
-        await Task.Delay(60);
+        await host.SettleAsync();
 
         var w = new PacketWriter(Msg.CT_TOURNAMENTEVENT_REQ);
         w.WriteUInt32(1); w.WriteByte((byte)TournamentEventCmd.EntryDel);
         w.WriteUInt16(10); w.WriteByte(2);
         ctrl.Send(w);
-        await Task.Delay(60);
+        await host.SettleAsync();
 
         Assert.False(host.State.EventTournaments.ContainsKey(10)); // last entry gone -> tournament removed
     }
@@ -92,7 +92,7 @@ public class TournamentEventTests
         await using var host = new WorldTestHost();
         using var ctrl = await host.ConnectAsync();
         RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         var w = new PacketWriter(Msg.CT_TOURNAMENTEVENT_REQ);
         w.WriteUInt32(9); w.WriteByte((byte)TournamentEventCmd.PlayerEnd);
