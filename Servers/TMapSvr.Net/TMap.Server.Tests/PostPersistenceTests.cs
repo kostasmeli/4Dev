@@ -418,6 +418,34 @@ public sealed class PostPersistenceTests
     }
 
     [Fact]
+    public async Task AnUnpaidBillCannotBeTaken()
+    {
+        using var f = new Fixture(apply: true);
+        f.OpenLetter(78, 2, cooper: 900, withItem: true);
+        await f.Request(Msg.CS_POSTGETITEM_REQ, 78); await f.Tick();
+
+        Assert.Equal(PostNotFoundCode, f.Result(Msg.CS_POSTGETITEM_ACK));
+        Assert.Empty(f.Queue.Inner.State.Rows); Assert.Equal(5000, f.Ch.MoneyTotal);
+        Assert.Single(f.Ch.OpenPost!.Items); Assert.Equal(900u, f.Ch.OpenPost.Cooper);
+        Assert.False(f.Client.Has(Msg.CS_MONEY_ACK));
+    }
+
+    [Fact]
+    public async Task APaidBillAndAnOrdinaryLetterCanStillBeTaken()
+    {
+        using var f = new Fixture(apply: true);
+        f.OpenLetter(78, 2, cooper: 900, withItem: true).Read = 1;              // FinishBill marks a paid bill read
+        await f.Request(Msg.CS_POSTGETITEM_REQ, 78); await f.Tick();
+        Assert.Equal(0, f.Result(Msg.CS_POSTGETITEM_ACK)); Assert.Equal(5900, f.Ch.MoneyTotal);
+
+        f.OpenLetter(79, 0, cooper: 100, withItem: false); f.Client.Clear();
+        await f.Request(Msg.CS_POSTGETITEM_REQ, 79); await f.Tick();
+        Assert.Equal(0, f.Result(Msg.CS_POSTGETITEM_ACK)); Assert.Equal(6000, f.Ch.MoneyTotal);
+    }
+
+    private const byte PostNotFoundCode = 8;
+
+    [Fact]
     public async Task APaidBillAnswersSuccessAndTellsItsSender()
     {
         using var f = new Fixture(apply: true);

@@ -237,6 +237,8 @@ public sealed partial class MapService
 
         if (ch.TournamentBackup is not null) return;
         if (!CanJournalPost(s, ch) || PostUnapplied(ch)) { SendPostResult(s, Msg.CS_POSTGETITEM_ACK, PostInternal); return; }
+        // Exploit fix, deliberately unlike the C++ (issue #85): an unpaid bill (Read == 0) cannot be taken, only paid or returned.
+        if (post.Type == PostBillsType && post.Read == 0) { SendPostResult(s, Msg.CS_POSTGETITEM_ACK, PostNotFound); return; }
         var items = post.Items.ToList();
         long money = ch.MoneyOf(post.Gold, post.Silver, post.Cooper);
         await JournalPostOperation(s, new PostOperation(Guid.NewGuid(), PostOperationKind.Take, ch.CharId, postId, ch.Name, 0, null, null).Seal(),

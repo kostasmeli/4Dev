@@ -30,6 +30,8 @@ in the DM occupation-ack handlers (fort `OnDM_LOCALOCCUPY_ACK`, mission `Mission
 occupation relay `OnMW_SKYGARDENOCCUPY_REQ` (Sky Garden, `SkygardenReward` at :11608), where the .NET already selects them.
 Reward values are the inherited ones.
 
+2026-12-09 Unpaid-bill take refused (issue #85, exploit fix, not a publisher change): `OnCS_POSTGETITEM_REQ` answers POST_NOTFOUND (8, the C++ code for an unusable post) and changes/journals nothing while the open post is a bill (`PostBillsType`) with `Read == 0`. The C++ never checked, so a modified client could take an unpaid bill's money and items. Paying sets Read via `FinishBill`, so paid bills and ordinary mail are still collectable; the check runs before the #63 unapplied-operation block. Tests: `PostPersistenceTests`.
+
 2026-12-06 SendPost world-effect guard (issue #14): a read-only query of the live chart found 35 SendPost roots and 0 exec-quest
 descendants, so mail-continuation recovery never meets a world-effect child today. The runtime refusal is retained and
 `InitQuests` now throws `InvalidDataException` (naming the SendPost root and child) for a chart that adds Teleport, Switch,
