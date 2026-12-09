@@ -147,14 +147,14 @@ public sealed partial class WorldService
     {
         g.GainPvPoint(point, type);
         RecalcGuildRanking();
-        if (_guildDb is not null) _ = _guildDb.SaveGuildPvPointAsync(g.Id, g.PvPTotalPoint, g.PvPUseablePoint, g.PvPMonthPoint);
+        _ = Persist("TGuildPvPoint", db => db.SaveGuildPvPointAsync(g.Id, g.PvPTotalPoint, g.PvPUseablePoint, g.PvPMonthPoint));
     }
 
     private void GuildUsePvP(Guild g, uint point, byte type)
     {
         g.UsePvPoint(point, type);
         RecalcGuildRanking();
-        if (_guildDb is not null) _ = _guildDb.SaveGuildPvPointAsync(g.Id, g.PvPTotalPoint, g.PvPUseablePoint, g.PvPMonthPoint);
+        _ = Persist("TGuildPvPoint", db => db.SaveGuildPvPointAsync(g.Id, g.PvPTotalPoint, g.PvPUseablePoint, g.PvPMonthPoint));
     }
 
     /// <summary>Recompute every guild's total/month PvP rank (1 + number of guilds with strictly more points;
@@ -183,8 +183,7 @@ public sealed partial class WorldService
 
     private void PersistPvpRecord(Guild guild, GuildMember member, GuildPvpRecord rec)
     {
-        if (_guildDb is not null)
-            _ = _guildDb.SaveGuildPvPRecordAsync(guild.Id, member.CharId, rec.Date, rec.KillCount, rec.DieCount, rec.Point);
+        _ = Persist("TGuildPvPRecord", db => db.SaveGuildPvPRecordAsync(guild.Id, member.CharId, rec.Date, rec.KillCount, rec.DieCount, rec.Point));
     }
 
     /// <summary>The member's record for today: extend the most recent if it's already today's, else append a

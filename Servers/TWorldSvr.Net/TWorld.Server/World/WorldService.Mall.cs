@@ -61,8 +61,7 @@ public sealed partial class WorldService
         uint targetId = member.CharId;
         guild.UsePvPoint(point, Proto.PvpUseable);
         guild.PointLog(point, target, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-        if (_guildDb is not null)
-            _ = _guildDb.SaveGuildPointRewardAsync(guild.Id, point, target, guild.PvPTotalPoint, guild.PvPUseablePoint);
+        _ = Persist("TGuildPointReward", db => db.SaveGuildPointRewardAsync(guild.Id, point, target, guild.PvPTotalPoint, guild.PvPUseablePoint));
 
         session.Send(BuildGuildPointReward((byte)GprResult.Success, charId, key, guild.PvPUseablePoint, point, targetId, target, message));
 
@@ -88,8 +87,8 @@ public sealed partial class WorldService
         if (ch?.Guild is not { } guild) return;
 
         bool paid = guild.UseMoney(price, use: true);
-        if (paid && price != 0 && _guildDb is not null)
-            _ = _guildDb.ContributionAsync(guild.Id, 0, guild.Exp, guild.Gold, guild.Silver, guild.Cooper);
+        if (paid && price != 0)
+            _ = Persist("TContribution", db => db.ContributionAsync(guild.Id, 0, guild.Exp, guild.Gold, guild.Silver, guild.Cooper));
 
         byte result = paid ? (byte)MonsterBuyResult.Success : (byte)MonsterBuyResult.NeedMoney;
         var w = new PacketWriter(Msg.MW_MONSTERBUY_REQ);

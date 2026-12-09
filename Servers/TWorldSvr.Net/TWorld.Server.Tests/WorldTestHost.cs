@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Threading.Channels;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using TWorld.Data;
 using TWorld.Server.Net;
 using TWorld.Server.World;
 using TWorld.Server.Security;
@@ -25,12 +27,12 @@ public sealed class WorldTestHost : IAsyncDisposable
     public int Port { get; }
 
     public WorldTestHost(Action<WorldState>? seed = null, IPeerAuthenticator? authenticator = null,
-        bool enforceAuthorization = false)
+        bool enforceAuthorization = false, GuildDatabase? guildDb = null, ILogger<WorldService>? log = null)
     {
         State = new WorldState();
         seed?.Invoke(State);
 
-        var service = new WorldService(State, null, NullLogger<WorldService>.Instance,
+        var service = new WorldService(State, guildDb, log ?? NullLogger<WorldService>.Instance,
             authorizePeer: enforceAuthorization ? null : (_, _) => true);
         Service = service;
         var server = new PacketServer(NullLogger<PacketServer>.Instance, authenticator ?? new TestPeerAuthenticator());

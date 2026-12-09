@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+using TWorld.Data;
 using TWorld.Protocol;
 using TWorld.Server.World;
 using Xunit;
@@ -349,5 +351,40 @@ public class MallMinigameTests
         Assert.Equal((byte)1, req.ReadByte());
         Assert.Equal("Fluffy", req.ReadString());
         Assert.Equal(1u, host.State.GenRecallId);
+    }
+
+    /// <summary>Records warnings so a test can see that a failed fire-and-forget write was observed.</summary>
+    private sealed class WarningLog : ILogger<WorldService>
+    {
+        public readonly TaskCompletionSource<Exception?> First = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            if (logLevel == LogLevel.Warning) First.TrySetResult(exception);
+        }
+    }
+
+    [Fact]
+    public async Task MonsterBuy_FailedContributionWrite_IsLogged_AndHandlerStillReplies()
+    {
+        var log = new WarningLog();
+        // Nothing listens on port 1, so the contribution write fails fast.
+        var db = new GuildDatabase("Server=127.0.0.1,1;Database=x;User Id=x;Password=x;Connect Timeout=1;Encrypt=false");
+        await using var host = new WorldTestHost(guildDb: db, log: log);
+        using var client = await host.ConnectAsync();
+        Connect(client);
+        EnterChar(client, 82, 0x82);
+
+        var guild = new Guild { Id = 10, Gold = 1 };
+        host.State.Guilds[10] = guild;
+        host.State.Characters[82].Guild = guild;
+
+        var b = new PacketWriter(Msg.MW_MONSTERBUY_ACK);
+        b.WriteUInt32(82); b.WriteUInt32(0x82); b.WriteUInt16(5); b.WriteUInt16(7); b.WriteUInt32(500_000);
+        client.Send(b);
+
+        Assert.Equal(Msg.MW_MONSTERBUY_REQ, client.Receive(TimeSpan.FromSeconds(5)).Id);
+        Assert.NotNull(await log.First.Task.WaitAsync(TimeSpan.FromSeconds(15)));
     }
 }
