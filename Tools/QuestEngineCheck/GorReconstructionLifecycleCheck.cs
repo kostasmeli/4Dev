@@ -130,5 +130,5 @@ internal static class GorReconstructionLifecycleCheck
     private sealed class Channel:IClientChannel
     {public IPEndPoint? RemoteEndPoint=>null;public void Send(byte[] p){}public void Send(PacketWriter p){}public void Close(){}}
     private sealed class World:IWorldSink
-    {public void Send(byte[] p){}public void Send(PacketWriter p){}}
+    { public bool IsConnected => true;public void Send(byte[] p){}public void Send(PacketWriter p){}}
 }

@@ -207,7 +207,7 @@ internal static class WolverineMailCheck
         Console.WriteLine(JsonSerializer.Serialize(new { passed, scope = "Wolverine SQL host integration; synthetic native mailbox and actor inbox; not a real client" }, new JsonSerializerOptions { WriteIndented = true }));
     }
     private sealed class DiscardWorld : TMap.Server.Net.IWorldSink
-    { public void Send(byte[] packet) { } public void Send(TMap.Protocol.PacketWriter packet) { } }
+    { public bool IsConnected => true; public void Send(byte[] packet) { } public void Send(TMap.Protocol.PacketWriter packet) { } }
 }
 
 public sealed class WolverineMailCrashAfterCommit

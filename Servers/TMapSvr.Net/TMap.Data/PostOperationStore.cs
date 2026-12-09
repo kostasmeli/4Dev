@@ -76,7 +76,8 @@ public sealed partial class GameDatabase : IPostOperationStore
         return result;
     }
 
-    internal static async Task<PostOperationResult> ApplyPostOperationAsync(SqlConnection c, SqlTransaction tx, PostOperation op)
+    /// <summary>The same, inside a caller-owned transaction (the caller commits).</summary>
+    public static async Task<PostOperationResult> ApplyPostOperationAsync(SqlConnection c, SqlTransaction tx, PostOperation op)
     {
         op.Validate();
         string payload = JsonSerializer.Serialize(op);
@@ -93,7 +94,7 @@ FROM dbo.TPostOperation WITH(UPDLOCK,HOLDLOCK) WHERE OperationId=@id", c, tx))
             }
         }
 
-        PostOperationResult result = default;
+        PostOperationResult result = new(0, 0, 0, "", "", "");
         switch (op.Kind)
         {
             case PostOperationKind.Send:

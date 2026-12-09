@@ -42,5 +42,5 @@ internal static class GorPortalLifecycleCheck
         Console.WriteLine(JsonSerializer.Serialize(new{Passed=passed,ReadOnlySql=true,PlayerRowsModified=0,RealClientVerified=false}));
     }
     private sealed class Sink:IWorldSink,IClientChannel
-    {public List<byte[]> Packets{get;}=new();public IPEndPoint? RemoteEndPoint=>null;public void Send(byte[] p)=>Packets.Add(p);public void Send(PacketWriter p)=>Packets.Add(p.ToArray());public void Close(){}}
+    { public bool IsConnected => true;public List<byte[]> Packets{get;}=new();public IPEndPoint? RemoteEndPoint=>null;public void Send(byte[] p)=>Packets.Add(p);public void Send(PacketWriter p)=>Packets.Add(p.ToArray());public void Close(){}}
 }

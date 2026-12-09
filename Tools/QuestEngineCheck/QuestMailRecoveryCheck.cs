@@ -54,6 +54,7 @@ internal static class QuestMailRecoveryCheck
     }
     private sealed class World : IWorldSink
     {
+        public bool IsConnected => true;
         public void Send(byte[] p) { }
         public void Send(PacketWriter p) { }
     }

@@ -25,6 +25,12 @@ if (args.Length > 0 && args[0] == "--auction-buydirect-rollback")
     return;
 }
 
+if (args.Length > 0 && args[0] == "--post-operation-rollback")
+{
+    await PostOperationCheck.RunAsync(args[1]);
+    return;
+}
+
 if (args.Length > 0 && args[0] == "--guild-tactics-hire-rollback")
 {
     await GuildTacticsHireCheck.RunAsync();
@@ -249,6 +255,7 @@ Console.WriteLine(JsonSerializer.Serialize(new { database = builder.InitialCatal
 
 sealed class DiscardWorld : IWorldSink
 {
+    public bool IsConnected => true;
     public void Send(byte[] packet) { }
     public void Send(PacketWriter writer) { }
 }

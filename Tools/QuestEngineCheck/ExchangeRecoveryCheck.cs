@@ -160,5 +160,5 @@ UPDATE TCHARTABLE SET dwGold=0,dwSilver=0,dwCooper=CASE dwCharID WHEN 9001 THEN 
         public bool Closed; public readonly List<byte[]> Packets = new(); public IPEndPoint? RemoteEndPoint => null;
         public void Send(byte[] p) => Packets.Add(p); public void Send(PacketWriter p) => Send(p.ToArray()); public void Close() => Closed = true;
     }
-    private sealed class World : IWorldSink { public void Send(byte[] p) { } public void Send(PacketWriter p) { } }
+    private sealed class World : IWorldSink { public bool IsConnected => true; public void Send(byte[] p) { } public void Send(PacketWriter p) { } }
 }

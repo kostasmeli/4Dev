@@ -77,6 +77,7 @@ internal static class GorPactLifecycleCheck
     }
     private sealed class World:IWorldSink
     {
+        public bool IsConnected => true;
         public void Send(byte[] packet){}
         public void Send(PacketWriter packet){}
     }

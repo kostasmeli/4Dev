@@ -194,6 +194,7 @@ IF @identity=1 SET IDENTITY_INSERT TCHARTABLE OFF;");
     }
     private sealed class World : IWorldSink
     {
+        public bool IsConnected => true;
         public void Send(byte[] packet) { }
         public void Send(PacketWriter packet) { }
     }

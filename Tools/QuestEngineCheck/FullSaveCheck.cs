@@ -246,6 +246,7 @@ internal static class FullSaveCheck
     }
     private sealed class Discard : TMap.Server.Net.IWorldSink
     {
+        public bool IsConnected => true;
         public void Send(byte[] packet) { }
         public void Send(TMap.Protocol.PacketWriter packet) { }
     }

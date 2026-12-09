@@ -155,5 +155,5 @@ internal static class GorContentLifecycleCheck
     }
     private sealed class Channel:IClientChannel
     {public List<byte[]> Packets{get;}=new();public IPEndPoint? RemoteEndPoint=>null;public void Send(byte[] p)=>Packets.Add(p);public void Send(PacketWriter p)=>Packets.Add(p.ToArray());public void Close(){}}
-    private sealed class World:IWorldSink{public void Send(byte[] p){}public void Send(PacketWriter p){}}
+    private sealed class World:IWorldSink{ public bool IsConnected => true;public void Send(byte[] p){}public void Send(PacketWriter p){}}
 }

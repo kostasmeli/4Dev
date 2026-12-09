@@ -32,7 +32,7 @@ public sealed partial class MapService
     /// <summary>The mail store â€” the game database in production, a fake in tests.</summary>
     public IPostStore? PostStore { get; set; }
 
-    /// <summary>Applies a journaled send / take / pay once (migration 070 receipt) — the game database in production.</summary>
+    /// <summary>Applies a journaled send / take / pay once (migration 070 receipt) (the game database in production).</summary>
     public IPostOperationStore? PostOperationStore { get; set; }
     public Task VerifyPostOperationStorageAsync() => PostOperationStore?.VerifyPostOperationSchemaAsync() ?? Task.CompletedTask;
 
