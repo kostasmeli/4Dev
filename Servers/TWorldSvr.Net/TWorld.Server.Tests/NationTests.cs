@@ -56,8 +56,8 @@ public class NationTests
 
         await Task.Delay(40);
         Assert.Equal(2, host.State.WarCountry[(byte)Contry.Defugel][0].Count);
-        Assert.Equal(1, host.State.WarCountry[(byte)Contry.Craxion][0].Count);
-        Assert.Equal(1, host.State.WarCountry[(byte)Contry.Defugel][1].Count);
+        Assert.Single(host.State.WarCountry[(byte)Contry.Craxion][0]);
+        Assert.Single(host.State.WarCountry[(byte)Contry.Defugel][1]);
 
         // Char 1 (Defugel, gap 0) asks for balance.
         var q = new PacketWriter(Msg.MW_WARCOUNTRYBALANCE_ACK);

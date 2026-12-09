@@ -7,7 +7,7 @@ namespace TMap.Server.Tests;
 
 internal sealed class FakeHeroStore : IHeroStore
 {
-    public int HeroRet, SayRet;
+    public int HeroRet;
     public readonly List<(uint Char, uint Guild, ushort Zone, string Hero)> Heroes = new();
     public readonly List<(byte Type, byte Month, uint Char, string Say)> Says = new();
 
@@ -15,7 +15,7 @@ internal sealed class FakeHeroStore : IHeroStore
     { Heroes.Add((charId, guildId, zoneId, hero)); return Task.FromResult(HeroRet); }
 
     public Task<int> SaveWarlordSayAsync(byte type, byte month, uint charId, string say)
-    { Says.Add((type, month, charId, say)); return Task.FromResult(SayRet); }
+    { Says.Add((type, month, charId, say)); return Task.FromResult(0); }
 
     public readonly List<(byte Month, ushort Tournament, byte Entry, uint Chief, uint Winner, bool Shield)> Rewards = new();
     public TournamentRewardRow? Reward;

@@ -166,7 +166,7 @@ public sealed partial class MapService
         ch.PostPending = postId;
         ch.OpenPost = null;
 
-        var v = await Safe(() => db.PostViewAsync(ch.CharId, postId), null);
+        var v = await Safe<PostViewData?>(async () => await db.PostViewAsync(ch.CharId, postId), null);
         var items = v is { Result: 0, ItemCount: > 0 }
             ? await Safe(() => db.PostItemsAsync(ch.CharId, postId), new List<FullItemRow>())
             : new List<FullItemRow>();
