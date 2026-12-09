@@ -41,6 +41,25 @@ public sealed partial class MapService
     private const long WeekOne = 7 * 86400;
 
     private readonly Dictionary<ushort, Territory> _territories = new();
+
+    /// <summary>Each SQL-committed war result (castle, fort, mission, sky garden) the world has not echoed back yet, by the
+    /// echo's message id and the territory. The world link drops sends while down (C++ the same), so a result is kept until
+    /// its <c>MW_*OCCUPY_REQ</c> arrives and sent again on reconnect; a newer result for the same territory replaces it.
+    /// Known limit: if the world applied a result but its echo was lost, the resend makes it apply twice (#73).</summary>
+    private readonly Dictionary<(ushort Echo, ushort Territory), byte[]> _unechoedOccupy = new();
+
+    private void SendOccupyResult(PacketWriter w, ushort echo, ushort territory)
+    {
+        var packet = w.ToArray();
+        _unechoedOccupy[(echo, territory)] = packet;
+        _world.Send(packet);
+    }
+
+    private void ResendOccupyResults()
+    {
+        foreach (var packet in _unechoedOccupy.Values) _world.Send(packet);
+        if (_unechoedOccupy.Count != 0) _log.LogInformation("Resent {Count} unechoed war result(s) to the world.", _unechoedOccupy.Count);
+    }
     private readonly List<Territory> _occupations = new(), _castles = new(), _missions = new(), _skyGardens = new();
     // The C++ handlers' static bCurStatus / dwCurStart: the last phase each war type was in, for its news.
     private byte _localPhase = BsNormal, _castlePhase = BsNormal, _missionPhase = BsNormal, _skyPhase = BsNormal;

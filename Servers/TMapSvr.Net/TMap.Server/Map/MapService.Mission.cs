@@ -125,7 +125,7 @@ public sealed partial class MapService
         m.Country = country;
         var w = new PacketWriter(Msg.MW_MISSIONOCCUPY_ACK);
         w.WriteByte(type); w.WriteUInt16(m.Id); w.WriteByte(country);
-        _world.Send(w);
+        SendOccupyResult(w, Msg.MW_MISSIONOCCUPY_REQ, m.Id);
         _log.LogInformation("Mission {Id} {How} for country {Country}.", m.Id, type == OccupyAccept ? "taken" : "timed out", country);
     }
 
@@ -205,6 +205,7 @@ public sealed partial class MapService
         byte type = r.ReadByte();
         ushort id = r.ReadUInt16();
         byte country = r.ReadByte();
+        _unechoedOccupy.Remove((Msg.MW_MISSIONOCCUPY_REQ, id));
         if (!_territories.TryGetValue(id, out var m) || m.Type != LocalType.Mission) return;
         NotifyLocalInfo(type == OccupyAccept ? SmMissionBossDie : SmMissionTimeout, country, m.Zone.MapId, m.Zone.Name);
         m.Country = country;

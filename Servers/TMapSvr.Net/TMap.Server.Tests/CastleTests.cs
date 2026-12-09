@@ -9,6 +9,26 @@ namespace TMap.Server.Tests;
 /// result.</summary>
 public class CastleTests
 {
+    /// <summary>Issue #71: a result the world never echoed is resent on reconnect; the connected path sends it once.</summary>
+    [Fact]
+    public async Task CastleResultIsResentOnReconnectUntilTheWorldEchoesIt()
+    {
+        var (h, _, _, _, _) = await Setup();
+        await h.Service.DispatchWorldAsync(CastleEnable(1));
+        War(h).DefPower = War(h).AtkPower + 1;
+        h.World.IsConnected = false;
+        await h.Service.DispatchWorldAsync(CastleEnable(4));
+        Assert.False(h.World.Has(Msg.MW_CASTLEOCCUPY_ACK));                            // the world was down at the end: nothing went out
+        h.World.IsConnected = true;
+        await h.Service.OnWorldConnectedAsync();
+        Assert.Single(h.World.WithId(Msg.MW_CASTLEOCCUPY_ACK));                        // one resend on reconnect
+        h.World.Clear(); await h.Service.OnWorldConnectedAsync();
+        Assert.Single(h.World.WithId(Msg.MW_CASTLEOCCUPY_ACK));                        // still unechoed: sent again
+        await h.Service.DispatchWorldAsync(World(Msg.MW_CASTLEOCCUPY_REQ, w => { w.WriteByte(1); w.WriteUInt16(Castle); w.WriteUInt32(DefGuild); w.WriteByte(D); w.WriteString("Blue"); }));
+        h.World.Clear(); await h.Service.OnWorldConnectedAsync();
+        Assert.False(h.World.Has(Msg.MW_CASTLEOCCUPY_ACK));                            // echoed: nothing pending
+    }
+
     /// <summary>Issue #72: the recipients are those on the map when the war ends, not when the SQL save returns.</summary>
     [Fact]
     public async Task CastleRewardGoesToTheWinnersAtWarEnd_NotToThoseOnTheMapAfterTheSave()
@@ -47,6 +67,19 @@ public class CastleTests
         await finish;
         Assert.Equal(1000u, a.Char.Persist.StatExp);                                           // CastleOccupyStatExp / 2
         Assert.Equal(0u, c.Char.Persist.StatExp);
+    }
+
+    [Fact]
+    public async Task CastleResultWhileConnectedIsSentOnceAndClearedByTheEcho()
+    {
+        var (h, _, _, _, _) = await Setup();
+        await h.Service.DispatchWorldAsync(CastleEnable(1));
+        War(h).DefPower = War(h).AtkPower + 1;
+        await h.Service.DispatchWorldAsync(CastleEnable(4));
+        Assert.Single(h.World.WithId(Msg.MW_CASTLEOCCUPY_ACK));
+        await h.Service.DispatchWorldAsync(World(Msg.MW_CASTLEOCCUPY_REQ, w => { w.WriteByte(1); w.WriteUInt16(Castle); w.WriteUInt32(DefGuild); w.WriteByte(D); w.WriteString("Blue"); }));
+        h.World.Clear(); await h.Service.OnWorldConnectedAsync();
+        Assert.False(h.World.Has(Msg.MW_CASTLEOCCUPY_ACK));
     }
 
     [Theory]

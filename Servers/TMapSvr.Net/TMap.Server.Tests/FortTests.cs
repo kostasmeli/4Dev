@@ -27,6 +27,26 @@ public class FortTests
         Assert.Equal(result == 0, h.World.Last(Msg.MW_GUILDINFO_ACK) is not null);
     }
 
+    /// <summary>Issue #71: see CastleTests.</summary>
+    [Fact]
+    public async Task FortResultIsResentOnReconnectUntilTheWorldEchoesIt()
+    {
+        var (h, a, _, _, _) = await Setup(); a.Char!.GuildId = 77;
+        await h.Service.DispatchWorldAsync(LocalEnable(1));
+        await Kill(h, a, Live(h, GateL)!);
+        h.World.IsConnected = false;
+        await Kill(h, a, Live(h, Boss)!);
+        Assert.False(h.World.Has(Msg.MW_LOCALOCCUPY_ACK));                            // the world was down at the end: nothing went out
+        h.World.IsConnected = true;
+        await h.Service.OnWorldConnectedAsync();
+        Assert.Single(h.World.WithId(Msg.MW_LOCALOCCUPY_ACK));                        // one resend on reconnect
+        h.World.Clear(); await h.Service.OnWorldConnectedAsync();
+        Assert.Single(h.World.WithId(Msg.MW_LOCALOCCUPY_ACK));                        // still unechoed: sent again
+        await h.Service.DispatchWorldAsync(Occupy(1, C, 77, "Wolves"));
+        h.World.Clear(); await h.Service.OnWorldConnectedAsync();
+        Assert.False(h.World.Has(Msg.MW_LOCALOCCUPY_ACK));                            // echoed: nothing pending
+    }
+
     private const ushort Fort = 1, Map = 0, MonId = 500, AttrId = 900, NpcId = 4000, Shop = 4001;
     private const ushort Boss = 25001, GateR = 25002, GateL = 25003, Guard = 25019;
     private const uint SwL = 9, SwR = 10;

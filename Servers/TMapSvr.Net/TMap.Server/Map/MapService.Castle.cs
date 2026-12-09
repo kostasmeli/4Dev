@@ -223,7 +223,7 @@ public sealed partial class MapService
             if (ret != 0) return;
             var w = new PacketWriter(Msg.MW_CASTLEOCCUPY_ACK);
             w.WriteByte(type); w.WriteUInt16(c.Id); w.WriteUInt32(guild); w.WriteByte(country); w.WriteUInt32(loseGuild);
-            _world.Send(w);
+            SendOccupyResult(w, Msg.MW_CASTLEOCCUPY_REQ, c.Id);
             confirmed?.Invoke();
             _log.LogInformation("Castle {Id} {How}: guild {Guild}, country {Country}.", c.Id, type == OccupyAccept ? "taken" : "held", guild, country);
         }
@@ -251,6 +251,7 @@ public sealed partial class MapService
         uint guild = r.ReadUInt32();
         byte country = r.ReadByte();
         string guildName = r.ReadString();
+        _unechoedOccupy.Remove((Msg.MW_CASTLEOCCUPY_REQ, id));
         if (!_territories.TryGetValue(id, out var c) || c.Type != LocalType.Castle) return;
         if (c.Guild != guild) { c.Hero = ""; c.HeroTime = 0; }
         uint prev = c.Guild;

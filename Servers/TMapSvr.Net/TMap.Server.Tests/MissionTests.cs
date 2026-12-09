@@ -148,6 +148,25 @@ public class MissionTests
         Assert.Equal((byte)26 /* SM_MISSION_TIMEOUT */, new PacketReader(ca.Last(Msg.CS_SYSTEMMSG_ACK)!).ReadByte());
     }
 
+    /// <summary>Issue #71: see CastleTests.</summary>
+    [Fact]
+    public async Task MissionResultIsResentOnReconnectUntilTheWorldEchoesIt()
+    {
+        var (h, a, _, _, _) = await Setup();
+        await h.Service.DispatchWorldAsync(MissionEnable(1));
+        h.World.IsConnected = false;
+        await Kill(h, a, Live(h, GateD)!);
+        Assert.False(h.World.Has(Msg.MW_MISSIONOCCUPY_ACK));                            // the world was down at the end: nothing went out
+        h.World.IsConnected = true;
+        await h.Service.OnWorldConnectedAsync();
+        Assert.Single(h.World.WithId(Msg.MW_MISSIONOCCUPY_ACK));                        // one resend on reconnect
+        h.World.Clear(); await h.Service.OnWorldConnectedAsync();
+        Assert.Single(h.World.WithId(Msg.MW_MISSIONOCCUPY_ACK));                        // still unechoed: sent again
+        await h.Service.DispatchWorldAsync(World(Msg.MW_MISSIONOCCUPY_REQ, w => { w.WriteByte(1); w.WriteUInt16(Mission); w.WriteByte(C); }));
+        h.World.Clear(); await h.Service.OnWorldConnectedAsync();
+        Assert.False(h.World.Has(Msg.MW_MISSIONOCCUPY_ACK));                            // echoed: nothing pending
+    }
+
     [Theory]
     [InlineData(0)] [InlineData(1)] [InlineData(-1)]
     public async Task CaptureWaitsForSqlAndPaysOnlyAConfirmedResult(int result)

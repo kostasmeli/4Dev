@@ -8,8 +8,9 @@ namespace TMap.Server.Tests;
 internal sealed class FakeWorldSink : IWorldSink
 {
     public List<byte[]> Sent { get; } = new();
-    public void Send(byte[] packet) => Sent.Add(packet);
-    public void Send(PacketWriter writer) => Sent.Add(writer.ToArray());
+    public bool IsConnected { get; set; } = true;
+    public void Send(byte[] packet) { if (IsConnected) Sent.Add(packet); }
+    public void Send(PacketWriter writer) => Send(writer.ToArray());
 
     public IEnumerable<byte[]> WithId(ushort id) => Sent.Where(p => PacketHeader.ReadId(p) == id);
     public byte[]? Last(ushort id) => WithId(id).LastOrDefault();

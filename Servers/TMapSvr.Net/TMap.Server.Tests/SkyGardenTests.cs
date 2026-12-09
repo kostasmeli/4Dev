@@ -25,6 +25,25 @@ public class SkyGardenTests
         Assert.Equal(result == 0, h.World.Last(Msg.MW_SKYGARDENOCCUPY_ACK) is not null);
     }
 
+    /// <summary>Issue #71: see CastleTests.</summary>
+    [Fact]
+    public async Task GardenResultIsResentOnReconnectUntilTheWorldEchoesIt()
+    {
+        var (h, _, _, _, _) = await Setup();
+        await h.Service.DispatchWorldAsync(SkyEnable(1));
+        h.World.IsConnected = false;
+        await h.Service.DispatchWorldAsync(SkyEnable(4));
+        Assert.False(h.World.Has(Msg.MW_SKYGARDENOCCUPY_ACK));                            // the world was down at the end: nothing went out
+        h.World.IsConnected = true;
+        await h.Service.OnWorldConnectedAsync();
+        Assert.Single(h.World.WithId(Msg.MW_SKYGARDENOCCUPY_ACK));                        // one resend on reconnect
+        h.World.Clear(); await h.Service.OnWorldConnectedAsync();
+        Assert.Single(h.World.WithId(Msg.MW_SKYGARDENOCCUPY_ACK));                        // still unechoed: sent again
+        await h.Service.DispatchWorldAsync(World(Msg.MW_SKYGARDENOCCUPY_REQ, w => { w.WriteByte(1); w.WriteUInt16(Sky); w.WriteByte(C); }));
+        h.World.Clear(); await h.Service.OnWorldConnectedAsync();
+        Assert.False(h.World.Has(Msg.MW_SKYGARDENOCCUPY_ACK));                            // echoed: nothing pending
+    }
+
     private const ushort Sky = 200, Map = 2100, MonId = 500, AttrId = 900;
     private const ushort GateL = 32391, GateR = 32392, GateC = 32393, Mid = 32388, Right = 32389, Left = 32390;
     private const ushort ValDef = 32396, ValAtk = 32397, DerDef = 32394, DerAtk = 32395, CampDD = 40001, CampCA = 40002, CampCD = 40003;
