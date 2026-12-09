@@ -174,8 +174,7 @@ public sealed partial class MapService
         if (!ValidDeal(a, ca) || !ValidDeal(b, cb)) { EndDealBoth(a, b, DealResult.Busy, ca.Name); return; }
         if (!CanPush(ca, a.Deal.RecvItems)) { EndDealBoth(a, b, DealResult.CantRecv, ca.Name); return; }
         if (!CanPush(cb, b.Deal.RecvItems)) { EndDealBoth(a, b, DealResult.CantRecv, cb.Name); return; }
-        if (_gameDb is not null && (!_itemIdReady || !ca.DbLoaded || !cb.DbLoaded
-            || ca.TournamentBackup is not null || cb.TournamentBackup is not null))
+        if (!CanCheckpointPlayerExchange(ca, cb))
         { EndDealBoth(a, b, DealResult.Busy, ca.Name); return; }
 
         // Both item/money responses remain private until the entire exchange is durable. Never let
@@ -195,6 +194,11 @@ public sealed partial class MapService
             throw;
         }
     }
+
+    /// <summary>A two-player exchange (trade, store purchase) may only run when both complete character snapshots
+    /// can be journaled: item-ID seed ready, both characters DB-loaded, neither in a tournament backup.</summary>
+    private bool CanCheckpointPlayerExchange(Character a, Character b) =>
+        _gameDb is null || (_itemIdReady && a.DbLoaded && b.DbLoaded && a.TournamentBackup is null && b.TournamentBackup is null);
 
     /// <summary>C++ <c>ValidDealItem</c> (TPlayer.cpp:669) — every offered item still sits at its recorded
     /// (inven, slot), is identical (<see cref="Item.SameStackAs"/> + count), and the offered money is still

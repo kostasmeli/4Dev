@@ -97,6 +97,10 @@ and repeated recovery. Migration 048 starts disabled; activate after the Map dep
 `Database/enable-welcome-mail.sql`. Exact deployment/client status: `Gameforge/welcome-mail.json`.
 This scoped user exception does not change the baseline priority or certify publisher rewards.
 
+2026-12-09 Player-store purchases (issue #65) use the same contract as trade: `CanCheckpointPlayerExchange` guard
+(failure answers `STORE_FAIL`, no mutation), both responses deferred, `CheckpointPlayerExchange` v4 record, and
+`QuarantinePersistence` on append failure. Tested; not real-client verified.
+
 2026-10-31 SQL player exchanges: both complete post-trade character/inventory snapshots and pending
 item operations now share one version-4 `TCharacterSaveQueue` record before either client's success.
 Native saves replay in order; a partial SQL failure retains the pair and blocks fresh admission until

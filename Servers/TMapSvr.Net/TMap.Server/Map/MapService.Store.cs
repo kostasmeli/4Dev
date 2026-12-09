@@ -77,9 +77,13 @@ public sealed partial class MapService
     private void StoreClose(ClientSession s)
     {
         if (!s.Store.IsOpen) return;
-        uint id = s.CharId;
         s.Store.Clear();
-        foreach (var p in _state.InView(s)) SendCS_STORECLOSE_ACK(p, StoreResult.Success, id);   // neighbors + self
+        BroadcastStoreClose(s, _ => true);
+    }
+
+    private void BroadcastStoreClose(ClientSession s, Func<ClientSession, bool> to)
+    {
+        foreach (var p in _state.InView(s).Where(to)) SendCS_STORECLOSE_ACK(p, StoreResult.Success, s.CharId);   // neighbors + self
     }
 
     // ==================== browse / buy ====================
@@ -132,26 +136,48 @@ public sealed partial class MapService
         var one = new[] { bought };
         if (!CanPush(buyer, one)) { SendCS_STOREITEMBUY_ACK(s, StoreResult.ItemInvenFull, 0, 0); return; }
 
-        // Commit (money proven affordable + bag proven to fit — no rollback needed).
-        PushTItem(s, one);
-        buyer.UseMoney(money, commit: true);
-        SendCS_MONEY_ACK(s, buyer);
+        if (!CanCheckpointPlayerExchange(buyer, seller)) { SendCS_STOREITEMBUY_ACK(s, StoreResult.Fail, 0, 0); return; }
 
-        offer.Count -= count;
-        sellItem.Count -= count;
-        if (sellItem.Count == 0) { sellInv!.Items.Remove(sellItem); SendCS_DELITEM_ACK(t, offer.Inven, sellItem); }
-        else SendCS_UPDATEITEM_ACK(t, offer.Inven, sellItem);
-        seller.EarnMoney(money);
-        SendCS_MONEY_ACK(t, seller);
-        SendCS_STOREITEMSELL_ACK(t, slotKey, count);
-
-        if (offer.Count == 0)
+        // Same contract as a trade: every response stays private until both characters are durable.
+        using var responsesBuyer = s.DeferResponses(); using var responsesSeller = t.DeferResponses();
+        bool closeStore = false;
+        try
         {
-            t.Store.Items.Remove(offer);
-            if (t.Store.Items.Count == 0) StoreClose(t);
+            // Commit (money proven affordable + bag proven to fit — no rollback needed).
+            PushTItem(s, one);
+            buyer.UseMoney(money, commit: true);
+            SendCS_MONEY_ACK(s, buyer);
+
+            offer.Count -= count;
+            sellItem.Count -= count;
+            if (sellItem.Count == 0) { sellInv!.Items.Remove(sellItem); SendCS_DELITEM_ACK(t, offer.Inven, sellItem); }
+            else SendCS_UPDATEITEM_ACK(t, offer.Inven, sellItem);
+            seller.EarnMoney(money);
+            SendCS_MONEY_ACK(t, seller);
+            SendCS_STOREITEMSELL_ACK(t, slotKey, count);
+
+            if (offer.Count == 0)
+            {
+                t.Store.Items.Remove(offer);
+                if (t.Store.Items.Count == 0)
+                {
+                    // The two parties see the close at its C++ position (their sends are deferred); the other neighbours only once durable.
+                    closeStore = true;
+                    t.Store.Clear();
+                    BroadcastStoreClose(t, p => p == s || p == t);
+                }
+            }
+            if (t.Store.IsOpen) SendCS_STOREITEMLIST_ACK(s, t);          // refresh the buyer's list (C++ 11541)
+            SendCS_STOREITEMBUY_ACK(s, StoreResult.Success, itemId, count);
+            CheckpointPlayerExchange(buyer, seller);
+            if (closeStore) BroadcastStoreClose(t, p => p != s && p != t);
         }
-        if (t.Store.IsOpen) SendCS_STOREITEMLIST_ACK(s, t);          // refresh the buyer's list (C++ 11541)
-        SendCS_STOREITEMBUY_ACK(s, StoreResult.Success, itemId, count);
+        catch
+        {
+            responsesBuyer.Discard(); responsesSeller.Discard();
+            QuarantinePersistence(s); QuarantinePersistence(t);
+            throw;
+        }
     }
 
     // ==================== senders ====================
