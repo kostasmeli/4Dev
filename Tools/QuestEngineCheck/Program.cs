@@ -31,6 +31,12 @@ if (args.Length > 0 && args[0] == "--post-operation-rollback")
     return;
 }
 
+if (args.Length > 0 && args[0] == "--auction-operation-rollback")
+{
+    await AuctionOperationCheck.RunAsync(args[1], args[2]);
+    return;
+}
+
 if (args.Length > 0 && args[0] == "--guild-tactics-hire-rollback")
 {
     await GuildTacticsHireCheck.RunAsync();

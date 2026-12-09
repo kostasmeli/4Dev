@@ -1,5 +1,20 @@
 # TMapSvr → TMapSvr.Net — Port Status
 
+2026-12-09 durable auction operations (issue #13): with a database, AUCTIONREG, AUCTIONBID and AUCTIONBUYDIRECT are one version-5
+`TCharacterSaveQueue` record and AUCTIONREGCANCEL and the end of a lot (`RunAuctionEnds`) are one version-6 record (`SaveQueueEntry.Operation`,
+no character snapshot: the item and money travel by letter, like the operator-post v3 record). It reuses the #63 `PostOperation` (new kinds
+`AuctionReg/Bid/Buy/Cancel/End`, an `AuctionCall` with the proc inputs and every letter pre-rendered with its item row's dlID minted) and its
+`TPostOperation` receipt (migration 071 adds the `Outcome` JSON column and admits kinds 4-8). Applying it runs, in one SQL transaction: the
+receipt check, the proc under a savepoint (REG also saves the lot's item row first), the release of the lot's item row once the lot is gone,
+and the letters through the shared `InsertPostAsync` (header and item together, so a letter never lacks its item), then the receipt with the
+proc's outcome. A refused proc rolls back to the savepoint and writes only the `Failed` letters (the fee and item, or the bid money, come back by
+mail as in the C++). Money, the bag row and the lot are therefore never in neither place or both after a crash or restart. A lot is busy
+(`Auction.Ending`) from the journal until its operation's continuation (`CompleteAuctionOperation`, built from the record and the stored outcome
+alone), so two operations on one lot cannot be in flight; the answer (`CS_AUCTION*_ACK`) follows the applied result. `AuctionMail` and the
+auction store's separate proc connections are removed (`IAuctionStore` keeps only reads and the watch list). The whole-lot buy, the cancel and
+the end now mail a new item row (new dlID) and delete the lot's row instead of moving it. Tests: `AuctionPersistenceTests`, `AuctionTests` (the
+journaled path), `Tools/QuestEngineCheck --auction-operation-rollback` (real procs, rolled back). Not real-client verified.
+
 2026-12-09 durable mail operations (issue #63): with a database, POSTSEND, POSTGETITEM and the pay half of POSTRETURN are one version-5
 `TCharacterSaveQueue` record (`SaveQueueEntry.CharacterPost`): the character's complete snapshot, the pending item operations and one
 immutable `PostOperation` (id, kind, every proc input, the pre-rendered refund mail), appended with the responses deferred before the

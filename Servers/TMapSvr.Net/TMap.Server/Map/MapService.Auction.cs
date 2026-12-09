@@ -498,7 +498,8 @@ public sealed partial class MapService
         if (count == 0 || count > a.Item.Count) { Ack(AbrCountError); return; }
         if (a.Seller == ch.CharId) { Ack(AbrSelf); return; }
         long unit = a.Item.Template?.Stack > 1 ? a.Start : a.Direct;
-        if (AuctionStore is null || !CanJournalPost(s, ch)) return;
+        if (AuctionStore is null) return;
+        if (!CanJournalPost(s, ch)) { Ack(AbrFail); return; }
         long total = unit * count;
         if (!ch.UseMoney(total, commit: false)) { Ack(AbrNeedMoney); return; }
 

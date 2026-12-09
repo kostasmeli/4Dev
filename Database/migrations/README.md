@@ -492,3 +492,16 @@ that character's mail requests, and holds every later save record behind it (adm
 4. Never delete the queue row by hand unless the character's snapshot in it is superseded and the operation is
    confirmed not to have committed (no receipt, no mail row, the item still in the character's save): that discards
    the player's money and item moves.
+
+### 071 Auction operation receipts
+
+`071_auction_operation_receipts.sql` (issue #13, functional defect fix) extends migration 070's `TPostOperation` for the
+auction: a nullable `Outcome nvarchar(max)` column (the proc's outcome and the letters written, as JSON, so a replay
+answers from the receipt) and the `Kind` check now admits 4 register, 5 bid, 6 buy direct, 7 cancel, 8 end. The table name
+`TPostOperation` is kept: it is the Map's one operation receipt, and renaming an applied table would need a data copy.
+Schema only, idempotent. **Drain the Map save queue before deploying** (`TCharacterSaveQueue` empty): version-5 records
+with an auction operation and the new version-6 record (no character snapshot) are rejected by an older Map. Apply the
+migration before the Map image; the new Map checks the `Outcome` column at startup. Verified with
+`dotnet run --project Tools/QuestEngineCheck -- --auction-operation-rollback Database/migrations/070_post_operation_receipts.sql Database/migrations/071_auction_operation_receipts.sql`
+(rolled back, applies the schema inside its transaction when missing). The 070 recovery notes apply: a failing auction
+operation at the queue head is logged with its id and kind; never edit `PayloadHash`.
