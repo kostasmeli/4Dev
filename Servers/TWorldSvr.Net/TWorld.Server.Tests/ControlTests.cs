@@ -262,7 +262,7 @@ public class ControlTests
 
         ctrl.Send(new PacketWriter(Msg.CT_SERVICEDATACLEAR_ACK));
 
-        await Task.Delay(60);
+        await host.SettleAsync();
         Assert.Contains(1202u, host.State.ActiveUsers);
         Assert.Contains(1203u, host.State.ActiveUsers);
     }
@@ -273,7 +273,7 @@ public class ControlTests
         await using var host = new WorldTestHost();
         using var map = await host.ConnectAsync();
         Connect(map);
-        await Task.Delay(40);
+        await host.SettleAsync();
         host.State.Servers.Values.First().CashSale = true;   // pretend it confirmed an earlier sale
         using var ctrl = await host.ConnectAsync();
 
@@ -307,7 +307,7 @@ public class ControlTests
             s.CmGifts[7] = new CmGift { GiftId = 7, GiftType = 2, Value = 100, Count = 1, Title = "Gift", Msg = "Enjoy" });
         using var ctrl = await host.ConnectAsync();
         ctrl.Send(new PacketWriter(Msg.CT_CTRLSVR_REQ));   // register as the control server
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         var req = new PacketWriter(Msg.CT_CMGIFTLIST_REQ);
         req.WriteUInt32(999);

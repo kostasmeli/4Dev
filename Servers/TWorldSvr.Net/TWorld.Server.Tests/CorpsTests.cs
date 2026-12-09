@@ -22,7 +22,7 @@ public class CorpsTests
             GuildTests.EnterChar(client, id, Key(id), level: 20, country: 1);
             GuildTests.ConfirmEnter(client, id, Key(id));
         }
-        await Task.Delay(100);
+        await host.SettleAsync();
         foreach (var (id, name) in names)
         {
             var ch = host.State.Characters[id];

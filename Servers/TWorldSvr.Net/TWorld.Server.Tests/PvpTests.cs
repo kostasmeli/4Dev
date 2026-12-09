@@ -79,7 +79,7 @@ public class PvpTests
         gain.WriteByte(Proto.TownerGuild); gain.WriteUInt32(5); gain.WriteUInt32(100); gain.WriteByte(0);
         gain.WriteByte((byte)(Proto.PvpTotal | Proto.PvpUseable)); gain.WriteByte(1); gain.WriteString(""); gain.WriteByte(0); gain.WriteByte(0);
         client.Send(gain);
-        await Task.Delay(60);
+        await host.SettleAsync();
         var g = host.State.Guilds[5];
         Assert.Equal(100u, g.PvPTotalPoint);
         Assert.Equal(100u, g.PvPMonthPoint);
@@ -90,7 +90,7 @@ public class PvpTests
         use.WriteByte(Proto.TownerGuild); use.WriteUInt32(5); use.WriteUInt32(30); use.WriteByte(0);
         use.WriteByte(Proto.PvpUseable); use.WriteByte(0); use.WriteString(""); use.WriteByte(0); use.WriteByte(0);
         client.Send(use);
-        await Task.Delay(60);
+        await host.SettleAsync();
         Assert.Equal(70u, g.PvPUseablePoint);
         Assert.Equal(100u, g.PvPTotalPoint);
     }
@@ -109,7 +109,7 @@ public class PvpTests
         gain.WriteByte(Proto.TownerGuild); gain.WriteUInt32(6); gain.WriteUInt32(1000); gain.WriteByte(0);
         gain.WriteByte((byte)(Proto.PvpTotal | Proto.PvpUseable)); gain.WriteByte(1); gain.WriteString(""); gain.WriteByte(0); gain.WriteByte(0);
         client.Send(gain);
-        await Task.Delay(60);
+        await host.SettleAsync();
 
         Assert.Equal(1u, host.State.Guilds[6].RankTotal);   // 1050 pts -> #1
         Assert.Equal(2u, host.State.Guilds[5].RankTotal);   // 500 pts  -> #2
@@ -141,7 +141,7 @@ public class PvpTests
         for (uint e = 0; e < Proto.PvpeCount; e++) lr.WriteUInt32(10 + e);   // points 10..17 (index 5 = PVPE_ENTRY = 15)
         client.Send(lr);
 
-        await Task.Delay(80);
+        await host.SettleAsync();
         Assert.Single(member.Records);
         var rec = member.Records[0];
         Assert.Equal((ushort)3, rec.KillCount);

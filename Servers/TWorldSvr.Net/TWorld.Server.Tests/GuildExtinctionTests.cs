@@ -58,14 +58,14 @@ public class GuildExtinctionTests
         var set = new PacketWriter(Msg.SM_GUILDDISORGANIZATION_REQ);
         set.WriteUInt32(502); set.WriteUInt32(12345); set.WriteByte(1);
         peer.Send(set);
-        await Task.Delay(60);
+        await host.SettleAsync();
         Assert.Equal((byte)1, host.State.Guilds[502].Disorg);
         Assert.Equal(12345u, host.State.Guilds[502].Time);
 
         var clear = new PacketWriter(Msg.SM_GUILDDISORGANIZATION_REQ);
         clear.WriteUInt32(502); clear.WriteUInt32(0); clear.WriteByte(0);
         peer.Send(clear);
-        await Task.Delay(60);
+        await host.SettleAsync();
         Assert.Equal((byte)0, host.State.Guilds[502].Disorg);
         Assert.Equal(0u, host.State.Guilds[502].Time);
     }

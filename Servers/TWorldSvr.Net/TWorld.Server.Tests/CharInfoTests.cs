@@ -116,7 +116,7 @@ public class CharInfoTests
         client.Send(c);
 
         Assert.Equal(Msg.MW_CHANGECHARBASE_REQ, client.Receive(TimeSpan.FromSeconds(5)).Id);
-        await Task.Delay(40);
+        await host.SettleAsync();
         Assert.Equal("New", ch.Name);
         Assert.True(host.State.CharactersByName.ContainsKey("New"));
         Assert.False(host.State.CharactersByName.ContainsKey("Old"));
@@ -137,7 +137,7 @@ public class CharInfoTests
 
         var req = client.Receive(TimeSpan.FromSeconds(5));
         Assert.Equal(Msg.MW_CHANGECHARBASE_REQ, req.Id);
-        await Task.Delay(40);
+        await host.SettleAsync();
         Assert.Equal((ushort)42, host.State.Characters[charId].TitleId);
     }
 
@@ -161,7 +161,7 @@ public class CharInfoTests
 
         var req = client.Receive(TimeSpan.FromSeconds(5));
         Assert.Equal(Msg.MW_CHANGECHARBASE_REQ, req.Id);
-        await Task.Delay(40);
+        await host.SettleAsync();
         Assert.Equal((byte)TWorld.Protocol.Contry.Craxion, ch.AidCountry);
         // Now bucketed under Craxion in its level gap; gap = (140-130)/10 = 1.
         Assert.Contains(charId, host.State.WarCountry[(byte)TWorld.Protocol.Contry.Craxion][1]);
@@ -192,7 +192,7 @@ public class CharInfoTests
         // The char's map gets the guild-leave, then the base-change fan.
         Assert.Equal(Msg.MW_GUILDLEAVE_REQ, client.Receive(TimeSpan.FromSeconds(5)).Id);
         Assert.Equal(Msg.MW_CHANGECHARBASE_REQ, client.Receive(TimeSpan.FromSeconds(5)).Id);
-        await Task.Delay(40);
+        await host.SettleAsync();
         Assert.Null(ch.Guild);
         Assert.False(guild.Members.ContainsKey(charId));
         Assert.False(host.State.CharGuild.ContainsKey(charId));

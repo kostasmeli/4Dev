@@ -43,7 +43,7 @@ public class GuildAuditTests
     /// <summary>An outsider (not in the roster) given a name, as the DB would.</summary>
     private static async Task Name(WorldTestHost host, uint id, string name)
     {
-        await Task.Delay(100);
+        await host.SettleAsync();
         var ch = host.State.Characters[id];
         ch.Name = name;
         host.State.CharactersByName[name] = ch;

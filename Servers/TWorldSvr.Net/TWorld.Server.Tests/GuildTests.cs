@@ -166,7 +166,7 @@ public class GuildTests
         Assert.Equal("NewGuild", resp.ReadString());
 
         // Give the batch task a beat, then confirm the guild is tracked.
-        await Task.Delay(100);
+        await host.SettleAsync();
         Assert.Single(host.State.Guilds);
         Assert.True(host.State.CharGuild.ContainsKey(charId));
     }

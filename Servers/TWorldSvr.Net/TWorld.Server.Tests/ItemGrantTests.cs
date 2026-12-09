@@ -34,7 +34,7 @@ public class ItemGrantTests
         host.Service.GmItemGrantStore = store;
         using var ctrl = await host.ConnectAsync();
         ControlDbTests.RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         ctrl.Send(Request("Nobody", 77, "gm1"));
 
@@ -57,10 +57,10 @@ public class ItemGrantTests
         host.Service.GmItemGrantStore = store;
         using var ctrl = await host.ConnectAsync();
         ControlDbTests.RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         ctrl.Send(Request("Nobody", 77, "gm1").WriteUInt32(5));
-        await Task.Delay(200);
+        await host.SettleAsync();
         Assert.Empty(store.Rows);
         Assert.Throws<IOException>(() => ctrl.Receive(TimeSpan.FromMilliseconds(150)));
     }
@@ -79,7 +79,7 @@ public class ItemGrantTests
         target.MainId = 0xFF;                                     // no map server holds it any more
         using var ctrl = await host.ConnectAsync();
         ControlDbTests.RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         ctrl.Send(Request("Tgt", 77, "gm1"));
 
@@ -102,7 +102,7 @@ public class ItemGrantTests
         target.Name = "Tgt"; host.State.CharactersByName["Tgt"] = target;
         using var ctrl = await host.ConnectAsync();
         ControlDbTests.RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         ctrl.Send(Request("Tgt", 77, "gm1"));
 

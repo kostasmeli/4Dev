@@ -71,7 +71,7 @@ public class BrTests
         Assert.Equal((byte)0, ack.ReadByte());   // BOWREG_SUCCESS
         Assert.Equal(charId, ack.ReadUInt32());
 
-        await Task.Delay(80);
+        await host.SettleAsync();
         Assert.True(host.State.Br!.Reg.ContainsKey(charId));
     }
 
@@ -98,7 +98,7 @@ public class BrTests
         Assert.Equal(Msg.MW_CANCELBOWQUEUE_ACK, ack.Id);
         Assert.Equal((byte)0, ack.ReadByte());   // BOWREG_SUCCESS
 
-        await Task.Delay(80);
+        await host.SettleAsync();
         Assert.Null(host.State.Bow);
         Assert.False(host.State.Br!.Reg.ContainsKey(charId));
     }
@@ -129,7 +129,7 @@ public class BrTests
         result.WriteUInt32(mateId); result.WriteUInt32(mk); result.WriteByte((byte)TeamAdd.Success); result.WriteString("Chief");
         mc.Send(result);
 
-        await Task.Delay(120);
+        await host.SettleAsync();
         Assert.True(host.State.Br!.PremadeTeams.ContainsKey(chiefId));
         Assert.Equal(2, host.State.Br!.PremadeTeams[chiefId].Players.Count);
 
@@ -157,13 +157,13 @@ public class BrTests
         });
         using var brServer = await host.ConnectAsync();
         Connect(brServer, Proto.BrServerId);     // server id 50 -> registers as the BR battle host
-        await Task.Delay(100);
+        await host.SettleAsync();
         Assert.NotNull(host.State.Br!.BrServer);
 
         foreach (uint t in new uint[] { 101, 102, 103, 104 })   // alarm -> peace (build match)
             await host.Service.BrTickAsync(t);
 
-        await Task.Delay(80);
+        await host.SettleAsync();
         Assert.Equal(2, host.State.Br!.Teams.Count);            // two 2-player teams
         Assert.Empty(host.State.Br!.Reg);                        // queue fully consumed
 

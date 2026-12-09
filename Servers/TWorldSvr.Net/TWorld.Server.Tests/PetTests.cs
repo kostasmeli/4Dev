@@ -117,7 +117,7 @@ public class PetTests
         p.WriteUInt32(charId); p.WriteUInt32(key); p.WriteUInt32(42);
         client.Send(p);
 
-        await Task.Delay(60);
+        await host.SettleAsync();
         Assert.Equal(42u, host.State.Characters[charId].Riding);
         // The only connection is the sender, so nothing is fanned back out.
     }

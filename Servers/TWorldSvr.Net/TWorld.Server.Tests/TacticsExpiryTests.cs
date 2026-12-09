@@ -17,7 +17,7 @@ public class TacticsExpiryTests
 
     private static async Task WaitServersAsync(WorldTestHost host, int count)
     {
-        for (int i = 0; i < 100 && host.State.Servers.Count < count; i++) await Task.Delay(50);
+        await host.SettleAsync();   // the whole registration, not just the map entering Servers: the first map also queues the expiries
         Assert.Equal(count, host.State.Servers.Count);
     }
 

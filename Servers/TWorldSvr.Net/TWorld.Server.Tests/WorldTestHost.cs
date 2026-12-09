@@ -17,6 +17,8 @@ public sealed class WorldTestHost : IAsyncDisposable
     private readonly CancellationTokenSource _cts = new(TimeSpan.FromSeconds(20));
     private readonly Task _listen;
     private readonly Task _batch;
+    private readonly List<TcpTestClient> _clients = [];
+    private int _dispatched;
 
     public WorldState State { get; }
     public WorldService Service { get; }
@@ -41,7 +43,11 @@ public sealed class WorldTestHost : IAsyncDisposable
             await foreach (var item in batch.Reader.ReadAllAsync(_cts.Token))
             {
                 if (item.Packet is null) service.OnDisconnect(item.Conn);
-                else await service.DispatchAsync(item.Conn, item.Packet);
+                else
+                {
+                    try { await service.DispatchAsync(item.Conn, item.Packet); }
+                    finally { Interlocked.Increment(ref _dispatched); }
+                }
             }
         });
 
@@ -57,10 +63,30 @@ public sealed class WorldTestHost : IAsyncDisposable
     {
         for (int attempt = 0; attempt < 50; attempt++)
         {
-            try { return new TcpTestClient("127.0.0.1", Port, tls); }
+            try
+            {
+                var client = new TcpTestClient("127.0.0.1", Port, tls);
+                lock (_clients) _clients.Add(client);
+                return client;
+            }
             catch (SocketException) { await Task.Delay(50, _cts.Token); }
         }
         throw new TimeoutException("Server did not start listening.");
+    }
+
+    /// <summary>Completes once the server has handled every packet the clients from <see cref="ConnectAsync"/> have sent so far
+    /// (a deterministic barrier instead of a fixed sleep, which races the server under load).</summary>
+    public async Task SettleAsync()
+    {
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
+        while (true)
+        {
+            int sent;
+            lock (_clients) sent = _clients.Sum(c => c.SentPackets);
+            if (Volatile.Read(ref _dispatched) >= sent) return;
+            if (DateTime.UtcNow > deadline) throw new TimeoutException($"Server handled {_dispatched} of {sent} sent packets.");
+            await Task.Delay(1, _cts.Token);
+        }
     }
 
     private static int FreeTcpPort()

@@ -28,7 +28,7 @@ public class EventTests
         await using var host = new WorldTestHost();
         using var map = await host.ConnectAsync();
         ConnectMap(map);
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         var ev = new EventInfo { Index = 100, Id = 1 /* EXPADD, not lottery/gift */, State = 1, Title = "DoubleXP", StartMsg = "go", EndMsg = "done" };
         ev.Lotteries.Add(new EventInfo.Lottery { ItemId = 50, Num = 1, Winner = 2 });
@@ -79,7 +79,7 @@ public class EventTests
         await using var host = new WorldTestHost();
         using var map = await host.ConnectAsync();
         ConnectMap(map);
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         var w = new PacketWriter(Msg.SM_EVENTQUARTER_REQ);
         w.WriteByte(3); w.WriteByte(20); w.WriteByte(30); w.WriteString("Cake");
@@ -100,7 +100,7 @@ public class EventTests
         await using var host = new WorldTestHost();
         using var map = await host.ConnectAsync();
         ConnectMap(map);
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         var w = new PacketWriter(Msg.SM_EVENTQUARTERNOTIFY_REQ);
         w.WriteString("Event soon!");
@@ -122,7 +122,7 @@ public class EventTests
     {
         await using var host = new WorldTestHost();
         using var peer = await host.ConnectAsync();
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         void Send(bool insert, byte type, long time, uint v1, uint v2)
         {
@@ -134,7 +134,7 @@ public class EventTests
         Send(true, 1, 300, 10, 0);
         Send(true, 1, 100, 11, 0);
         Send(true, 1, 200, 12, 0);
-        await Task.Delay(60);
+        await host.SettleAsync();
 
         Assert.Equal(3, host.State.Expired.Count);
         Assert.Equal(100, host.State.Expired[0].TimeExpired);
@@ -142,7 +142,7 @@ public class EventTests
         Assert.Equal(300, host.State.Expired[2].TimeExpired);
 
         Send(false, 1, 200, 12, 0); // remove the middle entry
-        await Task.Delay(60);
+        await host.SettleAsync();
         Assert.Equal(2, host.State.Expired.Count);
         Assert.DoesNotContain(host.State.Expired, e => e.TimeExpired == 200);
     }
@@ -153,7 +153,7 @@ public class EventTests
         await using var host = new WorldTestHost();
         using var ctrl = await host.ConnectAsync();
         RegisterControl(ctrl);
-        await Task.Delay(40);
+        await host.SettleAsync();
 
         var w = new PacketWriter(Msg.CT_EVENTQUARTERLIST_REQ);
         w.WriteUInt32(5); w.WriteByte(3);

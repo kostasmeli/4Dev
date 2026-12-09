@@ -33,7 +33,7 @@ public class BattleTests
         }));
         using var map = await host.ConnectAsync();
         Connect(map, 1);
-        await Task.Delay(80);
+        await host.SettleAsync();
 
         // Sunday=1.. ; pick Wednesday(4) — no castle day configured, so the local window is chosen.
         const byte dow = 4;
@@ -63,7 +63,7 @@ public class BattleTests
     private static List<PacketReader> Drain(TcpTestClient c)
     {
         var got = new List<PacketReader>();
-        for (int i = 0; i < 30; i++) { try { got.Add(c.Receive(TimeSpan.FromMilliseconds(150))); } catch { break; } }
+        for (int i = 0; i < 30; i++) { try { got.Add(c.Receive(i == 0 ? TimeSpan.FromSeconds(5) : TimeSpan.FromMilliseconds(150))); } catch { break; } }
         return got;
     }
 
@@ -116,7 +116,7 @@ public class BattleTests
         }));
         using var map = await host.ConnectAsync();
         Connect(map, 1);
-        await Task.Delay(80);
+        await host.SettleAsync();
         // The connect itself tells the map where every war stands (a LOCALENABLE among them): drain it.
         for (int i = 0; i < 20; i++) { try { map.Receive(TimeSpan.FromMilliseconds(100)); } catch { break; } }
 
@@ -149,7 +149,7 @@ public class BattleTests
         }));
         using var map = await host.ConnectAsync();
         Connect(map, 1);
-        await Task.Delay(80);
+        await host.SettleAsync();
 
         // A leftover scoreboard from the war, and a guild member with one fresh + one stale PvP record.
         host.State.CastleWarInfo[200] = new CastleWarInfo { Id = 200 };

@@ -150,7 +150,7 @@ public class TournamentTests
         Assert.Equal((byte)2, res.ReadByte());                       // entryId
         Assert.Equal(Msg.MW_TOURNAMENT_REQ, map.Receive(TimeSpan.FromSeconds(5)).Id); // follow-up APPLYINFO
 
-        await Task.Delay(80);
+        await host.SettleAsync();
         Assert.True(host.State.Tournament!.Players.ContainsKey(charId));
         Assert.True(host.State.Tournament!.Entries[2].Normal.ContainsKey(charId));
     }
@@ -192,7 +192,7 @@ public class TournamentTests
         Assert.Equal((byte)TournamentResult.Success, res.ReadByte());
         Assert.Equal("Mate", res.ReadString());
 
-        await Task.Delay(100);
+        await host.SettleAsync();
         Assert.True(host.State.Tournament!.Players[chiefId].Party.ContainsKey(mateId));
     }
 
@@ -226,7 +226,7 @@ public class TournamentTests
         map.Send(join);
         Assert.Equal(Msg.MW_TOURNAMENT_REQ, map.Receive(TimeSpan.FromSeconds(5)).Id); // EVENTJOIN result
 
-        await Task.Delay(60);
+        await host.SettleAsync();
         Assert.Equal(10u, host.State.Tournament!.Players[winnerId].Sum);   // pool = 10 tickets
 
         // Report the final: winner beats loser.
@@ -282,7 +282,7 @@ public class TournamentTests
         host.Service.TournamentTick(60);    // fires NORMAL
         host.Service.TournamentTick(110);   // fires MATCH -> SelectPlayer + bracket broadcast
 
-        await Task.Delay(80);
+        await host.SettleAsync();
         Assert.Equal((byte)TnmtStep.Match, host.State.Tournament!.Step);
         Assert.Equal(4, host.State.Tournament!.Entries[2].Player.Count);   // bracket seeded
         Assert.True(host.State.Tournament!.Selected);

@@ -106,7 +106,7 @@ public class MovementTests
         tpReq.ReadFloat(); tpReq.ReadFloat(); tpReq.ReadFloat();
         Assert.Equal((byte)TprResult.NoDestination, tpReq.ReadByte());
 
-        await Task.Delay(80);
+        await host.SettleAsync();
         Assert.False(host.State.Characters.ContainsKey(charId));   // CloseChar removed it
     }
 
@@ -123,7 +123,7 @@ public class MovementTests
         bt.WriteUInt32(charId); bt.WriteUInt32(key); bt.WriteByte(1); bt.WriteByte(6);   // sameChannel=1, channel=6
         client.Send(bt);
 
-        await Task.Delay(80);
+        await host.SettleAsync();
         Assert.Equal((byte)6, host.State.Characters[charId].Channel);
     }
 
@@ -177,6 +177,7 @@ public class MovementTests
         Assert.Equal(Msg.MW_CONRESULT_REQ, granted.Id);
         granted.ReadUInt32(); granted.ReadUInt32();
         Assert.Equal(0, granted.ReadByte());
+        await host.SettleAsync();   // the reply goes out before the handler has finished updating the character
 
         var ch = host.State.Characters[charId];
         Assert.Equal(channel, ch.Channel);
@@ -200,7 +201,7 @@ public class MovementTests
         rg.WriteUInt32(charId); rg.WriteUInt32(key); rg.WriteUInt32(4242);
         client.Send(rg);
 
-        await Task.Delay(80);
+        await host.SettleAsync();
         Assert.Equal(4242u, host.State.Characters[charId].Region);
     }
 
@@ -221,7 +222,7 @@ public class MovementTests
         var soloReq = client.Receive(TimeSpan.FromSeconds(5));
         Assert.Equal(Msg.MW_ENTERSOLOMAP_REQ, soloReq.Id);
 
-        await Task.Delay(40);
+        await host.SettleAsync();
         var party = host.State.Characters[charId].Party;
         Assert.NotNull(party);
         Assert.Equal((byte)1, party!.ObtainType);   // PT_SOLO
@@ -230,7 +231,7 @@ public class MovementTests
         leave.WriteUInt32(charId); leave.WriteUInt32(key);
         client.Send(leave);
 
-        await Task.Delay(80);
+        await host.SettleAsync();
         Assert.Null(host.State.Characters[charId].Party);
     }
 }
