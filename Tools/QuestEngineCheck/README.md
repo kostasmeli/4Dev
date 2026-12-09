@@ -288,3 +288,10 @@ The helper refuses other container names and starts with `CREATE DATABASE TGame_
 catalog fails before fixture writes. It creates synthetic minimal tables and checks visible overflow,
 orphan and duplicate-slot recovery, identity/count/attribute preservation, unrelated storage, repeat
 application, no-space rollback and refusal with pending saves. Never point it at a game instance.
+
+## Auction direct-buy check
+
+`--auction-buydirect-rollback` (issue #62, migration 069) clones three characters from an existing one, creates two
+lots with the same leading bidder and calls the real `TAuctionBuyDirect` inside one transaction that is always rolled
+back, so it may point `QUEST_TEST_DB` at the live `TGame_gsp`. It requires that an oversized buy (`RETURN 7`) keeps both
+bids and that a direct buy drops only the bought lot's bid, returning it as the refund to mail.
