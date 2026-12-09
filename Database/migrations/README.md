@@ -408,3 +408,10 @@ rows.
 and failure; operator login, target, all item fields, result code) and the insert procedure `TGmItemGrantLogAdd`. `wItemID`/`wValue1..6` are `int` so a
 rejected out-of-range value is logged as sent. Idempotent (table guarded, procedure `CREATE OR ALTER`); no data changes and no restart needed by itself,
 but the grant feature needs `controlsvr`, `worldsvr` and `mapsvr` rebuilt. Plan and flow: [`docs/development/gm-item-grant.md`](../../docs/development/gm-item-grant.md).
+
+`069_auction_buydirect_bidder_scope.sql` (issue #62, functional defect fix, not a balance change) re-creates the inherited
+`TAuctionBuyDirect` with the same signature, return codes and tax. The old proc dropped the lot's best bidder with
+`DELETE TAUCTIONBIDDER WHERE dwCharID = @dwDropBidder` (no auction filter), wiping that player's winning bids on every
+other lot without a refund, and ran the delete before its `RETURN 7` count check. The delete is now scoped to the bought
+lot and runs after the check. Verified with a rolled-back SQL scenario on the live database before and after
+(`dotnet run --project Tools/QuestEngineCheck -- --auction-buydirect-rollback`). No restart needed.
