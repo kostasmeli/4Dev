@@ -60,7 +60,8 @@ public sealed class PostPersistenceTests
             }
             else if (op.Kind == PostOperationKind.Take)
             {
-                await mail.PostGetItemAsync(op.CharId, op.PostId);
+                var letter = mail.Mails.Single(x => x.CharId == op.CharId && x.Id == op.PostId);   // TPostGetItem
+                letter.Gold = letter.Silver = letter.Cooper = 0; letter.Items.Clear();
                 result = new(0, 0, 0, "", "", "");
             }
             else
@@ -338,7 +339,7 @@ public sealed class PostPersistenceTests
     }
 
     [Fact]
-    public async Task TheBlockSurvivesQuarantineAndDisconnectAndEndsWhenTheRecordApplies()
+    public async Task TheBlockSurvivesDisconnectAndEndsWhenTheRecordApplies()
     {
         using var f = new Fixture();
         f.OpenLetter(77, 1, cooper: 700, withItem: true);

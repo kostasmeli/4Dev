@@ -297,9 +297,11 @@ public sealed partial class MapService
 
     private Task QueueCharacterSave(ClientSession s, PostOperation? post = null)
     {
-        if (_capturingQuestPost is not null) return Task.CompletedTask;
-        if (_gameDb is null || !s.IsMain || s.Char is not { DbLoaded: true, TournamentBackup: null } ch)
-            return Task.CompletedTask;
+        if (_capturingQuestPost is not null || _gameDb is null || !s.IsMain || s.Char is not { DbLoaded: true, TournamentBackup: null } ch)
+        {
+            // A mail operation must never be silently skipped: the caller discards its responses and quarantines the player.
+            return post is null ? Task.CompletedTask : throw new InvalidOperationException("A mail operation cannot be journaled for this character.");
+        }
         // Item packets accumulated earlier in this batch must precede the full inventory snapshot.
         bool postSnapshot = _questPostReceipts.ContainsKey(ch) || _questPostRequests.ContainsKey(ch);
         bool combinedItems = post is not null || postSnapshot || _pendingItemUpserts.Count != 0 || _pendingItemDeletes.Count != 0;

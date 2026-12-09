@@ -482,9 +482,11 @@ operation (`Mail operation <id> (<Kind>) for character <id> failed; the SQL save
 that character's mail requests, and holds every later save record behind it (admission is denied until the queue drains).
 1. Read the Error text: an attachment id that is already owned or a missing recipient/bill needs data repair; an
    "operation id with different content" error means the receipt in `TPostOperation` belongs to another operation.
-2. If the receipt row for that id exists, the operation already committed: its result is stored in the row and the
-   record only needs its snapshot applied. If the mismatch is a hash from an older layout, set the receipt's
-   `PayloadHash` to the record's hash printed in the error and restart `mapsvr`.
+2. A hash mismatch is a real conflict (an operation id reused for other content) or corruption, never a stale layout:
+   the hash is stamped once and never recomputed. Inspect the `TPostOperation` row and the queued record. Never edit
+   `PayloadHash` to clear the error: the replay would adopt the other operation's result while the snapshot still
+   debits the player, so the money or item would vanish. If the receipt row for that id is the same operation, it
+   committed already and the record only needs its snapshot applied.
 3. If the operation cannot succeed (for example its attachment id collides with an existing item), fix or remove the
    conflicting `TITEMTABLE` row in a transaction, then restart `mapsvr`; recovery replays the record before admission.
 4. Never delete the queue row by hand unless the character's snapshot in it is superseded and the operation is

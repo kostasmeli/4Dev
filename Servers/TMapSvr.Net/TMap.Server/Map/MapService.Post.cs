@@ -277,6 +277,7 @@ public sealed partial class MapService
 
         if (pay == 0)
         {
+            if (PostUnapplied(ch)) return;
             await SettleBill(db, ch.Name, postId, PostReturnType);
             return;
         }

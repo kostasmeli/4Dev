@@ -172,7 +172,7 @@ public class PostTests
 
     // ================= send =================
 
-            [Theory]
+    [Theory]
     [InlineData("Nobody", "Hi", 1)]    // POST_NORECEIVER
     [InlineData("Alice", "Hi", 14)]    // POST_SAMEACCOUNT
     [InlineData("Bob", "", 5)]         // POST_NOTITLE
@@ -209,9 +209,9 @@ public class PostTests
         Assert.Equal(4, Result(c1, Msg.CS_POSTSEND_ACK));            // POST_NEEDITEM
     }
 
-        // ================= read, take, delete =================
+    // ===== read, take, delete =================
 
-            [Fact]
+    [Fact]
     public async Task TakingFromAMailThatIsNotOpen_IsNotFound()
     {
         var (h, _, _, _, _, s2, c2, _) = await Setup();
@@ -235,7 +235,7 @@ public class PostTests
 
     // ================= bills =================
 
-        [Fact]
+    [Fact]
     public async Task ReturningABill_SendsTheItemBack()
     {
         var (h, db, _, _, _, s2, c2, _) = await Setup();
@@ -250,5 +250,4 @@ public class PostTests
         Assert.Equal(1u, back.CharId);                                 // now Alice's
         Assert.Single(back.Items);
     }
-
-            }
+}
