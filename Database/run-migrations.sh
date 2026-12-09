@@ -28,11 +28,11 @@ sql -i /Database/restore.sql
 # login is still refused (seen 2026-12-09 after a Docker Desktop start), so open each database for real.
 echo "Waiting for databases to come online..."
 for i in $(seq 1 60); do
-  if sql -d TGlobal_gsp -Q "SELECT 1" >/dev/null 2>&1 && sql -d TGame_gsp -Q "SELECT 1" >/dev/null 2>&1; then
+  if probe=$(sql -l 5 -d TGlobal_gsp -Q "SELECT 1" 2>&1 && sql -l 5 -d TGame_gsp -Q "SELECT 1" 2>&1); then
     echo "Databases are online."; break
   fi
   echo "  waiting ($i)..."; sleep 2
-  if [ "$i" -eq 60 ]; then echo "Databases did not come online." >&2; exit 1; fi
+  if [ "$i" -eq 60 ]; then echo "Databases did not come online: $probe" >&2; exit 1; fi
 done
 
 echo "== Migration tracking table =="
