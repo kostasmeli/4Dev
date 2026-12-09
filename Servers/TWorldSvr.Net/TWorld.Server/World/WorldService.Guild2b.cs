@@ -623,15 +623,15 @@ public sealed partial class WorldService
 
             if (result == GuildResult.Success)
             {
-                if (g.FindTactics(charId) is { } old) { start = old.EndTime; await GuildTacticsDel(g, old, 2); }
-                g.UseMoney(CalcMoney(gold, silver, cooper), use: true);
-                g.UsePvPoint(point, Proto.PvpUseable);
-                await SaveGuildMoney(g); await SaveGuildPvPoint(g);
-                await GuildTacticsAdd(g, new TacticsMember
+                var old = g.FindTactics(charId);
+                if (old is not null) start = old.EndTime;
+                var tm = new TacticsMember
                 {
                     CharId = charId, Name = ch.Name, Level = ch.Level, Class = ch.Class, RewardPoint = point,
                     RewardMoney = CalcMoney(gold, silver, cooper), Day = day, EndTime = start + day * 86400L, OnlineChar = ch,
-                });
+                };
+                if (!await SaveTacticsHire(g, tm)) result = GuildResult.Fail;
+                else await CommitTacticsHire(g, tm, old);
             }
         }
         else result = GuildResult.JoinDeny;
@@ -650,9 +650,42 @@ public sealed partial class WorldService
         return w.ToArray();
     }
 
-    /// <summary>C++ <c>GuildTacticsAdd</c>: the contract saved and timed, the application gone, the mercenary's own guild's castle
-    /// sign-up dropped.</summary>
-    private async Task GuildTacticsAdd(Guild g, TacticsMember tm)
+    /// <summary>Saves a hire (the guild's payment, the contract, the mercenary's castle sign-up) in one SQL transaction before anything
+    /// changes in memory or is acknowledged; false when it failed and nothing was written.</summary>
+    private async Task<bool> SaveTacticsHire(Guild g, TacticsMember tm)
+    {
+        if (GuildTacticsStore is null) return true;
+        var (gold, silver, cooper) = g.TreasuryAfterUse(tm.RewardMoney);
+        uint point = tm.RewardPoint;
+        bool clearApplicant = _state.FindGuildByChar(tm.CharId)?.FindMember(tm.CharId) is { Castle: not 0 };
+        try
+        {
+            await GuildTacticsStore.HireTacticsAsync(new GuildTacticsHire(g.Id, g.Exp, gold, silver, cooper, g.PvPTotalPoint,
+                g.UseablePointAfterUse(point), g.PvPMonthPoint, tm.CharId, point, tm.RewardMoney, tm.Day, tm.EndTime, clearApplicant));
+            return true;
+        }
+        catch (Exception ex)
+        {
+            // The store re-reads a commit that threw, so reaching here means the hire is not in SQL (or could not be read back).
+            _log.LogError(ex, "tacticsHire failed, nothing changed: guild {Guild} char {Char} money {Money} points {Points} days {Day}.",
+                g.Id, tm.CharId, tm.RewardMoney, tm.RewardPoint, tm.Day);
+            return false;
+        }
+    }
+
+    /// <summary>The in-memory half of a hire that <see cref="SaveTacticsHire"/> already saved: a renewed contract's old row goes (its
+    /// replacement is already in SQL), the guild pays, the mercenary joins.</summary>
+    private async Task CommitTacticsHire(Guild g, TacticsMember tm, TacticsMember? old)
+    {
+        if (old is not null) await GuildTacticsDel(g, old, 2, deleteRow: false);
+        g.UseMoney(tm.RewardMoney, use: true);
+        g.UsePvPoint(tm.RewardPoint, Proto.PvpUseable);
+        GuildTacticsAdd(g, tm);
+    }
+
+    /// <summary>C++ <c>GuildTacticsAdd</c> in memory: the contract timed, the application gone, the mercenary's own guild's castle
+    /// sign-up dropped (its row went with <see cref="SaveTacticsHire"/>).</summary>
+    private void GuildTacticsAdd(Guild g, TacticsMember tm)
     {
         DelTacticsApp(tm.CharId);
         _state.CharTactics[tm.CharId] = g.Id;
@@ -665,17 +698,15 @@ public sealed partial class WorldService
             {
                 ushort castle = om.Castle;
                 om.Castle = 0; om.Camp = 0;
-                if (_gameDb is not null) _ = _gameDb.SaveCastleApplicantAsync(0, tm.CharId, 0);
                 NotifyCastleApply(castle, own);
             }
         }
-        await Persist("tacticsAdd", db => db.TacticsAddAsync(g.Id, tm.CharId, tm.RewardPoint, tm.RewardMoney, tm.Day, tm.EndTime));
     }
 
     /// <summary>C++ <c>GuildTacticsDel</c> + <c>CTGuild::DelTactics</c>. <paramref name="kick"/>: 0 the mercenary left (the guild gets
     /// its points and money back), 1 fired, 2 replaced by a new contract, 3 the contract ran out — then the mercenary is paid its
     /// points (when online) and mailed its money, and it goes in the guild's point log.</summary>
-    private async Task GuildTacticsDel(Guild g, TacticsMember tm, byte kick)
+    private async Task GuildTacticsDel(Guild g, TacticsMember tm, byte kick, bool deleteRow = true)
     {
         if (kick != 0)
         {
@@ -715,7 +746,7 @@ public sealed partial class WorldService
             g.GainMoney((uint)(money / Proto.MoneyMultiply / Proto.MoneyMultiply), (uint)(money / Proto.MoneyMultiply % Proto.MoneyMultiply), (uint)(money % Proto.MoneyMultiply));
             await SaveGuildPvPoint(g); await SaveGuildMoney(g);
         }
-        await Persist("tacticsDel", async db => await db.TacticsDelAsync(tm.CharId));
+        if (deleteRow) await Persist("tacticsDel", async db => await db.TacticsDelAsync(tm.CharId));
     }
 
     /// <summary>C++ <c>OnMW_GUILDTACTICSKICKOUT_ACK</c>: a (vice-)chief fires a mercenary (it is told and paid), or a mercenary
@@ -901,15 +932,16 @@ public sealed partial class WorldService
         if (g.FindMember(charId) is not null) return GuildResult.SameGuildTactics;
         if (g.PvPUseablePoint < app.Point) return GuildResult.NoPoint;
         if (!CanAddTactics(g)) return GuildResult.MemberFull;
-        if (!g.UseMoney(CalcMoney(app.Gold, app.Silver, app.Cooper), use: true)) return GuildResult.NoMoney;
-        g.UsePvPoint(app.Point, Proto.PvpUseable);
-        await SaveGuildMoney(g); await SaveGuildPvPoint(g);
+        if (!g.UseMoney(CalcMoney(app.Gold, app.Silver, app.Cooper), use: false)) return GuildResult.NoMoney;
 
         var tm = new TacticsMember
         {
             CharId = charId, Name = app.Name, Level = app.Level, Class = app.Class, RewardPoint = app.Point,
             RewardMoney = CalcMoney(app.Gold, app.Silver, app.Cooper), Day = app.Day, EndTime = UnixNow() + app.Day * 86400L,
         };
+        if (!await SaveTacticsHire(g, tm)) return GuildResult.Fail;
+        g.UseMoney(tm.RewardMoney, use: true);
+        g.UsePvPoint(app.Point, Proto.PvpUseable);
         if (_state.CharactersByName.GetValueOrDefault(tm.Name) is { } on)
         {
             tm.OnlineChar = on; tm.Level = on.Level;
@@ -917,7 +949,7 @@ public sealed partial class WorldService
         }
         if (g.FindMember(g.Chief)?.OnlineChar is { } chief)
             SendToChar(chief, BuildTacticsReply(chief.CharId, chief.Key, GuildResult.Success, charId, g.Id, g.Name, tm.Name, app.Gold, app.Silver, app.Cooper));
-        await GuildTacticsAdd(g, tm);
+        GuildTacticsAdd(g, tm);
         return GuildResult.Success;
     }
 

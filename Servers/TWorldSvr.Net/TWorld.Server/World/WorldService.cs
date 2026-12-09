@@ -33,6 +33,7 @@ public sealed partial class WorldService
     {
         _state = state;
         _guildDb = guildDb;
+        GuildTacticsStore = guildDb;
         _socialDb = socialDb;
         _rankDb = rankDb;
         _bowDb = bowDb;
@@ -45,6 +46,9 @@ public sealed partial class WorldService
         _log = log;
         _authorizePeer = authorizePeer;
     }
+
+    /// <summary>Where a mercenary hire is saved (the guild DB; tests swap it).</summary>
+    public IGuildTacticsStore? GuildTacticsStore { get; set; }
 
     public WorldState State => _state;
 

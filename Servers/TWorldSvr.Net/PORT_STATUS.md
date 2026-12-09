@@ -128,3 +128,11 @@ The loaded mercenary contracts are no longer queued for expiry at load; they are
 connects (C++ `OnMW_CONNECT_ACK` `bInitExpired`, the only expiry kind that block covers). A contract that ran out
 while the world was down is therefore paid by mail instead of deleted unpaid. Tested (`TacticsExpiryTests`), not
 real-client verified.
+
+## 2026-12-09 - mercenary hire is atomic (issue #70)
+
+A hire (answer to an invite, or a volunteer application taken by the chief) now saves the guild money, PvP points, the
+contract and the mercenary's castle sign-up in one SQL transaction (`GuildDatabase.HireTacticsAsync`, the existing procs,
+no migration) before memory changes or any client ack is sent. On failure nothing changes and the answer carries
+`GUILD_FAIL`. A renewed contract is replaced by the upsert in `TGuildTacticsAdd`, so its old row is no longer deleted
+separately. Tested (`TacticsHireTests`, `QuestEngineCheck --guild-tactics-hire-rollback`), not real-client verified.

@@ -32,6 +32,7 @@ internal static class AuctionBuyDirectCheck
         var connection = Environment.GetEnvironmentVariable("QUEST_TEST_DB") ?? throw new InvalidOperationException("QUEST_TEST_DB required");
         await using var db = new SqlConnection(connection);
         await db.OpenAsync();
+        var seeds = await IdentitySeeds.CaptureAsync(db, "TCHARTABLE", "TAUCTIONTABLE");
         await using var tx = (SqlTransaction)await db.BeginTransactionAsync();
         static void Require(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); }
         async Task<int> Count(string where)
@@ -68,6 +69,10 @@ internal static class AuctionBuyDirectCheck
             Require(await Count("dwAuctionID = 990102 AND dwCharID = 990002") == 1, "The bidder's bid on another lot was deleted");
             Console.WriteLine(JsonSerializer.Serialize(new { Issue = 62, RejectedBuyKeepsBids = true, OtherLotBidKept = true, RolledBack = true }));
         }
-        finally { await tx.RollbackAsync(); }
+        finally
+        {
+            await tx.RollbackAsync();
+            await seeds.RestoreAsync();
+        }
     }
 }

@@ -25,6 +25,12 @@ if (args.Length > 0 && args[0] == "--auction-buydirect-rollback")
     return;
 }
 
+if (args.Length > 0 && args[0] == "--guild-tactics-hire-rollback")
+{
+    await GuildTacticsHireCheck.RunAsync();
+    return;
+}
+
 if (args.Length > 0 && args[0] == "--marka-spawn-readonly")
 {
     await MarkaSpawnCheck.RunAsync(args[1], args.Contains("--before"));

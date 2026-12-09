@@ -8,7 +8,7 @@ namespace TWorld.Data;
 /// parameter orders are transcribed verbatim from <c>Servers/TWorldSvr/DBAccess.h</c>. Procs are called
 /// positionally (see <see cref="SqlProc"/>).
 /// </summary>
-public sealed class GuildDatabase
+public sealed partial class GuildDatabase
 {
     private readonly string _cs;
     public GuildDatabase(string connectionString) => _cs = connectionString;
@@ -256,17 +256,44 @@ FROM TGUILDMEMBER";
     public Task SaveTacticsGainPointAsync(uint charId, uint gainPoint, CancellationToken ct = default)
         => ExecNoRet("TSaveTacticsGainPoint", ct, Dw("@c", charId), Dw("@gp", gainPoint));
 
-    /// <summary>TGuildTacticsAdd — registers a mercenary; returns the char's prior guild id (output).</summary>
-    public async Task<uint> TacticsAddAsync(uint guildId, uint charId, uint point, long money, byte day, long endTime, CancellationToken ct = default)
+    /// <summary>One transaction for a hire: treasury (TGuildContribution), PvP points, the contract (TGuildTacticsAdd) and, when
+    /// the mercenary had one, the castle sign-up (TSaveCastleApplicant). A failure rolls all of it back.</summary>
+    public async Task HireTacticsAsync(GuildTacticsHire h, CancellationToken ct = default)
     {
         await using var c = await OpenAsync(ct);
-        var outGuild = SqlProc.Out("@charGuildId", SqlDbType.Int);
+        await using var tx = (SqlTransaction)await c.BeginTransactionAsync(ct);
+        await SqlProc.ExecAsync(c, "TGuildContribution", null, new[]
+            { Dw("@g", h.GuildId), Dw("@c", 0), Dw("@e", h.Exp), Dw("@gold", h.Gold), Dw("@s", h.Silver), Dw("@co", h.Cooper) }, ct, tx);
+        await SqlProc.ExecAsync(c, "TSaveGuildPvPoint", null, new[]
+            { Dw("@g", h.GuildId), Dw("@t", h.PvpTotal), Dw("@u", h.PvpUseable), Dw("@m", h.PvpMonth) }, ct, tx);
         await SqlProc.ExecAsync(c, "TGuildTacticsAdd", null, new[]
         {
-            Dw("@g", guildId), Dw("@c", charId), Dw("@p", point),
-            SqlProc.In("@money", SqlDbType.BigInt, money), Tb("@day", day), Dt("@e", endTime), outGuild,
-        }, ct);
-        return outGuild.AsUInt();
+            Dw("@g", h.GuildId), Dw("@c", h.CharId), Dw("@p", h.Point),
+            SqlProc.In("@money", SqlDbType.BigInt, h.Money), Tb("@day", h.Day), Dt("@e", h.EndTime),
+            SqlProc.Out("@charGuildId", SqlDbType.Int),
+        }, ct, tx);
+        if (h.ClearCastleApplicant)
+            await SqlProc.ExecAsync(c, "TSaveCastleApplicant", null, new[]
+            {
+                SqlProc.In("@wCastle", SqlDbType.SmallInt, (short)0), Dw("@c", h.CharId), Tb("@bCamp", 0),
+            }, ct, tx);
+        try { await tx.CommitAsync(ct); }
+        catch (Exception) { if (!await HireCommittedAsync(h, ct)) throw; }   // an unknown commit outcome is settled by the row
+    }
+
+    /// <summary>Re-reads the contract after a commit that threw, on a new connection: true only when this hire's row is there.</summary>
+    private async Task<bool> HireCommittedAsync(GuildTacticsHire h, CancellationToken ct)
+    {
+        try
+        {
+            await using var c = await OpenAsync(ct);
+            await using var q = new SqlCommand(
+                "SELECT COUNT(*) FROM TGUILDTACTICSTABLE WHERE dwCharID = @c AND dwGuildID = @g AND dwRewardPoint = @p AND dEndTime = @e", c);
+            q.Parameters.Add(Dw("@c", h.CharId)); q.Parameters.Add(Dw("@g", h.GuildId)); q.Parameters.Add(Dw("@p", h.Point));
+            q.Parameters.Add(Dt("@e", h.EndTime));
+            return (int)(await q.ExecuteScalarAsync(ct))! > 0;
+        }
+        catch (Exception) { return false; }
     }
 
     /// <summary>TGuildTacticsDel — removes a mercenary; returns the char's prior guild id (output).</summary>
