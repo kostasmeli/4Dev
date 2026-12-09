@@ -121,3 +121,10 @@ Test count rose **97 → 109**.
 - **`RW_*` relay plane** — there is no `TRelaySvr` in this release, so the relay plane is intentionally not
   ported (the world never gets a relay peer). The C++ `TWorldSvr` carries `RWHandler`/`RWSender`, but with no
   relay server they are dead code here.
+
+## 2026-12-09 - tactics expiry waits for a map (issue #69)
+
+The loaded mercenary contracts are no longer queued for expiry at load; they are queued once when the first map
+connects (C++ `OnMW_CONNECT_ACK` `bInitExpired`, the only expiry kind that block covers). A contract that ran out
+while the world was down is therefore paid by mail instead of deleted unpaid. Tested (`TacticsExpiryTests`), not
+real-client verified.
