@@ -7,6 +7,7 @@ namespace TMap.Server.Net;
 /// faked in tests to capture world-bound packets.</summary>
 public interface IWorldSink
 {
+    bool IsConnected { get; }
     void Send(byte[] packet);
     void Send(PacketWriter writer);
 }

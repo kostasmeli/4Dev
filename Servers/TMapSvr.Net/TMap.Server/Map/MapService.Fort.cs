@@ -179,7 +179,7 @@ public sealed partial class MapService
 
         var ack = new PacketWriter(Msg.MW_LOCALOCCUPY_ACK);
         ack.WriteByte(type); ack.WriteUInt16(t.Id); ack.WriteByte(country); ack.WriteUInt32(guild); ack.WriteByte(t.Country);
-        _world.Send(ack);
+        SendOccupyResult(ack, Msg.MW_LOCALOCCUPY_REQ, t.Id);
         _log.LogInformation("Fort {Id} {How}: country {Country}, guild {Guild}.", t.Id, type == OccupyAccept ? "taken" : "held", country, guild);
     }
 
@@ -203,6 +203,7 @@ public sealed partial class MapService
         byte country = r.ReadByte();
         uint guild = r.ReadUInt32();
         string guildName = r.ReadString();
+        _unechoedOccupy.Remove((Msg.MW_LOCALOCCUPY_REQ, id));
         if (_territories.TryGetValue(id, out var t) && t.Type == LocalType.Occupation)
         {
             if (type == OccupyAccept) NotifyLocalInfo(SmBattleBossDie, country, 0, t.Zone.Name, guildName);

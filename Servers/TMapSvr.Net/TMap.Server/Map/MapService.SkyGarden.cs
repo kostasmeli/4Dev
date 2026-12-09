@@ -139,7 +139,7 @@ public sealed partial class MapService
     {
         var w = new PacketWriter(Msg.MW_SKYGARDENOCCUPY_ACK);
         w.WriteByte(type); w.WriteUInt16(g.Id); w.WriteByte(country);
-        _world.Send(w);
+        SendOccupyResult(w, Msg.MW_SKYGARDENOCCUPY_REQ, g.Id);
         _log.LogInformation("Sky garden {Id} won by country {Country}.", g.Id, country);
     }
 
@@ -150,6 +150,7 @@ public sealed partial class MapService
         byte type = r.ReadByte();
         ushort id = r.ReadUInt16();
         byte country = r.ReadByte();
+        _unechoedOccupy.Remove((Msg.MW_SKYGARDENOCCUPY_REQ, id));
         if (!_territories.TryGetValue(id, out var g) || g.Type != LocalType.SkyGarden) return;
         g.Guild = 0; g.GuildName = ""; g.Country = country;
         g.DPoint = g.CPoint = 0; g.DefGuildId = g.AtkGuildId = 0; g.DefCount = g.AtkCount = 0; g.DefCountry = TcontryN;

@@ -1,5 +1,11 @@
 # TMapSvr → TMapSvr.Net — Port Status
 
+2026-12-09 unechoed war results (issue #71): the castle, fort, mission and Sky Garden results (`MW_*OCCUPY_ACK`, sent after the SQL
+commit) are kept per territory until World's `MW_*OCCUPY_REQ` echo arrives and are resent from `OnWorldConnectedAsync`; C++ sends once
+and drops the packet while the link is down (`SSHandler.cpp:2753-2772`), leaving SQL and the maps' memory apart. Packet layouts are
+unchanged. Tested (`IWorldSink.IsConnected`, down at war end, resend, echo clears), not real-client verified. Known limit: if World
+applied a result but its echo was lost, the resend makes World apply it twice (guild stat exp), tracked by #73.
+
 2026-12-09 castle reward recipients (issue #72): `EndCastleWar` now snapshots the winning guild's members on the castle map
 (and the stat-exp characters) at war end, as C++ `EndWar`/`CastleReward` select them; the SQL-success callback mails that list.
 The 2026-10-30 rule (no reward before the occupation save succeeds) is unchanged, so a winner who logs out while the DB lane is
