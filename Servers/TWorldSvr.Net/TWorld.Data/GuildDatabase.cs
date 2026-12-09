@@ -256,19 +256,6 @@ FROM TGUILDMEMBER";
     public Task SaveTacticsGainPointAsync(uint charId, uint gainPoint, CancellationToken ct = default)
         => ExecNoRet("TSaveTacticsGainPoint", ct, Dw("@c", charId), Dw("@gp", gainPoint));
 
-    /// <summary>TGuildTacticsAdd — registers a mercenary; returns the char's prior guild id (output).</summary>
-    public async Task<uint> TacticsAddAsync(uint guildId, uint charId, uint point, long money, byte day, long endTime, CancellationToken ct = default)
-    {
-        await using var c = await OpenAsync(ct);
-        var outGuild = SqlProc.Out("@charGuildId", SqlDbType.Int);
-        await SqlProc.ExecAsync(c, "TGuildTacticsAdd", null, new[]
-        {
-            Dw("@g", guildId), Dw("@c", charId), Dw("@p", point),
-            SqlProc.In("@money", SqlDbType.BigInt, money), Tb("@day", day), Dt("@e", endTime), outGuild,
-        }, ct);
-        return outGuild.AsUInt();
-    }
-
     /// <summary>One transaction for a hire: treasury (TGuildContribution), PvP points, the contract (TGuildTacticsAdd) and, when
     /// the mercenary had one, the castle sign-up (TSaveCastleApplicant). A failure rolls all of it back.</summary>
     public async Task HireTacticsAsync(GuildTacticsHire h, CancellationToken ct = default)
@@ -290,7 +277,23 @@ FROM TGUILDMEMBER";
             {
                 SqlProc.In("@wCastle", SqlDbType.SmallInt, (short)0), Dw("@c", h.CharId), Tb("@bCamp", 0),
             }, ct, tx);
-        await tx.CommitAsync(ct);
+        try { await tx.CommitAsync(ct); }
+        catch (Exception) { if (!await HireCommittedAsync(h, ct)) throw; }   // an unknown commit outcome is settled by the row
+    }
+
+    /// <summary>Re-reads the contract after a commit that threw, on a new connection: true only when this hire's row is there.</summary>
+    private async Task<bool> HireCommittedAsync(GuildTacticsHire h, CancellationToken ct)
+    {
+        try
+        {
+            await using var c = await OpenAsync(ct);
+            await using var q = new SqlCommand(
+                "SELECT COUNT(*) FROM TGUILDTACTICSTABLE WHERE dwCharID = @c AND dwGuildID = @g AND dwRewardPoint = @p AND dEndTime = @e", c);
+            q.Parameters.Add(Dw("@c", h.CharId)); q.Parameters.Add(Dw("@g", h.GuildId)); q.Parameters.Add(Dw("@p", h.Point));
+            q.Parameters.Add(Dt("@e", h.EndTime));
+            return (int)(await q.ExecuteScalarAsync(ct))! > 0;
+        }
+        catch (Exception) { return false; }
     }
 
     /// <summary>TGuildTacticsDel — removes a mercenary; returns the char's prior guild id (output).</summary>

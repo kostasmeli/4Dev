@@ -32,6 +32,7 @@ internal static class GuildTacticsHireCheck
             SET IDENTITY_INSERT TGUILDTABLE OFF;
             """);
         var store = new GuildDatabase(connection);
+        var seeds = await IdentitySeeds.CaptureAsync(db, "TGUILDTABLE");
         try
         {
             await Cleanup();
@@ -55,6 +56,10 @@ internal static class GuildTacticsHireCheck
             Require(await Scalar($"SELECT COUNT(*) FROM TGUILDTACTICSTABLE WHERE dwCharID = {CharId}") == 0, "The failed hire left a contract");
             Console.WriteLine(JsonSerializer.Serialize(new { Issue = 70, GoodHireSavedWhole = true, FailedHireRolledBack = true, ScratchGuildDeleted = true }));
         }
-        finally { await Cleanup(); }
+        finally
+        {
+            await Cleanup();
+            await seeds.RestoreAsync();
+        }
     }
 }

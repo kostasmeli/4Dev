@@ -654,19 +654,21 @@ public sealed partial class WorldService
     /// changes in memory or is acknowledged; false when it failed and nothing was written.</summary>
     private async Task<bool> SaveTacticsHire(Guild g, TacticsMember tm)
     {
-        if (_tacticsStore is null) return true;
+        if (GuildTacticsStore is null) return true;
         var (gold, silver, cooper) = g.TreasuryAfterUse(tm.RewardMoney);
         uint point = tm.RewardPoint;
         bool clearApplicant = _state.FindGuildByChar(tm.CharId)?.FindMember(tm.CharId) is { Castle: not 0 };
         try
         {
-            await _tacticsStore.HireTacticsAsync(new GuildTacticsHire(g.Id, g.Exp, gold, silver, cooper, g.PvPTotalPoint,
+            await GuildTacticsStore.HireTacticsAsync(new GuildTacticsHire(g.Id, g.Exp, gold, silver, cooper, g.PvPTotalPoint,
                 g.UseablePointAfterUse(point), g.PvPMonthPoint, tm.CharId, point, tm.RewardMoney, tm.Day, tm.EndTime, clearApplicant));
             return true;
         }
         catch (Exception ex)
         {
-            _log.LogWarning(ex, "tacticsHire persist failed; nothing changed.");
+            // The store re-reads a commit that threw, so reaching here means the hire is not in SQL (or could not be read back).
+            _log.LogError(ex, "tacticsHire failed, nothing changed: guild {Guild} char {Char} money {Money} points {Points} days {Day}.",
+                g.Id, tm.CharId, tm.RewardMoney, tm.RewardPoint, tm.Day);
             return false;
         }
     }

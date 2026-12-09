@@ -302,3 +302,12 @@ bids and that a direct buy drops only the bought lot's bid, returning it as the 
 that is committed and always deleted, because the hire opens its own connection. A good hire must save the treasury, PvP points
 and contract; a hire whose end time overflows `TGuildTacticsAdd` must leave the guild unchanged with no contract. It writes
 briefly to the live `TGame_gsp` and cleans up in `finally`.
+
+## Live-DB checks must restore identity seeds
+
+An explicit-id insert (`SET IDENTITY_INSERT ... ON`) raises the identity seed for good: a rollback does not undo it, and
+the next real row would then get an id after the check's fake one. Every check that runs against the live `TGame_gsp` and
+inserts into an identity table captures the seeds first (`IdentitySeeds.CaptureAsync`) and, after its rollback or cleanup,
+calls `RestoreAsync`, which `DBCC CHECKIDENT ... RESEED`s each table to its prior last value and fails if it is not exact.
+`--auction-buydirect-rollback` covers `TCHARTABLE` and `TAUCTIONTABLE`; `--guild-tactics-hire-rollback` covers
+`TGUILDTABLE`. A new live check must do the same.
