@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "verified_utc": "2026-12-09T21:45:31Z",
+  "source_base_commit": "eb18ea5",
+  "deployed_from_dirty_worktree": false,
+  "scope": "Unattended issue run 2026-12-09: auction direct-buy bidder scope (#62), durable mail send/take/pay (#63), player-store checkpoint (#65), tactics expiry/hire/race fixes (#69, #70, #79), castle reward recipients and war-result resend (#72, #71), unpaid-bill take refusal (#85), observed World writes (#83). Functional defect fixes; no publisher balance changes.",
+  "database": [
+    {
+      "migration": "069_auction_buydirect_bidder_scope.sql",
+      "applied_by": "docker compose run --rm mssql-importer",
+      "applied_utc": "2026-12-09T16:44:56",
+      "pre_change_backup": "TGame_gsp_pre069_20261209.bak (COPY_ONLY, CHECKSUM) in the mssql container data directory; not committed",
+      "post_check": "Rolled-back SQL scenario (QuestEngineCheck --auction-buydirect-rollback) reproduced both defects on the old proc and passes on the new one"
+    },
+    {
+      "migration": "070_post_operation_receipts.sql",
+      "applied_by": "docker compose run --rm mssql-importer, with mapsvr stopped and TCharacterSaveQueue verified empty first",
+      "applied_utc": "2026-12-09T21:11:26",
+      "pre_change_backup": "TGame_gsp_pre070_20261209.bak (COPY_ONLY, CHECKSUM) in the mssql container data directory; not committed",
+      "post_check": "dbo.TPostOperation exists; migration recorded once; rolled-back QuestEngineCheck --post-operation-rollback passed before merge"
+    }
+  ],
+  "identity_repair": "Earlier explicit-id QuestEngineCheck runs had raised IDENT_CURRENT; reseeded by hand to TCHARTABLE 59097, TGUILDTABLE 2640, TAUCTIONTABLE 0 (highest referenced ids). Checks now restore seeds (IdentitySeeds.cs).",
+  "restarted": ["mapsvr", "worldsvr"],
+  "runtime": [
+    {"service": "mapsvr", "source_commit": "2998d7a", "image": "sha256:39ba8960c8c8c50e7570352bb8f3a767f1114f8d598797491a26497d8e2a02ab", "started_utc": "2026-12-09T21:30:11.672753243Z", "running": true, "restarts": 0, "log": "Loaded 8150 item templates; Initialized 2764 NPCs; listening on 5816/5817; World link connected"},
+    {"service": "worldsvr", "source_commit": "eb18ea5", "image": "sha256:e7c65a015dcb8a405baa1dddf059f8701ae18f20eea14f2da8acea2bf47cf2fb", "started_utc": "2026-12-09T21:36:01.795533961Z", "running": true, "restarts": 0, "log": "Map server and Control server registered"}
+  ],
+  "save_queue_after": 0,
+  "real_client_verified": false,
+  "notes": "Untracked .claude/worktrees/ (agent worktrees) existed during builds; they are outside the server build contexts. No graphical playthrough was performed."
+}
