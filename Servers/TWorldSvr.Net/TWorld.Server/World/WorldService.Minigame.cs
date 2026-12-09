@@ -79,7 +79,7 @@ public sealed partial class WorldService
                 {
                     long old = rps.WinDates[i];
                     rps.WinDates.RemoveAt(i);
-                    if (_gameDb is not null) _ = _gameDb.SaveRpsRecordAsync(false, 0, type, winCount, old);   // prune in DB
+                    _ = PersistGame(() => _gameDb!.SaveRpsRecordAsync(false, 0, type, winCount, old), "TRpsRecord(prune)");   // prune in DB
                 }
                 else i++;
             }
@@ -89,7 +89,7 @@ public sealed partial class WorldService
             else
             {
                 rps.WinDates.Add(now);
-                if (_gameDb is not null) _ = _gameDb.SaveRpsRecordAsync(true, charId, type, winCount, now);   // record the win
+                _ = PersistGame(() => _gameDb!.SaveRpsRecordAsync(true, charId, type, winCount, now), "TRpsRecord(win)");   // record the win
             }
         }
 
