@@ -51,8 +51,8 @@ internal static class PostOperationCheck
                 [1, 2, 3, 4, 5, 6], [11, 12, 13, 14, 15, 16], [21, 22, 23, 24, 25, 26], 0, 0);
             PostMail Mail(string target, uint to, byte type, uint cooper, string title) =>
                 new(990631, to, target, "T63Sender", title, "body", type, 0, 0, cooper, 1793376000);
-            PostOperation Send(long id, byte type, uint cooper) => new(Guid.NewGuid(), PostOperationKind.Send, 990631, 0, "T63Sender", 0,
-                Mail("T63Payer", 990632, type, cooper, "Gift"), Item(id));
+            PostOperation Send(long id, byte type, uint cooper) => new PostOperation(Guid.NewGuid(), PostOperationKind.Send, 990631, 0, "T63Sender", 0,
+                Mail("T63Payer", 990632, type, cooper, "Gift"), Item(id)).Seal();
             async Task<PostOperationResult> Apply(PostOperation op) => await GameDatabase.ApplyPostOperationAsync(db, tx, op);
 
             // send: header, attachment under it, receipt; a replay runs nothing
@@ -66,7 +66,7 @@ internal static class PostOperationCheck
             Require(await Scalar("SELECT COUNT(*) FROM TPOSTTABLE WHERE dwCharID=990632") == 1, "Replay created a second mail");
             Require(await Scalar($"SELECT COUNT(*) FROM TPostOperation WHERE OperationId='{send.OperationId}' AND Result=0 AND PostId={sent.PostId}") == 1, "Receipt missing");
             bool refused = false;
-            try { await Apply(send with { Mail = Mail("T63Payer", 990632, 1, 701, "Gift") }); } catch (InvalidDataException) { refused = true; }
+            try { await Apply((send with { Mail = Mail("T63Payer", 990632, 1, 701, "Gift") }).Seal()); } catch (InvalidDataException) { refused = true; }
             Require(refused, "A reused operation id with other content was accepted");
 
             // an attachment that cannot be stored (id already owned) leaves no header behind
@@ -78,15 +78,15 @@ internal static class PostOperationCheck
             Require(await Scalar("SELECT COUNT(*) FROM TPOSTTABLE WHERE dwCharID=990632") == 1, "A failed attachment left a header");
 
             // take empties the letter
-            var take = new PostOperation(Guid.NewGuid(), PostOperationKind.Take, 990632, sent.PostId, "T63Payer", 0, null, null);
+            var take = new PostOperation(Guid.NewGuid(), PostOperationKind.Take, 990632, sent.PostId, "T63Payer", 0, null, null).Seal();
             Require((await Apply(take)).Result == 0, "Take failed");
             Require(await Scalar($"SELECT COUNT(*) FROM TPOSTTABLE WHERE dwPostID={sent.PostId} AND dwCooper=0") == 1, "Take left the money");
             Require(await Scalar($"SELECT COUNT(*) FROM TITEMTABLE WHERE dlID={itemId}") == 0, "Take left the item");
 
             // a bill is paid once; the second payment is refunded by mail in the same transaction
             var bill = await Apply(Send(itemId + 1, 2, 900));
-            PostOperation Pay() => new(Guid.NewGuid(), PostOperationKind.Pay, 990632, bill.PostId, "T63Payer", 4,
-                Mail("T63Payer", 990632, 1, 900, "Item error") with { SendId = 0, Sender = "Operator" }, null);
+            PostOperation Pay() => new PostOperation(Guid.NewGuid(), PostOperationKind.Pay, 990632, bill.PostId, "T63Payer", 4,
+                Mail("T63Payer", 990632, 1, 900, "Item error") with { SendId = 0, Sender = "Operator" }, null).Seal();
             var paid = await Apply(Pay());
             Require(paid.Result == 0 && paid.NewId != 0, $"Pay result {paid}");
             Require(await Scalar($"SELECT COUNT(*) FROM TPOSTTABLE WHERE dwPostID={paid.NewId} AND dwCharID=990631 AND dwCooper=900") == 1, "Payment mail missing");

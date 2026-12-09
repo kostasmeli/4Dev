@@ -1,4 +1,5 @@
 using System.Data;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Data.SqlClient;
 
@@ -25,11 +26,17 @@ public enum PostOperationKind : byte { Send = 1, Take = 2, Pay = 3 }
 /// bill <see cref="PostId"/> for <see cref="CharName"/>; <see cref="Mail"/> is the pre-rendered refund mail sent to
 /// the payer when the bill can no longer be settled.</summary>
 public sealed record PostOperation(Guid OperationId, PostOperationKind Kind, uint CharId, uint PostId, string CharName,
-    byte BillType, PostMail? Mail, ItemSaveData? Attachment)
+    byte BillType, PostMail? Mail, ItemSaveData? Attachment, string Hash = "")
 {
+    /// <summary>Stamps the hash of this operation's content, computed once when it is created. The receipt keeps that
+    /// hash, so identity reuse is detected without re-serializing the record with whatever shape later code has.</summary>
+    public PostOperation Seal() => this with { Hash = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(this with { Hash = "" }))) };
+
+    public string Describe() => $"{OperationId} ({Kind}, character {CharId})";
+
     public void Validate()
     {
-        if (OperationId == Guid.Empty || !Enum.IsDefined(Kind) || CharId == 0 || CharName is null || CharName.Length > 50)
+        if (OperationId == Guid.Empty || !Enum.IsDefined(Kind) || CharId == 0 || CharName is null || CharName.Length > 50 || Hash?.Length != 64 || !Hash.All(Uri.IsHexDigit))
             throw new InvalidDataException("Incomplete mail operation.");
         Mail?.Validate();
         bool ok = Kind switch
@@ -63,7 +70,7 @@ public sealed partial class GameDatabase : IPostOperationStore
     public async Task VerifyPostOperationSchemaAsync()
     {
         await using var c = await OpenAsync(default);
-        await using var cmd = new SqlCommand("SELECT TOP(0) OperationId,CharId,Kind,Payload,Result,PostId,NewId,Sender,RecvName,Title FROM dbo.TPostOperation", c);
+        await using var cmd = new SqlCommand("SELECT TOP(0) OperationId,CharId,Kind,PayloadHash,Result,PostId,NewId,Sender,RecvName,Title FROM dbo.TPostOperation", c);
         await cmd.ExecuteNonQueryAsync(); // required schema: no empty fallback on deployment mistakes
     }
 
@@ -80,16 +87,15 @@ public sealed partial class GameDatabase : IPostOperationStore
     public static async Task<PostOperationResult> ApplyPostOperationAsync(SqlConnection c, SqlTransaction tx, PostOperation op)
     {
         op.Validate();
-        string payload = JsonSerializer.Serialize(op);
-        await using (var existing = new SqlCommand(@"SELECT CharId,Payload,Result,PostId,NewId,Sender,RecvName,Title
+        await using (var existing = new SqlCommand(@"SELECT CharId,PayloadHash,Result,PostId,NewId,Sender,RecvName,Title
 FROM dbo.TPostOperation WITH(UPDLOCK,HOLDLOCK) WHERE OperationId=@id", c, tx))
         {
             existing.Parameters.Add(SqlProc.In("@id", SqlDbType.UniqueIdentifier, op.OperationId));
             await using var r = await existing.ExecuteReaderAsync();
             if (await r.ReadAsync())
             {
-                if (r.GetUIntSafe(0) != op.CharId || r.GetString(1) != payload)
-                    throw new InvalidDataException("Mail operation identity reused with different content.");
+                if (r.GetUIntSafe(0) != op.CharId || r.GetString(1) != op.Hash)
+                    throw new InvalidDataException($"Mail operation {op.Describe()} reuses an operation id with different content (receipt hash {r.GetString(1)}, record hash {op.Hash}).");
                 return new(r.GetInt32(2), r.GetUIntSafe(3), r.GetUIntSafe(4), r.GetStringSafe(5), r.GetStringSafe(6), r.GetStringSafe(7));
             }
         }
@@ -122,11 +128,11 @@ FROM dbo.TPostOperation WITH(UPDLOCK,HOLDLOCK) WHERE OperationId=@id", c, tx))
                 }
                 break;
         }
-        await using var receipt = new SqlCommand(@"INSERT dbo.TPostOperation(OperationId,CharId,Kind,Payload,Result,PostId,NewId,Sender,RecvName,Title)
-VALUES(@id,@char,@kind,@payload,@result,@post,@new,@sender,@recv,@title)", c, tx);
+        await using var receipt = new SqlCommand(@"INSERT dbo.TPostOperation(OperationId,CharId,Kind,PayloadHash,Result,PostId,NewId,Sender,RecvName,Title)
+VALUES(@id,@char,@kind,@hash,@result,@post,@new,@sender,@recv,@title)", c, tx);
         receipt.Parameters.AddRange([SqlProc.In("@id", SqlDbType.UniqueIdentifier, op.OperationId),
             SqlProc.In("@char", SqlDbType.Int, unchecked((int)op.CharId)), SqlProc.In("@kind", SqlDbType.TinyInt, (byte)op.Kind),
-            SqlProc.In("@payload", SqlDbType.NVarChar, payload, -1), SqlProc.In("@result", SqlDbType.Int, result.Result),
+            SqlProc.In("@hash", SqlDbType.Char, op.Hash, 64), SqlProc.In("@result", SqlDbType.Int, result.Result),
             SqlProc.In("@post", SqlDbType.Int, unchecked((int)result.PostId)), SqlProc.In("@new", SqlDbType.Int, unchecked((int)result.NewId)),
             SqlProc.In("@sender", SqlDbType.VarChar, result.Sender, 50), SqlProc.In("@recv", SqlDbType.VarChar, result.RecvName, 50),
             SqlProc.In("@title", SqlDbType.VarChar, result.Title, 256)]);

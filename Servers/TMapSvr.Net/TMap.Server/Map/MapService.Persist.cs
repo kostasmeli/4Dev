@@ -358,8 +358,15 @@ public sealed partial class MapService
         {
             // The receipt-guarded operation first: an item attached to a letter exists before the bag row below is removed.
             var mailStore = PostOperationStore ?? throw new InvalidOperationException("Durable mail operation store required.");
-            var outcome = await mailStore.ApplyPostOperationAsync(mail);
-            completion = () => CompletePostOperation(mail, outcome); // only once the whole record is applied: a replay must not notify twice
+            PostOperationResult outcome;
+            try { outcome = await mailStore.ApplyPostOperationAsync(mail); }
+            catch (Exception ex)
+            {
+                // A failing operation holds the queue head: say exactly which one so it can be recovered (Database/migrations/README.md, 070).
+                _log.LogError(ex, "Mail operation {Operation} ({Kind}) for character {Character} failed; the SQL save queue is blocked behind it.", mail.OperationId, mail.Kind, mail.CharId);
+                throw;
+            }
+            completion = () => CompletePostOperation(mail, outcome); // at most once per successful application of the whole record (a crash after it, before the acknowledgement, replays it)
         }
         if (entry.OperatorPosts is { } serverPosts)
         {
@@ -378,6 +385,16 @@ public sealed partial class MapService
                     _dbResults.Enqueue(() => NotifyPostRecv(result.PostId, "Operator", result.Receiver, intent.Title, intent.Type, intent.Time));
             }
         }
+        await (SnapshotWriter?.Invoke(entry) ?? ApplyCharacterStateAsync(db, entry));
+        if (completion is not null) _dbResults.Enqueue(completion);
+    }
+
+    /// <summary>Test seam: replaces the SQL writes of the item operations and snapshots (the mail operation and its receipt
+    /// still go through <see cref="PostOperationStore"/>), so the map-side completion can be exercised without a database.</summary>
+    public Func<SaveQueueEntry, Task>? SnapshotWriter { get; set; }
+
+    private async Task ApplyCharacterStateAsync(GameDatabase db, SaveQueueEntry entry)
+    {
         // Version 2 mail checkpoints include direct item operations and the full result in ONE
         // record. Applying the operations first preserves cabinet/storage moves and the existing
         // direct-before-full order without a crash gap between two SQL queue commits.
@@ -411,7 +428,6 @@ public sealed partial class MapService
                 await posts.AcknowledgeQuestPostOperationsAsync(id, s.QuestPostReceipts ?? []);
             }
         }
-        if (completion is not null) _dbResults.Enqueue(completion);
     }
 
     private SqlSaveQueue? _saveQueue;

@@ -9,7 +9,7 @@ existing replayable path, so a replay runs the procs once and nothing sits in me
 operator rewards (`InsertPostAsync`). A send's item copy (new dlID minted before the append) and header are all-or-nothing; a bill someone
 else settled first rolls back to a savepoint and refunds by mail in the same transaction (client answer 8 as before). A character that cannot
 be journaled (no item-ID seed, not DB-loaded, tournament backup) gets POST_INTERNAL before anything changes. Not changed: client packets and
-result codes, the DB-free path (`IPostStore` fakes), bill return/expiry (no character involved). Known limit: the snapshot step is the
+result codes, the DB-free path (`IPostStore` fakes), bill return/expiry (no character involved). Until a character's record is fully applied (the queue head can be failing), every mail request of that character is refused (`_unappliedPostOps`, cleared by the completion), so a letter is never read and credited twice from stale SQL; the receipt stores a hash stamped at creation. Known limits: the admission gate is per Map queue, so with several Maps another Map could load the sender before this Map recovers (multi-Map, #16); the snapshot step is the
 existing sequence of per-table transactions, not part of the operation transaction; it is replayable and recovery runs before admission.
 Tests: `PostPersistenceTests`, `SqlSaveQueueTests` v5, live `--post-operation-rollback` in `Tools/QuestEngineCheck`. Drain the save queue before
 deploying; an older Map rejects v5 records at startup.

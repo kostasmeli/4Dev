@@ -316,8 +316,8 @@ public sealed class SqlSaveQueueTests
         Assert.Equal(0, journal.PendingCount);
     }
 
-    private static PostOperation SendOperation(uint owner = 17) => new(Guid.NewGuid(), PostOperationKind.Send, owner, 0, "Alice", 0,
-        new(owner, 2, "Bob", "Alice", "Gift", "hello", 1, 0, 0, 700, 1793376000), Item(55) with { StorageType = 2, StorageId = 0 });
+    private static PostOperation SendOperation(uint owner = 17) => new PostOperation(Guid.NewGuid(), PostOperationKind.Send, owner, 0, "Alice", 0,
+        new(owner, 2, "Bob", "Alice", "Gift", "hello", 1, 0, 0, 700, 1793376000), Item(55) with { StorageType = 2, StorageId = 0 }).Seal();
 
     private static SaveQueueEntry MailEntry(PostOperation op, uint owner = 17, bool inventory = true)
     {

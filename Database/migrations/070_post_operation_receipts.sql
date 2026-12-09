@@ -13,7 +13,7 @@ BEGIN
         OperationId uniqueidentifier NOT NULL CONSTRAINT PK_TPostOperation PRIMARY KEY,
         CharId int NOT NULL,
         Kind tinyint NOT NULL,
-        Payload nvarchar(max) NOT NULL,
+        PayloadHash char(64) NOT NULL, -- SHA-256 of the operation content, stamped when the Map created it
         Result int NOT NULL,
         PostId int NOT NULL CONSTRAINT DF_TPostOperation_PostId DEFAULT 0,
         NewId int NOT NULL CONSTRAINT DF_TPostOperation_NewId DEFAULT 0,

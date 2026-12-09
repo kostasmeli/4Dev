@@ -472,3 +472,21 @@ player mail operations (send, take a mail's contents, pay a bill) that the Map n
 the client. Schema only, idempotent (table guarded). **Drain the Map save queue before deploying**
 (`TCharacterSaveQueue` empty): an older Map image rejects a version-5 record at startup, and the new Map checks the
 table at startup. Apply the migration before the Map image, then rebuild `mapsvr`.
+
+Each receipt keeps `PayloadHash`, the SHA-256 of the operation content stamped when the Map created it (not recomputed
+from a later record shape), so a deploy that changes the record layout cannot make an already committed operation look
+like an id reuse.
+
+**Recovery when the mail operation at the head of the Map save queue keeps failing.** The Map logs an Error naming the
+operation (`Mail operation <id> (<Kind>) for character <id> failed; the SQL save queue is blocked behind it`), refuses
+that character's mail requests, and holds every later save record behind it (admission is denied until the queue drains).
+1. Read the Error text: an attachment id that is already owned or a missing recipient/bill needs data repair; an
+   "operation id with different content" error means the receipt in `TPostOperation` belongs to another operation.
+2. If the receipt row for that id exists, the operation already committed: its result is stored in the row and the
+   record only needs its snapshot applied. If the mismatch is a hash from an older layout, set the receipt's
+   `PayloadHash` to the record's hash printed in the error and restart `mapsvr`.
+3. If the operation cannot succeed (for example its attachment id collides with an existing item), fix or remove the
+   conflicting `TITEMTABLE` row in a transaction, then restart `mapsvr`; recovery replays the record before admission.
+4. Never delete the queue row by hand unless the character's snapshot in it is superseded and the operation is
+   confirmed not to have committed (no receipt, no mail row, the item still in the character's save): that discards
+   the player's money and item moves.
