@@ -333,3 +333,13 @@ inserts into an identity table captures the seeds first (`IdentitySeeds.CaptureA
 calls `RestoreAsync`, which `DBCC CHECKIDENT ... RESEED`s each table to its prior last value and fails if it is not exact.
 `--auction-buydirect-rollback` covers `TCHARTABLE` and `TAUCTIONTABLE`; `--guild-tactics-hire-rollback` covers
 `TGUILDTABLE`. A new live check must do the same.
+
+## Castle settlement check
+
+`--castle-settlement-rollback <Database/migrations/072_castle_settlement.sql>` (issues #73/#78, migration 072) clones a character, a
+guild and a castle row and runs the real settlement (`GameDatabase.RecordCastleSettlementAsync` / `ApplyCastleSettlementAsync` /
+`ClaimCastleStatExpAsync`) inside one transaction that is always rolled back, creating the two settlement tables from the migration
+file inside it when absent, so it may point `QUEST_TEST_DB` at the live `TGame_gsp`. It requires: the record exists before any side effect;
+the occupation, the week move and the reward letter happen once; the same settlement id again changes nothing; the stat exp is added once
+with the level-up rule; a castle taken by no guild is refused with no owed stat exp. Covers the `TCHARTABLE`, `TGUILDTABLE` and
+`TPOSTTABLE` identity seeds.

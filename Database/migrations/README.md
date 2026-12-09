@@ -505,3 +505,13 @@ migration before the Map image; the new Map checks the `Outcome` column at start
 `dotnet run --project Tools/QuestEngineCheck -- --auction-operation-rollback Database/migrations/070_post_operation_receipts.sql Database/migrations/071_auction_operation_receipts.sql`
 (rolled back, applies the schema inside its transaction when missing). The 070 recovery notes apply: a failing auction
 operation at the queue head is logged with its id and kind; never edit `PayloadHash`.
+
+### 072 Castle settlement journal
+
+`072_castle_settlement.sql` (issues #73/#78, functional defect fix) creates `TCastleSettlement` (one row per castle war end, keyed by a
+GUID the Map mints) and `TCastleSettlementStatExp` (one row per snapshotted winner owing the stat exp, with an `AppliedAt` mark).
+Schema only, idempotent (tables guarded), no procedure changes: `TSaveCastleOccupy` is still the inherited non-idempotent proc, now
+called once per settlement id inside the Map transaction that also inserts the reward letters. The Map checks both tables at start,
+so apply the migration before the Map image, then rebuild `mapsvr` (and `worldsvr`: the Map/World castle packets gained the id).
+Open settlements (not applied, stat exp owed, or not echoed by the World) are finished at the next Map start.
+Live check: `dotnet run --project Tools/QuestEngineCheck -- --castle-settlement-rollback Database/migrations/072_castle_settlement.sql`.

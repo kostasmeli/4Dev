@@ -127,7 +127,8 @@ public class CastleTests
         host.State.Guilds[5] = new Guild { Id = 5, Name = "Knights", Country = (byte)Contry.Craxion, StatLevel = 5 };
 
         var occ = new PacketWriter(Msg.MW_CASTLEOCCUPY_ACK);
-        occ.WriteByte(1); occ.WriteUInt16(200); occ.WriteUInt32(5); occ.WriteByte((byte)Contry.Craxion); occ.WriteUInt32(0);
+        var settlement = Guid.NewGuid();
+        occ.WriteByte(1); occ.WriteUInt16(200); occ.WriteUInt32(5); occ.WriteByte((byte)Contry.Craxion); occ.WriteUInt32(0); occ.WriteRaw(settlement.ToByteArray());
         client.Send(occ);
 
         var req = client.Receive(TimeSpan.FromSeconds(5));
@@ -137,9 +138,31 @@ public class CastleTests
         Assert.Equal(5u, req.ReadUInt32());              // guildId
         Assert.Equal((byte)Contry.Craxion, req.ReadByte());
         Assert.Equal("Knights", req.ReadString());
+        Assert.Equal(settlement, new Guid(req.ReadRemaining()));   // echoed so the map can mark it delivered
 
         await host.SettleAsync();
         Assert.Equal(Proto.CastleOccupyStatExp, host.State.Guilds[5].StatExp);
+    }
+
+    [Fact]
+    public async Task CastleOccupy_ResentSettlement_PaysGuildStatExpOnce_ButIsBroadcastAgain()
+    {
+        await using var host = new WorldTestHost();
+        using var client = await host.ConnectAsync();
+        Connect(client);
+        host.State.Guilds[5] = new Guild { Id = 5, Name = "Knights", Country = (byte)Contry.Craxion, StatLevel = 5 };
+        var settlement = Guid.NewGuid();
+        void Send()
+        {
+            var occ = new PacketWriter(Msg.MW_CASTLEOCCUPY_ACK);
+            occ.WriteByte(1); occ.WriteUInt16(200); occ.WriteUInt32(5); occ.WriteByte((byte)Contry.Craxion); occ.WriteUInt32(0); occ.WriteRaw(settlement.ToByteArray());
+            client.Send(occ);
+            Assert.Equal(Msg.MW_CASTLEOCCUPY_REQ, client.Receive(TimeSpan.FromSeconds(5)).Id);
+        }
+        Send(); Send();                                    // the first echo was lost, the map resent it
+
+        await host.SettleAsync();
+        Assert.Equal(Proto.CastleOccupyStatExp, host.State.Guilds[5].StatExp);   // once, not twice
     }
 
     [Fact]
@@ -233,7 +256,7 @@ public class CastleTests
         guild.Members[memberId].Camp = 1;
 
         var occ = new PacketWriter(Msg.MW_CASTLEOCCUPY_ACK);
-        occ.WriteByte(1); occ.WriteUInt16(200); occ.WriteUInt32(11); occ.WriteByte((byte)Contry.Craxion); occ.WriteUInt32(0);
+        occ.WriteByte(1); occ.WriteUInt16(200); occ.WriteUInt32(11); occ.WriteByte((byte)Contry.Craxion); occ.WriteUInt32(0); occ.WriteRaw(Guid.NewGuid().ToByteArray());
         client.Send(occ);
 
         // ResetCastleApply notifies the online member (CASTLEAPPLY_REQ, castle 0), then the occupy broadcast.

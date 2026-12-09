@@ -116,6 +116,8 @@ public sealed class MapWorker : BackgroundService
         await service.RecoverPendingSavesAsync(); // before auction state, world registration or client acceptance
         await service.VerifyWelcomeMailStorageAsync(); // migration 048: no silently missing first-entry records
         await service.RecoverWelcomeMailAsync();
+        await service.VerifyCastleSettlementStorageAsync(); // migration 072: no unjournaled castle result
+        await service.ReplayCastleSettlementsAsync();      // castle results a crash left open, before the world link or any client
         // A configured DB failure must not silently turn off account protection via the DB-free game fallback.
         if (gameDb is null && (!string.IsNullOrWhiteSpace(_opt.Db.GameConnectionString) || !string.IsNullOrWhiteSpace(_opt.Db.GlobalConnectionString)))
             service.SecurityCodeStore = new GameDatabase(

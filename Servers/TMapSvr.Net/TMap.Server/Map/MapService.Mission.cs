@@ -157,15 +157,7 @@ public sealed partial class MapService
             if (OperatorPostStore is null) throw new InvalidOperationException("Durable server reward mail store required.");
             // Freeze and commit the complete intent to SQL synchronously before returning even an
             // ignored Task. Recovery reuses this identity; a collected/deleted letter is never reissued.
-            var rows = new List<ItemSaveData>();
-            for (int i = 0; i < items.Count; i++)
-            {
-                var (tpl, count) = items[i];
-                var item = new Item { TemplateId = tpl.ItemId, Count = count, Template = tpl, DuraMax = tpl.DuraMax, DuraCur = tpl.DuraMax };
-                LinkItemAttr(item);
-                rows.Add(BuildItemSave(0, item) with { DlId = 0, StorageType = StoragePost, StorageId = 0, ItemSlot = checked((byte)i) });
-            }
-            var intent = new OperatorPostIntent(Guid.NewGuid(), recvId, recver, NetString(title), message, type, gold, silver, cooper, UnixNow(), rows);
+            var intent = BuildOperatorIntent(recvId, recver, title, message, items, gold, silver, cooper, type);
             if (OperatorPostEnqueue is { } enqueue)
             {
                 enqueue(intent);
@@ -175,6 +167,21 @@ public sealed partial class MapService
             return EnqueueDbWrite(() => Task.CompletedTask);
         }
         return DeliverLegacyOperatorPostAsync(recvId, recver, title, message, items, gold, silver, cooper, type);
+    }
+
+    /// <summary>The frozen, complete form of a server letter: new-item snapshots in distinct slots, a fresh operation id.</summary>
+    private OperatorPostIntent BuildOperatorIntent(uint recvId, string recver, string title, string message,
+        IReadOnlyList<(ItemTemplate Tpl, byte Count)> items, uint gold, uint silver, uint cooper, byte type)
+    {
+        var rows = new List<ItemSaveData>();
+        for (int i = 0; i < items.Count; i++)
+        {
+            var (tpl, count) = items[i];
+            var item = new Item { TemplateId = tpl.ItemId, Count = count, Template = tpl, DuraMax = tpl.DuraMax, DuraCur = tpl.DuraMax };
+            LinkItemAttr(item);
+            rows.Add(BuildItemSave(0, item) with { DlId = 0, StorageType = StoragePost, StorageId = 0, ItemSlot = checked((byte)i) });
+        }
+        return new OperatorPostIntent(Guid.NewGuid(), recvId, recver, NetString(title), message, type, gold, silver, cooper, UnixNow(), rows);
     }
 
     // DB-free store seam used by the existing gameplay fixtures. Configured SQL never uses this path.

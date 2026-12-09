@@ -24,7 +24,7 @@ public class CastleTests
         Assert.Single(h.World.WithId(Msg.MW_CASTLEOCCUPY_ACK));                        // one resend on reconnect
         h.World.Clear(); await h.Service.OnWorldConnectedAsync();
         Assert.Single(h.World.WithId(Msg.MW_CASTLEOCCUPY_ACK));                        // still unechoed: sent again
-        await h.Service.DispatchWorldAsync(World(Msg.MW_CASTLEOCCUPY_REQ, w => { w.WriteByte(1); w.WriteUInt16(Castle); w.WriteUInt32(DefGuild); w.WriteByte(D); w.WriteString("Blue"); }));
+        await h.Service.DispatchWorldAsync(Echo(h.World.Last(Msg.MW_CASTLEOCCUPY_ACK)!));
         h.World.Clear(); await h.Service.OnWorldConnectedAsync();
         Assert.False(h.World.Has(Msg.MW_CASTLEOCCUPY_ACK));                            // echoed: nothing pending
     }
@@ -77,7 +77,7 @@ public class CastleTests
         War(h).DefPower = War(h).AtkPower + 1;
         await h.Service.DispatchWorldAsync(CastleEnable(4));
         Assert.Single(h.World.WithId(Msg.MW_CASTLEOCCUPY_ACK));
-        await h.Service.DispatchWorldAsync(World(Msg.MW_CASTLEOCCUPY_REQ, w => { w.WriteByte(1); w.WriteUInt16(Castle); w.WriteUInt32(DefGuild); w.WriteByte(D); w.WriteString("Blue"); }));
+        await h.Service.DispatchWorldAsync(Echo(h.World.Last(Msg.MW_CASTLEOCCUPY_ACK)!));
         h.World.Clear(); await h.Service.OnWorldConnectedAsync();
         Assert.False(h.World.Has(Msg.MW_CASTLEOCCUPY_ACK));
     }
@@ -111,6 +111,137 @@ public class CastleTests
             Assert.Equal(a.CharId, guildInfo.ReadUInt32()); Assert.Equal(a.Key, guildInfo.ReadUInt32());
             Assert.Equal(0, guildInfo.Remaining);
         }
+    }
+
+    /// <summary>The world's <c>MW_CASTLEOCCUPY_REQ</c> for a map's <c>MW_CASTLEOCCUPY_ACK</c>: the same result and settlement id.</summary>
+    private static byte[] Echo(byte[] ack)
+    {
+        var r = new PacketReader(ack);
+        byte type = r.ReadByte(); ushort castle = r.ReadUInt16(); uint guild = r.ReadUInt32(); byte country = r.ReadByte(); r.ReadUInt32();
+        var id = r.ReadBytes(16);
+        return World(Msg.MW_CASTLEOCCUPY_REQ, w => { w.WriteByte(type); w.WriteUInt16(castle); w.WriteUInt32(guild); w.WriteByte(country); w.WriteString("Blue"); w.WriteRaw(id); });
+    }
+
+    private static Guid SettlementOf(byte[] ack)
+    {
+        var r = new PacketReader(ack);
+        r.ReadByte(); r.ReadUInt16(); r.ReadUInt32(); r.ReadByte(); r.ReadUInt32();
+        return new Guid(r.ReadBytes(16));
+    }
+
+    private static readonly CastleSettlement Open = new(Guid.Parse("11111111-2222-3333-4444-555555555555"), Castle, 0, DefGuild, AtkGuild, [], [1], 1000);
+
+    /// <summary>Issue #73: the settlement is journaled under its id before the SQL save runs, with its recipients frozen.</summary>
+    [Fact]
+    public async Task CastleSettlementIsJournaledBeforeTheSaveWithItsLettersAndStatExpWinners()
+    {
+        var (h, a, _, _, _) = await Setup();
+        a.Char!.LocalId = Castle;
+        var store = new HeldTerritoryStore(0); h.Service.TerritoryOccupationStore = store;
+        await h.Service.DispatchWorldAsync(CastleEnable(1));
+        War(h).DefPower = War(h).AtkPower + 1;
+        var finish = h.Service.DispatchWorldAsync(CastleEnable(4));
+        await store.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var row = Assert.Single(store.Journal.Values);
+        Assert.False(row.Applied);                                                              // recorded, no side effect yet
+        Assert.Equal((Castle, DefGuild, AtkGuild), (row.Settlement.Castle, row.Settlement.Guild, row.Settlement.LoseGuild));
+        Assert.Equal([a.CharId], row.Settlement.StatExpChars);
+        Assert.Equal([a.CharId], row.Settlement.Letters.Select(l => l.CharId));                // the chief's letter (the fixture has no chief item: the consolation)
+        store.Release.TrySetResult();
+        await finish;
+        Assert.True(row.Applied);
+    }
+
+    /// <summary>Issue #78: a winner who logged out before the save callback still gets the stat exp, once, through SQL.</summary>
+    [Fact]
+    public async Task CastleStatExpOfAWinnerWhoLoggedOutIsAppliedInSqlOnce()
+    {
+        var (h, a, _, _, _) = await Setup();
+        a.Char!.LocalId = Castle; a.Char.Persist.StatLevel = 1;
+        var store = new HeldTerritoryStore(0); h.Service.TerritoryOccupationStore = store;
+        await h.Service.DispatchWorldAsync(CastleEnable(1));
+        War(h).DefPower = War(h).AtkPower + 1;
+        var finish = h.Service.DispatchWorldAsync(CastleEnable(4));
+        await store.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await h.Service.OnClientDisconnectAsync(a);
+        store.Release.TrySetResult();
+        await finish;
+        Assert.Equal([(a.CharId, true)], store.Claims);                                         // SQL, not memory
+        Assert.Equal(0u, a.Char.Persist.StatExp);                                               // the logged-out object is untouched
+        await h.Service.ReplayCastleSettlementsAsync();
+        Assert.Single(store.Claims);                                                            // never twice
+    }
+
+    /// <summary>An online winner gets it in memory once; a replay does not add it again.</summary>
+    [Fact]
+    public async Task CastleStatExpOfAnOnlineWinnerIsNotDoubledByAReplay()
+    {
+        var (h, a, _, _, _) = await Setup();
+        a.Char!.LocalId = Castle; a.Char.Persist.StatLevel = 1;
+        var store = new HeldTerritoryStore(0); h.Service.TerritoryOccupationStore = store;
+        await h.Service.DispatchWorldAsync(CastleEnable(1));
+        War(h).DefPower = War(h).AtkPower + 1;
+        var finish = h.Service.DispatchWorldAsync(CastleEnable(4));
+        await store.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        store.Release.TrySetResult();
+        await finish;
+        Assert.Equal([(a.CharId, false)], store.Claims);
+        Assert.Equal(1000u, a.Char.Persist.StatExp);
+        await h.Service.ReplayCastleSettlementsAsync();
+        Assert.Equal(1000u, a.Char.Persist.StatExp);
+        Assert.Single(store.Claims);
+    }
+
+    /// <summary>Issue #73: a crash after the SQL commit but before the callback. The restarted map finishes from the journal: the
+    /// proc is not run again, the owed stat exp is given in SQL, the world is told (and only the first echo moves the next war).</summary>
+    [Fact]
+    public async Task ARestartedMapFinishesACommittedSettlementFromItsJournal()
+    {
+        var store = new HeldTerritoryStore(0); store.Release.TrySetResult();
+        store.Journal[Open.Id] = new() { Settlement = Open, Applied = true, Ret = 0, Country = D, StatExpPending = [1] };   // committed; the callback never ran
+        var (h, a, _, _, _) = await Setup();
+        await h.Service.OnClientDisconnectAsync(a);                                             // the winner is not on this run
+        h.Service.TerritoryOccupationStore = store;
+        long week = h.Service.Territories[Castle].NextDefend;
+        await h.Service.ReplayCastleSettlementsAsync();
+        Assert.Equal(0, store.Applies);                                                         // not applied a second time
+        Assert.Equal([(1u, true)], store.Claims);                                               // the winner was offline at the restart
+        var ack = Assert.Single(h.World.WithId(Msg.MW_CASTLEOCCUPY_ACK));
+        Assert.Equal(Open.Id, SettlementOf(ack));
+        await h.Service.DispatchWorldAsync(Echo(ack));
+        Assert.Equal(week, h.Service.Territories[Castle].NextDefend);                           // loaded with its week already added
+        Assert.True(store.Journal[Open.Id].Acked);
+        await h.Service.DispatchWorldAsync(Echo(ack));                                          // a resent result broadcast again
+        Assert.Equal(week, h.Service.Territories[Castle].NextDefend);
+    }
+
+    /// <summary>A settlement recorded but not yet applied is applied once by the replay.</summary>
+    [Fact]
+    public async Task ARestartedMapAppliesARecordedSettlementOnce()
+    {
+        var store = new HeldTerritoryStore(0); store.Release.TrySetResult();
+        store.Journal[Open.Id] = new() { Settlement = Open, StatExpPending = [1] };
+        var (h, _, _, _, _) = await Setup();
+        h.Service.TerritoryOccupationStore = store;
+        await h.Service.ReplayCastleSettlementsAsync();
+        Assert.Equal(1, store.Applies);
+        Assert.Single(h.World.WithId(Msg.MW_CASTLEOCCUPY_ACK));
+    }
+
+    /// <summary>A live echo moves the next war a week once, even if the world broadcasts the same settlement twice.</summary>
+    [Fact]
+    public async Task ARepeatedEchoOfTheSameSettlementMovesTheNextWarOnce()
+    {
+        var (h, _, _, _, _) = await Setup();
+        await h.Service.DispatchWorldAsync(CastleEnable(1));
+        War(h).DefPower = War(h).AtkPower + 1;
+        await h.Service.DispatchWorldAsync(CastleEnable(4));
+        var ack = h.World.Last(Msg.MW_CASTLEOCCUPY_ACK)!;
+        long week = h.Service.Territories[Castle].NextDefend;
+        await h.Service.DispatchWorldAsync(Echo(ack));
+        Assert.Equal(week + 7 * 86400, h.Service.Territories[Castle].NextDefend);
+        await h.Service.DispatchWorldAsync(Echo(ack));
+        Assert.Equal(week + 7 * 86400, h.Service.Territories[Castle].NextDefend);
     }
 
     private const ushort Castle = 4, Map = 801, MonId = 500, AttrId = 900, Fort = 1;

@@ -2,15 +2,29 @@ using TMap.Data;
 
 namespace TMap.Server.Tests;
 
+/// <summary>An in-memory territory store with a castle settlement journal that behaves like migration 072's tables: a settlement id is
+/// applied once, stat exp is claimed once per character, and the journal outlives the Map service that wrote it.</summary>
 internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
 {
+    public sealed class JournalRow
+    {
+        public required CastleSettlement Settlement;
+        public bool Applied, Acked;
+        public int Ret;
+        public byte Country;
+        public HashSet<uint> StatExpPending = new();
+    }
+
     public readonly TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
     public readonly TaskCompletionSource Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    public readonly Dictionary<Guid, JournalRow> Journal = new();
+    public readonly List<(uint CharId, bool InSql)> Claims = new();
     public byte Country = 1;
     public uint Guild = 17;
-    public int Calls;
+    public int Calls, Applies;
     public ushort Territory;
     public byte Type;
+
     private async Task<int> Save(ushort id, byte type)
     {
         Calls++; Territory = id; Type = type; Entered.TrySetResult();
@@ -22,6 +36,31 @@ internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
     public Task<int> SaveSkyGardenOccupyAsync(byte country, ushort id, byte type, CancellationToken ct = default) => Save(id, type);
     public async Task<(int Ret, byte Country, uint Guild)> SaveLocalOccupyAsync(ushort id, byte type, uint guild, uint ch, CancellationToken ct = default)
         => (await Save(id, type), Country, Guild);
-    public async Task<(int Ret, byte Country)> SaveCastleOccupyAsync(ushort id, byte type, uint guild, CancellationToken ct = default)
-        => (await Save(id, type), Country);
+
+    public Task VerifyCastleSettlementSchemaAsync() => Task.CompletedTask;
+
+    public async Task<CastleSettlementOutcome> SettleCastleAsync(CastleSettlement s)
+    {
+        if (!Journal.TryGetValue(s.Id, out var row))
+            Journal[s.Id] = row = new() { Settlement = s, StatExpPending = s.StatExpChars.ToHashSet() };   // recorded before any side effect
+        if (row.Applied) return new(row.Ret, row.Country, []);
+        int ret = await Save(s.Castle, s.Type);
+        (row.Applied, row.Ret, row.Country) = (true, ret, Country);
+        Applies++;
+        if (ret != 0) { row.Acked = true; row.StatExpPending.Clear(); return new(ret, Country, []); }
+        return new(0, Country, s.Letters.Select((l, i) => new OperatorPostResult(0, (uint)(100 + i), l.CharId, l.Receiver, true)).ToList());
+    }
+
+    public Task<List<CastleSettlementRecord>> OpenCastleSettlementsAsync() => Task.FromResult(Journal.Values
+        .Where(r => !r.Applied || !r.Acked || r.StatExpPending.Count != 0)
+        .Select(r => new CastleSettlementRecord(r.Settlement, r.Applied, r.Ret, r.Country, r.Acked, r.StatExpPending.Order().ToList())).ToList());
+
+    public Task<bool> ClaimCastleStatExpAsync(Guid settlementId, uint charId, bool inSql)
+    {
+        bool claimed = Journal[settlementId].StatExpPending.Remove(charId);
+        if (claimed) Claims.Add((charId, inSql));
+        return Task.FromResult(claimed);
+    }
+
+    public Task AckCastleSettlementAsync(Guid settlementId) { Journal[settlementId].Acked = true; return Task.CompletedTask; }
 }

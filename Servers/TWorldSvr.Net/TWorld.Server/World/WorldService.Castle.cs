@@ -39,21 +39,29 @@ public sealed partial class WorldService
         uint guildId = r.ReadUInt32();
         byte country = r.ReadByte();
         uint loseGuildId = r.ReadUInt32();
+        var settlement = new Guid(r.ReadRemaining());   // the map's settlement id (#73): a resent result must not pay twice
 
         var guild = _state.FindGuild(guildId);
         if (guild is not null)
         {
             ResetCastleApply(guild, castleId);
-            guild.StatExp += Proto.CastleOccupyStatExp;
-            await SaveGuildStats(guild);
+            // shortcut: applied ids live in memory only, so a World restart between applying and the map's echo can pay once more; persist them if that ever bites.
+            if (_appliedCastleSettlements.Add(settlement))
+            {
+                guild.StatExp += Proto.CastleOccupyStatExp;
+                await SaveGuildStats(guild);
+            }
         }
         if (_state.FindGuild(loseGuildId) is { } lose) ResetCastleApply(lose, castleId);
 
         var w = new PacketWriter(Msg.MW_CASTLEOCCUPY_REQ);
         w.WriteByte(type); w.WriteUInt16(castleId); w.WriteUInt32(guildId); w.WriteByte(country);
         w.WriteString(guild?.Name ?? "");
+        w.WriteRaw(settlement.ToByteArray());
         BroadcastServers(w.ToArray());
     }
+
+    private readonly HashSet<Guid> _appliedCastleSettlements = new();
 
     /// <summary>A local territory was captured. Broa (the neutral/raid nation) doesn't hold locals as a guild,
     /// so its capture flips the displayed country and clears the guild id. C++ OnMW_LOCALOCCUPY_ACK.</summary>
