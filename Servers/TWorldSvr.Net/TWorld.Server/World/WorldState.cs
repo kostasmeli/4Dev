@@ -140,6 +140,8 @@ public sealed class WorldState
     public Dictionary<ushort, EventQuarter> EventQuarters { get; } = new();
     /// <summary>Timed-expiry queue, kept sorted ascending by fire time (m_vExpired).</summary>
     public List<ExpiredBuf> Expired { get; } = new();
+    /// <summary>The loaded tactics contracts were queued for expiry (C++ static bInitExpired, cleared by the first map).</summary>
+    public bool InitExpiredDone { get; set; }
 
     /// <summary>Active chat bans (name → ban-until unix seconds), set by the control server's CT_CHATBAN.
     /// Mirrors AddChatBan; consulted when re-applying a ban on a banned char's re-entry (hook-up deferred).</summary>

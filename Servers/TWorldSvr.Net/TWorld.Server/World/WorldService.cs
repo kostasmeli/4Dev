@@ -194,6 +194,14 @@ public sealed partial class WorldService
         // Where every war stands, and the castle applicant counts (C++ OnMW_CONNECT_ACK, WorldService.Battle.cs).
         SendBattleStateTo(session);
 
+        // The loaded tactics contracts are queued for expiry once, with the first map (C++ bInitExpired, SSHandler.cpp:682).
+        if (!_state.InitExpiredDone)
+        {
+            _state.InitExpiredDone = true;
+            foreach (var g in _state.Guilds.Values)
+                foreach (var t in g.Tactics.Values) AddExpired(ExpiredType.GuildTactics, t.EndTime, g.Id, t.CharId);
+        }
+
         // The running events (C++ OnMW_CONNECT_ACK, SSHandler.cpp:662): a map that (re)connects applies them too.
         foreach (var ev in _state.EventInfos.Values)
         {
