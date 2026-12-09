@@ -316,4 +316,55 @@ public sealed class SqlSaveQueueTests
         Assert.Equal(0, journal.PendingCount);
     }
 
+    private static PostOperation SendOperation(uint owner = 17) => new(Guid.NewGuid(), PostOperationKind.Send, owner, 0, "Alice", 0,
+        new(owner, 2, "Bob", "Alice", "Gift", "hello", 1, 0, 0, 700, 1793376000), Item(55) with { StorageType = 2, StorageId = 0 });
+
+    private static SaveQueueEntry MailEntry(PostOperation op, uint owner = 17, bool inventory = true)
+    {
+        var snapshot = PostSnapshot(owner, null, null) with { Inventory = inventory ? [] : null, Items = inventory ? [] : null };
+        return SaveQueueEntry.CharacterPost(snapshot, op, [new(owner, Item(56))], [57]);
+    }
+
+    [Fact]
+    public async Task MailOperationIsFrozenWithItsSnapshotAndItemOperationsAndSurvivesReopen()
+    {
+        var op = SendOperation();
+        using (var journal = Open())
+        {
+            var entry = MailEntry(op); Assert.Equal(5, entry.Version); journal.Append(entry);
+            entry.Post!.Attachment!.Value.Ext[0] = 999; entry.Upserts!.Clear();
+        }
+        using var reopened = Open();
+        await reopened.DrainAsync(reopened.Boundary, e =>
+        {
+            Assert.Equal(5, e.Version); Assert.Equal(op.OperationId, e.Post!.OperationId);
+            Assert.Equal(PostOperationKind.Send, e.Post.Kind); Assert.Equal(700u, e.Post.Mail!.Cooper);
+            Assert.Equal(55L, e.Post.Attachment!.Value.DlId); Assert.Equal(11u, e.Post.Attachment.Value.Ext[0]);
+            Assert.Equal(17u, e.Character!.Character.CharId);
+            Assert.Equal(56L, Assert.Single(e.Upserts!).Item.DlId); Assert.Equal(57L, Assert.Single(e.Deletes!));
+            return Task.CompletedTask;
+        });
+        Assert.Equal(0, reopened.PendingCount);
+    }
+
+    [Theory]
+    [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)] [InlineData(6)] [InlineData(7)]
+    public void MalformedMailOperationsCannotEnterTheSqlQueue(int kind)
+    {
+        var op = SendOperation();
+        var entry = kind switch
+        {
+            0 => MailEntry(op with { OperationId = Guid.Empty }),
+            1 => MailEntry(op, owner: 18),                                           // operation and snapshot owners differ
+            2 => MailEntry(op, inventory: false),                                    // a mail snapshot must be complete
+            3 => MailEntry(op with { Attachment = Item(0) with { StorageType = 2 } }), // no minted item id
+            4 => MailEntry(op with { Kind = PostOperationKind.Take }),               // kind and content disagree
+            5 => MailEntry(op) with { Version = 4 },
+            6 => new SaveQueueEntry(1, MailEntry(op).Character, [], [], Post: op),   // a mail operation needs version 5
+            _ => MailEntry(op) with { Upserts = null },
+        };
+        using var journal = Open();
+        Assert.Throws<InvalidDataException>(() => journal.Append(entry));
+        Assert.Equal(0, journal.PendingCount);
+    }
 }
