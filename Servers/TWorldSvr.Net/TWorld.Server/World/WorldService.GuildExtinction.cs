@@ -20,7 +20,7 @@ public sealed partial class WorldService
     private const long GuildExtincDuration = 86400L * 7; // GUILD_EXTINC_DURATION
     private int _extinctionTick;
 
-    private bool DispatchSm(ServerSession session, PacketReader r)
+    private async Task<bool> DispatchSm(ServerSession session, PacketReader r)
     {
         switch (r.Id)
         {
@@ -28,7 +28,7 @@ public sealed partial class WorldService
             case Msg.SM_EVENTQUARTER_REQ: OnSM_EVENTQUARTER_REQ(r); return true;
             case Msg.SM_EVENTQUARTERNOTIFY_REQ: OnSM_EVENTQUARTERNOTIFY_REQ(r); return true;
             case Msg.SM_EVENTEXPIRED_REQ: OnSM_EVENTEXPIRED_REQ(r); return true;
-            case Msg.SM_EVENTEXPIRED_ACK: OnSM_EVENTEXPIRED_ACK(r); return true;
+            case Msg.SM_EVENTEXPIRED_ACK: await OnSM_EVENTEXPIRED_ACK(r); return true;
             case Msg.SM_BATTLESTATUS_REQ: OnSM_BATTLESTATUS_REQ(r); return true;
         }
         return false;

@@ -118,7 +118,7 @@ public sealed partial class WorldService
                     if (DispatchControl(session, r, packet)) break;
                     if (await DispatchControlDbAsync(session, r, packet)) break;
                     if (await DispatchItemGrantAsync(r)) break;
-                    if (DispatchSm(session, r)) break;
+                    if (await DispatchSm(session, r)) break;
                     if (DispatchEvent(session, r)) break;
                     if (await DispatchTournamentEventAsync(session, r)) break;
                     if (DispatchNation(session, r)) break;

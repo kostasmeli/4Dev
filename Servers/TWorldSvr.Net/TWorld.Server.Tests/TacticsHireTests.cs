@@ -21,6 +21,10 @@ public class TacticsHireTests
             TreasuryAtCall = (guild.Gold, guild.Silver, guild.Cooper); UseableAtCall = guild.PvPUseablePoint; TacticsAtCall = guild.Tactics.Count;
             return fail ? throw new IOException("injected TGuildTacticsAdd failure") : Task.CompletedTask;
         }
+        public Task SaveGuildPointRewardAsync(uint guildId, uint point, string name, uint total, uint useable, CancellationToken ct = default) => Task.CompletedTask;
+        public Task<uint> TacticsDelAsync(uint charId, CancellationToken ct = default) => Task.FromResult(0u);
+        public Task WantedDelAsync(uint guildId, CancellationToken ct = default) => Task.CompletedTask;
+        public Task TacticsWantedDelAsync(uint id, CancellationToken ct = default) => Task.CompletedTask;
     }
 
     private static Guild Setup(WorldTestHost host, TcpTestClient client)

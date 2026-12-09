@@ -315,37 +315,38 @@ public sealed partial class WorldService
     }
 
     /// <summary>An expiry fired on a peer: delete its target. C++ OnSM_EVENTEXPIRED_ACK.</summary>
-    private void OnSM_EVENTEXPIRED_ACK(PacketReader r)
+    private Task OnSM_EVENTEXPIRED_ACK(PacketReader r)
         => ExpiryFire(r.ReadByte(), r.ReadInt64(), r.ReadUInt32(), r.ReadUInt32());
 
     /// <summary>C++ CheckEventExpired — pop every entry whose time has passed and delete its target.</summary>
-    private void CheckEventExpired()
+    private async Task CheckEventExpired()
     {
         long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         while (_state.Expired.Count > 0 && _state.Expired[0].TimeExpired <= now)
         {
             var e = _state.Expired[0];
             _state.Expired.RemoveAt(0);
-            ExpiryFire(e.Type, e.TimeExpired, e.Value1, e.Value2);
+            await ExpiryFire(e.Type, e.TimeExpired, e.Value1, e.Value2);
         }
     }
 
     /// <summary>Apply an expiry: drop the guild-wanted ad / tactics-wanted ad / tactics membership. The map
-    /// broadcasts ride the existing *_DEL handlers; here we apply the data effect (C++ OnSM_EVENTEXPIRED_ACK).</summary>
-    private void ExpiryFire(byte type, long time, uint value1, uint value2)
+    /// broadcasts ride the existing *_DEL handlers; here we apply the data effect (C++ OnSM_EVENTEXPIRED_ACK).
+    /// Awaited by the serialized world loop (issue #79): after an await the rest must not run beside the next handler.</summary>
+    private async Task ExpiryFire(byte type, long time, uint value1, uint value2)
     {
         switch ((ExpiredType)type)
         {
             case ExpiredType.GuildWanted:
-                _ = ExpireGuildWanted(value1);
+                await ExpireGuildWanted(value1);
                 break;
             case ExpiredType.GuildTacticsWanted:
-                _ = ExpireTacticsWanted(value1, value2);
+                await ExpireTacticsWanted(value1, value2);
                 break;
             case ExpiredType.GuildTactics:
                 if (_state.FindGuild(value1) is { } g && g.FindTactics(value2) is { } tm)
                 {
-                    _ = GuildTacticsDel(g, tm, 3);                      // C++ OnSM_EVENTEXPIRED_ACK: paid and mailed
+                    await GuildTacticsDel(g, tm, 3);                   // C++ OnSM_EVENTEXPIRED_ACK: paid and mailed
                     _log.LogInformation("Tactics contract (char {Char} in guild {Guild}) auto-expired.", value2, value1);
                 }
                 break;
