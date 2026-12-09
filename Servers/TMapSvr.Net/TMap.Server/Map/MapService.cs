@@ -346,7 +346,7 @@ public sealed partial class MapService
                 case Msg.CS_GAMBLEOPEN_REQ: OnCS_GAMBLEOPEN_REQ(session, r); break;
                 case Msg.CS_MAGICITEMBUY_REQ: OnCS_MAGICITEMBUY_REQ(session, r); break;
                 case Msg.CS_AUCTIONREG_REQ: await OnCS_AUCTIONREG_REQ(session, r); break;                   // MapService.Auction.cs
-                case Msg.CS_AUCTIONREGCANCEL_REQ: await OnCS_AUCTIONREGCANCEL_REQ(session, r); break;
+                case Msg.CS_AUCTIONREGCANCEL_REQ: OnCS_AUCTIONREGCANCEL_REQ(session, r); break;
                 case Msg.CS_AUCTIONBID_REQ: await OnCS_AUCTIONBID_REQ(session, r); break;
                 case Msg.CS_AUCTIONBUYDIRECT_REQ: await OnCS_AUCTIONBUYDIRECT_REQ(session, r); break;
                 case Msg.CS_AUCTIONFIND_REQ: OnCS_AUCTIONFIND_REQ(session, r); break;
@@ -696,7 +696,7 @@ public sealed partial class MapService
         FlushItemDirect();                     // incremental item persistence (TSaveItemDirect); off-thread write
         await RunPostBills();                  // unpaid bills past 3 days go back to their sender
         await RetryWelcomeMailAsync();         // SQL-only first-entry gifts, including interrupted dispatch
-        await RunAuctionEnds();                // auctions whose time is up (MapService.Auction.cs)
+        RunAuctionEnds();                // auctions whose time is up (MapService.Auction.cs)
         ArenaTick();                           // the arenas' ready and battle clocks (MapService.Arena.cs)
         TournamentTick();                      // the tournament's countdowns and drawn matches (MapService.TournamentMatch.cs)
         HelpMessageTick();                     // the event help message on and off (MapService.Gm.cs)

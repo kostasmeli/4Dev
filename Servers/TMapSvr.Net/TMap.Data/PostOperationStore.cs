@@ -17,17 +17,25 @@ public sealed record PostMail(uint SendId, uint RecvId, string Target, string Se
     }
 }
 
-public enum PostOperationKind : byte { Send = 1, Take = 2, Pay = 3 }
+public enum PostOperationKind : byte { Send = 1, Take = 2, Pay = 3, AuctionReg = 4, AuctionBid = 5, AuctionBuy = 6, AuctionCancel = 7, AuctionEnd = 8 }
 
 /// <summary>One immutable mail operation a character triggered, journaled with that character's snapshot BEFORE the
 /// client is answered and applied exactly once by <see cref="IPostOperationStore"/>.
 /// Send: <see cref="Mail"/> is the new letter, <see cref="Attachment"/> the item copy (dlID already minted, post id
 /// filled in by the store). Take: empties the letter <see cref="PostId"/> of <see cref="CharId"/>. Pay: settles the
 /// bill <see cref="PostId"/> for <see cref="CharName"/>; <see cref="Mail"/> is the pre-rendered refund mail sent to
-/// the payer when the bill can no longer be settled.</summary>
+/// the payer when the bill can no longer be settled. The auction kinds (issue #13) carry their proc inputs and
+/// pre-rendered letters in <see cref="Auction"/>; <see cref="CharId"/> is the acting character (for an end or a cancel,
+/// the lot's seller).</summary>
 public sealed record PostOperation(Guid OperationId, PostOperationKind Kind, uint CharId, uint PostId, string CharName,
-    byte BillType, PostMail? Mail, ItemSaveData? Attachment, string Hash = "")
+    byte BillType, PostMail? Mail, ItemSaveData? Attachment, string Hash = "", AuctionCall? Auction = null)
 {
+    public bool IsAuction => Kind >= PostOperationKind.AuctionReg;
+
+    /// <summary>Only a lot that was cancelled or ended is applied without a character snapshot (nothing of the
+    /// character changes: the item and the money travel by letter).</summary>
+    public bool NeedsNoSnapshot => Kind is PostOperationKind.AuctionCancel or PostOperationKind.AuctionEnd;
+
     /// <summary>Stamps the hash of this operation's content, computed once when it is created. The receipt keeps that
     /// hash, so identity reuse is detected without re-serializing the record with whatever shape later code has.</summary>
     public PostOperation Seal() => this with { Hash = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(this with { Hash = "" }))) };
@@ -39,6 +47,14 @@ public sealed record PostOperation(Guid OperationId, PostOperationKind Kind, uin
         if (OperationId == Guid.Empty || !Enum.IsDefined(Kind) || CharId == 0 || CharName is null || CharName.Length > 50 || Hash?.Length != 64 || !Hash.All(Uri.IsHexDigit))
             throw new InvalidDataException("Incomplete mail operation.");
         Mail?.Validate();
+        if (IsAuction)
+        {
+            if (Mail is not null || Attachment is not null || PostId != 0 || BillType != 0 || Auction is null || CharName.Length == 0)
+                throw new InvalidDataException("Auction operation does not match its kind.");
+            Auction.Validate(Kind);
+            return;
+        }
+        if (Auction is not null) throw new InvalidDataException("Mail operation carries an auction call.");
         bool ok = Kind switch
         {
             PostOperationKind.Send => Mail is not null && PostId == 0 && BillType == 0,
@@ -46,16 +62,27 @@ public sealed record PostOperation(Guid OperationId, PostOperationKind Kind, uin
             _ => Mail is not null && Attachment is null && PostId != 0 && CharName.Length != 0 && BillType != 0,
         };
         if (!ok) throw new InvalidDataException("Mail operation does not match its kind.");
-        if (Attachment is { } item && (Kind != PostOperationKind.Send || item.DlId <= 0 || item.StorageType != 2 || item.StorageId != 0 ||
-            item.TemplateId == 0 || item.Count == 0 || item.Magic?.Length != 6 || item.Value?.Length != 6 || item.Ext?.Length != 6))
+        if (Attachment is { } item)
+        {
+            if (Kind != PostOperationKind.Send) throw new InvalidDataException("Mail attachment must be one complete new item row.");
+            ValidateNewMailItem(item);
+        }
+    }
+
+    public static void ValidateNewMailItem(ItemSaveData item)
+    {
+        if (item.DlId <= 0 || item.StorageType != 2 || item.StorageId != 0 || item.TemplateId == 0 || item.Count == 0 ||
+            item.Magic?.Length != 6 || item.Value?.Length != 6 || item.Ext?.Length != 6)
             throw new InvalidDataException("Mail attachment must be one complete new item row.");
     }
 }
 
 /// <summary>The stored outcome. <see cref="Result"/> is the proc's code (0 success). Send: <see cref="PostId"/> is the
 /// new mail. Pay: <see cref="NewId"/>, <see cref="Sender"/>, <see cref="RecvName"/> and <see cref="Title"/> are the
-/// bill proc's outputs (the mail that tells the bill's sender about the payment).</summary>
-public readonly record struct PostOperationResult(int Result, uint PostId, uint NewId, string Sender, string RecvName, string Title);
+/// bill proc's outputs (the mail that tells the bill's sender about the payment). Auction kinds: <see cref="Auction"/>
+/// is the proc's outcome and the letters written (stored as JSON in the receipt).</summary>
+public readonly record struct PostOperationResult(int Result, uint PostId, uint NewId, string Sender, string RecvName, string Title,
+    AuctionOutcome? Auction = null);
 
 public interface IPostOperationStore
 {
@@ -70,7 +97,7 @@ public sealed partial class GameDatabase : IPostOperationStore
     public async Task VerifyPostOperationSchemaAsync()
     {
         await using var c = await OpenAsync(default);
-        await using var cmd = new SqlCommand("SELECT TOP(0) OperationId,CharId,Kind,PayloadHash,Result,PostId,NewId,Sender,RecvName,Title FROM dbo.TPostOperation", c);
+        await using var cmd = new SqlCommand("SELECT TOP(0) OperationId,CharId,Kind,PayloadHash,Result,PostId,NewId,Sender,RecvName,Title,Outcome FROM dbo.TPostOperation", c);
         await cmd.ExecuteNonQueryAsync(); // required schema: no empty fallback on deployment mistakes
     }
 
@@ -87,7 +114,7 @@ public sealed partial class GameDatabase : IPostOperationStore
     public static async Task<PostOperationResult> ApplyPostOperationAsync(SqlConnection c, SqlTransaction tx, PostOperation op)
     {
         op.Validate();
-        await using (var existing = new SqlCommand(@"SELECT CharId,PayloadHash,Result,PostId,NewId,Sender,RecvName,Title
+        await using (var existing = new SqlCommand(@"SELECT CharId,PayloadHash,Result,PostId,NewId,Sender,RecvName,Title,Outcome
 FROM dbo.TPostOperation WITH(UPDLOCK,HOLDLOCK) WHERE OperationId=@id", c, tx))
         {
             existing.Parameters.Add(SqlProc.In("@id", SqlDbType.UniqueIdentifier, op.OperationId));
@@ -96,7 +123,8 @@ FROM dbo.TPostOperation WITH(UPDLOCK,HOLDLOCK) WHERE OperationId=@id", c, tx))
             {
                 if (r.GetUIntSafe(0) != op.CharId || r.GetString(1) != op.Hash)
                     throw new InvalidDataException($"Mail operation {op.Describe()} reuses an operation id with different content (receipt hash {r.GetString(1)}, record hash {op.Hash}).");
-                return new(r.GetInt32(2), r.GetUIntSafe(3), r.GetUIntSafe(4), r.GetStringSafe(5), r.GetStringSafe(6), r.GetStringSafe(7));
+                return new(r.GetInt32(2), r.GetUIntSafe(3), r.GetUIntSafe(4), r.GetStringSafe(5), r.GetStringSafe(6), r.GetStringSafe(7),
+                    r.IsDBNull(8) ? null : JsonSerializer.Deserialize<AuctionOutcome>(r.GetString(8)));
             }
         }
 
@@ -110,7 +138,7 @@ FROM dbo.TPostOperation WITH(UPDLOCK,HOLDLOCK) WHERE OperationId=@id", c, tx))
                 await SqlProc.ExecAsync(c, "TPostGetItem", null, [
                     SqlProc.In("@p0", SqlDbType.Int, unchecked((int)op.CharId)), SqlProc.In("@p1", SqlDbType.Int, unchecked((int)op.PostId))], default, tx);
                 break;
-            default:
+            case PostOperationKind.Pay:
                 // A bill someone else settled first fails here: undo the proc and hand the payment back by mail,
                 // in the same transaction as the payer's snapshot, so the money is never in neither place.
                 tx.Save("bill");
@@ -127,15 +155,20 @@ FROM dbo.TPostOperation WITH(UPDLOCK,HOLDLOCK) WHERE OperationId=@id", c, tx))
                     result = new(ret.AsInt(), 0, 0, "", "", "");
                 }
                 break;
+            default:
+                var outcome = await RunAuctionOperationAsync(c, tx, op);
+                result = new(outcome.Ret, 0, 0, "", "", "", outcome);
+                break;
         }
-        await using var receipt = new SqlCommand(@"INSERT dbo.TPostOperation(OperationId,CharId,Kind,PayloadHash,Result,PostId,NewId,Sender,RecvName,Title)
-VALUES(@id,@char,@kind,@hash,@result,@post,@new,@sender,@recv,@title)", c, tx);
+        await using var receipt = new SqlCommand(@"INSERT dbo.TPostOperation(OperationId,CharId,Kind,PayloadHash,Result,PostId,NewId,Sender,RecvName,Title,Outcome)
+VALUES(@id,@char,@kind,@hash,@result,@post,@new,@sender,@recv,@title,@outcome)", c, tx);
         receipt.Parameters.AddRange([SqlProc.In("@id", SqlDbType.UniqueIdentifier, op.OperationId),
             SqlProc.In("@char", SqlDbType.Int, unchecked((int)op.CharId)), SqlProc.In("@kind", SqlDbType.TinyInt, (byte)op.Kind),
             SqlProc.In("@hash", SqlDbType.Char, op.Hash, 64), SqlProc.In("@result", SqlDbType.Int, result.Result),
             SqlProc.In("@post", SqlDbType.Int, unchecked((int)result.PostId)), SqlProc.In("@new", SqlDbType.Int, unchecked((int)result.NewId)),
             SqlProc.In("@sender", SqlDbType.VarChar, result.Sender, 50), SqlProc.In("@recv", SqlDbType.VarChar, result.RecvName, 50),
-            SqlProc.In("@title", SqlDbType.VarChar, result.Title, 256)]);
+            SqlProc.In("@title", SqlDbType.VarChar, result.Title, 256),
+            SqlProc.In("@outcome", SqlDbType.NVarChar, result.Auction is null ? null : JsonSerializer.Serialize(result.Auction), -1)]);
         await receipt.ExecuteNonQueryAsync();
         return result;
     }

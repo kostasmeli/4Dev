@@ -11,28 +11,16 @@ public sealed record AuctionRow(uint Id, ushort NpcId, uint Seller, string Selle
 /// <summary>A character's auction lists (C++ <c>CTBLAuctionInterest</c> / <c>CTBLAuctionBidList</c> / <c>CTBLAuctionRegList</c>).</summary>
 public sealed record AuctionLists(List<uint> Interest, List<uint> Bid, List<uint> Reg);
 
-public readonly record struct AuctionRegResult(int Ret, uint Id, long Start, long End);
-public readonly record struct AuctionCancelResult(int Ret, string Seller, string Bidder, uint BidderId, long BidPrice);
-public readonly record struct AuctionBidResult(int Ret, long DropPrice, uint DropBidder, string DropName, long BidTime);
-public readonly record struct AuctionBuyResult(int Ret, uint Seller, string SellerName, uint DropBidder, string DropName, long DropPrice);
-public readonly record struct AuctionEndResult(int Ret, uint Buyer, uint Seller, string BuyerName, string SellerName, long Price);
-
 /// <summary>
 /// The auction house in the database (<c>TAUCTIONTABLE</c>, <c>TAUCTIONBIDDER</c>, <c>TAUCTIONINTEREST</c> and the <c>TAuction*</c>
 /// procs; C++ DBAccess.h:3997–4170, 6917–7050). Behind an interface so the map logic can be tested against an in-memory fake.
+/// Only reads and the watch list are here: every lot change (register, bid, buy, cancel, end) is a journaled
+/// <see cref="PostOperation"/> (AuctionOperation.cs) that runs the proc inside the operation transaction.
 /// </summary>
 public interface IAuctionStore
 {
     Task<List<AuctionRow>> LoadAuctionsAsync();
     Task<AuctionLists> LoadAuctionListsAsync(uint charId);
-    /// <summary>C++ <c>CSPSaveItemDirect</c> before <c>TAuctionReg</c>: the lot's item row, still the seller's.</summary>
-    Task SaveAuctionItemAsync(uint seller, ItemSaveData item);
-    /// <summary><c>TAuctionReg</c>: the item row (already saved) becomes the NPC's; 0 done, 3 no seller, 4 bad prices, 6 no item.</summary>
-    Task<AuctionRegResult> AuctionRegAsync(ushort npcId, ushort hours, uint seller, long direct, long start, long dlId);
-    Task<AuctionCancelResult> AuctionRegCancelAsync(ushort npcId, uint auctionId);
-    Task<AuctionBidResult> AuctionBidAsync(ushort npcId, uint auctionId, uint bidder, long bid);
-    Task<AuctionBuyResult> AuctionBuyDirectAsync(ushort npcId, uint auctionId, uint buyer, byte count, long unitPrice);
-    Task<AuctionEndResult> AuctionEndAsync(ushort npcId, uint auctionId);
     /// <summary><c>TSaveAuctionInterest</c>: the watch list replaced.</summary>
     Task SaveAuctionInterestAsync(uint charId, IReadOnlyList<uint> ids);
 }
@@ -81,8 +69,6 @@ LEFT JOIN TCHARTABLE BC ON BC.dwCharID = B.dwCharID";
         return list;
     }
 
-    public Task SaveAuctionItemAsync(uint seller, ItemSaveData item) => SaveItemDirectAsync(seller, item);
-
     public async Task<AuctionLists> LoadAuctionListsAsync(uint charId)
     {
         await using var c = await OpenAsync(default);
@@ -110,90 +96,6 @@ SELECT dwAuctionID FROM TAUCTIONTABLE WHERE dwCharID = @c", c);
     private static string Str(SqlParameter p) => p.Value is DBNull or null ? "" : p.Value.ToString() ?? "";
     private static uint UInt(SqlParameter p) => p.Value is DBNull or null ? 0u : unchecked((uint)Convert.ToInt32(p.Value));
     private static long Long(SqlParameter p) => p.Value is DBNull or null ? 0L : Convert.ToInt64(p.Value);
-
-    public async Task<AuctionRegResult> AuctionRegAsync(ushort npcId, ushort hours, uint seller, long direct, long start, long dlId)
-    {
-        await using var c = await OpenAsync(default);
-        var ret = SqlProc.Ret();
-        var id = SqlProc.Out("@p6", SqlDbType.Int);
-        var ds = SqlProc.Out("@p7", SqlDbType.SmallDateTime);
-        var de = SqlProc.Out("@p8", SqlDbType.SmallDateTime);
-        await SqlProc.ExecAsync(c, "TAuctionReg", ret, new[]
-        {
-            SqlProc.In("@p0", SqlDbType.SmallInt, unchecked((short)npcId)), SqlProc.In("@p1", SqlDbType.SmallInt, unchecked((short)hours)),
-            SqlProc.In("@p2", SqlDbType.Int, unchecked((int)seller)), SqlProc.In("@p3", SqlDbType.BigInt, direct),
-            SqlProc.In("@p4", SqlDbType.BigInt, start), SqlProc.In("@p5", SqlDbType.BigInt, dlId), id, ds, de,
-        }, default);
-        return new AuctionRegResult(ret.AsInt(), UInt(id), Secs(ds), Secs(de));
-    }
-
-    public async Task<AuctionCancelResult> AuctionRegCancelAsync(ushort npcId, uint auctionId)
-    {
-        await using var c = await OpenAsync(default);
-        var ret = SqlProc.Ret();
-        var seller = SqlProc.Out("@p2", SqlDbType.VarChar, 50);
-        var bidder = SqlProc.Out("@p3", SqlDbType.VarChar, 50);
-        var bidderId = SqlProc.Out("@p4", SqlDbType.Int);
-        var price = SqlProc.Out("@p5", SqlDbType.BigInt);
-        await SqlProc.ExecAsync(c, "TAuctionRegCancel", ret, new[]
-        {
-            SqlProc.In("@p0", SqlDbType.SmallInt, unchecked((short)npcId)), SqlProc.In("@p1", SqlDbType.Int, unchecked((int)auctionId)),
-            seller, bidder, bidderId, price,
-        }, default);
-        return new AuctionCancelResult(ret.AsInt(), Str(seller), Str(bidder), UInt(bidderId), Long(price));
-    }
-
-    public async Task<AuctionBidResult> AuctionBidAsync(ushort npcId, uint auctionId, uint bidder, long bid)
-    {
-        await using var c = await OpenAsync(default);
-        var ret = SqlProc.Ret();
-        var dropPrice = SqlProc.Out("@p4", SqlDbType.BigInt);
-        var dropBidder = SqlProc.Out("@p5", SqlDbType.Int);
-        var dropName = SqlProc.Out("@p6", SqlDbType.VarChar, 50);
-        var time = SqlProc.Out("@p7", SqlDbType.SmallDateTime);
-        await SqlProc.ExecAsync(c, "TAuctionBid", ret, new[]
-        {
-            SqlProc.In("@p0", SqlDbType.SmallInt, unchecked((short)npcId)), SqlProc.In("@p1", SqlDbType.Int, unchecked((int)auctionId)),
-            SqlProc.In("@p2", SqlDbType.Int, unchecked((int)bidder)), SqlProc.In("@p3", SqlDbType.BigInt, bid),
-            dropPrice, dropBidder, dropName, time,
-        }, default);
-        return new AuctionBidResult(ret.AsInt(), Long(dropPrice), UInt(dropBidder), Str(dropName), Secs(time));
-    }
-
-    public async Task<AuctionBuyResult> AuctionBuyDirectAsync(ushort npcId, uint auctionId, uint buyer, byte count, long unitPrice)
-    {
-        await using var c = await OpenAsync(default);
-        var ret = SqlProc.Ret();
-        var seller = SqlProc.Out("@p5", SqlDbType.Int);
-        var sellerName = SqlProc.Out("@p6", SqlDbType.VarChar, 50);
-        var dropBidder = SqlProc.Out("@p7", SqlDbType.Int);
-        var dropName = SqlProc.Out("@p8", SqlDbType.VarChar, 50);
-        var dropPrice = SqlProc.Out("@p9", SqlDbType.BigInt);
-        await SqlProc.ExecAsync(c, "TAuctionBuyDirect", ret, new[]
-        {
-            SqlProc.In("@p0", SqlDbType.SmallInt, unchecked((short)npcId)), SqlProc.In("@p1", SqlDbType.Int, unchecked((int)auctionId)),
-            SqlProc.In("@p2", SqlDbType.Int, unchecked((int)buyer)), SqlProc.In("@p3", SqlDbType.TinyInt, count),
-            SqlProc.In("@p4", SqlDbType.BigInt, unitPrice), seller, sellerName, dropBidder, dropName, dropPrice,
-        }, default);
-        return new AuctionBuyResult(ret.AsInt(), UInt(seller), Str(sellerName), UInt(dropBidder), Str(dropName), Long(dropPrice));
-    }
-
-    public async Task<AuctionEndResult> AuctionEndAsync(ushort npcId, uint auctionId)
-    {
-        await using var c = await OpenAsync(default);
-        var ret = SqlProc.Ret();
-        var buyer = SqlProc.Out("@p2", SqlDbType.Int);
-        var seller = SqlProc.Out("@p3", SqlDbType.Int);
-        var buyerName = SqlProc.Out("@p4", SqlDbType.VarChar, 50);
-        var sellerName = SqlProc.Out("@p5", SqlDbType.VarChar, 50);
-        var price = SqlProc.Out("@p6", SqlDbType.BigInt);
-        await SqlProc.ExecAsync(c, "TAuctionEnd", ret, new[]
-        {
-            SqlProc.In("@p0", SqlDbType.SmallInt, unchecked((short)npcId)), SqlProc.In("@p1", SqlDbType.Int, unchecked((int)auctionId)),
-            buyer, seller, buyerName, sellerName, price,
-        }, default);
-        return new AuctionEndResult(ret.AsInt(), UInt(buyer), UInt(seller), Str(buyerName), Str(sellerName), Long(price));
-    }
 
     public async Task SaveAuctionInterestAsync(uint charId, IReadOnlyList<uint> ids)
     {
