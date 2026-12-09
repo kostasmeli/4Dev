@@ -60,7 +60,7 @@ public class ItemGrantTests
         foreach (var v in g.Value) w.WriteUInt16(v);
         w.WriteString(title).WriteString(msg);
         await x.H.Service.DispatchWorldAsync(w.ToArray());
-        await Task.Delay(50);                                                 // the audit write runs on the DB lane
+        Assert.True(await x.Db.Written.WaitAsync(TimeSpan.FromSeconds(5)));   // the audit write runs on the DB lane
         var ack = new PacketReader(x.H.World.Last(Msg.MW_CMITEMGRANT_ACK)!);
         byte result = ack.ReadByte();
         Assert.Equal(Manager, ack.ReadUInt32());
