@@ -136,6 +136,7 @@ public sealed partial class MapService
 
         // Same contract as a trade: every response stays private until both characters are durable.
         using var responsesBuyer = s.DeferResponses(); using var responsesSeller = t.DeferResponses();
+        bool closeStore = false;
         try
         {
             // Commit (money proven affordable + bag proven to fit — no rollback needed).
@@ -154,11 +155,12 @@ public sealed partial class MapService
             if (offer.Count == 0)
             {
                 t.Store.Items.Remove(offer);
-                if (t.Store.Items.Count == 0) StoreClose(t);
+                closeStore = t.Store.Items.Count == 0;   // broadcast only once durable
             }
-            if (t.Store.IsOpen) SendCS_STOREITEMLIST_ACK(s, t);          // refresh the buyer's list (C++ 11541)
+            if (!closeStore) SendCS_STOREITEMLIST_ACK(s, t);          // refresh the buyer's list (C++ 11541)
             SendCS_STOREITEMBUY_ACK(s, StoreResult.Success, itemId, count);
             CheckpointPlayerExchange(buyer, seller);
+            if (closeStore) StoreClose(t);
         }
         catch
         {
