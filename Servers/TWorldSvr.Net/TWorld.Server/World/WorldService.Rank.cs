@@ -154,7 +154,7 @@ public sealed partial class WorldService
         // Event subsystem ticks: lucky-event quarter schedule + timed-expiry queue (C++ CheckEventQuarter /
         // CheckEventExpired).
         CheckEventQuarter();
-        CheckEventExpired();
+        await CheckEventExpired();
 
         // The kingdom balance, once a minute (C++ OnTimer's per-minute block, WorldService.Nation.cs).
         int minute = DateTime.UtcNow.Minute;

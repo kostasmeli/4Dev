@@ -10,6 +10,12 @@ public interface IGuildTacticsStore
 {
     /// <summary>Saves a hire all or nothing: it throws, with nothing written, if any part fails.</summary>
     Task HireTacticsAsync(GuildTacticsHire hire, CancellationToken ct = default);
+
+    // What a contract's end and an ad's expiry write (tests hold these to widen the race of issue #79).
+    Task SaveGuildPointRewardAsync(uint guildId, uint point, string name, uint total, uint useable, CancellationToken ct = default);
+    Task<uint> TacticsDelAsync(uint charId, CancellationToken ct = default);
+    Task WantedDelAsync(uint guildId, CancellationToken ct = default);
+    Task TacticsWantedDelAsync(uint id, CancellationToken ct = default);
 }
 
 public sealed partial class GuildDatabase : IGuildTacticsStore { }

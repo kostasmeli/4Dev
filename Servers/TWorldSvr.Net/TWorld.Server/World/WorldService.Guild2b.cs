@@ -20,6 +20,13 @@ public sealed partial class WorldService
         catch (Exception ex) { _log.LogWarning(ex, "{What} persist failed.", what); }
     }
 
+    private async Task PersistExpiry(string what, Func<IGuildTacticsStore, Task> op)
+    {
+        if (GuildTacticsStore is null) return;
+        try { await op(GuildTacticsStore); }
+        catch (Exception ex) { _log.LogWarning(ex, "{What} persist failed.", what); }
+    }
+
     /// <summary>Dispatch the Phase-2b guild messages. Returns true if handled.</summary>
     private async Task<bool> DispatchGuild2bAsync(ServerSession session, PacketReader r, byte[] packet)
     {
@@ -344,7 +351,7 @@ public sealed partial class WorldService
     private async Task ExpireGuildWanted(uint guildId)
     {
         if (await DelGuildWanted(guildId)) _log.LogInformation("Guild-wanted ad for guild {Id} expired.", guildId);
-        await Persist("wantedDel", db => db.WantedDelAsync(guildId));
+        await PersistExpiry("wantedDel", db => db.WantedDelAsync(guildId));
     }
 
     /// <summary>C++ <c>OnSM_EVENTEXPIRED_ACK</c> EXPIRED_GTW: the ad and its applications go, and its row.</summary>
@@ -356,7 +363,7 @@ public sealed partial class WorldService
             _state.TacticsWanted.Remove(id);
             _log.LogInformation("Tactics-wanted ad {Id} expired.", id);
         }
-        await Persist("tacticsWantedDel", db => db.TacticsWantedDelAsync(id));
+        await PersistExpiry("tacticsWantedDel", db => db.TacticsWantedDelAsync(id));
     }
 
     /// <summary>C++ <c>NotifyGuildWantedList</c> → <c>SendMW_GUILDWANTEDLIST_REQ</c>: the posts of one's own country (by guild id,
@@ -711,7 +718,7 @@ public sealed partial class WorldService
         if (kick != 0)
         {
             g.PointLog(tm.RewardPoint, tm.Name, UnixNow());
-            await Persist("tacticsPointLog", db => db.SaveGuildPointRewardAsync(g.Id, tm.RewardPoint, tm.Name, g.PvPTotalPoint, g.PvPUseablePoint));
+            await PersistExpiry("tacticsPointLog", db => db.SaveGuildPointRewardAsync(g.Id, tm.RewardPoint, tm.Name, g.PvPTotalPoint, g.PvPUseablePoint));
         }
         if (_state.Characters.TryGetValue(tm.CharId, out var tc) && _state.FindMapSvr(tc.MainId) is { } map)
         {
@@ -746,7 +753,7 @@ public sealed partial class WorldService
             g.GainMoney((uint)(money / Proto.MoneyMultiply / Proto.MoneyMultiply), (uint)(money / Proto.MoneyMultiply % Proto.MoneyMultiply), (uint)(money % Proto.MoneyMultiply));
             await SaveGuildPvPoint(g); await SaveGuildMoney(g);
         }
-        if (deleteRow) await Persist("tacticsDel", async db => await db.TacticsDelAsync(tm.CharId));
+        if (deleteRow) await PersistExpiry("tacticsDel", db => db.TacticsDelAsync(tm.CharId));
     }
 
     /// <summary>C++ <c>OnMW_GUILDTACTICSKICKOUT_ACK</c>: a (vice-)chief fires a mercenary (it is told and paid), or a mercenary
@@ -812,7 +819,7 @@ public sealed partial class WorldService
         SendToCharId(charId, key, BuildResult(Msg.MW_GUILDTACTICSWANTEDDEL_REQ, charId, key, had ? GuildResult.Success : GuildResult.Fail));
         if (!had) return;
         SendTacticsWantedList(charId, key);
-        await Persist("tacticsWantedDel", db => db.TacticsWantedDelAsync(id));
+        await PersistExpiry("tacticsWantedDel", db => db.TacticsWantedDelAsync(id));
     }
 
     /// <summary>C++ <c>OnMW_GUILDTACTICSWANTEDLIST_ACK</c> (SSHandler.cpp:4778): ads more than a day past their end expire

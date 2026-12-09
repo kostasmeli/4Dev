@@ -136,3 +136,11 @@ contract and the mercenary's castle sign-up in one SQL transaction (`GuildDataba
 no migration) before memory changes or any client ack is sent. On failure nothing changes and the answer carries
 `GUILD_FAIL`. A renewed contract is replaced by the upsert in `TGuildTacticsAdd`, so its old row is no longer deleted
 separately. Tested (`TacticsHireTests`, `QuestEngineCheck --guild-tactics-hire-rollback`), not real-client verified.
+
+## 2026-12-09 - expiries are awaited by the world loop (issue #79)
+
+`ExpiryFire` (guild-wanted, tactics-wanted and tactics-contract expiry, from `OnTimerAsync` and `SM_EVENTEXPIRED_ACK`) was
+called without `await`, so after its first await it ran on the thread pool beside the next packet handler. A renewal
+handled in that window could have its fresh `TGUILDTACTICSTABLE` row deleted, or the old contract paid twice. It is now
+awaited all the way up (`CheckEventExpired`, `DispatchSm`). The expiry writes go through `IGuildTacticsStore`, which tests
+hold open. Tested (`TacticsExpiryRaceTests`), not real-client verified.
