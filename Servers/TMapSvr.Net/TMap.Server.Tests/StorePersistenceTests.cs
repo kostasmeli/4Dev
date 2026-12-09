@@ -85,7 +85,9 @@ public sealed class StorePersistenceTests
         Assert.Empty(f.Service.PendingItemUpserts); Assert.Empty(f.Service.PendingItemDeletes);
         Assert.Equal(0, new PacketReader(Assert.Single(f.BClient.WithId(Msg.CS_STOREITEMBUY_ACK))).ReadByte());
         Assert.True(f.BClient.Has(Msg.CS_MONEY_ACK)); Assert.True(f.AClient.Has(Msg.CS_STOREITEMSELL_ACK));
-        Assert.True(f.CClient.Has(Msg.CS_STORECLOSE_ACK));   // the neighbour hears the auto-close only after the append
+        foreach (var c in new[] { f.AClient, f.BClient, f.CClient }) Assert.Single(c.WithId(Msg.CS_STORECLOSE_ACK));
+        Assert.True(f.BClient.Sent.FindIndex(p => PacketHeader.ReadId(p) == Msg.CS_STORECLOSE_ACK) < f.BClient.Sent.FindIndex(p => PacketHeader.ReadId(p) == Msg.CS_STOREITEMBUY_ACK));   // C++ order: close, then buy ack
+          // the neighbour hears the auto-close only after the append
         await Assert.ThrowsAsync<IOException>(() => f.Service.RecoverPendingSavesAsync()); // queued record denies fresh admission
     }
 

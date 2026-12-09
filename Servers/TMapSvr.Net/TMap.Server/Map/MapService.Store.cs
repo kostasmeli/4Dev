@@ -77,9 +77,13 @@ public sealed partial class MapService
     private void StoreClose(ClientSession s)
     {
         if (!s.Store.IsOpen) return;
-        uint id = s.CharId;
         s.Store.Clear();
-        foreach (var p in _state.InView(s)) SendCS_STORECLOSE_ACK(p, StoreResult.Success, id);   // neighbors + self
+        BroadcastStoreClose(s, _ => true);
+    }
+
+    private void BroadcastStoreClose(ClientSession s, Func<ClientSession, bool> to)
+    {
+        foreach (var p in _state.InView(s).Where(to)) SendCS_STORECLOSE_ACK(p, StoreResult.Success, s.CharId);   // neighbors + self
     }
 
     // ==================== browse / buy ====================
@@ -155,12 +159,18 @@ public sealed partial class MapService
             if (offer.Count == 0)
             {
                 t.Store.Items.Remove(offer);
-                closeStore = t.Store.Items.Count == 0;   // broadcast only once durable
+                if (t.Store.Items.Count == 0)
+                {
+                    // The two parties see the close at its C++ position (their sends are deferred); the other neighbours only once durable.
+                    closeStore = true;
+                    t.Store.Clear();
+                    BroadcastStoreClose(t, p => p == s || p == t);
+                }
             }
-            if (!closeStore) SendCS_STOREITEMLIST_ACK(s, t);          // refresh the buyer's list (C++ 11541)
+            if (t.Store.IsOpen) SendCS_STOREITEMLIST_ACK(s, t);          // refresh the buyer's list (C++ 11541)
             SendCS_STOREITEMBUY_ACK(s, StoreResult.Success, itemId, count);
             CheckpointPlayerExchange(buyer, seller);
-            if (closeStore) StoreClose(t);
+            if (closeStore) BroadcastStoreClose(t, p => p != s && p != t);
         }
         catch
         {
