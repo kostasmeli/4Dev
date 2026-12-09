@@ -30,6 +30,25 @@ public class CastleTests
         Assert.EndsWith("Castle reward", mail.Title);                                          // the net string's length prefix aside
     }
 
+    [Fact]
+    public async Task CastleStatExpGoesToTheSnapshottedWinnersOnline_NotToALateArrival()
+    {
+        var (h, a, _, _, _) = await Setup();
+        a.Char!.LocalId = Castle; a.Char.Persist.StatLevel = 1;
+        var store = new HeldTerritoryStore(0); h.Service.TerritoryOccupationStore = store;
+        await h.Service.DispatchWorldAsync(CastleEnable(1));
+        War(h).DefPower = War(h).AtkPower + 1;
+        var finish = h.Service.DispatchWorldAsync(CastleEnable(4));
+        await store.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var (c, _) = await h.EnterAsync(3, 3, 3, x: 102, z: 100, name: "Cy", preSeeded: new Character { CharId = 3, Name = "Cy", Level = 19, MaxHp = 100, Hp = 100 });
+        (c.Char!.MapId, c.Char.GuildId, c.Char.Castle, c.Char.Country, c.Char.LocalId) = (Map, DefGuild, Castle, D, Castle);
+        c.Char.Persist.StatLevel = 1;
+        store.Release.TrySetResult();
+        await finish;
+        Assert.Equal(1000u, a.Char.Persist.StatExp);                                           // CastleOccupyStatExp / 2
+        Assert.Equal(0u, c.Char.Persist.StatExp);
+    }
+
     [Theory]
     [InlineData(0)] [InlineData(1)] [InlineData(-1)]
     public async Task CastleStatRewardWaitsForSqlConfirmation(int result)

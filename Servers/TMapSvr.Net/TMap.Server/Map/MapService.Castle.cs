@@ -151,6 +151,7 @@ public sealed partial class MapService
         foreach (var s in PlayersOnMap(c.Zone.MapId)) if (s.IsMain) s.Send(msg);
 
         // C++ picks the recipients here, at the war's end; the rewards still wait for the SQL occupation save (2026-10-30 rule).
+        // Stat exp is still applied only to snapshotted winners online at the callback (C++ applies it now): offline ones lose it, tracked apart.
         var rewardees = CastleRewardees(c, win);
         var statExpChars = _state.AllInGame().Where(s => s.Char is { } ch && ch.LocalId == c.Id && ch.GuildId == win).Select(s => s.CharId).ToList();
         CastleOccupy(c, win == c.Guild ? OccupyDefend : OccupyAccept, win, win == c.DefGuildId ? c.AtkGuildId : c.DefGuildId, () =>
