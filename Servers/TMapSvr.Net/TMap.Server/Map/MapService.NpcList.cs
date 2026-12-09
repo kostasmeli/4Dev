@@ -108,8 +108,7 @@ public sealed partial class MapService
             case PctTournamentGuest: return IsActiveTournamentMap((ushort)conditionId);
             case PctAttackPos or PctDefendPos: return CheckCastlePortal(ch, portal, condition);   // MapService.Castle.cs
             case >= PctSkyAttackPos and <= PctSkyAttackPos + 10: return CheckSkyGardenPortal(ch, portal, condition);   // MapService.SkyGarden.cs
-            case > PctMeeting + 11: return true;                                 // past the enum: C++ default
-            default: return false;
+            default: return true;                                                // past the enum: C++ default
         }
     }
 }

@@ -205,7 +205,7 @@ public class TerritoryTests
 
         await h.Service.DispatchWorldAsync(LocalEnable(1, 1800));
         Assert.Equal((byte)2 /* SM_BATTLE_START */, SysMsg(ca).Type);
-        Assert.Equal((BsBattle: (byte)1, true), (fort.Status, fort.CanBattle));
+        Assert.Equal(((byte)1, true), (fort.Status, fort.CanBattle));
 
         await h.Service.DispatchWorldAsync(LocalEnable(4, 180));
         Assert.Equal((5 /* SM_BATTLE_PEACE */, 180u), SysMsg(ca));

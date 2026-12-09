@@ -45,7 +45,6 @@ public sealed partial class MapService
     // The C++ handlers' static bCurStatus / dwCurStart: the last phase each war type was in, for its news.
     private byte _localPhase = BsNormal, _castlePhase = BsNormal, _missionPhase = BsNormal, _skyPhase = BsNormal;
     private uint _missionStart;
-    private bool _castleWarInfoSent;
 
     /// <summary>The territory a player stands in (C++ <c>m_pLocal</c>), or null.</summary>
     private Territory? LocalOf(Character ch) => ch.LocalId != 0 && _territories.TryGetValue(ch.LocalId, out var t) && t.Valid ? t : null;
@@ -347,7 +346,6 @@ public sealed partial class MapService
             w.WriteUInt16(0);
             _world.Send(w);
         }
-        _castleWarInfoSent = true;
     }
 
     /// <summary>C++ <c>SendMW_CASTLEWARINFO_ACK(pCastle)</c> for one castle.</summary>

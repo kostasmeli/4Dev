@@ -10,7 +10,7 @@ internal sealed class FakeAuctionStore : IAuctionStore
     public readonly List<AuctionRow> Rows = new();
     public readonly List<(uint Seller, ItemSaveData Item)> Saved = new();
     public readonly List<uint> Interest = new();
-    public int RegRet, BidRet, BuyRet, CancelRet;
+    public int RegRet;
     public AuctionEndResult End;
     public int EndCalls;
     public uint NextId = 500;
@@ -24,17 +24,17 @@ internal sealed class FakeAuctionStore : IAuctionStore
         => Task.FromResult(new AuctionRegResult(RegRet, RegRet == 0 ? NextId++ : 0, 1_000, 1_000 + hours * 3600L));
 
     public Task<AuctionCancelResult> AuctionRegCancelAsync(ushort npcId, uint auctionId)
-        => Task.FromResult(new AuctionCancelResult(CancelRet, "Ann", Bidder.Name, Bidder.Id, Bidder.Price));
+        => Task.FromResult(new AuctionCancelResult(0, "Ann", Bidder.Name, Bidder.Id, Bidder.Price));
 
     public Task<AuctionBidResult> AuctionBidAsync(ushort npcId, uint auctionId, uint bidder, long bid)
     {
         var drop = Bidder;
-        if (BidRet == 0) Bidder = (bidder, "", bid);
-        return Task.FromResult(new AuctionBidResult(BidRet, drop.Price, drop.Id, drop.Name, 2_000));
+        Bidder = (bidder, "", bid);
+        return Task.FromResult(new AuctionBidResult(0, drop.Price, drop.Id, drop.Name, 2_000));
     }
 
     public Task<AuctionBuyResult> AuctionBuyDirectAsync(ushort npcId, uint auctionId, uint buyer, byte count, long unitPrice)
-        => Task.FromResult(new AuctionBuyResult(BuyRet, 1, "Ann", Bidder.Id, Bidder.Name, Bidder.Price));
+        => Task.FromResult(new AuctionBuyResult(0, 1, "Ann", Bidder.Id, Bidder.Name, Bidder.Price));
 
     public Task<AuctionEndResult> AuctionEndAsync(ushort npcId, uint auctionId) { EndCalls++; return Task.FromResult(End); }
 
