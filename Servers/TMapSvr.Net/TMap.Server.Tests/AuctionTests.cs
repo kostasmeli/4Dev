@@ -5,6 +5,11 @@ using Xunit;
 
 namespace TMap.Server.Tests;
 
+/// <summary>What the lot procs report, when a test stubs the database's side of an end (the shape the store reads).</summary>
+internal readonly record struct AuctionEndResult(int Ret, uint Buyer, uint Seller, string BuyerName, string SellerName, long Price);
+
+/// <summary>The auction tables as an in-memory fake: the reads and the watch list, and the procs' contracts for the operation
+/// store below (what <c>TAuctionReg/Bid/BuyDirect/RegCancel/End</c> report).</summary>
 internal sealed class FakeAuctionStore : IAuctionStore
 {
     public readonly List<AuctionRow> Rows = new();
@@ -14,34 +19,69 @@ internal sealed class FakeAuctionStore : IAuctionStore
     public AuctionEndResult End;
     public int EndCalls;
     public uint NextId = 500;
-    public (uint Id, string Name, long Price) Bidder;
+    public (uint Id, string Name, long Price) Bidder = (0, "", 0);
 
     public Task<List<AuctionRow>> LoadAuctionsAsync() => Task.FromResult(Rows.ToList());
     public Task<AuctionLists> LoadAuctionListsAsync(uint charId) => Task.FromResult(new AuctionLists(new(), new(), new()));
-    public Task SaveAuctionItemAsync(uint seller, ItemSaveData item) { Saved.Add((seller, item)); return Task.CompletedTask; }
-
-    public Task<AuctionRegResult> AuctionRegAsync(ushort npcId, ushort hours, uint seller, long direct, long start, long dlId)
-        => Task.FromResult(new AuctionRegResult(RegRet, RegRet == 0 ? NextId++ : 0, 1_000, 1_000 + hours * 3600L));
-
-    public Task<AuctionCancelResult> AuctionRegCancelAsync(ushort npcId, uint auctionId)
-        => Task.FromResult(new AuctionCancelResult(0, "Ann", Bidder.Name, Bidder.Id, Bidder.Price));
-
-    public Task<AuctionBidResult> AuctionBidAsync(ushort npcId, uint auctionId, uint bidder, long bid)
-    {
-        var drop = Bidder;
-        Bidder = (bidder, "", bid);
-        return Task.FromResult(new AuctionBidResult(0, drop.Price, drop.Id, drop.Name, 2_000));
-    }
-
-    public Task<AuctionBuyResult> AuctionBuyDirectAsync(ushort npcId, uint auctionId, uint buyer, byte count, long unitPrice)
-        => Task.FromResult(new AuctionBuyResult(0, 1, "Ann", Bidder.Id, Bidder.Name, Bidder.Price));
-
-    public Task<AuctionEndResult> AuctionEndAsync(ushort npcId, uint auctionId) { EndCalls++; return Task.FromResult(End); }
 
     public Task SaveAuctionInterestAsync(uint charId, IReadOnlyList<uint> ids)
     {
         lock (Interest) { Interest.Clear(); Interest.AddRange(ids); }
         return Task.CompletedTask;
+    }
+
+    /// <summary>The proc of the operation, with the outputs the real ones report.</summary>
+    public AuctionOutcome Run(PostOperation op)
+    {
+        var call = op.Auction!;
+        var none = new AuctionOutcome(0, call.AuctionId, 0, 0, 0, 0, "", 0, "", 0, []);
+        switch (op.Kind)
+        {
+            case PostOperationKind.AuctionReg:
+                if (RegRet != 0) return none with { Ret = RegRet };
+                Saved.Add((op.CharId, call.LotItem!.Value));
+                return none with { AuctionId = NextId++, Start = 1_000, End = 1_000 + call.Hours * 3600L };
+            case PostOperationKind.AuctionBid:
+                var drop = Bidder;
+                Bidder = (op.CharId, "", call.Price);
+                return none with { BidTime = 2_000, Other = drop.Id, OtherName = drop.Name, Price = drop.Price };
+            case PostOperationKind.AuctionBuy:
+                return none with { Seller = 1, SellerName = "Ann", Other = Bidder.Id, OtherName = Bidder.Name, Price = Bidder.Price };
+            case PostOperationKind.AuctionCancel:
+                return none with { Seller = op.CharId, SellerName = "Ann", Other = Bidder.Id, OtherName = Bidder.Name, Price = Bidder.Price };
+            default:
+                EndCalls++;
+                return none with { Ret = End.Ret, Seller = End.Seller, SellerName = End.SellerName, Other = End.Buyer, OtherName = End.BuyerName, Price = End.Price };
+        }
+    }
+}
+
+/// <summary>The operation store of the tests: all-or-nothing like the SQL transaction (a refused letter leaves no receipt and no
+/// mail), receipts like <c>TPostOperation</c>, the letters of the same rule the SQL store uses.</summary>
+internal sealed class FakeAuctionOperations(FakeAuctionStore db, FakePostStore mail) : IPostOperationStore
+{
+    public readonly Dictionary<Guid, PostOperationResult> Receipts = new();
+    public readonly List<PostOperation> Executed = new();
+    public bool FailLetters;
+    public Task VerifyPostOperationSchemaAsync() => Task.CompletedTask;
+
+    public async Task<PostOperationResult> ApplyPostOperationAsync(PostOperation op)
+    {
+        op.Validate();
+        if (Receipts.TryGetValue(op.OperationId, out var done)) return done;
+        if (!op.IsAuction) throw new InvalidOperationException("Only auction operations here.");
+        var outcome = db.Run(op);
+        var letters = GameDatabase.AuctionLetters(op, outcome);
+        if (FailLetters && letters.Count != 0) throw new IOException("letter rejected, transaction rolled back");
+        var delivered = new List<DeliveredLetter>();
+        foreach (var (letter, m) in letters)
+        {
+            var (_, id, _) = await mail.SavePostAsync(m.SendId, m.RecvId, m.Target, m.Sender, m.Title, m.Message, 0, m.Type, m.Gold, m.Silver, m.Cooper, m.Time);
+            if (letter.Item is { } item) await mail.SavePostItemAsync(m.RecvId, item with { StorageId = id });
+            delivered.Add(new(id, m.Target, m.Sender, m.Title, m.Type, m.Time));
+        }
+        Executed.Add(op);
+        return Receipts[op.OperationId] = new PostOperationResult(outcome.Ret, 0, 0, "", "", "", outcome with { Delivered = delivered });
     }
 }
 
@@ -53,33 +93,23 @@ public class AuctionTests
     private static readonly ItemTemplate SwordTpl = new(Sword, 0, new[] { 1f, 0f, 0f, 0f }, Type: 1, DefaultLevel: 10, Stack: 1, IsSell: 1, Code: 0x01_02_03);
     private static readonly ItemTemplate PotionTpl = new(Potion, 0, new[] { 1f, 0f, 0f, 0f }, Type: 7, Stack: 50, IsSell: 1, Code: 0x05_00_01);
 
-    private sealed record Setup(MapTestHarness H, FakeAuctionStore Db, FakePostStore Post, ClientSession A, FakeClientChannel Ca, Character Ann,
-        ClientSession B, FakeClientChannel Cb, Character Bob);
-
-    private static async Task<Setup> Open()
+    private sealed record Setup(AuctionFixture H, FakeAuctionStore Db, FakePostStore Post, ClientSession A, FakeClientChannel Ca, Character Ann,
+        ClientSession B, FakeClientChannel Cb, Character Bob)
     {
-        var t = new TemplateStore();
-        t.Items[Sword] = SwordTpl; t.Items[Potion] = PotionTpl;
-        t.SvrMsgs[13] = "Auctioneer"; t.SvrMsgs[22] = "You won %s."; t.SvrMsgs[24] = "Your %s is back.";
-        var h = new MapTestHarness(t);
-        var db = new FakeAuctionStore();
-        var post = new FakePostStore();
-        h.Service.AuctionStore = db; h.Service.PostStore = post;
-        h.Service.ApplyItemIdSeed(1000);
-        h.Service.AddNpc(new Npc { Id = Npc, Type = 10, Country = 1, MapId = 0 });
-        Character Pc(uint id, string name)
-        {
-            var ch = new Character { CharId = id, Name = name, Level = 20, Country = 1, MaxHp = 100, Hp = 100, Gold = 1 };
-            ch.Invens.Add(new Inven { InvenId = 0xFF });
-            return ch;
-        }
-        var ann = Pc(Ann, "Ann"); var bob = Pc(Bob, "Bob");
-        var (a, ca) = await h.EnterAsync(Ann, 11, 1, x: 100, z: 100, name: "Ann", preSeeded: ann);
-        var (b, cb) = await h.EnterAsync(Bob, 12, 2, x: 101, z: 100, name: "Bob", preSeeded: bob);
-        ann.Name = "Ann"; bob.Name = "Bob"; ann.Country = bob.Country = 1; ann.Gold = bob.Gold = 1;   // 1 000 000
-        a.UserId = 11; b.UserId = 12;
-        ca.Clear(); cb.Clear();
-        return new Setup(h, db, post, a, ca, ann, b, cb, bob);
+        /// <summary>A packet, then what the database layer queued for the batch thread (the answer follows the applied operation).</summary>
+        public async Task Do(ClientSession who, byte[] packet) { await H.Service.DispatchClientAsync(who, packet); await H.Service.RecoverPendingSavesAsync(); await H.Service.OnTimerAsync(); }
+        public async Task RunEnds() { H.Service.RunAuctionEnds(); await H.Service.RecoverPendingSavesAsync(); await H.Service.OnTimerAsync(); }
+    }
+
+    private static Task<Setup> Open()
+    {
+        var f = new AuctionFixture(applyAtOnce: true);
+        f.Templates.Items[Sword] = SwordTpl; f.Templates.Items[Potion] = PotionTpl;
+        f.Templates.SvrMsgs[13] = "Auctioneer"; f.Templates.SvrMsgs[22] = "You won %s."; f.Templates.SvrMsgs[24] = "Your %s is back.";
+        f.Service.AddNpc(new Npc { Id = Npc, Type = 10, Country = 1, MapId = 0 });
+        var (a, ca, ann) = f.Enter(Ann, 11, "Ann");
+        var (b, cb, bob) = f.Enter(Bob, 12, "Bob");
+        return Task.FromResult(new Setup(f, f.Db, f.Mail, a, ca, ann, b, cb, bob));
     }
 
     private static byte[] Cs(ushort id, Action<PacketWriter> body) { var w = new PacketWriter(id); body(w); return w.ToArray(); }
@@ -99,7 +129,7 @@ public class AuctionTests
     private static async Task<uint> Sell(Setup x, long direct = 10_000, long start = 1_000)
     {
         Give(x.Ann, 5, SwordTpl);
-        await x.H.Service.DispatchClientAsync(x.A, Reg(5, direct, start));
+        await x.Do(x.A, Reg(5, direct, start));
         return RegAck(x.Ca).Id;
     }
 
@@ -143,7 +173,7 @@ public class AuctionTests
         Assert.Equal(1_000_000 - 200, x.Ann.MoneyTotal);
         Assert.Equal(Ann, x.Db.Saved.Single().Seller);
         Assert.Contains(id, x.Ann.AuctionReg);
-        await x.H.Service.DispatchClientAsync(x.B, Find());
+        await x.Do(x.B, Find());
         var list = ReadList(x.Cb.Last(Msg.CS_AUCTIONFIND_ACK)!, out byte res);
         Assert.Equal((0, id, "Ann", 10_000L, 1_000L, Sword), (res, list.Single().Id, list[0].Seller, list[0].Direct, list[0].Bid, list[0].Item));
     }
@@ -158,7 +188,7 @@ public class AuctionTests
         var x = await Open();
         Give(x.Ann, 5, SwordTpl);
 
-        await x.H.Service.DispatchClientAsync(x.A, Reg(5, direct, start));
+        await x.Do(x.A, Reg(5, direct, start));
 
         Assert.Equal(result, RegAck(x.Ca).Result);
         Assert.Single(x.Ann.FindInven(0xFF)!.Items);
@@ -186,20 +216,20 @@ public class AuctionTests
         uint id = await Sell(x);
         byte[] Bid(long price) => Cs(Msg.CS_AUCTIONBID_REQ, w => { w.WriteUInt16(Npc); w.WriteUInt32(id); w.WriteInt64(price); });
 
-        await x.H.Service.DispatchClientAsync(x.B, Bid(1_040));
+        await x.Do(x.B, Bid(1_040));
         Assert.Equal(5, ByteAck(x.Cb, Msg.CS_AUCTIONBID_ACK));                                   // ABR_LOWPRICE: 1 000 + 5%
-        await x.H.Service.DispatchClientAsync(x.A, Bid(2_000));
+        await x.Do(x.A, Bid(2_000));
         Assert.Equal(4, ByteAck(x.Ca, Msg.CS_AUCTIONBID_ACK));                                   // ABR_SELF
 
         x.Db.Bidder = (99, "Cid", 1_500);
-        await x.H.Service.DispatchClientAsync(x.B, Bid(2_000));
+        await x.Do(x.B, Bid(2_000));
         Assert.Equal(0, ByteAck(x.Cb, Msg.CS_AUCTIONBID_ACK));
         Assert.Equal(1_000_000 - 2_000, x.Bob.MoneyTotal);
         Assert.Contains(id, x.Bob.AuctionBid); Assert.Contains(id, x.Bob.AuctionInterest);
         var refund = x.Post.Mails.Single();
         Assert.Equal((99u, "Cid", 1u, 500u), (refund.CharId, refund.Target, refund.Silver, refund.Cooper));
 
-        await x.H.Service.DispatchClientAsync(x.B, Bid(5_000));
+        await x.Do(x.B, Bid(5_000));
         Assert.Equal(8, ByteAck(x.Cb, Msg.CS_AUCTIONBID_ACK));                                   // ABR_DUPLICATE: its own bid
     }
 
@@ -210,7 +240,7 @@ public class AuctionTests
         uint id = await Sell(x);
         x.Post.Mails.Clear();
 
-        await x.H.Service.DispatchClientAsync(x.B, Cs(Msg.CS_AUCTIONBUYDIRECT_REQ, w => { w.WriteUInt16(Npc); w.WriteUInt32(id); w.WriteByte(1); }));
+        await x.Do(x.B, Cs(Msg.CS_AUCTIONBUYDIRECT_REQ, w => { w.WriteUInt16(Npc); w.WriteUInt32(id); w.WriteByte(1); }));
 
         Assert.Equal(0, ByteAck(x.Cb, Msg.CS_AUCTIONBUYDIRECT_ACK));
         Assert.Equal(1_000_000 - 10_000, x.Bob.MoneyTotal);
@@ -218,7 +248,7 @@ public class AuctionTests
         Assert.Equal((9u, 700u), (paid.Silver, paid.Cooper));                                   // 10 000 − 3%
         var got = x.Post.Mails.Single(m => m.CharId == Bob);
         Assert.Equal((Sword, 1), (got.Items.Single().TemplateId, (int)got.Items.Single().Count));
-        await x.H.Service.DispatchClientAsync(x.B, Find());
+        await x.Do(x.B, Find());
         ReadList(x.Cb.Last(Msg.CS_AUCTIONFIND_ACK)!, out byte res);
         Assert.Equal(3, res);                                                                   // ALR_NOLIST
     }
@@ -228,14 +258,14 @@ public class AuctionTests
     {
         var x = await Open();
         Give(x.Ann, 6, PotionTpl, 10);
-        await x.H.Service.DispatchClientAsync(x.A, Reg(6, 1_000, 100));
+        await x.Do(x.A, Reg(6, 1_000, 100));
         uint id = RegAck(x.Ca).Id;
 
-        await x.H.Service.DispatchClientAsync(x.B, Cs(Msg.CS_AUCTIONBUYDIRECT_REQ, w => { w.WriteUInt16(Npc); w.WriteUInt32(id); w.WriteByte(3); }));
+        await x.Do(x.B, Cs(Msg.CS_AUCTIONBUYDIRECT_REQ, w => { w.WriteUInt16(Npc); w.WriteUInt32(id); w.WriteByte(3); }));
 
         Assert.Equal(1_000_000 - 300, x.Bob.MoneyTotal);
         Assert.Equal(3, x.Post.Mails.Single(m => m.CharId == Bob).Items.Single().Count);
-        await x.H.Service.DispatchClientAsync(x.B, Find());
+        await x.Do(x.B, Find());
         var left = ReadList(x.Cb.Last(Msg.CS_AUCTIONFIND_ACK)!, out _).Single();
         Assert.Equal(700L, left.Direct);
     }
@@ -247,7 +277,7 @@ public class AuctionTests
         uint id = await Sell(x);
         x.Db.Bidder = (Bob, "Bob", 3_000);
 
-        await x.H.Service.DispatchClientAsync(x.A, Cs(Msg.CS_AUCTIONREGCANCEL_REQ, w => { w.WriteUInt16(Npc); w.WriteUInt32(id); }));
+        await x.Do(x.A, Cs(Msg.CS_AUCTIONREGCANCEL_REQ, w => { w.WriteUInt16(Npc); w.WriteUInt32(id); }));
 
         Assert.Equal(0, ByteAck(x.Ca, Msg.CS_AUCTIONREGCANCEL_ACK));
         Assert.Single(x.Post.Mails.Single(m => m.CharId == Ann).Items);
@@ -264,14 +294,14 @@ public class AuctionTests
         x.H.Service.UnixNow = () => 1_000 + 24 * 3600;
 
         x.Db.End = new AuctionEndResult(2, 0, 0, "", "", 0);                                   // the database's clock not there yet
-        await x.H.Service.RunAuctionEnds();
-        await x.H.Service.RunAuctionEnds();
+        await x.RunEnds();
+        await x.RunEnds();
         Assert.Equal(1, x.Db.EndCalls);
         Assert.Empty(x.Post.Mails);
 
         x.H.Service.UnixNow = () => 1_000 + 24 * 3600 + 61;
         x.Db.End = new AuctionEndResult(0, Bob, Ann, "Bob", "Ann", 4_850);
-        await x.H.Service.RunAuctionEnds();
+        await x.RunEnds();
         Assert.Equal(4_850u, x.Post.Mails.Single(m => m.CharId == Ann).Silver * 1000 + x.Post.Mails.Single(m => m.CharId == Ann).Cooper);
         Assert.Single(x.Post.Mails.Single(m => m.CharId == Bob).Items);
     }
@@ -284,7 +314,7 @@ public class AuctionTests
         x.Db.End = new AuctionEndResult(0, Bob, Ann, "Bob", "Ann", 1);
         x.H.Service.UnixNow = () => long.MaxValue / 2;
 
-        await x.H.Service.RunAuctionEnds();
+        await x.RunEnds();
 
         string text = x.Post.Mails.Single(m => m.CharId == Bob).Message;                       // "You won %s."
         int head = Convert.ToInt32(text[..4], 16), body = Convert.ToInt32(text[4..8], 16);
@@ -301,11 +331,11 @@ public class AuctionTests
         uint id = await Sell(x);
         byte[] Watch(byte on) => Cs(Msg.CS_AUCTIONINTEREST_REQ, w => { w.WriteByte(on); w.WriteUInt32(id); w.WriteUInt16(Npc); });
 
-        await x.H.Service.DispatchClientAsync(x.B, Watch(1));
+        await x.Do(x.B, Watch(1));
         Assert.Equal(new[] { id }, x.Bob.AuctionInterest);
-        await x.H.Service.DispatchClientAsync(x.B, Cs(Msg.CS_AUCTIONINTERESTLIST_REQ, w => { w.WriteUInt16(Npc); w.WriteUInt16(1); w.WriteByte(10); w.WriteByte(0); }));
+        await x.Do(x.B, Cs(Msg.CS_AUCTIONINTERESTLIST_REQ, w => { w.WriteUInt16(Npc); w.WriteUInt16(1); w.WriteByte(10); w.WriteByte(0); }));
         Assert.Single(ReadList(x.Cb.Last(Msg.CS_AUCTIONINTERESTLIST_ACK)!, out _));
-        await x.H.Service.DispatchClientAsync(x.B, Watch(0));
+        await x.Do(x.B, Watch(0));
         Assert.Empty(x.Bob.AuctionInterest);
         for (int i = 0; i < 50 && x.Db.Interest.Count != 0; i++) await Task.Delay(10);
         Assert.Empty(x.Db.Interest);
@@ -318,7 +348,7 @@ public class AuctionTests
         x.H.Service.AuctionEnabled = false;
         Give(x.Ann, 5, SwordTpl);
 
-        await x.H.Service.DispatchClientAsync(x.A, Reg(5, 10_000, 1_000));
+        await x.Do(x.A, Reg(5, 10_000, 1_000));
 
         Assert.False(x.Ca.Has(Msg.CS_AUCTIONREG_ACK));
     }

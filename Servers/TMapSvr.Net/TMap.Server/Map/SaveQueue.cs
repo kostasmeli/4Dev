@@ -24,6 +24,9 @@ public sealed record SaveQueueEntry(int Version, CharacterSaveSnapshot? Characte
     /// <summary>One character's complete snapshot, its pending item operations and one mail operation (issue #63).</summary>
     public static SaveQueueEntry CharacterPost(CharacterSaveSnapshot snapshot, PostOperation post,
         List<DirectItemSave> upserts, List<long> deletes) => new(5, snapshot, upserts, deletes, Post: post);
+    /// <summary>One operation that changes no character (an auction cancelled or ended: the item and money travel by
+    /// letter), applied with its receipt and nothing else (issue #13).</summary>
+    public static SaveQueueEntry Operation(PostOperation post) => new(6, null, null, null, Post: post);
 }
 
 /// <summary>Immutable snapshots committed to SQL before acknowledging gameplay. The failed head
@@ -50,13 +53,22 @@ public sealed class SqlSaveQueue : IDisposable
     }
     private static void Validate(SaveQueueEntry entry)
     {
-        if (entry.Post is not null && entry.Version != 5) throw new InvalidDataException("Mail operation requires SQL save version 5.");
+        if (entry.Post is not null && entry.Version is not (5 or 6)) throw new InvalidDataException("Mail operation requires SQL save version 5 or 6.");
+        if (entry.Version == 6)
+        {
+            if (entry.Character is not null || entry.Upserts is not null || entry.Deletes is not null || entry.OperatorPosts is not null
+                || entry.Exchange is not null || entry.Post is not { NeedsNoSnapshot: true } lot)
+                throw new InvalidDataException("Incomplete snapshot-free operation SQL save entry.");
+            lot.Validate();
+            return;
+        }
         if (entry.Version == 5)
         {
             if (entry.Character is not { Inventory: not null, Items: not null } character || entry.Upserts is null || entry.Deletes is null
                 || entry.OperatorPosts is not null || entry.Exchange is not null || entry.Post is not { } post)
                 throw new InvalidDataException("Incomplete mail operation SQL save entry.");
             post.Validate();
+            if (post.NeedsNoSnapshot) throw new InvalidDataException("An operation without a character snapshot requires SQL save version 6.");
             if (post.CharId != character.Character.CharId) throw new InvalidDataException("Mail operation owner mismatch.");
             Validate(SaveQueueEntry.Full(character, entry.Upserts, entry.Deletes)); // the version-2 snapshot/receipt contract
             return;

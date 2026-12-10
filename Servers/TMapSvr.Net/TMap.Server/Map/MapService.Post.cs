@@ -51,20 +51,34 @@ public sealed partial class MapService
     private readonly Dictionary<uint, HashSet<Guid>> _unappliedPostOps = new();
     private bool PostUnapplied(Character ch) => _unappliedPostOps.ContainsKey(ch.CharId);
 
+    // Exposed for tests.
+    public bool PostOperationPendingForTest(uint charId) => _unappliedPostOps.ContainsKey(charId);
+    public void CompleteForTest(PostOperation op, PostOperationResult result) => CompletePostOperation(op, result);
+
     /// <summary>Appends the operation + snapshot while the already-mutated responses are still held, publishes them
     /// only once the record is durable, then waits for it to be applied. An append failure leaks nothing.</summary>
-    private async Task JournalPostOperation(ClientSession s, PostOperation op, Action mutateAndRespond)
+    private async Task JournalPostOperation(ClientSession s, PostOperation op, Action mutateAndRespond, Action? nothingAppended = null)
     {
         Task applied;
+        void Pend()
+        {
+            if (!_unappliedPostOps.TryGetValue(op.CharId, out var pending)) _unappliedPostOps[op.CharId] = pending = new();
+            pending.Add(op.OperationId);
+        }
         using (var responses = s.DeferResponses())
         {
             try
             {
                 mutateAndRespond(); applied = QueueCharacterSave(s, op);
-                if (!_unappliedPostOps.TryGetValue(op.CharId, out var pending)) _unappliedPostOps[op.CharId] = pending = new();
-                pending.Add(op.OperationId);
+                Pend();
             }
-            catch { responses.Discard(); QuarantinePersistence(s); throw; }
+            catch
+            {
+                // A durable record may exist even though a later step threw: then the operation is pending and whatever
+                // the caller holds for it (a busy lot) stays until its continuation; only an operation never appended is undone.
+                if (_appendedOperation == op.OperationId) Pend(); else nothingAppended?.Invoke();
+                responses.Discard(); QuarantinePersistence(s); throw;
+            }
         }
         await applied;
     }
@@ -328,6 +342,7 @@ public sealed partial class MapService
     {
         if (_unappliedPostOps.TryGetValue(op.CharId, out var pending) && pending.Remove(op.OperationId) && pending.Count == 0)
             _unappliedPostOps.Remove(op.CharId);
+        if (op.IsAuction) { CompleteAuctionOperation(op, result); return; }
         if (op.Kind == PostOperationKind.Send)
         {
             var mail = op.Mail!;

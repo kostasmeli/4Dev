@@ -367,4 +367,47 @@ public sealed class SqlSaveQueueTests
         Assert.Throws<InvalidDataException>(() => journal.Append(entry));
         Assert.Equal(0, journal.PendingCount);
     }
+
+    private static PostOperation EndOperation(long lot = 5555, uint owner = 17) => new PostOperation(Guid.NewGuid(), PostOperationKind.AuctionEnd, owner, 0, "Alice", 0, null, null,
+        Auction: new AuctionCall(20841, 9, 0, 0, 0, 0, 0, lot, null, 0, 1793376000,
+            [new(AuctionRecipient.Seller, AuctionWhen.DoneWithoutOther, "Auctioneer", "title", "body", 1, 0, false, Item(55) with { StorageType = 2, StorageId = 0 })])).Seal();
+
+    [Fact]
+    public async Task AnAuctionEndIsFrozenWithoutASnapshotAndSurvivesReopen()
+    {
+        var op = EndOperation();
+        using (var journal = Open())
+        {
+            var entry = SaveQueueEntry.Operation(op); Assert.Equal(6, entry.Version); journal.Append(entry);
+            entry.Post!.Auction!.Letters[0].Item!.Value.Ext[0] = 999;
+        }
+        using var reopened = Open();
+        await reopened.DrainAsync(reopened.Boundary, e =>
+        {
+            Assert.Equal(6, e.Version); Assert.Null(e.Character); Assert.Null(e.Upserts); Assert.Null(e.Deletes);
+            Assert.Equal((op.OperationId, PostOperationKind.AuctionEnd, op.Hash), (e.Post!.OperationId, e.Post.Kind, e.Post.Hash));
+            Assert.Equal(5555L, e.Post.Auction!.LotItemId); Assert.Equal(11u, e.Post.Auction.Letters[0].Item!.Value.Ext[0]);
+            return Task.CompletedTask;
+        });
+        Assert.Equal(0, reopened.PendingCount);
+    }
+
+    [Theory]
+    [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)]
+    public void MalformedAuctionOperationsCannotEnterTheSqlQueue(int kind)
+    {
+        var op = EndOperation();
+        var entry = kind switch
+        {
+            0 => SaveQueueEntry.Operation(op with { Kind = PostOperationKind.AuctionReg }),               // a register needs the snapshot
+            1 => MailEntry(op),                                                                            // an end with a snapshot record
+            2 => SaveQueueEntry.Operation(op) with { Character = MailEntry(SendOperation()).Character },  // version 6 carries no snapshot
+            3 => SaveQueueEntry.Operation(op with { Auction = op.Auction! with { LotItemId = 55 } }),      // a letter item shares the lot's identity
+            4 => SaveQueueEntry.Operation(op with { Auction = null }),
+            _ => new SaveQueueEntry(6, null, null, null),                                                  // no operation at all
+        };
+        using var journal = Open();
+        Assert.Throws<InvalidDataException>(() => journal.Append(entry));
+        Assert.Equal(0, journal.PendingCount);
+    }
 }

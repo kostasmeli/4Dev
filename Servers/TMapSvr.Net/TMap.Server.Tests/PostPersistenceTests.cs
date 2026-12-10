@@ -531,4 +531,20 @@ public sealed class PostPersistenceTests
 
         Assert.DoesNotContain(f.Mail.Mails, m => m.Type == 3);                  // C++ tracks bills only while the sender is on
     }
+
+    [Fact]
+    public async Task AFailureAfterTheAppendLeavesTheMailOperationPendingAndAFailureBeforeDoesNot()
+    {
+        using var f = new Fixture();
+        var page = new HotkeyPage { InvenKey = 7, Save = HotkeyPage.SaveInsert }; f.Ch.HotkeyPages.Add(page);
+        f.Queue.BeforeAppend = () => f.Ch.HotkeyPages.Remove(page);              // the snapshot is taken; the checkpoint step after the append throws
+        await f.Send(1, 700, 255, 0);
+
+        Assert.Equal(1, f.Queue.Count);                                          // the record is durable
+        Assert.True(f.Service.PostOperationPendingForTest(1));                   // so the character stays blocked until it applies
+
+        using var g = new Fixture(); g.Queue.FailAppend = true;
+        await g.Send(1, 700, 255, 0);
+        Assert.False(g.Service.PostOperationPendingForTest(1));                  // nothing was appended: nothing pending
+    }
 }

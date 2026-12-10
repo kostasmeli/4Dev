@@ -306,6 +306,18 @@ runs nothing and returns the stored result; a reused id with other content is re
 leaves no header; take empties the letter; a bill is paid once and a second payment returns 8 and is refunded by mail.
 It covers `TCHARTABLE` and `TPOSTTABLE` identity seeds.
 
+## Auction operation check
+
+`--auction-operation-rollback <070 file> <071 file>` (issue #13, migration 071) clones three characters and runs
+`GameDatabase.ApplyPostOperationAsync` with auction operations (the real `TAuctionReg/Bid/BuyDirect/RegCancel/End` and
+`TSavePost` procs) inside one transaction that is always rolled back, applying the two migrations' schema inside it when
+missing, so it may point `QUEST_TEST_DB` at the live `TGame_gsp`. It requires: register moves the lot's item row to the NPC and
+stores the receipt with its outcome; a replay runs nothing; a reused id with other content is refused; a refused register
+leaves no lot and returns the item with the failure letter; a bid refunds the bidder it beat by letter and a refused bid is
+refunded; a partial buy keeps the units left and mails a new item row; buying the rest, a cancel and an end release the lot's
+row and mail the item; an end before its time returns 2 and writes nothing. It covers the `TCHARTABLE`, `TPOSTTABLE` and
+`TAUCTIONTABLE` identity seeds.
+
 ## Guild tactics hire check
 
 `--guild-tactics-hire-rollback` (issue #70) calls the real `GuildDatabase.HireTacticsAsync` against a scratch guild (id 990070)
