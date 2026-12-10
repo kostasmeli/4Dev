@@ -28,6 +28,23 @@ Most problems come from Docker not running, a failed migration, or missing LFS f
 | VS installer run from a script appears to do nothing | Installer needs elevation; window was closed | Run it elevated: `Start-Process ... -Verb RunAs -Wait` and check exit code 0 |
 | Control log: `Server NNNNN requires configured PeerTls; connection denied` | Extra servers in the backup's topology tables | Expected locally; Control still registers with World and Map |
 
+## Crash dumps
+
+Every .NET server (login, world, map, patch, control) writes a dump when the runtime crashes on an unhandled
+exception. `docker-compose.yml` sets `DOTNET_DbgEnableMiniDump=1`, `DOTNET_DbgMiniDumpType=2` (Heap: all memory
+except mapped images; `4` Full is much larger) and `DOTNET_DbgMiniDumpName=/dumps/<service>-%p-%t.dmp` (pid,
+Unix time), see [Collect dumps on crash](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/collect-dumps-crash).
+The containers run as root and `/dumps` is the bind mount `.runtime/dumps/`, so the files land on the host in
+`.runtime/dumps/` (git-ignored). A service started before this setting needs `docker compose up -d <service>`
+to recreate it.
+
+- Analyse: `dotnet tool install -g dotnet-dump`, then `dotnet-dump analyze .runtime/dumps/mapsvr-<pid>-<time>.dmp`
+  and `clrstack`, `pe` (print exception), `dumpheap -stat`.
+- Size: a Map heap dump is as large as the process memory (can be gigabytes) and holds player data and the SQL
+  password from the environment. Do not share or commit it.
+- Cleanup: delete old files in `.runtime/dumps/`; nothing prunes them.
+- Dumps are written for a runtime crash only, not for a handled exception or a `docker stop`.
+
 ## Secrets and backups
 
 None of these are in git; back them up privately:

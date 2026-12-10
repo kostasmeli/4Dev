@@ -7,7 +7,7 @@ Everything needed to run, change and administer 4Dev locally. Start with
 |---|---|---|
 | Setup | [Installation](setup/installation.md) | Step-by-step first install (moved from the repo root) |
 | Setup | [Getting started](setup/getting-started.md) | What 4Dev is, local setup, daily commands |
-| Setup | [Troubleshooting](setup/troubleshooting.md) | Common failures, secrets to back up, safety rules |
+| Setup | [Troubleshooting](setup/troubleshooting.md) | Common failures, crash dumps, secrets to back up, safety rules |
 | Architecture | [Overview](architecture/overview.md) | How client, servers and database connect |
 | Architecture | [Services](architecture/services.md) | Each Docker service: role, code, port, config, logs |
 | Architecture | [Database](architecture/database.md) | Databases, key tables, migrations, backups |
