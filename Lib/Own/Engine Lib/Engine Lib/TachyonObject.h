@@ -173,7 +173,6 @@ protected:
 	virtual void ApplyTexture(
 		CD3DDevice *pDevice,
 		LPOBJTEX pTEX,
-		FLOAT *pARGCONST,
 		int nSTG);
 
 	virtual void BeginBlend(
@@ -236,7 +235,6 @@ public:
 	FLOAT m_fKeyTime;
 	CTWindow* m_pHost;
 
-	BOOL m_bUseSHADER;
 	BYTE m_bZEnable;
 	BYTE m_bZWrite;
 	BYTE m_bAlpha;
@@ -248,7 +246,6 @@ public:
 
 public:
 	OBJINST m_OBJ;
-	VSTYPE m_nVS;
 
 public:
 	CTachyonObject();

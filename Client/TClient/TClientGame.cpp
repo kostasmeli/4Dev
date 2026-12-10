@@ -3585,8 +3585,6 @@ void CTClientGame::RenderFLASH()
 	m_pDevice->m_pDevice->SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE);
 
 	m_pDevice->m_pDevice->SetTransform( D3DTS_WORLD, &vWORLD);
-	m_pDevice->m_pDevice->SetVertexShader(NULL);
-	m_pDevice->m_pDevice->SetPixelShader(NULL);
 
 	m_pDevice->m_pDevice->SetStreamSource( 0, m_vTRECTVB.GetVB(), 0, sizeof(PVERTEX));
 	m_pDevice->m_pDevice->SetFVF(T3DFVF_PVERTEX);
@@ -13772,25 +13770,6 @@ const D3DMATERIAL9& CTClientGame::GetMaterial( CTClientObjBase *pTOBJ)
 
 void CTClientGame::SetMaterial( const D3DMATERIAL9& vMAT)
 {
-	if(m_pDevice->m_bEnableSHADER)
-	{
-		m_pDevice->m_pDevice->SetVertexShaderConstantF(
-			m_pDevice->m_vConstantVS[VC_MTRLAMBIENT],
-			(FLOAT *) TTEMP(D3DXVECTOR4(
-			vMAT.Ambient.r,
-			vMAT.Ambient.g,
-			vMAT.Ambient.b,
-			vMAT.Ambient.a)), 1);
-
-		m_pDevice->m_pDevice->SetVertexShaderConstantF(
-			m_pDevice->m_vConstantVS[VC_MTRLDIFFUSE],
-			(FLOAT *) TTEMP(D3DXVECTOR4(
-			vMAT.Diffuse.r,
-			vMAT.Diffuse.g,
-			vMAT.Diffuse.b,
-			vMAT.Diffuse.a)), 1);
-	}
-
 	m_pDevice->m_pDevice->SetMaterial(&vMAT);
 }
 
@@ -13806,26 +13785,13 @@ void CTClientGame::SetAmbient( BYTE bRValue,
 	m_pDevice->m_pDevice->SetRenderState(
 		D3DRS_AMBIENT,
 		D3DCOLOR_ARGB(0xFF, bRValue,bGValue,bBValue));
-
-	if(!m_pDevice->m_bEnableSHADER)
-		return;
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_AMBIENT],
-		(FLOAT *) TTEMP(D3DXVECTOR4(
-		FLOAT(bRValue) / 255.0f,
-		FLOAT(bGValue) / 255.0f,
-		FLOAT(bBValue) / 255.0f,
-		1.0f)), 1);
 }
 
 void CTClientGame::EnableLIGHT( CTClientBSP *pTBSP)
 {
 	MAPD3DLIGHT::iterator itLIGHT;
-	VTLIGHT vTLIGHT;
 
 	pTBSP->ResetTLIGHT();
-	vTLIGHT.clear();
 
 	for( itLIGHT = pTBSP->m_pMAP->m_mapLIGHT.begin(); itLIGHT != pTBSP->m_pMAP->m_mapLIGHT.end(); itLIGHT++)
 	{
@@ -13847,213 +13813,28 @@ void CTClientGame::EnableLIGHT( CTClientBSP *pTBSP)
 		if(bPUSH)
 		{
 			(*itLIGHT).second->EnableLight(TRUE);
-			vTLIGHT.push_back((*itLIGHT).second);
 		}
 	}
-
-	if(!m_pDevice->m_bEnableSHADER)
-	{
-		vTLIGHT.clear();
-		return;
-	}
-
-	int vLightCount[4] = { INT(vTLIGHT.size()), 0, 1, 0};
-	FLOAT vCONST[1024];
-	FLOAT *pCONST = vCONST;
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantI(
-		m_pDevice->m_vConstantVS[VC_LIGHTCOUNT],
-		vLightCount, 1);
-
-	for( int i=0; i<vLightCount[0]; i++)
-	{
-		memcpy( pCONST, vTLIGHT[i]->m_Light.Type == D3DLIGHT_POINT ?
-			TTEMP(D3DXVECTOR4(
-			1.0f / (vTLIGHT[i]->m_Light.Range * TLIGHT_SCALE * vTLIGHT[i]->m_Light.Range * TLIGHT_SCALE),
-			0.0f,
-			0.0f,
-			0.0f)) : TTEMP(D3DXVECTOR4(
-			vTLIGHT[i]->m_Light.Ambient.r,
-			vTLIGHT[i]->m_Light.Ambient.g,
-			vTLIGHT[i]->m_Light.Ambient.b,
-			vTLIGHT[i]->m_Light.Ambient.a)),
-			4 * sizeof(FLOAT));
-		pCONST += 4;
-	}
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_LIGHTAMBIENT],
-		vCONST, vLightCount[0]);
-	pCONST = vCONST;
-
-	for(auto i=0; i<vLightCount[0]; i++)
-	{
-		memcpy( pCONST, TTEMP(D3DXVECTOR4(
-			vTLIGHT[i]->m_Light.Diffuse.r,
-			vTLIGHT[i]->m_Light.Diffuse.g,
-			vTLIGHT[i]->m_Light.Diffuse.b,
-			vTLIGHT[i]->m_Light.Diffuse.a)),
-			4 * sizeof(FLOAT));
-		pCONST += 4;
-	}
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_LIGHTDIFFUSE],
-		vCONST, vLightCount[0]);
-	pCONST = vCONST;
-
-	for(auto i=0; i<vLightCount[0]; i++)
-	{
-		memcpy( pCONST, vTLIGHT[i]->m_Light.Type == D3DLIGHT_POINT ?
-			TTEMP(D3DXVECTOR4(
-			vTLIGHT[i]->m_Light.Position.x,
-			vTLIGHT[i]->m_Light.Position.y,
-			vTLIGHT[i]->m_Light.Position.z,
-			-1.0f)) : TTEMP(D3DXVECTOR4(
-			vTLIGHT[i]->m_Light.Direction.x,
-			vTLIGHT[i]->m_Light.Direction.y,
-			vTLIGHT[i]->m_Light.Direction.z,
-			1.0f)),
-			4 * sizeof(FLOAT));
-		pCONST += 4;
-	}
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_LIGHTDIR],
-		vCONST, vLightCount[0]);
-	vTLIGHT.clear();
 }
 
 void CTClientGame::EnableLIGHT()
 {
-	static int vLightCount[4] = { TLIGHT_COUNT, 0, 1, 0};
-
 	for( int i=0; i<TLIGHT_COUNT; i++)
 		m_vLIGHT[i].EnableLight();
-
-	if(!m_pDevice->m_bEnableSHADER)
-		return;
-
-	FLOAT vCONST[16];
-	FLOAT *pCONST = vCONST;
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantI(
-		m_pDevice->m_vConstantVS[VC_LIGHTCOUNT],
-		vLightCount, 1);
-
-	for(auto i=0; i<TLIGHT_COUNT; i++)
-	{
-		memcpy( &vCONST[i * 4], TTEMP(D3DXVECTOR4(
-			m_vLIGHT[i].m_Light.Ambient.r,
-			m_vLIGHT[i].m_Light.Ambient.g,
-			m_vLIGHT[i].m_Light.Ambient.b,
-			m_vLIGHT[i].m_Light.Ambient.a)),
-			4 * sizeof(FLOAT));
-	}
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_LIGHTAMBIENT],
-		vCONST, TLIGHT_COUNT);
-
-	for(auto i=0; i<TLIGHT_COUNT; i++)
-	{
-		memcpy( &vCONST[i * 4], TTEMP(D3DXVECTOR4(
-			m_vLIGHT[i].m_Light.Diffuse.r,
-			m_vLIGHT[i].m_Light.Diffuse.g,
-			m_vLIGHT[i].m_Light.Diffuse.b,
-			m_vLIGHT[i].m_Light.Diffuse.a)),
-			4 * sizeof(FLOAT));
-	}
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_LIGHTDIFFUSE],
-		vCONST, TLIGHT_COUNT);
-
-	for(auto i=0; i<TLIGHT_COUNT; i++)
-	{
-		memcpy( &vCONST[i * 4], TTEMP(D3DXVECTOR4(
-			m_vLIGHT[i].m_Light.Direction.x,
-			m_vLIGHT[i].m_Light.Direction.y,
-			m_vLIGHT[i].m_Light.Direction.z,
-			1.0f)),
-			4 * sizeof(FLOAT));
-	}
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_LIGHTDIR],
-		vCONST, TLIGHT_COUNT);
 }
 
 void CTClientGame::DisableLIGHT()
 {
-	static int vLightCount[4] = { 0, 0, 1, 0};
-
 	for( int i=0; i<INT(m_vMAP.m_vDRAWBSP.size()); i++)
 		m_vMAP.m_vDRAWBSP[i]->m_pMAP->DisableLight();
 
 	for(auto i=0; i<TLIGHT_COUNT; i++)
 		m_vLIGHT[i].EnableLight(FALSE);
-
-	if(!m_pDevice->m_bEnableSHADER)
-		return;
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantI(
-		m_pDevice->m_vConstantVS[VC_LIGHTCOUNT],
-		vLightCount, 1);
 }
 
 void CTClientGame::ResetSCENEConstant()
 {
 	m_pDevice->m_pDevice->SetMaterial(&m_vNormal);
-	if(!m_pDevice->m_bEnableSHADER)
-		return;
-
-	FLOAT vCONST[16] = {
-		1.0f,
-		1.0f,
-		m_vMAP.GetIntensity(),
-		0.0f};
-
-	m_pDevice->m_pDevice->SetPixelShaderConstantF(
-		m_pDevice->m_vConstantPS[PC_ARG],
-		vCONST, 1);
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_MTRLAMBIENT],
-		(FLOAT *) TTEMP(D3DXVECTOR4(
-		m_vNormal.Ambient.r,
-		m_vNormal.Ambient.g,
-		m_vNormal.Ambient.b,
-		m_vNormal.Ambient.a)), 1);
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_MTRLDIFFUSE],
-		(FLOAT *) TTEMP(D3DXVECTOR4(
-		m_vNormal.Diffuse.r,
-		m_vNormal.Diffuse.g,
-		m_vNormal.Diffuse.b,
-		m_vNormal.Diffuse.a)), 1);
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_AMBIENT],
-		(FLOAT *) TTEMP(D3DXVECTOR4(
-		m_vMAP.GetSpecRange(),
-		m_vMAP.GetSpecMax(),
-		0.0f,
-		0.0f)), 1);
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_CAMPOS],
-		(FLOAT *) TTEMP(D3DXVECTOR4(
-		m_pCamera->m_vPosition.x,
-		m_pCamera->m_vPosition.y,
-		m_pCamera->m_vPosition.z,
-		0.0f)), 1);
-
-	D3DXMatrixTranspose( (LPD3DXMATRIX) vCONST, TTEMP((m_pCamera->m_matView * m_pCamera->m_matProjection)));
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_PROJ],
-		vCONST, 4);
 }
 
 void CTClientGame::ShotSkill( CTClientObjBase *pTOBJ, LPTSKILLDATA pSKILLDATA)

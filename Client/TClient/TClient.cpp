@@ -191,27 +191,6 @@ BOOL CTClientApp::InitInstance()
 	}*/
 #endif
 	
-	static WORD vConstantVS[VC_COUNT] = {
-		0,		// VC_COMMON
-		397,	// VC_WORLD
-		7,		// VC_PROJ
-		3,		// VC_TEXTRAN0
-		5,		// VC_TEXTRAN1
-		139,	// VC_MTRLAMBIENT
-		140,	// VC_MTRLDIFFUSE
-		2,		// VC_AMBIENT
-		1,		// VC_CAMPOS
-		0,		// VC_LIGHTCOUNT
-		141,	// VC_LIGHTAMBIENT
-		269,	// VC_LIGHTDIFFUSE
-		11,		// VC_LIGHTDIR
-		0};		// VC_SKINNING
-
-	static WORD vConstantPS[PC_COUNT] = {
-		2,		// PC_COMMON
-		1,		// PC_ARG
-		0};		// PC_TFACTOR
-
 #ifdef _WIN32
 	GdiplusStartupInput vGDIInput;
 #endif
@@ -356,10 +335,6 @@ BOOL CTClientApp::InitInstance()
 	SetClassLongPtr( m_pTachyonWnd->GetSafeHwnd(), GCLP_HICON, (LONG_PTR) hIconBig);
 	SetClassLongPtr( m_pTachyonWnd->GetSafeHwnd(), GCLP_HICONSM, (LONG_PTR) hIconSmall);
 #endif
-
-	memcpy( m_pTachyonWnd->m_Device.m_vConstantVS, vConstantVS, VC_COUNT * sizeof(WORD));
-
-	memcpy( m_pTachyonWnd->m_Device.m_vConstantPS, vConstantPS, PC_COUNT * sizeof(WORD));
 
 	if(!m_pTachyonWnd->InitDevices())
 	{
@@ -721,7 +696,6 @@ void CTClientApp::LoadStdProfileSettings()
 	CTachyonApp::LoadStdProfileSettings();
 
 	m_pTachyonWnd->m_Device.m_option.m_dwBehavior |= D3DCREATE_MULTITHREADED;
-	m_pTachyonWnd->m_Device.m_option.m_bUseSHADER = FALSE;
 
 	CTKeySetting::GetInstance()->LoadRegistry(TREGISTRY_KEY);
 

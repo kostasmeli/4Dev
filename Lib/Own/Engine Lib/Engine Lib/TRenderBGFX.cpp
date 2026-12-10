@@ -2590,13 +2590,6 @@ namespace
 			return D3D_OK;
 		}
 
-		// The engine's D3D9 shaders are not used with bgfx: CD3DDevice turns them off.
-		HRESULT CreateVertexShader( const DWORD *pFunction, IDirect3DVertexShader9 **ppShader) override { if(ppShader) *ppShader = NULL; return D3DERR_NOTAVAILABLE; }
-		HRESULT SetVertexShader( IDirect3DVertexShader9 *pShader) override { return D3D_OK; }
-		HRESULT SetVertexShaderConstantF( UINT StartRegister, const float *pConstantData, UINT Vector4fCount) override { return D3D_OK; }
-		HRESULT SetVertexShaderConstantI( UINT StartRegister, const int *pConstantData, UINT Vector4iCount) override { return D3D_OK; }
-		HRESULT SetVertexShaderConstantB( UINT StartRegister, const BOOL *pConstantData, UINT BoolCount) override { return D3D_OK; }
-
 		HRESULT SetStreamSource( UINT StreamNumber, LPTVERTEXBUFFER pStreamData, UINT OffsetInBytes, UINT Stride) override
 		{
 			if( StreamNumber >= STREAMS )
@@ -2626,10 +2619,6 @@ namespace
 
 			return D3D_OK;
 		}
-
-		HRESULT CreatePixelShader( const DWORD *pFunction, IDirect3DPixelShader9 **ppShader) override { if(ppShader) *ppShader = NULL; return D3DERR_NOTAVAILABLE; }
-		HRESULT SetPixelShader( IDirect3DPixelShader9 *pShader) override { return D3D_OK; }
-		HRESULT SetPixelShaderConstantF( UINT StartRegister, const float *pConstantData, UINT Vector4fCount) override { return D3D_OK; }
 
 		HRESULT CreateTextureD3DX( UINT Width, UINT Height, UINT MipLevels, DWORD Usage, D3DFORMAT Format, D3DPOOL Pool, LPTTEXTURE *ppTexture) override
 		{

@@ -384,10 +384,6 @@ typedef enum _D3DSAMPLERSTATETYPE
     D3DSAMP_FORCE_DWORD   = 0x7fffffff,  
 } D3DSAMPLERSTATETYPE;
 
-#define D3DDMAPSAMPLER 256
-
-#define D3DVERTEXTEXTURESAMPLER0 (D3DDMAPSAMPLER+1)
-
 #define D3DTSS_TCI_PASSTHRU                             0x00000000
 
 typedef enum _D3DTEXTUREOP
@@ -1066,26 +1062,6 @@ protected:
 	virtual ~IDirect3DVertexDeclaration9() {}
 };
 
-class IDirect3DVertexShader9
-{
-public:
-	virtual ULONG AddRef() = 0;
-	virtual ULONG Release() = 0;
-
-protected:
-	virtual ~IDirect3DVertexShader9() {}
-};
-
-class IDirect3DPixelShader9
-{
-public:
-	virtual ULONG AddRef() = 0;
-	virtual ULONG Release() = 0;
-
-protected:
-	virtual ~IDirect3DPixelShader9() {}
-};
-
 class ID3DXBuffer
 {
 public:
@@ -1099,6 +1075,4 @@ protected:
 };
 
 typedef IDirect3DVertexDeclaration9 *LPDIRECT3DVERTEXDECLARATION9;
-typedef IDirect3DVertexShader9 *LPDIRECT3DVERTEXSHADER9;
-typedef IDirect3DPixelShader9 *LPDIRECT3DPIXELSHADER9;
 typedef ID3DXBuffer *LPD3DXBUFFER;

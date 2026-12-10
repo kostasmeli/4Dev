@@ -108,21 +108,6 @@ void CTachyonApp::LoadStdProfileSettings()
 		m_pTachyonWnd->m_Device.m_option.m_bWindowedMode = strValue == _T("TRUE");
 #endif
 
-	strValue = GetProfileString(
-		_T("Settings"),
-		_T("UseShader"),
-		_T("NOT FOUND"));
-
-	if( strValue == _T("NOT FOUND") )
-	{
-		WriteProfileString(
-			_T("Settings"),
-			_T("UseShader"),
-			m_pTachyonWnd->m_Device.m_option.m_bUseSHADER ? _T("TRUE") : _T("FALSE"));
-	}
-	else
-		m_pTachyonWnd->m_Device.m_option.m_bUseSHADER = strValue == _T("TRUE");
-
 	SetRenderDeviceBGFXType(GetProfileString(
 		_T("Settings"),
 		_T("BGFXRenderer"),
@@ -234,11 +219,6 @@ void CTachyonApp::SaveStdProfileSettings()
 		_T("Settings"),
 		_T("WindowedMode"),
 		m_pTachyonWnd->m_Device.m_option.m_bWindowedMode ? _T("TRUE") : _T("FALSE"));
-
-	WriteProfileString(
-		_T("Settings"),
-		_T("UseShader"),
-		m_pTachyonWnd->m_Device.m_option.m_bUseSHADER ? _T("TRUE") : _T("FALSE"));
 
 	WriteProfileInt(
 		_T("Settings"),

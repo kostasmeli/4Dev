@@ -72,8 +72,6 @@ void CTClientNumber::BeginDraw( CD3DDevice *pDevice,
 	pDevice->m_pDevice->SetFVF(T3DFVF_PVERTEX);
 
 	pDevice->m_pDevice->SetTexture( 0, m_pTEX ? m_pTEX->GetTexture() : NULL);
-	pDevice->m_pDevice->SetVertexShader(NULL);
-	pDevice->m_pDevice->SetPixelShader(NULL);
 }
 
 void CTClientNumber::EndDraw( CD3DCamera *pCamera)

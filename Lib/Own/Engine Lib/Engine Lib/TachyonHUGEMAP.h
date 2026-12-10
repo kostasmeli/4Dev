@@ -213,7 +213,6 @@ public:
 	FLOAT m_fSpecMax;
 
 	BYTE m_bDrawShadow;
-	BYTE m_bUseSHADER;
 	BYTE m_bResetVB;
 	BYTE m_bSHADOW;
 

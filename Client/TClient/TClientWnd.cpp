@@ -2295,7 +2295,6 @@ void CTClientWnd::InitResource( CString strGroupID,
 	InitTexture();
 	InitRSCS();
 	InitNAV();
-	InitCommonConst();
 	InitChatProc();
 
 #ifdef ADD_SNOW
@@ -2366,31 +2365,6 @@ void CTClientWnd::InitResource( CString strGroupID,
 	static_cast<CGuildSkillsDlg*>(pDlg->GetInnerFrame(TGUILD_SKILL))->InitSkill();
 
 	ReleaseTRESIMG();
-}
-
-void CTClientWnd::InitCommonConst()
-{
-	static FLOAT vCONST[16] = {
-		1.0f,			//	VC_COMMON
-		0.0f,
-		0.5f,
-		765.005859f,
-		0.5f,			//	PC_COMMON
-		0.0f,
-		256.0f,
-		257.0f,
-		0.0f,
-		1.0f,
-		2.0f,
-		4.0f};
-
-	m_Device.m_pDevice->SetPixelShaderConstantF(
-		m_Device.m_vConstantPS[PC_COMMON],
-		&vCONST[4], 2);
-
-	m_Device.m_pDevice->SetVertexShaderConstantF(
-		m_Device.m_vConstantVS[VC_COMMON],
-		vCONST, 1);
 }
 
 void CTClientWnd::InitTexture()
@@ -5796,9 +5770,6 @@ BYTE CTClientWnd::RestoreDevice()
 		m_MainGame.m_vLIGHT[i].SetLight(&m_MainGame.m_vLIGHT[i].m_Light);
 		m_MainGame.m_vLIGHT[i].EnableLight();
 	}
-
-	InitCommonConst();
-
 
 	if(m_MainGame.m_vMAP.m_pMAP)
 		m_MainGame.m_vMAP.m_pMAP->Restore( &m_Device, &m_Camera);

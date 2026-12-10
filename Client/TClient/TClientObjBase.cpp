@@ -3149,9 +3149,7 @@ LPOBJTEX CTClientObjBase::NewGradeObjTex(LPOBJTEX pTEX,
 		D3DTOP_DOTPRODUCT3,					// PS_DOTPRODUCT3
 		D3DTOP_MULTIPLYADD,					// PS_MULTIPLYADD
 		D3DTOP_LERP,						// PS_LERP
-		D3DTOP_DISABLE,						// PS_SHADER
-		D3DTOP_DISABLE,						// PS_DETAILMAP
-		D3DTOP_DISABLE };					// PS_MAP
+		D3DTOP_DISABLE };					// PS_SHADER
 
 	TOBJTEXCOLORKEY key;
 	key.m_pTEX = pTEX;
@@ -6386,7 +6384,6 @@ void CTClientObjBase::ApplyMatrix(CD3DDevice *pDevice)
 
 	if (m_bRootID && m_vTSUBACT.m_pANI)
 	{
-		static FLOAT vWORLD[4 * 3 * MAX_PIVOT + 4];
 		LPANI pANI = GetCurANI();
 
 		if (pANI && pANI->m_pANI)
@@ -6425,44 +6422,16 @@ void CTClientObjBase::ApplyMatrix(CD3DDevice *pDevice)
 					pTSUBANI->m_pANI->m_fLocalTime,
 					0.0f);
 
-				if (m_bUseSHADER)
-				{
-					D3DXMatrixTranspose((LPD3DXMATRIX)vWORLD, m_pBone);
-					for (int i = 0; i<pDATA->m_pAni->GetNodeCount(); i++)
-						D3DXMatrixTranspose((LPD3DXMATRIX)&vWORLD[12 * (i + 1)], TTEMP((pInit ? pInit[i] * m_pBone[i + 1] : m_pBone[i + 1])));
+				D3DXMATRIXA16 matScale;
+				D3DXMatrixScaling(&matScale, 2.0f, 2.0f, 2.0f);
 
-					pDevice->m_pDevice->SetVertexShaderConstantF(
-						pDevice->m_vConstantVS[VC_WORLD],
-						vWORLD,
-						3 * (pDATA->m_pAni->GetNodeCount() + 1));
-				}
-				else
-				{
-					D3DXMATRIXA16 matScale;
-					D3DXMatrixScaling(&matScale, 2.0f, 2.0f, 2.0f);
+				pDevice->m_pDevice->SetTransform(D3DTS_WORLDMATRIX(0), &m_pBone[0]);
 
-					pDevice->m_pDevice->SetTransform(D3DTS_WORLDMATRIX(0), &m_pBone[0]);
-
-					for (int i = 0; i<pDATA->m_pAni->GetNodeCount(); i++)
-						pDevice->m_pDevice->SetTransform(D3DTS_WORLDMATRIX(i + 1), pInit ? TTEMP((pInit[i] * m_pBone[i + 1])) : TTEMP((matScale*m_pBone[i + 1])));
-				}
-			}
-			else if (m_bUseSHADER)
-			{
-				D3DXMatrixTranspose((LPD3DXMATRIX)vWORLD, &m_vPosition);
-				pDevice->m_pDevice->SetVertexShaderConstantF(
-					pDevice->m_vConstantVS[VC_WORLD],
-					vWORLD, 3);
+				for (int i = 0; i<pDATA->m_pAni->GetNodeCount(); i++)
+					pDevice->m_pDevice->SetTransform(D3DTS_WORLDMATRIX(i + 1), pInit ? TTEMP((pInit[i] * m_pBone[i + 1])) : TTEMP((matScale*m_pBone[i + 1])));
 			}
 			else
 				pDevice->m_pDevice->SetTransform(D3DTS_WORLD, &m_vPosition);
-		}
-		else if (m_bUseSHADER)
-		{
-			D3DXMatrixTranspose((LPD3DXMATRIX)vWORLD, &m_vPosition);
-			pDevice->m_pDevice->SetVertexShaderConstantF(
-				pDevice->m_vConstantVS[VC_WORLD],
-				vWORLD, 3);
 		}
 		else
 			pDevice->m_pDevice->SetTransform(D3DTS_WORLD, &m_vPosition);
@@ -6550,9 +6519,6 @@ void CTClientObjBase::BeginDrawSquare(CD3DDevice *pDevice)
 	pDevice->m_pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
 	pDevice->m_pDevice->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
 	pDevice->m_pDevice->SetRenderState(D3DRS_ZENABLE, TRUE);
-
-	pDevice->m_pDevice->SetVertexShader(NULL);
-	pDevice->m_pDevice->SetPixelShader(NULL);
 
 	pDevice->m_pDevice->SetFVF(T3DFVF_PVERTEX);
 }
