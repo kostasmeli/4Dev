@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "verified_utc": "2026-12-10T04:40:00Z",
+  "source_base_commit": "6e03f1a",
+  "deployed_from_dirty_worktree": false,
+  "scope": "Durable auction operations (#13, PR #93) and the castle settlement journal (#73/#78, PR #94). Functional defect fixes and integrity checks; no publisher balance changes.",
+  "database": [
+    {
+      "migration": "071_auction_operation_receipts.sql",
+      "applied_by": "docker compose run --rm mssql-importer, with mapsvr stopped and TCharacterSaveQueue verified empty first",
+      "applied_utc": "2026-12-10T04:20:22",
+      "pre_change_backup": "TGame_gsp_pre071_20261210.bak (COPY_ONLY, CHECKSUM) in the mssql container data directory; not committed",
+      "post_check": "TPostOperation.Outcome exists (nvarchar(max)); CK_TPostOperation_Kind admits kinds 1-8; rolled-back QuestEngineCheck --auction-operation-rollback passed before merge"
+    },
+    {
+      "migration": "072_castle_settlement.sql",
+      "applied_by": "docker compose run --rm mssql-importer, with mapsvr and worldsvr stopped and TCharacterSaveQueue verified empty first",
+      "applied_utc": "2026-12-10T04:33:46",
+      "pre_change_backup": "TGame_gsp_pre072_20261210.bak (COPY_ONLY, CHECKSUM) in the mssql container data directory; not committed",
+      "post_check": "TCastleSettlement (with QuarantinedAt) and TCastleSettlementStatExp exist; rolled-back QuestEngineCheck --castle-settlement-rollback passed before merge"
+    }
+  ],
+  "restarted": ["mapsvr", "worldsvr"],
+  "runtime": [
+    {"service": "mapsvr", "source_commit": "6e03f1a", "image": "sha256:cad939481f5dc14c222381bcc656677f2c115624264826386529026f57897c49", "started_utc": "2026-12-10T04:35:29.274035416Z", "running": true, "restarts": 0, "log": "Loaded 8150 item templates; Initialized 2764 NPCs; listening on 5816/5817; World link connected; no errors"},
+    {"service": "worldsvr", "source_commit": "6e03f1a", "image": "sha256:74ce8382cf3bcf77b40c676dc6b94a21cd536b767c2f0ba1e5fde3ca08265ef8", "started_utc": "2026-12-10T04:35:28.957337998Z", "running": true, "restarts": 0, "log": "Map server and Control server registered"}
+  ],
+  "deploy_constraint": "mapsvr and worldsvr must run the same build: MW_CASTLEOCCUPY_ACK/REQ carry a 16-byte settlement id since PR #94",
+  "save_queue_after": 0,
+  "real_client_verified": false,
+  "notes": "An intermediate mapsvr build from 330f978 (PR #93 only) ran from 04:21 to 04:35 UTC. No graphical playthrough was performed."
+}
