@@ -53,9 +53,8 @@ internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
     /// <summary>Migration 076's table, with the occupation proc's transaction: a failing save (a negative result) settles nothing; a successful
     /// one records the war id and takes the war's snapshot with it.</summary>
     public readonly HashSet<Guid> Settled = new();
-    /// <summary>When each territory's latest war was settled (the real clock unless <see cref="SettledClock"/> says otherwise).</summary>
+    /// <summary>When each territory's latest war was settled (the real clock).</summary>
     public readonly Dictionary<ushort, long> SettledAt = new();
-    public Func<long>? SettledClock;
     public Task<Dictionary<ushort, long>> LoadLastSettledTerritoryWarsAsync() => Task.FromResult(new Dictionary<ushort, long>(SettledAt));
     public readonly List<(ushort Territory, byte Type, uint Guild, uint Char, byte Country)> TerritoryResults = new();
     private async Task<int> SaveWar(ushort id, byte type, Guid warId, uint guild = 0, uint ch = 0, byte country = 0)
@@ -66,7 +65,7 @@ internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
         if (warId != Guid.Empty)
         {
             Settled.Add(warId);
-            SettledAt[id] = SettledClock?.Invoke() ?? DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            SettledAt[id] = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             foreach (var w in Wars.Values.Where(w => w.WarId == warId).ToList()) Wars.Remove(w.Castle);
             if (LoseNextAnswer) { LoseNextAnswer = false; throw new IOException("The connection dropped after the commit."); }
         }
