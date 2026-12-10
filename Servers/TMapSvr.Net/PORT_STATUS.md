@@ -2349,8 +2349,12 @@ Not needed here:
   the .NET Map treats them as no-ops (BoW battle-server handlers not ported). Tracked in issue #8.
 
 ### Infrastructure
-- `CUdpSocket` / `CDebugSocket` UDP log-sink integration (LogIp/LogPort), `CTTextLinker` clickable
-  in-chat links, `CTMiniDump` crash handling.
+- `CUdpSocket` / `CDebugSocket` UDP log-sink integration (LogIp/LogPort).
+- `CTTextLinker` clickable in-chat links: the server's link builders are ported (`MapService.ItemLink` = `PackItem`,
+  `ItemNetText` = `MakeItemNetText`, `NetString` = `BuildNetString`, pinned byte-for-byte by `TextLinkTests`); player
+  chat links are opaque client text the server relays, so the rest is client-only.
+- `CTMiniDump` crash handling: replaced by the .NET runtime's dump settings in `docker-compose.yml`
+  (`DOTNET_DbgEnableMiniDump` etc.), see `docs/setup/troubleshooting.md`.
 - ~~Local-stack wiring~~ — **done**: `mapsvr` is now a service in the repo-root `docker-compose.yml`
   (5816, dialing `worldsvr:3816`, gated on the migration job), so `docker compose up` brings the map up
   with the rest of the cluster instead of leaving the world with no peer. The DB-gated `TMap.Data.Tests`

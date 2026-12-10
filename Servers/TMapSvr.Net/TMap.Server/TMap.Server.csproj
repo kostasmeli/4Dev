@@ -24,4 +24,8 @@
     <ProjectReference Include="..\..\FourDev.Mail\FourDev.Mail.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="TMap.Server.Tests" />
+  </ItemGroup>
+
 </Project>

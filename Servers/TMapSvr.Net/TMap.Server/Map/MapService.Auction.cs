@@ -168,7 +168,7 @@ public sealed partial class MapService
 
     /// <summary>C++ <c>CTTextLinkData::PackItem</c> (TTextLinkData.cpp:57): the item as a chat link — each byte marked (0x02 + the
     /// byte, or 0x03 for a zero).</summary>
-    private static string ItemLink(Item it)
+    internal static string ItemLink(Item it)
     {
         var raw = new List<byte>();
         void Put(ReadOnlySpan<byte> bytes) { foreach (byte b in bytes) { if (b != 0) { raw.Add(0x02); raw.Add(b); } else raw.Add(0x03); } }
@@ -185,7 +185,7 @@ public sealed partial class MapService
 
     /// <summary>C++ <c>CTTextLinker::MakeItemNetText</c> (TTextLinker.cpp:55) for one item: the text around <c>%s</c>, the link in the
     /// header (with its length and where it goes), within the 512-character chat limit.</summary>
-    private static string ItemNetText(string format, Item it)
+    internal static string ItemNetText(string format, Item it)
     {
         const int charMax = 512, dwordSize = 8;
         int size = dwordSize, pos = 0;

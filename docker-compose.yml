@@ -65,12 +65,17 @@ services:
       mailpit:
         condition: service_started
     environment:
+      # Crash dump on an unhandled exception: Heap = all memory except mapped images, enough for dotnet-dump and far smaller than Full.
+      DOTNET_DbgEnableMiniDump: "1"
+      DOTNET_DbgMiniDumpType: "2"
+      DOTNET_DbgMiniDumpName: /dumps/loginsvr-%p-%t.dmp
       DOTNET_ENVIRONMENT: LocalDocker
       SSL_CERT_FILE: /run/mail-ca/cert.pem
       Login__Port: "4816"
       Login__Db__GlobalConnectionString: "Server=mssql,1433;Database=TGlobal_gsp;User ID=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
       Login__Db__GameConnectionStringsByDsn__TGAME_GSP: "Server=mssql,1433;Database=TGame_gsp;User ID=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
     volumes:
+      - ./.runtime/dumps:/dumps
       - ./.runtime/config/login/appsettings.LocalDocker.json:/app/appsettings.LocalDocker.json:ro
       - ./.runtime/certs/mailpit/cert.pem:/run/mail-ca/cert.pem:ro
     ports:
@@ -86,6 +91,10 @@ services:
       mssql-importer:
         condition: service_completed_successfully
     environment:
+      # Crash dump on an unhandled exception: Heap = all memory except mapped images, enough for dotnet-dump and far smaller than Full.
+      DOTNET_DbgEnableMiniDump: "1"
+      DOTNET_DbgMiniDumpType: "2"
+      DOTNET_DbgMiniDumpName: /dumps/worldsvr-%p-%t.dmp
       DOTNET_ENVIRONMENT: LocalDocker
       World__Port: "3816"
       World__GroupID: "1"
@@ -93,6 +102,7 @@ services:
       World__Db__GameConnectionString: "Server=mssql,1433;Database=TGame_gsp;User ID=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
       World__Db__GlobalConnectionString: "Server=mssql,1433;Database=TGlobal_gsp;User ID=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
     volumes:
+      - ./.runtime/dumps:/dumps
       - ./.runtime/config/world/appsettings.LocalDocker.json:/app/appsettings.LocalDocker.json:ro
       - ./.runtime/certs/worldsvr/identity.pfx:/run/certs/identity.pfx:ro
     restart: unless-stopped
@@ -108,6 +118,10 @@ services:
       worldsvr:
         condition: service_started
     environment:
+      # Crash dump on an unhandled exception: Heap = all memory except mapped images, enough for dotnet-dump and far smaller than Full.
+      DOTNET_DbgEnableMiniDump: "1"
+      DOTNET_DbgMiniDumpType: "2"
+      DOTNET_DbgMiniDumpName: /dumps/mapsvr-%p-%t.dmp
       DOTNET_ENVIRONMENT: LocalDocker
       Map__Port: "5816"
       Map__WorldIp: worldsvr
@@ -118,6 +132,7 @@ services:
       Map__Db__GameConnectionString: "Server=mssql,1433;Database=TGame_gsp;User ID=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
       Map__Db__GlobalConnectionString: "Server=mssql,1433;Database=TGlobal_gsp;User ID=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
     volumes:
+      - ./.runtime/dumps:/dumps
       - ./.runtime/config/map/appsettings.LocalDocker.json:/app/appsettings.LocalDocker.json:ro
       - ./.runtime/certs/mapsvr/identity.pfx:/run/certs/identity.pfx:ro
     ports:
@@ -131,6 +146,10 @@ services:
       mssql-importer:
         condition: service_completed_successfully
     environment:
+      # Crash dump on an unhandled exception: Heap = all memory except mapped images, enough for dotnet-dump and far smaller than Full.
+      DOTNET_DbgEnableMiniDump: "1"
+      DOTNET_DbgMiniDumpType: "2"
+      DOTNET_DbgMiniDumpName: /dumps/patchsvr-%p-%t.dmp
       Patch__Port: "3716"
       Patch__ServerId: "1"
       Patch__GroupId: "0"
@@ -140,6 +159,8 @@ services:
       # No external patch download host is configured for a local source build.
       Patch__FtpUrl: ""
       Patch__PreFtpUrl: ""
+    volumes:
+      - ./.runtime/dumps:/dumps
     ports:
       - "127.0.0.1:3716:3716"
     restart: unless-stopped
@@ -155,12 +176,17 @@ services:
       mapsvr:
         condition: service_started
     environment:
+      # Crash dump on an unhandled exception: Heap = all memory except mapped images, enough for dotnet-dump and far smaller than Full.
+      DOTNET_DbgEnableMiniDump: "1"
+      DOTNET_DbgMiniDumpType: "2"
+      DOTNET_DbgMiniDumpName: /dumps/controlsvr-%p-%t.dmp
       DOTNET_ENVIRONMENT: LocalDocker
       Control__Port: "3615"
       Control__ConnectIntervalSeconds: "5"
       Control__ProcessStateDirectory: /var/lib/4dev/process-state
       Control__Db__GlobalConnectionString: "Server=mssql,1433;Database=TGlobal_gsp;User ID=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
     volumes:
+      - ./.runtime/dumps:/dumps
       - ./.runtime/config/control/appsettings.LocalDocker.json:/app/appsettings.LocalDocker.json:ro
       - ./.runtime/certs/controlsvr/identity.pfx:/run/certs/identity.pfx:ro
       - control-state:/var/lib/4dev
