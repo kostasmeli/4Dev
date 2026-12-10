@@ -55,7 +55,7 @@ public sealed partial class MapService
     /// next snapshot replaces it. With <paramref name="end"/> the war ends now: it is saved as already over, with that end's choices.</summary>
     private void SaveCastleWar(Territory c, CastleWarEnd? end = null)
     {
-        if (TerritoryOccupationStore is not { } db || c.War is not { EndMs: not 0 } war || (c.DefGuildId == 0 && c.AtkGuildId == 0)) return;   // no war to resume
+        if (TerritoryOccupationStore is not { } db || c.War is not { EndMs: not 0 } war) return;
         long endUnix = end is null ? UnixNow() + Math.Max(0, war.EndMs - NowMs) / 1000 : UnixNow();
         var z = c.Zone;
         var state = new CastleWarState(c.DefGuildId, c.AtkGuildId, c.DefName, c.AtkName, c.DefCountry, c.DPoint, c.CPoint,
@@ -64,6 +64,21 @@ public sealed partial class MapService
             c.Records.SelectMany(g => g.Value.Select(r => new RecordState(g.Key, r.Key, r.Value.Kills, r.Value.Deaths, r.Value.Gain))).ToList(), end);
         var row = new CastleWarRow(c.Id, war.Id, endUnix, JsonSerializer.Serialize(state));
         _castleWarWrites[c.Id] = EnqueueDbWrite(() => db.SaveCastleWarAsync(row));
+    }
+
+    /// <summary>A guild was extinct (the world told one of its members to leave it, reason disorganization: the only sender is the
+    /// extinction): in a running war its side is dropped, so the guild-0 rule of <see cref="EndCastleWar"/> decides, as the C++ does when
+    /// the world's recompute no longer finds the guild. The live <c>TSaveCastleOccupy</c> would give the castle to any id it is given.</summary>
+    private void DropGoneWarSide(uint guild)
+    {
+        if (guild == 0) return;
+        foreach (var c in _castles.Where(c => c.War is { EndMs: not 0 } && (c.DefGuildId == guild || c.AtkGuildId == guild)))
+        {
+            if (c.DefGuildId == guild) (c.DefGuildId, c.DefName) = (0, "");
+            if (c.AtkGuildId == guild) (c.AtkGuildId, c.AtkName) = (0, "");
+            _log.LogWarning("Guild {Guild} is gone; castle {Castle} drops its side of the running war.", guild, c.Id);
+            SaveCastleWar(c);                                                       // a crash resumes the war as it is now
+        }
     }
 
     /// <summary>Start-up, after the territories and switches exist and before the world link or any client: every stored war is
@@ -85,7 +100,7 @@ public sealed partial class MapService
     private static CastleWarState ReadCastleWarState(string payload)
     {
         var s = JsonSerializer.Deserialize<CastleWarState>(payload) ?? throw new InvalidDataException("Empty snapshot.");
-        if ((s.DefGuild == 0 && s.AtkGuild == 0) || s.DefName is null || s.AtkName is null || s.OpenedGates is null || s.Records is null
+        if (s.DefName is null || s.AtkName is null || s.OpenedGates is null || s.Records is null
             || s.Records.Any(r => r is not { Gain: not null }) || s.End is { Rewardees: null } or { StatExpChars: null }
             || s.End?.Rewardees.Any(r => r.Name is null) == true || (s.End is { } e && e.Win != s.DefGuild && e.Win != s.AtkGuild))
             throw new InvalidDataException("The snapshot is incomplete.");
@@ -105,7 +120,6 @@ public sealed partial class MapService
         _castlePhase = BsBattle;                                                 // the war was running when saved: the world's Peace alarm brings the end news
         BeginCastleWar(c, NowMs + Math.Max(0, row.EndUnix - UnixNow()) * 1000L, state.OpenedGates, row.WarId);
         var war = c.War!;
-        if (war.EndMs == 0) return;                                               // a side was gone: it ended at once under this id (the guild-0 rule)
         (war.DefPower, war.AtkPower, war.DefKillPoint, war.AtkKillPoint) = (state.DefPower, state.AtkPower, state.DefKill, state.AtkKill);
         foreach (var r in state.Records)
         {
@@ -115,6 +129,8 @@ public sealed partial class MapService
         }
         c.Status = BsBattle;
         if (state.End is { } end) FinishCastleWar(c, end.Type, end.Win, end.Rewardees, end.StatExpChars);   // already over: settled from its saved choices
+        else if (c.DefGuildId == 0 || c.AtkGuildId == 0) EndCastleWar(c, WinNowar);                         // a side was gone: the guild-0 rule, under this id
+        else QueueGodBallCmd(0, GbStartWar, c.Id, 0, "");
         _log.LogInformation("Resumed the war of castle {Castle} (war {War}{Over}): power {Def}/{Atk}, {Left} s left.", c.Id, row.WarId, state.End is null ? "" : ", over",
             war.DefPower, war.AtkPower, Math.Max(0, row.EndUnix - UnixNow()));
     }

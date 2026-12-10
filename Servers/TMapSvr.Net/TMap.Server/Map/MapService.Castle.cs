@@ -88,7 +88,12 @@ public sealed partial class MapService
                 break;
             case BsBattle:
                 BeginCastleWar(c, NowMs + second * 1000L, []);
-                SaveCastleWar(c);                               // the first snapshot (none for a war that ended at once)
+                if (c.DefGuildId == 0 || c.AtkGuildId == 0) EndCastleWar(c, WinNowar);
+                else
+                {
+                    QueueGodBallCmd(0, GbStartWar, c.Id, 0, "");
+                    SaveCastleWar(c);                                         // the first snapshot
+                }
                 break;
             case BsPeace:
                 EndCastleWar(c, WinTime);
@@ -98,7 +103,7 @@ public sealed partial class MapService
 
     /// <summary>The war phase of <see cref="CastlePhase"/>: gates closed, the gatekeepers out (but those whose gate is in
     /// <paramref name="openedGates"/>: their keeper fell before a restart, the gate stays open), the castle's monsters suspended, the
-    /// power race started, or ended at once without both guilds. Also how a resumed war is rebuilt (MapService.CastleResume.cs).</summary>
+    /// power race started (the caller starts the ball commands or ends a war without both guilds). Also how a resumed war is rebuilt (MapService.CastleResume.cs).</summary>
     private void BeginCastleWar(Territory c, long endMs, IReadOnlyList<uint> openedGates, Guid? warId = null)
     {
         var z = c.Zone;
@@ -111,8 +116,6 @@ public sealed partial class MapService
         foreach (var id in ZoneSpawnIds(c))
             foreach (var sp in _spawns.Where(p => p.Def.Spawn.Id == id && p.Channel == DefaultChannel)) sp.Suspended = true;
         StartWar(c, endMs, warId);
-        if (c.DefGuildId == 0 || c.AtkGuildId == 0) EndCastleWar(c, WinNowar);
-        else QueueGodBallCmd(0, GbStartWar, c.Id, 0, "");
     }
 
     /// <summary>C++ <c>CTMap::ClearMonster</c>: every live monster on the map dies.</summary>

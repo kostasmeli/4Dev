@@ -894,17 +894,62 @@ public class CastleTests
         Assert.Equal(2222u, War(again).DefPower);
     }
 
-    [Fact]
-    public async Task ASideTheWorldNoLongerReportsIsDroppedSoTheGuildZeroRuleDecides()
+    private static byte[] GuildLeave(uint charId, uint key, string name, byte reason) => World(Msg.MW_GUILDLEAVE_REQ, w =>
     {
-        var (_, store) = await RunningWar();
-        var h = await Restart(store, later: 600);
-        await h.Service.DispatchWorldAsync(WarInfo(0, 88));                                        // the defending guild is gone; the recompute names another attacker
+        w.WriteUInt32(charId); w.WriteUInt32(key); w.WriteString(name); w.WriteByte(reason); w.WriteUInt32(0);
+    });
+
+    [Fact]
+    public async Task AWorldRecomputeThatNamesNoGuildDoesNotDropASideOfARunningWar()
+    {
+        var (h, store) = await RunningWar();
+        await h.Service.DispatchWorldAsync(WarInfo(0, 0));                                         // a tie flip or a failed guild load: nobody selected
         var c = h.Service.Territories[Castle];
-        Assert.Equal((0u, "", AtkGuild, "Red"), (c.DefGuildId, c.DefName, c.AtkGuildId, c.AtkName));
+        Assert.Equal((DefGuild, AtkGuild), (c.DefGuildId, c.AtkGuildId));
         await h.Service.DispatchWorldAsync(CastleEnable(4));
+        Assert.Equal(DefGuild, Assert.Single(store.Journal).Value.Settlement.Guild);
+    }
+
+    [Fact]
+    public async Task AnExtinctGuildDropsItsSideOfARunningWar_AndTheSnapshotFollows()
+    {
+        var (h, store) = await RunningWar();
+        await h.Service.DispatchWorldAsync(GuildLeave(1, 1, "Ann", 14));                           // GUILD_LEAVE_DISORGANIZATION: the defending guild was extinct
+        var c = h.Service.Territories[Castle];
+        Assert.Equal((0u, "", AtkGuild), (c.DefGuildId, c.DefName, c.AtkGuildId));
+        await h.Service.CastleWarWritesAsync();
+        Assert.Contains("\"DefGuild\":0", store.Wars[Castle].Payload);                             // a crash resumes it as it is now
+        await h.Service.DispatchWorldAsync(CastleEnable(4));
+        Assert.Equal(AtkGuild, Assert.Single(store.Journal).Value.Settlement.Guild);               // 2300 against 2100 does not save a defender that is gone
+    }
+
+    [Fact]
+    public async Task AWarWithBothSidesGoneIsStillSnapshotted()
+    {
+        var (h, store) = await RunningWar();
+        await h.Service.DispatchWorldAsync(GuildLeave(1, 1, "Ann", 14));
+        await h.Service.DispatchWorldAsync(GuildLeave(2, 2, "Bob", 14));
+        await h.Service.CastleWarWritesAsync();
+        Assert.Contains("\"DefGuild\":0,\"AtkGuild\":0", store.Wars[Castle].Payload);
+        var again = await Restart(store, later: 60);
+        await Ticks(again, 2);
+        Assert.Equal(0u, Assert.Single(store.Journal).Value.Settlement.Guild);                     // refused by the proc, as a war nobody holds
+    }
+
+    [Fact]
+    public async Task ASavedAsOverWarWithASideGoneIsSettledFromItsSavedEnd()
+    {
+        var store = new HeldTerritoryStore(0); store.Release.TrySetResult();
+        var id = Guid.NewGuid();
+        store.Wars[Castle] = new((ushort)Castle, id, Now() - 5, ValidWar(0, 20,
+            "\"End\":{\"Type\":1,\"Win\":20,\"Rewardees\":[{\"CharId\":7,\"Name\":\"Gus\",\"Chief\":true,\"Member\":true}],\"StatExpChars\":[7]}"));
+        var h = await Restart(store, later: 0);
+        await Ticks(h, 2);
         var s = Assert.Single(store.Journal).Value.Settlement;
-        Assert.Equal(AtkGuild, s.Guild);                                                           // 2300 against 2100 does not save a defender that is gone
+        Assert.Equal(id, s.Id);
+        Assert.Equal(AtkGuild, s.Guild);
+        Assert.Equal([7u], s.StatExpChars);                                                        // not the empty list a start-up end would pick
+        Assert.Equal(1, s.Letters.Count(l => l.CharId == 7));
     }
 
     [Fact]
@@ -931,11 +976,12 @@ public class CastleTests
     [InlineData("\"End\":{\"Type\":1,\"Win\":99,\"Rewardees\":[],\"StatExpChars\":[]}", "[]")]
     public async Task EachMissingPartOfASnapshotRefusesItBeforeTheCastleIsTouched(string tail, string records)
     {
-        var store = new HeldTerritoryStore(0);
-        store.Wars[Castle] = new((ushort)Castle, Guid.NewGuid(), Now() + 600, ValidWar(DefGuild, AtkGuild, tail, records));
+        var store = new HeldTerritoryStore(0); store.Release.TrySetResult();
+        store.Wars[Castle] = new((ushort)Castle, Guid.NewGuid(), Now() - 600, ValidWar(DefGuild, AtkGuild, tail, records));   // expired: a resumed one would settle
         var h = await Restart(store, later: 0);                                                    // must not throw
         var c = h.Service.Territories[Castle];
         Assert.Equal((0u, 0u, 0L), (c.DefGuildId, c.AtkGuildId, War(h).EndMs));
+        await Ticks(h, 2);
         Assert.Empty(store.Journal);
     }
 

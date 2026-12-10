@@ -394,15 +394,10 @@ public sealed partial class MapService
         uint n = r.ReadUInt32();
         if (!_territories.TryGetValue(id, out var c) || c.Type != LocalType.Castle) return;
         // Deviation from C++ (which overwrites): a running war keeps its sides, country and bonus points, which its power and its result
-        // are scored against. A resumed war meets this recompute on every restart (the world's connect asks the maps for it). A side the
-        // world reports as no guild (0: its guild is gone, the world's FindGuild fails, or none is selected) is dropped, as the C++ does,
-        // so the guild-0 rule of EndCastleWar decides; a different guild never replaces a side of the running war.
-        if (c.War is { EndMs: not 0 })
-        {
-            if (def == 0) (c.DefGuildId, c.DefName) = (0, "");
-            if (atk == 0) (c.AtkGuildId, c.AtkName) = (0, "");
-        }
-        else
+        // are scored against, whatever the recompute says (a 0 there can also mean "no guild selected": a tie flip, a failed guild load).
+        // A resumed war meets this recompute on every restart (the world's connect asks the maps for it). A side whose guild is really
+        // gone is dropped by its disband signal instead (DropGoneWarSide).
+        if (c.War is not { EndMs: not 0 })
             (c.DefCountry, c.DefGuildId, c.DefName, c.DPoint, c.AtkGuildId, c.CPoint, c.AtkName) = (defCountry, def, defName, dPoint, atk, cPoint, atkName);
         c.Points.Clear();
         c.Top3[TcontryD].Clear(); c.Top3[TcontryC].Clear();

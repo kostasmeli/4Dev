@@ -318,6 +318,7 @@ public sealed partial class MapService
             ch.Persist.GuildLeave = reason;
             ch.Persist.GuildLeaveTime = time;
         }
+        if (reason == GuildLeaveDisorganization) DropGoneWarSide(ch.GuildId);   // only the guild's extinction sends this: the guild is gone
         ResetCloak(s, ch);
         (ch.GuildId, ch.GuildDuty, ch.GuildPeer, ch.GuildName, ch.Fame, ch.FameColor) = (0, 0, 0, "", 0, 0);
         if (ch.TacticsId == 0) { ch.Castle = 0; ch.Camp = 0; }

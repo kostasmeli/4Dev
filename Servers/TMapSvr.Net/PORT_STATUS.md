@@ -31,10 +31,13 @@ applies only when the world's connect really moved `NextDefend` since the restor
 gentle shutdown saves every running war (`FlushCastleWarsAsync`, awaited before the character save). Step 1 deletes the war row after the guarded settlement insert,
 and the upsert locks its row (UPDLOCK, HOLDLOCK), so neither relies on the single DB lane.
 Second review: a guild that disbands during the war. Evidence: the live `TSaveCastleOccupy` (type 1) writes whatever guild id it is given (a guild that no longer exists
-gets the castle, country 3 when it has no chief), the world's recompute sends guild id 0 for a side whose guild `FindGuild` cannot find (`BuildCastleWarInfoReq`), and the C++ map
-just adopts that, so the guild-0 rule of `EndWar` decides. The frozen war therefore drops a side the world reports as 0 (id and name) and the guild-0 rule picks the winner; a
-different non-zero guild still never replaces a side. Limit: the world also sends 0 when it merely selects no guild for the slot, which the map cannot tell from a disband (the
-C++ cannot either). A snapshot with one side at 0 is resumed (it ends at once under its own id, as a war without both guilds does); with both at 0 there is nothing to resume.
+gets the castle, country 3 when it has no chief); the world's recompute sends guild id 0 both for a side whose guild `FindGuild` cannot find and when it merely selects none
+(a rank tie flip, a failed guild load), and its guild list (`MapGuild`) is never pruned, so neither a 0 nor the list proves a disband. The only real signal on the link is the
+extinction itself: `DeleteGuildAsync` sends `MW_GUILDLEAVE_REQ` with reason disorganization to each online member (nothing else sends that reason). The frozen war ignores the
+recompute entirely and drops a side (id and name) when that signal arrives for a member of its guild (`DropGoneWarSide`), then snapshots the war as it is; the guild-0 rule
+of `EndCastleWar` decides the winner. Limit: with no online member of the guild the Map hears nothing, so the side stays (the castle could then go to a gone guild, as before).
+A snapshot with a side at 0 is resumed: a saved end settles from its saved choices (the rewards of the real end), otherwise a war without both guilds ends at once under its
+own id (`BeginCastleWar` no longer ends the war itself; `CastlePhase` and the restore do). A snapshot with both sides at 0 is still written.
 A snapshot whose end winner is neither side is refused. A resumed war that was already over also sets the castle phase to battle, so the world's Peace alarm brings
 `SM_CASTLE_PEACE`. The shutdown flush is tested through `FlushCastleWarsAsync` on the held store; `MapWorker`'s call and the SQL path are not (no MapWorker harness).
 
