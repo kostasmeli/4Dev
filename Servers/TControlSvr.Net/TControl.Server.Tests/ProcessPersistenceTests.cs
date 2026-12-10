@@ -40,9 +40,10 @@ public class ProcessPersistenceTests
         await worker.StartAsync(CancellationToken.None);
         try
         {
-            await Task.Delay(1200);
-            Assert.Equal(Proto.SvcStopped, replacement.GetStatus(service));
-            Assert.Equal("started|stopped", ProcessAndMonitorTests.ReadMarker(Path.Combine(directory.Path, "child marker.txt")));
+            var marker = Path.Combine(directory.Path, "child marker.txt");
+            await ProcessAndMonitorTests.WaitFor(() => replacement.GetStatus(service) == Proto.SvcStopped
+                && ProcessAndMonitorTests.ReadMarker(marker).EndsWith("|stopped", StringComparison.Ordinal));
+            Assert.Equal("started|stopped", ProcessAndMonitorTests.ReadMarker(marker));
         }
         finally { await worker.StopAsync(CancellationToken.None); }
     }
