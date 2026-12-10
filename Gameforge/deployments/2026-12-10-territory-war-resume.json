@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "verified_utc": "2026-12-10T16:27:00Z",
+  "source_base_commit": "df7ebbb",
+  "deployed_from_dirty_worktree": false,
+  "scope": "Fort, mission and sky-garden wars resume after a Map restart (#106, PR #112). Owner-approved behaviour; functional fix, no publisher balance change.",
+  "database": [
+    {
+      "migration": "076_territory_war_settled.sql",
+      "applied_by": "mssql-importer after a successful backup, game servers stopped",
+      "applied_utc": "2026-12-10T16:21:53",
+      "pre_change_backup": "TGame_gsp_pre076_20261210.bak (COPY_ONLY, CHECKSUM) in the mssql container data directory; not committed",
+      "post_check": "TTerritoryWarSettled exists with 6 columns; _SchemaMigrations records 076; rolled-back QuestEngineCheck --castle-war-rollback passed before merge"
+    }
+  ],
+  "services": [
+    {
+      "service": "mapsvr",
+      "rebuilt_utc": "2026-12-10T16:25:56",
+      "post_check": "Initialized 25 territories (12 forts, 4 castles, 8 missions, 1 sky garden); World link connected; listening on 5816/5817; no ERR/WRN in any service log"
+    }
+  ],
+  "not_verified": [
+    "no real-client territory war restart",
+    "no territory war was running at deploy time, so no live resume was exercised"
+  ]
+}
