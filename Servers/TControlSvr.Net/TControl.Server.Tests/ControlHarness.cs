@@ -52,7 +52,15 @@ internal sealed class TestDirectory : IDisposable
 {
     public string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "4dev-control-tests", Guid.NewGuid().ToString("N"));
     public TestDirectory() => Directory.CreateDirectory(Path);
-    public void Dispose() => Directory.Delete(Path, recursive: true);
+    // A child process that has written its last marker line may not have exited yet and still locks the directory.
+    public void Dispose()
+    {
+        for (int attempt = 0; ; attempt++)
+        {
+            try { Directory.Delete(Path, recursive: true); return; }
+            catch (IOException) when (attempt < 100) { Thread.Sleep(50); }
+        }
+    }
 }
 
 /// <summary>Real framed TCP sockets with the production dispatcher serialized on one batch task.</summary>

@@ -42,11 +42,11 @@ public class ProcessAndMonitorTests
         {
             Assert.True(controller.Start(service));
             Assert.False(controller.Start(service));
-            await WaitFor(() => File.Exists(Path.Combine(directory.Path, "child marker.txt")));
+            await WaitFor(() => ReadMarker(Path.Combine(directory.Path, "child marker.txt")).Length > 0);
             Assert.Equal(Proto.SvcRunning, controller.GetStatus(service));
             Assert.True(await controller.StopAsync(service));
             Assert.Equal(Proto.SvcStopped, controller.GetStatus(service));
-            Assert.Equal("started|stopped", File.ReadAllText(Path.Combine(directory.Path, "child marker.txt")));
+            Assert.Equal("started|stopped", ReadMarker(Path.Combine(directory.Path, "child marker.txt")));
         }
         finally { await controller.StopAsync(service); }
     }
@@ -60,14 +60,14 @@ public class ProcessAndMonitorTests
         try
         {
             Assert.True(controller.Start(service));
-            await WaitFor(() => File.Exists(Path.Combine(directory.Path, "child marker.txt")));
+            await WaitFor(() => ReadMarker(Path.Combine(directory.Path, "child marker.txt")).Length > 0);
             await controller.DisposeAsync();
-            Assert.Equal("started", File.ReadAllText(Path.Combine(directory.Path, "child marker.txt")));
+            Assert.Equal("started", ReadMarker(Path.Combine(directory.Path, "child marker.txt")));
             await using var replacement = new LocalProcessController(new TestEnvironment(directory.Path), NullLogger<LocalProcessController>.Instance);
             Assert.Equal(Proto.SvcRunning, replacement.GetStatus(service));
             Assert.False(replacement.Start(service));
             Assert.True(await replacement.StopAsync(service));
-            Assert.Equal("started|stopped", File.ReadAllText(Path.Combine(directory.Path, "child marker.txt")));
+            Assert.Equal("started|stopped", ReadMarker(Path.Combine(directory.Path, "child marker.txt")));
         }
         finally
         {
@@ -141,6 +141,18 @@ public class ProcessAndMonitorTests
         Assert.InRange(sample.Value.Mem, 1u, 100u);
         Assert.True(float.IsFinite(sample.Value.Net));
         Assert.Null(monitor.Sample(4));
+    }
+
+    /// <summary>The child rewrites its marker while the test polls it; a plain File.ReadAllText hits a sharing violation mid-write.</summary>
+    internal static string ReadMarker(string path)
+    {
+        try
+        {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var reader = new StreamReader(stream);
+            return reader.ReadToEnd();
+        }
+        catch (FileNotFoundException) { return ""; }
     }
 
     internal static async Task WaitFor(Func<bool> condition)

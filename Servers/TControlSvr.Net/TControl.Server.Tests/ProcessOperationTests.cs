@@ -79,8 +79,7 @@ public class ProcessOperationTests
             second.ReceiveUntil(Msg.CT_SERVICESTAT_ACK, ControlHarness.Timeout);
             Assert.False(controller.Finish.Task.IsCompleted);
             int samples = Volatile.Read(ref monitor.Samples);
-            await Task.Delay(1200);
-            Assert.True(Volatile.Read(ref monitor.Samples) > samples);
+            await ProcessAndMonitorTests.WaitFor(() => Volatile.Read(ref monitor.Samples) > samples);
             second.Send(new PacketWriter(Msg.CT_SERVICECONTROL_REQ).WriteUInt32(Proto.MakeSvrId(1, 3, 1)).WriteByte(0));
             Assert.Equal(0, new PacketReader(second.ReceiveUntil(Msg.CT_SERVICECONTROL_ACK, ControlHarness.Timeout)).ReadByte());
             controller.Finish.TrySetResult(true);
