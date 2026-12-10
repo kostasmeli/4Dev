@@ -68,9 +68,11 @@ public sealed class WorldWorker : BackgroundService
         if (!string.IsNullOrWhiteSpace(_opt.Db.GameConnectionString))
         {
             gameDb = new GameDatabase(_opt.Db.GameConnectionString);
+            bool gameDbUp = false;
             try
             {
                 await gameDb.PingAsync(stoppingToken);
+                gameDbUp = true;
                 state.GenRecallId = await gameDb.GetRecallIdAsync(stoppingToken);
                 await LoadServerMessagesAsync(gameDb, state, stoppingToken);
                 await LoadRpsAsync(gameDb, state, stoppingToken);
@@ -78,6 +80,7 @@ public sealed class WorldWorker : BackgroundService
                 foreach (uint id in await gameDb.LoadOperatorsAsync(stoppingToken)) state.Operators.Add(id);
             }
             catch (Exception ex) { _log.LogWarning(ex, "Game DB unavailable at startup."); }
+            if (gameDbUp) await gameDb.VerifyCastleStatExpSchemaAsync(stoppingToken);   // migration 073 is required: refuse to start without it
 
             guildDb = new GuildDatabase(_opt.Db.GameConnectionString);
             socialDb = new SocialDatabase(_opt.Db.GameConnectionString);
@@ -87,7 +90,7 @@ public sealed class WorldWorker : BackgroundService
             try { await LoadBattleTimesAsync(new BattleDatabase(_opt.Db.GameConnectionString), bowDb, state, stoppingToken); }
             catch (Exception ex) { _log.LogWarning(ex, "Battle-time load failed; scheduled battles disabled."); }
             try { await LoadGuildsAsync(guildDb, state, stoppingToken); }
-            catch (Exception ex) { _log.LogWarning(ex, "Guild load failed; continuing with no guilds."); }
+            catch (Exception ex) when (ex is not GuildStatsLoadException) { _log.LogWarning(ex, "Guild load failed; continuing with no guilds."); }
             try { await LoadRanksAsync(rankDb, state, stoppingToken); }
             catch (Exception ex) { _log.LogWarning(ex, "Rank load failed; continuing with empty ranks."); }
             try { await LoadBowAsync(bowDb, state, stoppingToken); }
@@ -149,6 +152,8 @@ public sealed class WorldWorker : BackgroundService
         }
         catch (OperationCanceledException) { }
     }
+
+    private sealed class GuildStatsLoadException(Exception inner) : Exception("The guild stats could not be loaded; starting would let a later save overwrite them with zeros.", inner);
 
     private async Task LoadGuildsAsync(GuildDatabase db, WorldState state, CancellationToken ct)
     {
@@ -239,11 +244,14 @@ public sealed class WorldWorker : BackgroundService
                 }
             foreach (var g in state.Guilds.Values) g.CalcWeekRecord(state.RecentRecordDate);   // C++ LoadData
         });
-        await TryLoad("stats", async () =>
+        // Not best-effort: guild stats are saved as absolute values (castle stat exp, guild skills), so a guild left at zero by a
+        // failed load would overwrite its real stats on the next save. Refuse to start instead.
+        try
         {
             foreach (var s in await db.LoadStatsAsync(ct))
                 if (state.Guilds.TryGetValue(s.GuildId, out var g)) { g.StatLevel = s.Level; g.StatPoint = s.SkillPoint; g.StatExp = s.Exp; }
-        });
+        }
+        catch (Exception ex) { throw new GuildStatsLoadException(ex); }
         await TryLoad("cabinet", async () =>
         {
             foreach (var it in await db.LoadCabinetAsync(ct))

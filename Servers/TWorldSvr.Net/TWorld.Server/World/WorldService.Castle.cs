@@ -45,19 +45,52 @@ public sealed partial class WorldService
             _log.LogError("MW_CASTLEOCCUPY_ACK for castle {Castle} has no settlement id ({Left} bytes): the map is an older build. Deploy mapsvr and worldsvr together. The result was dropped.", castleId, rest.Length);
             return;
         }
-        var settlement = new Guid(rest);                // the map's settlement id (#73): a resent result must not pay twice
+        var result = new CastleOccupyResult(type, castleId, guildId, country, loseGuildId, new Guid(rest));   // the map's settlement id (#73)
+        await ApplyCastleOccupyAsync(result);
+    }
 
+    /// <summary>A castle result whose guild stat exp could not be saved yet; retried every tick (<see cref="RetryCastleOccupiesAsync"/>).</summary>
+    private readonly record struct CastleOccupyResult(byte Type, ushort CastleId, uint GuildId, byte Country, uint LoseGuildId, Guid Settlement);
+    private readonly Dictionary<Guid, CastleOccupyResult> _castleOccupyRetries = new();
+
+    /// <summary>The timer's share: results the SQL write failed for are paid and broadcast as soon as SQL answers again.</summary>
+    private async Task RetryCastleOccupiesAsync()
+    {
+        foreach (var result in _castleOccupyRetries.Values.ToList()) await ApplyCastleOccupyAsync(result);
+    }
+
+    /// <summary>Pays the guild stat exp once (SQL first, memory after) and broadcasts the result. When SQL fails nothing changes
+    /// and nothing is sent: the result is kept and retried by the timer, so the castle shows up on the maps as soon as SQL is back.</summary>
+    private async Task ApplyCastleOccupyAsync(CastleOccupyResult result)
+    {
+        var (type, castleId, guildId, country, loseGuildId, settlement) = result;
         var guild = _state.FindGuild(guildId);
         if (guild is not null)
         {
-            ResetCastleApply(guild, castleId);
-            // shortcut: applied ids live in memory only, so a World restart between applying and the map's echo can pay once more; persist them if that ever bites.
-            if (_appliedCastleSettlements.Add(settlement))
+            if (!_appliedCastleSettlements.Contains(settlement))
             {
-                guild.StatExp += Proto.CastleOccupyStatExp;
-                await SaveGuildStats(guild);
+                var (point, level, exp) = RollStatExp(guild, Proto.CastleOccupyStatExp);
+                if (CastleStatExpStore is { } store)
+                {
+                    try
+                    {
+                        // Whatever SQL holds afterwards is the truth: when the id was already paid (a restart, or a commit whose
+                        // answer was lost) the stored stats include the payment and memory takes them over.
+                        (_, point, level, exp) = await store.ApplyCastleStatExpAsync(settlement, guild.Id, point, level, exp);
+                    }
+                    catch (Exception ex)
+                    {
+                        if (_castleOccupyRetries.TryAdd(settlement, result))
+                            _log.LogError(ex, "Castle {Castle} settlement {Settlement}: the guild {Guild} stat exp was not saved. Nothing was changed or broadcast; retrying every second.", castleId, settlement, guildId);
+                        return;
+                    }
+                }
+                (guild.StatPoint, guild.StatLevel, guild.StatExp) = (point, level, exp);
+                _appliedCastleSettlements.Add(settlement);
             }
+            ResetCastleApply(guild, castleId);
         }
+        _castleOccupyRetries.Remove(settlement);
         if (_state.FindGuild(loseGuildId) is { } lose) ResetCastleApply(lose, castleId);
 
         var w = new PacketWriter(Msg.MW_CASTLEOCCUPY_REQ);
@@ -67,6 +100,10 @@ public sealed partial class WorldService
         BroadcastServers(w.ToArray());
     }
 
+    /// <summary>Where a castle settlement's guild stat exp is paid, exactly once per id (the game DB; tests swap it).</summary>
+    public ICastleStatExpStore? CastleStatExpStore { get; set; }
+
+    /// <summary>Settlements paid by this run: spares the SQL round trip on a resend. The store is the durable record.</summary>
     private readonly HashSet<Guid> _appliedCastleSettlements = new();
 
     /// <summary>A local territory was captured. Broa (the neutral/raid nation) doesn't hold locals as a guild,
@@ -228,17 +265,22 @@ public sealed partial class WorldService
         return w.ToArray();
     }
 
+    /// <summary>The guild's stat point, level and exp after adding <paramref name="gain"/>, rolling over to the next level when
+    /// exp crosses the threshold. Does not change the guild.</summary>
+    private static (byte Point, byte Level, uint Exp) RollStatExp(Guild guild, uint gain)
+    {
+        uint exp = guild.StatExp + gain;
+        return exp >= (uint)guild.StatLevel * Proto.GuildStatExpPerLevel
+            ? ((byte)(guild.StatPoint + 1), (byte)(guild.StatLevel + 1), 0u)
+            : (guild.StatPoint, guild.StatLevel, exp);
+    }
+
     /// <summary>C++ SaveGuildStats — roll over to the next stat level when exp crosses the threshold, then
     /// persist (TSaveGuildStats). No-op on persistence in DB-free tests. A failed save is logged and the caller goes on, as
-    /// the C++ DB thread's would (a capture must still be relayed to the maps).</summary>
+    /// the C++ DB thread's would. Castle settlements do not use this path (they pay through <see cref="CastleStatExpStore"/>).</summary>
     private async Task SaveGuildStats(Guild guild)
     {
-        if (guild.StatExp >= (uint)guild.StatLevel * Proto.GuildStatExpPerLevel)
-        {
-            guild.StatLevel++;
-            guild.StatPoint++;
-            guild.StatExp = 0;
-        }
+        (guild.StatPoint, guild.StatLevel, guild.StatExp) = RollStatExp(guild, 0);
         if (_guildDb is null) return;
         try { await _guildDb.SaveGuildStatsAsync(guild.Id, guild.StatPoint, guild.StatLevel, guild.StatExp); }
         catch (Exception ex) { _log.LogWarning(ex, "TSaveGuildStats failed for guild {Guild}.", guild.Id); }

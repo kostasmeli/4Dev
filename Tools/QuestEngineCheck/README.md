@@ -343,3 +343,7 @@ file inside it when absent, so it may point `QUEST_TEST_DB` at the live `TGame_g
 the occupation, the week move and the reward letter happen once; the same settlement id again changes nothing; the stat exp is added once
 with the level-up rule; a castle taken by no guild is refused with no owed stat exp. Covers the `TCHARTABLE`, `TGUILDTABLE` and
 `TPOSTTABLE` identity seeds.
+
+## Castle stat exp settlement check
+
+`--castle-statexp-rollback <Database/migrations/073_castle_stat_exp_settlement.sql>` (issue #92, migration 073) runs `TSaveCastleStatExp` in one transaction that is always rolled back (the table and procedure are created from the file inside it when absent), so it may point `QUEST_TEST_DB` at the live `TGame_gsp`. It requires: the first call stores the stats and the marker; replaying the id changes nothing even with other values; a new id for the same guild pays again. No identity seeds.
