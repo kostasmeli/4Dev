@@ -25,7 +25,7 @@ public class ProcessPersistenceTests
             try
             {
                 Assert.True(first.Start(service));
-                await ProcessAndMonitorTests.WaitFor(() => File.Exists(Path.Combine(directory.Path, "child marker.txt")));
+                await ProcessAndMonitorTests.WaitFor(() => ProcessAndMonitorTests.ReadMarker(Path.Combine(directory.Path, "child marker.txt")).Length > 0);
                 Assert.True(await first.StopAsync(service));
             }
             finally { await first.StopAsync(service); }
@@ -42,7 +42,7 @@ public class ProcessPersistenceTests
         {
             await Task.Delay(1200);
             Assert.Equal(Proto.SvcStopped, replacement.GetStatus(service));
-            Assert.Equal("started|stopped", File.ReadAllText(Path.Combine(directory.Path, "child marker.txt")));
+            Assert.Equal("started|stopped", ProcessAndMonitorTests.ReadMarker(Path.Combine(directory.Path, "child marker.txt")));
         }
         finally { await worker.StopAsync(CancellationToken.None); }
     }
@@ -60,7 +60,7 @@ public class ProcessPersistenceTests
         try
         {
             Assert.True(first.Start(service));
-            await ProcessAndMonitorTests.WaitFor(() => File.Exists(Path.Combine(directory.Path, "child marker.txt")));
+            await ProcessAndMonitorTests.WaitFor(() => ProcessAndMonitorTests.ReadMarker(Path.Combine(directory.Path, "child marker.txt")).Length > 0);
             file = Directory.GetFiles(Path.Combine(directory.Path, "process-state"), "*.json").Single();
             original = File.ReadAllText(file);
             var record = JsonNode.Parse(original)!;
@@ -73,7 +73,7 @@ public class ProcessPersistenceTests
             {
                 Assert.False(await other.StopAsync(service));
                 Assert.False(process.HasExited);
-                Assert.Equal("started", File.ReadAllText(Path.Combine(directory.Path, "child marker.txt")));
+                Assert.Equal("started", ProcessAndMonitorTests.ReadMarker(Path.Combine(directory.Path, "child marker.txt")));
             }
         }
         finally
@@ -104,15 +104,15 @@ public class ProcessPersistenceTests
         {
             Assert.True(first.Start(service));
             string marker = Path.Combine(directory.Path, "child marker.txt");
-            await ProcessAndMonitorTests.WaitFor(() => File.Exists(marker));
+            await ProcessAndMonitorTests.WaitFor(() => ProcessAndMonitorTests.ReadMarker(marker).Length > 0);
             using var cancellation = new CancellationTokenSource();
             var stop = first.StopAsync(service, cancellation.Token);
-            await ProcessAndMonitorTests.WaitFor(() => File.ReadAllText(marker).Contains("|stopping", StringComparison.Ordinal));
+            await ProcessAndMonitorTests.WaitFor(() => ProcessAndMonitorTests.ReadMarker(marker).Contains("|stopping", StringComparison.Ordinal));
             cancellation.Cancel();
             Assert.False(await stop);
             Assert.False(first.GetRestartIntent(service));
             await first.DisposeAsync();
-            await ProcessAndMonitorTests.WaitFor(() => File.ReadAllText(marker).EndsWith("|stopped", StringComparison.Ordinal));
+            await ProcessAndMonitorTests.WaitFor(() => ProcessAndMonitorTests.ReadMarker(marker).EndsWith("|stopped", StringComparison.Ordinal));
             await using var replacement = Controller(directory);
             Assert.False(replacement.GetRestartIntent(service));
             Assert.Equal(Proto.SvcStopped, replacement.GetStatus(service));
@@ -135,7 +135,7 @@ public class ProcessPersistenceTests
         {
             Assert.True(controller.Start(service));
             string marker = Path.Combine(directory.Path, "child marker.txt");
-            await ProcessAndMonitorTests.WaitFor(() => File.Exists(marker));
+            await ProcessAndMonitorTests.WaitFor(() => ProcessAndMonitorTests.ReadMarker(marker).Length > 0);
             string file = Directory.GetFiles(Path.Combine(directory.Path, "process-state"), "*.json").Single();
             var record = JsonNode.Parse(File.ReadAllText(file))!;
             using (var pipe = new NamedPipeClientStream(".", record["PipeName"]!.GetValue<string>(), PipeDirection.InOut,
@@ -149,7 +149,7 @@ public class ProcessPersistenceTests
                 Assert.StartsWith("READY ", await reader.ReadLineAsync(timeout.Token));
             }
             Assert.Equal(Proto.SvcRunning, controller.GetStatus(service));
-            Assert.Equal("started", File.ReadAllText(marker));
+            Assert.Equal("started", ProcessAndMonitorTests.ReadMarker(marker));
             Assert.True(await controller.StopAsync(service));
         }
         finally { await controller.StopAsync(service); }
