@@ -3,8 +3,9 @@ using Microsoft.Data.SqlClient;
 
 namespace TMap.Data;
 
-/// <summary>A running castle war's snapshot (migration 075, issue #74): the id its settlement will carry, the absolute end (Unix
-/// seconds) and the state the Map rebuilds the war from.</summary>
+/// <summary>A running war's snapshot (migration 075, issue #74; forts, missions and the sky garden since #106): the id its settlement will
+/// carry, the absolute end (Unix seconds, 0 when unknown) and the state the Map rebuilds the war from. <see cref="Castle"/> is the territory
+/// id of any war type: the table and these names are kept from #74 because an applied table is never renamed.</summary>
 public sealed record CastleWarRow(ushort Castle, Guid WarId, long EndUnix, string Payload);
 
 public interface ICastleWarStore
@@ -28,6 +29,7 @@ public sealed partial class GameDatabase : ICastleWarStore
     public static async Task SaveCastleWarAsync(SqlConnection c, SqlTransaction tx, CastleWarRow war)
     {
         await using var cmd = new SqlCommand(@"IF NOT EXISTS(SELECT 1 FROM dbo.TCastleSettlement WITH(UPDLOCK,HOLDLOCK) WHERE SettlementId=@id)
+   AND NOT EXISTS(SELECT 1 FROM dbo.TTerritoryWarSettled WITH(UPDLOCK,HOLDLOCK) WHERE WarId=@id)
 BEGIN
     UPDATE dbo.TCastleWar WITH(UPDLOCK,HOLDLOCK) SET WarId=@id,EndUnix=@end,Payload=@payload,UpdatedAt=SYSUTCDATETIME() WHERE Castle=@castle;
     IF @@ROWCOUNT=0 INSERT dbo.TCastleWar(Castle,WarId,EndUnix,Payload) VALUES(@castle,@id,@end,@payload);
@@ -35,6 +37,20 @@ END", c, tx);
         cmd.Parameters.AddRange([SqlProc.In("@castle", SqlDbType.SmallInt, unchecked((short)war.Castle)), SqlProc.In("@id", SqlDbType.UniqueIdentifier, war.WarId),
             SqlProc.In("@end", SqlDbType.BigInt, war.EndUnix), SqlProc.In("@payload", SqlDbType.NVarChar, war.Payload, -1)]);
         await cmd.ExecuteNonQueryAsync();
+    }
+
+    /// <summary>A fort, mission or sky garden war ends (issue #106, migration 076), inside the transaction of the territory's occupation proc:
+    /// the war id is recorded as settled and the war's snapshot goes, so a late snapshot cannot revive it. Nothing for an empty id (a result
+    /// that ends no war the Map knows of). Settled ids older than 7 days are dropped on the way.</summary>
+    public static async Task SettleTerritoryWarAsync(SqlConnection c, SqlTransaction tx, Guid warId, ushort territory, CancellationToken ct = default)
+    {
+        if (warId == Guid.Empty) return;
+        await using var cmd = new SqlCommand(@"IF NOT EXISTS(SELECT 1 FROM dbo.TTerritoryWarSettled WITH(UPDLOCK,HOLDLOCK) WHERE WarId=@id)
+    INSERT dbo.TTerritoryWarSettled(WarId,Territory) VALUES(@id,@territory);
+DELETE dbo.TCastleWar WHERE WarId=@id;
+DELETE dbo.TTerritoryWarSettled WHERE SettledAt<DATEADD(day,-7,SYSUTCDATETIME());", c, tx);
+        cmd.Parameters.AddRange([SqlProc.In("@id", SqlDbType.UniqueIdentifier, warId), SqlProc.In("@territory", SqlDbType.SmallInt, unchecked((short)territory))]);
+        await cmd.ExecuteNonQueryAsync(ct);
     }
 
     public async Task<List<CastleWarRow>> LoadCastleWarsAsync()

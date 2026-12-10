@@ -1322,28 +1322,34 @@ FROM TCHARTABLE WHERE dwCharID = @dwCharID AND bDelete = 0";
         }, ct);
     }
 
-    public async Task<int> SaveMissionOccupyAsync(ushort localId, byte type, uint charId, byte country, CancellationToken ct = default)
+    public async Task<int> SaveMissionOccupyAsync(ushort localId, byte type, uint charId, byte country, Guid warId = default, CancellationToken ct = default)
     {
         await using var c = await OpenAsync(ct);
+        await using var tx = (SqlTransaction)await c.BeginTransactionAsync(ct);
         var ret = SqlProc.Ret();
         await SqlProc.ExecAsync(c, "TSaveMissionOccupy", ret, new[]
         {
             SqlProc.In("@m0", SqlDbType.SmallInt, unchecked((short)localId)), SqlProc.In("@m1", SqlDbType.TinyInt, type),
             SqlProc.In("@m2", SqlDbType.Int, unchecked((int)charId)), SqlProc.In("@m3", SqlDbType.TinyInt, country),
-        }, ct);
+        }, ct, tx);
+        await SettleTerritoryWarAsync(c, tx, warId, localId, ct);
+        await tx.CommitAsync(ct);
         return ret.AsInt();
     }
 
     /// <summary>C++ <c>CSPSaveSkyGardenOccupy</c> (DBAccess.h:5847) — <c>TSaveSkyGardenOccupy(bCountry, wID, bType)</c>.</summary>
-    public async Task<int> SaveSkyGardenOccupyAsync(byte country, ushort id, byte type, CancellationToken ct = default)
+    public async Task<int> SaveSkyGardenOccupyAsync(byte country, ushort id, byte type, Guid warId = default, CancellationToken ct = default)
     {
         await using var c = await OpenAsync(ct);
+        await using var tx = (SqlTransaction)await c.BeginTransactionAsync(ct);
         var ret = SqlProc.Ret();
         await SqlProc.ExecAsync(c, "TSaveSkyGardenOccupy", ret, new[]
         {
             SqlProc.In("@g0", SqlDbType.TinyInt, country), SqlProc.In("@g1", SqlDbType.SmallInt, unchecked((short)id)),
             SqlProc.In("@g2", SqlDbType.TinyInt, type),
-        }, ct);
+        }, ct, tx);
+        await SettleTerritoryWarAsync(c, tx, warId, id, ct);
+        await tx.CommitAsync(ct);
         return ret.AsInt();
     }
 
@@ -1351,9 +1357,10 @@ FROM TCHARTABLE WHERE dwCharID = @dwCharID AND bDelete = 0";
     /// OUT bCountry, OUT dwGuild)</c>: the fort's new owner (the proc decides the country from the guild's chief or the killer)
     /// and its week. Returns the proc's result (0 = done), the owner country and the owner guild.</summary>
     public async Task<(int Ret, byte Country, uint Guild)> SaveLocalOccupyAsync(ushort localId, byte type, uint guildId, uint charId,
-        CancellationToken ct = default)
+        Guid warId = default, CancellationToken ct = default)
     {
         await using var c = await OpenAsync(ct);
+        await using var tx = (SqlTransaction)await c.BeginTransactionAsync(ct);
         var ret = SqlProc.Ret();
         var ps = new[]
         {
@@ -1361,7 +1368,9 @@ FROM TCHARTABLE WHERE dwCharID = @dwCharID AND bDelete = 0";
             SqlProc.In("@l2", SqlDbType.Int, unchecked((int)guildId)), SqlProc.In("@l3", SqlDbType.Int, unchecked((int)charId)),
             SqlProc.Out("@l4", SqlDbType.TinyInt), SqlProc.Out("@l5", SqlDbType.Int),
         };
-        await SqlProc.ExecAsync(c, "TSaveLocalOccupy", ret, ps, ct);
+        await SqlProc.ExecAsync(c, "TSaveLocalOccupy", ret, ps, ct, tx);
+        await SettleTerritoryWarAsync(c, tx, warId, localId, ct);
+        await tx.CommitAsync(ct);
         static uint U(SqlParameter p) => p.Value is DBNull or null ? 0u : unchecked((uint)Convert.ToInt64(p.Value));
         return (ret.AsInt(), (byte)U(ps[4]), U(ps[5]));
     }

@@ -66,8 +66,9 @@ public sealed partial class GameDatabase : ICastleSettlementStore
         await using var c = await OpenAsync(default);
         await using var cmd = new SqlCommand(@"SELECT TOP(0) SettlementId,Castle,Type,Guild,LoseGuild,Payload,Ret,Country,AppliedAt,WorldAckedAt,QuarantinedAt,LastError FROM dbo.TCastleSettlement;
 SELECT TOP(0) SettlementId,CharId,Inc,AppliedAt FROM dbo.TCastleSettlementStatExp;
-SELECT TOP(0) Castle,WarId,EndUnix,Payload FROM dbo.TCastleWar", c);
-        await cmd.ExecuteNonQueryAsync(); // migrations 072 and 075 are required: no silent fallback to the unjournaled save
+SELECT TOP(0) Castle,WarId,EndUnix,Payload FROM dbo.TCastleWar;
+SELECT TOP(0) WarId,Territory,SettledAt FROM dbo.TTerritoryWarSettled", c);
+        await cmd.ExecuteNonQueryAsync(); // migrations 072, 075 and 076 are required: no silent fallback to the unjournaled save
     }
 
     public async Task<CastleSettlementOutcome> SettleCastleAsync(CastleSettlement s)

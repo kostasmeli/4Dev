@@ -63,7 +63,7 @@ public sealed partial class MapService
     }
 
     /// <summary>The war-phase part of <c>OnMW_MISSIONENABLE_REQ</c> for one mission that changed status (MapService.Territory.cs).</summary>
-    private void MissionPhase(Territory m, byte status)
+    private void MissionPhase(Territory m, byte status, uint second)
     {
         switch (status)
         {
@@ -71,13 +71,20 @@ public sealed partial class MapService
                 foreach (var id in ZoneSpawnIds(m)) DelMonSpawn(id, DefaultChannel);
                 break;
             case BsBattle:
-                foreach (var id in ZoneSpawnIds(m)) AddWarSpawn(id, suspend: true);
+                BeginMissionWar(m);
+                BeginTerritoryWar(m, second);
                 break;
             case BsPeace:
                 if (!m.Occupied) MissionOccupy(m, OccupyDefend, TcontryN, 0);
                 foreach (var id in ZoneSpawnIds(m)) ReleaseWarSpawn(id);
                 break;
         }
+    }
+
+    /// <summary>The war phase of <see cref="MissionPhase"/>: the area's spawns come out suspended (also how a resumed war is rebuilt).</summary>
+    private void BeginMissionWar(Territory m)
+    {
+        foreach (var id in ZoneSpawnIds(m)) AddWarSpawn(id, suspend: true);
     }
 
     /// <summary>C++ <c>CTMonster::OnBattleZoneEvent</c> (TMonster.cpp:2041), called when a monster of a suspended spawn dies: a
@@ -104,13 +111,14 @@ public sealed partial class MapService
 
     /// <summary>C++ <c>SendDM_MISSIONOCCUPY_REQ</c> → <c>TSaveMissionOccupy</c> → <c>OnDM_MISSIONOCCUPY_ACK</c>: saved, its monsters
     /// gone, the winners rewarded, the new owner, and the world told.</summary>
-    private void MissionOccupy(Territory m, byte type, byte country, uint charId)
+    private void MissionOccupy(Territory m, byte type, byte country, uint charId, bool resumed = false)
     {
+        Guid warId = EndTerritoryWar(m, new TerritoryWarEnd(type, 0, charId, country), resumed);
         if (TerritoryOccupationStore is { } db)
         {
             QueueTerritoryWrite(m, async () =>
             {
-                int result = await SaveTerritoryResultAsync(() => db.SaveMissionOccupyAsync(m.Id, type, charId, country));
+                int result = await SaveTerritoryResultAsync(() => db.SaveMissionOccupyAsync(m.Id, type, charId, country, warId));
                 if (result == 0) OnMissionOccupied(m, type, country);
             });
             return;

@@ -40,15 +40,18 @@ public sealed partial class MapService
     public Task FlushCastleWarsAsync()
     {
         foreach (var c in _castles) SaveCastleWar(c);
+        foreach (var t in WarTerritories) SaveTerritoryWar(t);                         // forts, missions, sky garden (MapService.TerritoryResume.cs)
         return CastleWarWritesAsync();
     }
 
     /// <summary>The timer's share: each running war is saved every few seconds, unless its last write is still on the lane.</summary>
     private void SnapshotCastleWars()
     {
+        ExpireResumedTerritoryWars();
         if (_tickSeconds % CastleWarSnapshotTicks != 0) return;
         foreach (var c in _castles)
             if (!_castleWarWrites.TryGetValue(c.Id, out var last) || last.IsCompleted) SaveCastleWar(c);
+        SnapshotTerritoryWars();
     }
 
     /// <summary>Queues the war's snapshot, built now on the actor. A failed write is logged by the lane and never reaches the actor; the
@@ -60,7 +63,7 @@ public sealed partial class MapService
         var z = c.Zone;
         var state = new CastleWarState(c.DefGuildId, c.AtkGuildId, c.DefName, c.AtkName, c.DefCountry, c.DPoint, c.CPoint,
             war.DefPower, war.AtkPower, war.DefKillPoint, war.AtkKillPoint,
-            new[] { z.LSwitchId, z.RSwitchId, z.CSwitchId }.Where(id => id != 0 && _state.FindSwitch(DefaultChannel, z.MapId, id) is { Opened: true }).ToList(),
+            OpenedZoneGates(z),
             c.Records.SelectMany(g => g.Value.Select(r => new RecordState(g.Key, r.Key, r.Value.Kills, r.Value.Deaths, r.Value.Gain))).ToList(), end);
         var row = new CastleWarRow(c.Id, war.Id, endUnix, JsonSerializer.Serialize(state));
         _castleWarWrites[c.Id] = EnqueueDbWrite(() => db.SaveCastleWarAsync(row));
@@ -88,7 +91,11 @@ public sealed partial class MapService
         if (TerritoryOccupationStore is not { } db) return;
         foreach (var row in await db.LoadCastleWarsAsync())
         {
-            try { RestoreCastleWar(row); }
+            try
+            {
+                if (_territories.TryGetValue(row.Castle, out var t) && t.Valid && t.Type != LocalType.Castle) RestoreTerritoryWar(t, row);   // MapService.TerritoryResume.cs
+                else RestoreCastleWar(row);
+            }
             catch (Exception ex) when (ex is JsonException or InvalidDataException)
             {
                 _log.LogError(ex, "Castle war snapshot of castle {Castle} (war {War}) cannot be restored; the war is not resumed. Its row in TCastleWar stays for an operator.", row.Castle, row.WarId);
@@ -121,12 +128,7 @@ public sealed partial class MapService
         BeginCastleWar(c, NowMs + Math.Max(0, row.EndUnix - UnixNow()) * 1000L, state.OpenedGates, row.WarId);
         var war = c.War!;
         (war.DefPower, war.AtkPower, war.DefKillPoint, war.AtkKillPoint) = (state.DefPower, state.AtkPower, state.DefKill, state.AtkKill);
-        foreach (var r in state.Records)
-        {
-            if (!c.Records.TryGetValue(r.Guild, out var byChar)) c.Records[r.Guild] = byChar = new();
-            var rec = byChar[r.Char] = new EntryRecord(r.Char) { Kills = r.Kills, Deaths = r.Deaths };
-            Array.Copy(r.Gain, rec.Gain, Math.Min(r.Gain.Length, rec.Gain.Length));
-        }
+        RestoreRecords(c, state.Records);
         c.Status = BsBattle;
         if (state.End is { } end) FinishCastleWar(c, end.Type, end.Win, end.Rewardees, end.StatExpChars);   // already over: settled from its saved choices
         else if (c.DefGuildId == 0 || c.AtkGuildId == 0) EndCastleWar(c, WinNowar);                         // a side was gone: the guild-0 rule, under this id

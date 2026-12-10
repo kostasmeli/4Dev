@@ -51,7 +51,7 @@ public sealed partial class MapService
     // ================================ the war ================================
 
     /// <summary>The war-phase part of <c>OnMW_SKYGARDENENABLE_REQ</c> for a garden that changed status (MapService.Territory.cs).</summary>
-    private void SkyGardenPhase(Territory g, byte status, bool reopen)
+    private void SkyGardenPhase(Territory g, byte status, bool reopen, uint second)
     {
         var z = g.Zone;
         switch (status)
@@ -66,16 +66,8 @@ public sealed partial class MapService
                 SendEveryoneOut(z.MapId);
                 break;
             case BsBattle:
-                g.Occupied = false;     // C++ bug fixed: m_bOccupied was never cleared, so only the first war since start had a result
-                SetZoneSwitches(z, SwcClose);
-                foreach (var id in new[] { z.CGateKeeperSpawnId, z.LGateKeeperSpawnId, z.RGateKeeperSpawnId }) AddWarSpawn(id, suspend: true);
-                foreach (var id in new[] { z.MiddleSpawnId, z.LeftSpawnId, z.RightSpawnId }) AddWarSpawn(id, suspend: true, country: g.Country);
-                foreach (var def in _templates.MonsterSpawns.Where(d => d.Spawn.LocalId == g.Id))
-                {
-                    var sp = def.Spawn;
-                    if ((g.Country == sp.Country && sp.Event == CampDefend) || (g.Country != sp.Country && sp.Event == CampAttack))
-                        AddWarSpawn(sp.Id, suspend: true);
-                }
+                BeginSkyGardenWar(g, []);
+                BeginTerritoryWar(g, second);
                 break;
             case BsPeace:
                 if (!g.Occupied)
@@ -85,6 +77,27 @@ public sealed partial class MapService
                     SkyGardenOccupy(g, OccupyAccept, country);
                 }
                 break;
+        }
+    }
+
+    /// <summary>The war phase of <see cref="SkyGardenPhase"/>: gates closed, the gatekeepers out (but those whose gate is in
+    /// <paramref name="openedGates"/>), the guardians fighting for whoever holds their point now (the defenders' country at a war's
+    /// start), the camps' spawns. Also how a resumed war is rebuilt (MapService.TerritoryResume.cs).</summary>
+    private void BeginSkyGardenWar(Territory g, IReadOnlyList<uint> openedGates)
+    {
+        var z = g.Zone;
+        g.Occupied = false;     // C++ bug fixed: m_bOccupied was never cleared, so only the first war since start had a result
+        SetZoneSwitches(z, SwcClose);
+        foreach (var (spawn, gate) in new[] { (z.CGateKeeperSpawnId, z.CSwitchId), (z.LGateKeeperSpawnId, z.LSwitchId), (z.RGateKeeperSpawnId, z.RSwitchId) })
+            if (gate != 0 && openedGates.Contains(gate)) ChangeSwitchModule(DefaultChannel, z.MapId, gate, SwcOpen);
+            else AddWarSpawn(spawn, suspend: true);
+        foreach (var (spawn, owner) in new[] { (z.MiddleSpawnId, g.MiddleOwner), (z.LeftSpawnId, g.LeftOwner), (z.RightSpawnId, g.RightOwner) })
+            AddWarSpawn(spawn, suspend: true, country: owner == CampDefend ? g.Country : g.Country == TcontryD ? TcontryC : TcontryD);
+        foreach (var def in _templates.MonsterSpawns.Where(d => d.Spawn.LocalId == g.Id))
+        {
+            var sp = def.Spawn;
+            if ((g.Country == sp.Country && sp.Event == CampDefend) || (g.Country != sp.Country && sp.Event == CampAttack))
+                AddWarSpawn(sp.Id, suspend: true);
         }
     }
 
@@ -121,13 +134,14 @@ public sealed partial class MapService
     private static byte Flip(byte camp) => camp == CampDefend ? CampAttack : CampDefend;
 
     /// <summary>C++ <c>SendDM_SKYGARDENOCCUPY_REQ</c> → <c>TSaveSkyGardenOccupy</c> → <c>MW_SKYGARDENOCCUPY_ACK</c>.</summary>
-    private void SkyGardenOccupy(Territory g, byte type, byte country)
+    private void SkyGardenOccupy(Territory g, byte type, byte country, bool resumed = false)
     {
+        Guid warId = EndTerritoryWar(g, new TerritoryWarEnd(type, 0, 0, country), resumed);
         if (TerritoryOccupationStore is { } db)
         {
             QueueTerritoryWrite(g, async () =>
             {
-                int result = await SaveTerritoryResultAsync(() => db.SaveSkyGardenOccupyAsync(country, g.Id, type));
+                int result = await SaveTerritoryResultAsync(() => db.SaveSkyGardenOccupyAsync(country, g.Id, type, warId));
                 if (result == 0) SendSkyGardenOccupied(g, type, country);
             });
             return;

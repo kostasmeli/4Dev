@@ -36,8 +36,8 @@ namespace TMap.Server.Map;
 /// The castle's end is a journaled settlement (migration 072, issues #73/#78): occupation + letters commit in one SQL
 /// transaction keyed by a settlement id, stat exp is claimed once per winner, the World result is resent until echoed, and
 /// <see cref="ReplayCastleSettlementsAsync"/> finishes what a crash left open.
-/// A war interrupted by a restart resumes with its score and time left (migration 075, issue #74: MapService.CastleResume.cs).
- /// TODO(TERRITORY_BASELINE): the same journal for forts, missions and sky gardens is still open.
+/// A war interrupted by a restart resumes with its score and time left (migration 075, issue #74: MapService.CastleResume.cs); fort,
+/// mission and sky garden wars resume the same way (migration 076, issue #106: MapService.TerritoryResume.cs).
 /// See Gameforge/territory-wars.json.</para>
 /// </summary>
 public sealed partial class MapService
