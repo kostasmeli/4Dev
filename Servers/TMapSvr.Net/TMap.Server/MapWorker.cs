@@ -127,6 +127,7 @@ public sealed class MapWorker : BackgroundService
         service.InitNpcs();          // build the NPC registry + shop stock (empty when the charts aren't loaded)
         service.InitTerritories();   // the forts, castles, missions and sky garden (MapService.Territory.cs)
         service.InitSwitches();      // build the per-channel map switches + gates (empty when the charts aren't loaded)
+        await service.RestoreCastleWarsAsync(); // castle wars a restart interrupted resume (migration 075), before the world link or any client
         service.InitQuests();        // build the quest trigger index (empty when the charts aren't loaded)
         await service.InitItemIdSeedAsync(); // seed the per-server item-id counter (enables inventory save; no-op DB-free)
         service.AuctionEnabled = _opt.AuctionEnabled;
@@ -163,6 +164,7 @@ public sealed class MapWorker : BackgroundService
         await Task.WhenAll(listenTask, controlTask, worldTask, timerTask);
         batch.Writer.TryComplete();
         await batchTask;
+        await service.FlushCastleWarsAsync(); // a running castle war is saved as it stands (resumed at the next start)
         await service.SaveAllCharDataAsync(); // final flush on shutdown (C++ SaveAllCharData); no-op DB-free
         _log.LogInformation("TMapSvr.Net stopped.");
     }

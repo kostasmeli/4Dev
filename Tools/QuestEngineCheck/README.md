@@ -306,6 +306,11 @@ runs nothing and returns the stored result; a reused id with other content is re
 leaves no header; take empties the letter; a bill is paid once and a second payment returns 8 and is refunded by mail.
 It covers `TCHARTABLE` and `TPOSTTABLE` identity seeds.
 
+`--castle-war-rollback <Database/migrations/075_castle_war_state.sql>` (issue #74, migration 075) runs `GameDatabase.SaveCastleWarAsync` and step 1
+of the settlement (`RecordCastleSettlementAsync`) in one transaction that is always rolled back (creating `TCastleWar` from the migration file inside it
+when absent, so it may point `QUEST_TEST_DB` at the live `TGame_gsp`; migration 072 is required). It requires: the upsert creates, then replaces, the
+castle's row; step 1 deletes the war's row; an upsert after the settlement exists changes nothing; the castle's next war can be saved again.
+
 ## Auction operation check
 
 `--auction-operation-rollback <070 file> <071 file>` (issue #13, migration 071) clones three characters and runs

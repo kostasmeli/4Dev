@@ -16,7 +16,7 @@ public sealed record CastleSettlementOutcome(int Ret, byte Country, List<Operato
 /// <summary>A settlement that is not finished: not applied yet, stat exp still owed, or not echoed by the World.</summary>
 public sealed record CastleSettlementRecord(CastleSettlement Settlement, bool Applied, int Ret, byte Country, bool Acked, List<uint> StatExpPending, string? Unreadable = null);
 
-public interface ICastleSettlementStore
+public interface ICastleSettlementStore : ICastleWarStore
 {
     Task VerifyCastleSettlementSchemaAsync();
     /// <summary>Records the settlement, then applies the occupation proc and the letters in one transaction. Idempotent per id.</summary>
@@ -65,8 +65,9 @@ public sealed partial class GameDatabase : ICastleSettlementStore
     {
         await using var c = await OpenAsync(default);
         await using var cmd = new SqlCommand(@"SELECT TOP(0) SettlementId,Castle,Type,Guild,LoseGuild,Payload,Ret,Country,AppliedAt,WorldAckedAt,QuarantinedAt,LastError FROM dbo.TCastleSettlement;
-SELECT TOP(0) SettlementId,CharId,Inc,AppliedAt FROM dbo.TCastleSettlementStatExp", c);
-        await cmd.ExecuteNonQueryAsync(); // migration 072 is required: no silent fallback to the unjournaled save
+SELECT TOP(0) SettlementId,CharId,Inc,AppliedAt FROM dbo.TCastleSettlementStatExp;
+SELECT TOP(0) Castle,WarId,EndUnix,Payload FROM dbo.TCastleWar", c);
+        await cmd.ExecuteNonQueryAsync(); // migrations 072 and 075 are required: no silent fallback to the unjournaled save
     }
 
     public async Task<CastleSettlementOutcome> SettleCastleAsync(CastleSettlement s)
@@ -95,7 +96,14 @@ END", c, tx);
         insert.Parameters.AddRange([SqlProc.In("@id", SqlDbType.UniqueIdentifier, s.Id), SqlProc.In("@castle", SqlDbType.SmallInt, unchecked((short)s.Castle)),
             SqlProc.In("@type", SqlDbType.TinyInt, s.Type), SqlProc.In("@guild", SqlDbType.Int, unchecked((int)s.Guild)),
             SqlProc.In("@lose", SqlDbType.Int, unchecked((int)s.LoseGuild)), SqlProc.In("@payload", SqlDbType.NVarChar, JsonSerializer.Serialize(s.Letters), -1)]);
-        if (await insert.ExecuteNonQueryAsync() <= 0) return;
+        int inserted = await insert.ExecuteNonQueryAsync();
+        // The war is over: a restart must not resume it (migration 075). After the journal row exists, in the same transaction.
+        await using (var over = new SqlCommand("DELETE dbo.TCastleWar WHERE WarId=@id", c, tx))
+        {
+            over.Parameters.Add(SqlProc.In("@id", SqlDbType.UniqueIdentifier, s.Id));
+            await over.ExecuteNonQueryAsync();
+        }
+        if (inserted <= 0) return;
         foreach (var id in s.StatExpChars.Distinct())
         {
             await using var stat = new SqlCommand("INSERT dbo.TCastleSettlementStatExp(SettlementId,CharId,Inc) VALUES(@id,@char,@inc)", c, tx);

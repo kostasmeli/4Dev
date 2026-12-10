@@ -544,6 +544,18 @@
       "current_deployment_evidence": "Gameforge/deployments/2026-10-30-wolverine.json"
     },
     {
+      "area": "Castle war resume after a Map restart (issue #74)",
+      "status": "implemented_tested_pending_client",
+      "evidence": [
+        "Database/migrations/075_castle_war_state.sql",
+        "Servers/TMapSvr.Net/TMap.Server/Map/MapService.CastleResume.cs",
+        "Servers/TMapSvr.Net/TMap.Data/CastleWarStore.cs",
+        "Tools/QuestEngineCheck/CastleWarCheck.cs",
+        "Gameforge/territory-wars.json"
+      ],
+      "detail": "A castle war a Map restart interrupts resumes with the same war id, score, kill points, records, sides, opened gates and time left; a war saved as over is settled from its saved recipients; an expired one ends on the first tick. Balls, towers and tower guards restart fresh by design. While a war runs the Map ignores the world's scoreboard recompute for its sides (deliberate deviation from the C++). Covered by CastleTests (Map unit tests on a held store) and the rolled-back --castle-war-rollback SQL check. Not deployed, not verified with a real client; forts, missions and the Sky Garden have no restart recovery."
+    },
+    {
       "area": "SQL recovery of accepted war/server reward letters",
       "status": "implemented_sql_verified_deployed_pending_client",
       "evidence": [
