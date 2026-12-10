@@ -1158,7 +1158,7 @@ void CTTournament::OnNotify( DWORD from, WORD msg, LPVOID param )
 
 			if( nCur != -1 )
 			{
-				DWORD dwITEM = m_pMATCHLIST->GetItemData( nCur, 0 );
+				DWORD dwITEM = (DWORD)m_pMATCHLIST->GetItemData( nCur, 0 );
 				if( dwITEM != (DWORD)(-1) )
 				{
 					TMATCH* pMATCH = (TMATCH*) m_pMATCHLIST->GetItemData( nCur, 0 );

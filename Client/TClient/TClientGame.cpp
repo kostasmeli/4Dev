@@ -13623,7 +13623,7 @@ void CTClientGame::OnRClick( UINT nFlags, CPoint pt)
 	TListItem* pListItem = m_pChatFrame->HitTestChatList( pt );
 	if( pListItem && pListItem->m_param != m_pMainChar->m_dwID && !m_pMainChar->IsFlashed() )
 	{
-		CTClientChar* pChar = FindPlayer( pListItem->m_param );
+		CTClientChar* pChar = FindPlayer( (DWORD)pListItem->m_param );
 		CTChatListItem* pChatListItem = static_cast<CTChatListItem*>( pListItem );
 
 		if( pChar )
@@ -19353,7 +19353,7 @@ void CTClientGame::DoEditPOPUP( TEdit* pEDIT, CPoint pt)
 	OnGM_CLOSE_POPUP();
 
 	for( BYTE i=0; i<2; i++)
-		m_pTPOPUP->AddMENU( dwMenuID[i][1], TCOMMAND( dwMenuID[i][0], (DWORD)(pEDIT) ) );
+		m_pTPOPUP->AddMENU( dwMenuID[i][1], TCOMMAND( dwMenuID[i][0], (DWORD_PTR)(pEDIT) ) );
 
 	ShowPOPUP();
 }

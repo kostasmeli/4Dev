@@ -6891,7 +6891,7 @@ void CTClientWnd::ProcLoadCMD( CTClientApp *pTAPP,
 
 void CTClientWnd::OnChangeResolutionCmdBtnDown(CTMiniPopupDlg* pPopupDlg, CTMiniPopupDlg::CTButtonMP* pButton)
 {
-	DWORD dwIndex = pButton->GetUserData();
+	DWORD dwIndex = (DWORD)pButton->GetUserData();
 
 	INT nWidth = m_vResolutionModes[ dwIndex ].m_nWidth;
 	INT nHeight = m_vResolutionModes[ dwIndex ].m_nHeight;

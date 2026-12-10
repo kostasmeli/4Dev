@@ -307,9 +307,9 @@ ITDetailInfoPtr CTGuildTerritoryFrame::GetTInfoKey( const CPoint& point )
 		DWORD dwParam = 0;
 
 		if( pHITITEM != NULL )
-			dwParam = pHITITEM->m_param;
+			dwParam = (DWORD)pHITITEM->m_param;
 		else
-			dwParam = m_pList->GetItemData( nIndex, 0 );
+			dwParam = (DWORD)m_pList->GetItemData( nIndex, 0 );
 
 		if( m_nCurMode == MODE_CASTLE )
 		{

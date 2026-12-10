@@ -1503,7 +1503,7 @@ void CQuestNewDlg::ResetTQUEST(LPTQUEST pTQUEST, CQuest* Quest)
 	m_pReward->SetItemString(nLine, nCol, (LPCTSTR)strREWARD);
 	}
 
-	m_pReward->SetItemData(nLine, nCol, (DWORD)pTMISSION->m_vTREWARD[i]);
+	m_pReward->SetItemData(nLine, nCol, (DWORD_PTR)pTMISSION->m_vTREWARD[i]);
 	++nRewardItemCount;
 	}
 	}

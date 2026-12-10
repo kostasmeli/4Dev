@@ -328,7 +328,7 @@ void CTListEx::SetPageItemGM(int nPage, int nCol, DWORD dwEvent, DWORD dwGM)
 		m_vPageLists[nPage]->SetItemGM(nCol,dwEvent, dwGM);
 }
 // ====================================================================
-DWORD CTListEx::GetCommonItemData(int nLine, int nCol)
+DWORD_PTR CTListEx::GetCommonItemData(int nLine, int nCol)
 {
 	if( !m_bReady || !m_pCommonList )
 		return 0;
@@ -336,7 +336,7 @@ DWORD CTListEx::GetCommonItemData(int nLine, int nCol)
 	return m_pCommonList->GetItemData(nLine, nCol);
 }
 // --------------------------------------------------------------------
-DWORD CTListEx::GetPageItemData(int nLine, int nPage, int nCol)
+DWORD_PTR CTListEx::GetPageItemData(int nLine, int nPage, int nCol)
 {
 	if( !m_bReady )
 		return 0;
@@ -385,7 +385,7 @@ TListItem* CTListEx::GetHitItem(const CPoint& pt)
 	return NULL;
 }
 // --------------------------------------------------------------------
-DWORD CTListEx::GetHitItemData(const CPoint& pt)
+DWORD_PTR CTListEx::GetHitItemData(const CPoint& pt)
 {
 	if( !m_bReady )
 		return 0;

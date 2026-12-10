@@ -69,7 +69,7 @@ public:
 	BYTE m_bModalFrame;
 	BOOL m_bNeedReadAgreement;
 
-	DWORD m_dwCmdParam;
+	DWORD_PTR m_dwCmdParam;
 	BYTE m_bIntendLogout;
 	BYTE m_bNetCableDisconnected;
 	

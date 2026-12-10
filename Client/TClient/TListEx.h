@@ -70,14 +70,14 @@ public:
 	void SetCommonItemGM(int nCol, DWORD dwEvent, DWORD dwGM);
 	void SetPageItemGM(int nPage, int nCol, DWORD dwEvent, DWORD dwGM);
 
-	DWORD GetCommonItemData(int nLine, int nCol);
-	DWORD GetPageItemData(int nLine, int nPage, int nCol);
+	DWORD_PTR GetCommonItemData(int nLine, int nCol);
+	DWORD_PTR GetPageItemData(int nLine, int nPage, int nCol);
 
 	TListItem* GetCommonItem(int nLine, int nCol);
 	TListItem* GetPageItem(int nLine, int nPage, int nCol);
 
 	TListItem* GetHitItem(const CPoint& pt);
-	DWORD GetHitItemData(const CPoint& pt);
+	DWORD_PTR GetHitItemData(const CPoint& pt);
 
 	int GetItemCount();
 	
