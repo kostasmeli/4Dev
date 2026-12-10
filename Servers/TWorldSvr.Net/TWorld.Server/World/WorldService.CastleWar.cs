@@ -10,7 +10,7 @@ namespace TWorld.Server.World;
 /// occupation snapshot; the world accumulates per-guild bonus + a 6-day history, then on a full recompute
 /// ranks the top-3 guilds per country and picks one defender and one attacker per castle, with a guild
 /// never holding two roles (cross-castle deconfliction). The result is broadcast as the scoreboard the
-/// client renders. The OnTimer-driven war start/end (using the selected def/atk) is a later slice.
+/// client renders. The OnTimer-driven war start/end lives in <c>WorldService.Battle.cs</c>.
 /// </summary>
 public sealed partial class WorldService
 {
