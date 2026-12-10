@@ -43,7 +43,8 @@ copper, map, partner or target). The event ids are in `AuditEvents.cs` of each p
 Auction and mail events may repeat after a restart replays an unfinished operation: they carry an `Operation` id,
 so dedupe by it. Deal, player-store, auction and mail events are written once the exchange is durable. Shop buy and
 sell, item destroy and corpse pickup follow the immediate client answer and are not durable: a crash before the
-next character save can roll the action back although its event was written.
+next character save can roll the action back although its event was written. A mail take whose record was saved
+but whose later step failed is applied by the next replay without a `MailTaken` line.
 
 Mute or change them with the existing Serilog configuration, per server, in `appsettings.json` or as an
 environment variable in `docker-compose.yml`:
