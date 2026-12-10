@@ -12,10 +12,6 @@ IF OBJECT_ID(N'dbo.TPostOperation', N'U') IS NULL
     THROW 51071, 'TPostOperation is missing: apply migration 070 first', 1;
 IF COL_LENGTH(N'dbo.TPostOperation', N'Outcome') IS NULL
     ALTER TABLE dbo.TPostOperation ADD Outcome nvarchar(max) NULL;
-COMMIT;
-GO
-SET XACT_ABORT ON;
-BEGIN TRANSACTION;
 IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_TPostOperation_Kind'
            AND parent_object_id = OBJECT_ID(N'dbo.TPostOperation') AND definition NOT LIKE N'%8%')
     ALTER TABLE dbo.TPostOperation DROP CONSTRAINT CK_TPostOperation_Kind;

@@ -59,6 +59,7 @@ public sealed partial class MapService
     private const byte AbrFail = 1, AbrAuctionNotFound = 3, AbrSelf = 4, AbrLowPrice = 5, AbrNeedMoney = 6, AbrCountError = 7,
         AbrDuplicate = 8, AbrMaxPost = 10, AbrLimitedDate = 11;
     private const double AuctionSuccessFee = 0.03, AuctionBidFee = 0.05, AuctionRegFee = 0.02;
+    private const int AuctionEndLotGone = 1;
     private const int AuctionPageCount = 5, MaxPost = 30, TClassCount = 6;
     // SERVER_MESSAGE (CTProtocol.h:53): MSG_AUCTION_OPERATOR = 13 …
     private const uint MsgAuctionOperator = 13, MsgAuctionFail = 14, MsgAuctionBidSuccess = 15, MsgAuctionPrice = 16,
@@ -227,11 +228,15 @@ public sealed partial class MapService
     private static PostOperation AuctionOperation(PostOperationKind kind, uint charId, string charName, AuctionCall call)
         => new PostOperation(Guid.NewGuid(), kind, charId, 0, charName, 0, null, null, Auction: call).Seal();
 
+    /// <summary>The gate of every operation that mints item ids: an unseeded counter would mint 1, 2, ... and the operation's
+    /// transaction would refuse them forever at the head of the save queue (the caller checks it before minting).</summary>
+    private bool CanJournalLot => _itemIdReady && PostOperationStore is not null && _gameDb is not null;
+
     /// <summary>Appends the operation of a lot that changes no character and starts applying it. The caller keeps the lot
     /// busy; an append failure throws and leaves nothing behind.</summary>
     private Task JournalLotOperation(PostOperation op)
     {
-        if (PostOperationStore is null || _gameDb is null) throw new InvalidOperationException("Durable auction operation store required.");
+        if (!CanJournalLot) throw new InvalidOperationException("Durable auction operation store required.");
         SaveQueue.Append(SaveQueueEntry.Operation(op));
         return EnqueueDbWrite(() => Task.CompletedTask);
     }
@@ -372,6 +377,9 @@ public sealed partial class MapService
 
     // ================================ selling ================================
 
+    /// <summary>The procs' <c>@dwTex INT = amount * 0.03</c> does not fit (SQL error 8115).</summary>
+    private static bool AuctionTaxOverflows(long price, long units = 1) => (decimal)price * units * 0.03m >= 2147483648m;
+
     private static void SendByteAck(ClientSession s, ushort id, byte result) => s.Send(new PacketWriter(id).WriteByte(result));
 
     /// <summary>C++ <c>OnCS_AUCTIONREG_REQ</c> (CSHandler.cpp:15495) and <c>OnDM_AUCTIONREG_REQ/ACK</c> (SSHandler.cpp:16158–16380). The
@@ -387,13 +395,17 @@ public sealed partial class MapService
         void Ack(byte result, uint id = 0) => s.Send(new PacketWriter(Msg.CS_AUCTIONREG_ACK).WriteByte(result).WriteUInt32(id));
 
         if (!CanUseAuction(ch)) { Ack(ArMaxPost); return; }
-        if (direct < start || direct == 0) { Ack(ArInvalidPrice); return; }
+        if (direct <= 0 || start < 0 || direct < start) { Ack(ArInvalidPrice); return; }
         if (start == 0) { Ack(ArInvalidStartPrice); return; }
         if (_state.FindNpc(npcId) is not { } npc || npc.Country != ch.Country) { Ack(ArFail); return; }
         var inv = ch.FindInven(inven);
         if (inv?.FindItem(slot) is not { Count: > 0 } item) { Ack(ArItemNotFound); return; }
         if (!item.CanDeal()) { Ack(ArInvalidItem); return; }
         if (item.Template?.Stack == 1 && direct == start) { Ack(ArInvalidPrice); return; }
+        // Integrity check, not a balance change (the C++ has no cap): the procs keep their 3% tax in an INT and fail with an
+        // arithmetic overflow above it, which would block the save queue behind the operation. The register tax is on the
+        // direct price; a buy of a stack's units is taxed on units x start price.
+        if (AuctionTaxOverflows(direct) || (item.Template?.Stack > 1 && AuctionTaxOverflows(start, item.Count))) { Ack(ArInvalidPrice); return; }
         if (AuctionStore is null || !CanJournalPost(s, ch)) { Ack(ArFail); return; }
         long fee = (long)(direct * AuctionRegFee);
         if (!ch.UseMoney(fee, commit: false)) { Ack(ArNeedMoney); return; }
@@ -403,18 +415,14 @@ public sealed partial class MapService
             [Letter(AuctionRecipient.Actor, AuctionWhen.Failed, MsgAuctionRegCancel, ItemNetText(SvrMsg(MsgAuctionRegCancelBody), item), PostPackage, fee, item, itemId: lotId)]);
         var op = AuctionOperation(PostOperationKind.AuctionReg, ch.CharId, ch.Name, call);
         _auctionRegItems[op.OperationId] = item;
-        try
+        await JournalPostOperation(s, op, () =>
         {
-            await JournalPostOperation(s, op, () =>
-            {
-                ch.UseMoney(fee, commit: true);
-                SendCS_MONEY_ACK(s, ch);
-                inv.Items.Remove(item);
-                SendCS_DELITEM_ACK(s, inven, item);                                             // the bag's row goes
-                item.DlId = lotId;
-            });
-        }
-        catch { _auctionRegItems.Remove(op.OperationId); throw; }
+            ch.UseMoney(fee, commit: true);
+            SendCS_MONEY_ACK(s, ch);
+            inv.Items.Remove(item);
+            SendCS_DELITEM_ACK(s, inven, item);                                                 // the bag's row goes
+            item.DlId = lotId;
+        }, nothingAppended: () => _auctionRegItems.Remove(op.OperationId));
     }
 
     /// <summary>C++ <c>OnCS_AUCTIONREGCANCEL_REQ</c> (CSHandler.cpp:15918) and <c>OnDM_AUCTIONREGCANCEL_ACK</c> (SSHandler.cpp:16590): the
@@ -429,6 +437,7 @@ public sealed partial class MapService
         if (!HouseOf(npcId).All.TryGetValue(id, out var a) || a.Ending) { SendByteAck(s, Msg.CS_AUCTIONREGCANCEL_ACK, ArInvalidAuction); return; }
         if (a.Seller != ch.CharId) { SendByteAck(s, Msg.CS_AUCTIONREGCANCEL_ACK, ArInvalidChar); return; }
         if (AuctionStore is null) return;
+        if (!CanJournalLot) { SendByteAck(s, Msg.CS_AUCTIONREGCANCEL_ACK, ArFail); return; }
         var call = new AuctionCall(npcId, id, 0, 0, 0, 0, 0, a.Item.DlId, null, 0, UnixNow(), [
             Letter(AuctionRecipient.Seller, AuctionWhen.Done, MsgAuctionRegCancel, ItemNetText(SvrMsg(MsgAuctionRegCancelBody), a.Item), PostPackage, item: a.Item),
             Letter(AuctionRecipient.Other, AuctionWhen.DoneWithOther, MsgAuctionRegCancelDrop, ItemNetText(SvrMsg(MsgAuctionDropBody), a.Item), PostNormal, moneyFromProc: true)]);
@@ -459,7 +468,7 @@ public sealed partial class MapService
         if (npc.Country != TcontryB && npc.Country != ch.Country
             && DateTimeOffset.FromUnixTimeSeconds(a.End).DayOfWeek < DateTimeOffset.FromUnixTimeSeconds(UnixNow()).DayOfWeek) { Ack(AbrLimitedDate); return; }
         if (bid == 0 || bid < a.Bid + a.Bid * AuctionBidFee) { Ack(AbrLowPrice); return; }
-        if (bid >= a.Direct) { Ack(AbrLowPrice); return; }
+        if (bid >= a.Direct || AuctionTaxOverflows(bid)) { Ack(AbrLowPrice); return; }
         if (a.Item.Template?.Stack > 1) { Ack(AbrAuctionNotFound); return; }
         if (a.Seller == ch.CharId) { Ack(AbrSelf); return; }
         if (a.BidderUser != 0 && a.BidderUser == s.UserId) { Ack(AbrDuplicate); return; }
@@ -471,15 +480,11 @@ public sealed partial class MapService
             Letter(AuctionRecipient.Actor, AuctionWhen.Failed, MsgAuctionBidFail, ItemNetText(SvrMsg(MsgAuctionBidFailBody), a.Item), PostNormal, bid),
             Letter(AuctionRecipient.Other, AuctionWhen.DoneWithOther, MsgAuctionOtherBidder, ItemNetText(SvrMsg(MsgAuctionOtherBidderBody), a.Item), PostNormal, moneyFromProc: true)]);
         a.Ending = true;                                                                        // busy until the operation's continuation
-        try
+        await JournalPostOperation(s, AuctionOperation(PostOperationKind.AuctionBid, ch.CharId, ch.Name, call), () =>
         {
-            await JournalPostOperation(s, AuctionOperation(PostOperationKind.AuctionBid, ch.CharId, ch.Name, call), () =>
-            {
-                ch.UseMoney(bid, commit: true);
-                SendCS_MONEY_ACK(s, ch);
-            });
-        }
-        catch { a.Ending = false; throw; }
+            ch.UseMoney(bid, commit: true);
+            SendCS_MONEY_ACK(s, ch);
+        }, nothingAppended: () => a.Ending = false);
     }
 
     /// <summary>C++ <c>OnCS_AUCTIONBUYDIRECT_REQ</c> (CSHandler.cpp:16109) and <c>OnDM_AUCTIONBUYDIRECT_ACK</c> (SSHandler.cpp:16935): at the
@@ -501,6 +506,7 @@ public sealed partial class MapService
         if (AuctionStore is null) return;
         if (!CanJournalPost(s, ch)) { Ack(AbrFail); return; }
         long total = unit * count;
+        if (AuctionTaxOverflows(unit, count)) { Ack(AbrFail); return; }                          // a lot listed before the cap
         if (!ch.UseMoney(total, commit: false)) { Ack(AbrNeedMoney); return; }
 
         var bought = a.Item.Clone();
@@ -512,15 +518,11 @@ public sealed partial class MapService
             Letter(AuctionRecipient.Actor, AuctionWhen.Done, MsgAuctionBidSuccess, ItemNetText(SvrMsg(MsgAuctionBidSuccessBody), bought), PostPackage, item: bought),
             Letter(AuctionRecipient.Other, AuctionWhen.DoneWithOther, MsgAuctionOtherWin, ItemNetText(SvrMsg(MsgAuctionOtherBuyBody), bought), PostNormal, moneyFromProc: true)]);
         a.Ending = true;                                                                        // busy until the operation's continuation
-        try
+        await JournalPostOperation(s, AuctionOperation(PostOperationKind.AuctionBuy, ch.CharId, ch.Name, call), () =>
         {
-            await JournalPostOperation(s, AuctionOperation(PostOperationKind.AuctionBuy, ch.CharId, ch.Name, call), () =>
-            {
-                ch.UseMoney(total, commit: true);
-                SendCS_MONEY_ACK(s, ch);
-            });
-        }
-        catch { a.Ending = false; throw; }
+            ch.UseMoney(total, commit: true);
+            SendCS_MONEY_ACK(s, ch);
+        }, nothingAppended: () => a.Ending = false);
     }
 
     // ================================ the end ================================
@@ -529,7 +531,7 @@ public sealed partial class MapService
     /// go to the best bidder, or back to the seller — one journaled operation each, applied without waiting for the last.</summary>
     public void RunAuctionEnds()
     {
-        if (!AuctionEnabled || AuctionStore is null) return;
+        if (!AuctionEnabled || AuctionStore is null || !CanJournalLot) return;
         long now = UnixNow();
         foreach (var a in _auctions.Values.SelectMany(h => h.All.Values).Where(a => !a.Ending && a.End <= now && a.RetryAt <= now).ToList())
         {
@@ -557,7 +559,9 @@ public sealed partial class MapService
         var call = op.Auction!;
         var o = result.Auction ?? throw new InvalidDataException("Auction operation without its outcome.");
         var actor = ActorOf(op);
-        var lot = FindAuction(call.AuctionId);
+        // Only a lot this process marked busy was left untouched by the record: a record recovered at start is already in the
+        // lots SQL loaded afterwards, and applying it to them again would count it twice.
+        var lot = FindAuction(call.AuctionId) is { Ending: true } busy ? busy : null;
         bool done = o.Ret == 0;
         switch (op.Kind)
         {
@@ -609,8 +613,9 @@ public sealed partial class MapService
                 }
                 break;
             default:                                                                           // the end: the database's clock may not be there yet
-                if (done && lot is not null) DelAuction(lot);
-                else if (lot is not null) lot.RetryAt = UnixNow() + 60;                        // fixed: the C++ left it stuck
+                if (lot is null) break;
+                if (done || o.Ret == AuctionEndLotGone) DelAuction(lot);                       // TAuctionEnd RETURN 1: no such lot any more
+                else lot.RetryAt = UnixNow() + 60;                                             // RETURN 2; fixed: the C++ left it stuck
                 break;
         }
         if (lot is not null) lot.Ending = false;                                               // a lot that is gone no longer matters

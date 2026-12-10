@@ -1,5 +1,15 @@
 # TMapSvr → TMapSvr.Net — Port Status
 
+2026-12-10 auction operations, review fixes (issue #13): integrity checks, not balance changes (the C++ has none). A register is refused with AR_INVALIDPRICE when
+the price is not positive (direct <= 0, start < 0, direct < start) or when the 3% tax the live procs keep in an INT would overflow (direct x 0.03 >= 2^31, i.e.
+direct >= about 71.6e9 copper; for a stack also units x start price): the live `TAuctionReg` then raises SQL error 8115, which would block the save queue behind
+the record forever (reproduced in `--auction-operation-rollback`). A bid whose tax would overflow answers ABR_LOWPRICE, a buy of an old lot above the cap ABR_FAIL.
+Deviation: bid and buy now answer ABR_FAIL (cancel AR_FAIL) when the character cannot be journaled (not DB-loaded, tournament, item-id seed missing), where the first
+version only answered the bid. Cancel and end are gated on the item-id seed like the others. A record recovered at start is not applied to lots SQL loads afterwards:
+the continuation only touches a lot this process marked busy (the guard is local to the invariant; draining before the load would depend on the startup order). An end
+refused as RETURN 1 (lot gone) drops the lot; only RETURN 2 (not yet due) retries. A failure after a successful append keeps the lot busy. Migration 071 is one
+transaction and the startup check verifies the Kind constraint admits kind 8.
+
 2026-12-09 durable auction operations (issue #13): with a database, AUCTIONREG, AUCTIONBID and AUCTIONBUYDIRECT are one version-5
 `TCharacterSaveQueue` record and AUCTIONREGCANCEL and the end of a lot (`RunAuctionEnds`) are one version-6 record (`SaveQueueEntry.Operation`,
 no character snapshot: the item and money travel by letter, like the operator-post v3 record). It reuses the #63 `PostOperation` (new kinds

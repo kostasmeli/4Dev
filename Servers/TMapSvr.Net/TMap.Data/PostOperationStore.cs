@@ -99,6 +99,9 @@ public sealed partial class GameDatabase : IPostOperationStore
         await using var c = await OpenAsync(default);
         await using var cmd = new SqlCommand("SELECT TOP(0) OperationId,CharId,Kind,PayloadHash,Result,PostId,NewId,Sender,RecvName,Title,Outcome FROM dbo.TPostOperation", c);
         await cmd.ExecuteNonQueryAsync(); // required schema: no empty fallback on deployment mistakes
+        // Migration 071 is one transaction: the column and the kinds the check admits arrive together or not at all.
+        await using var kinds = new SqlCommand("SELECT COUNT(*) FROM sys.check_constraints WHERE name=N'CK_TPostOperation_Kind' AND parent_object_id=OBJECT_ID(N'dbo.TPostOperation') AND definition LIKE N'%8%'", c);
+        if (Convert.ToInt32(await kinds.ExecuteScalarAsync()) != 1) throw new InvalidOperationException("TPostOperation does not admit auction operations: apply migration 071.");
     }
 
     public async Task<PostOperationResult> ApplyPostOperationAsync(PostOperation operation)

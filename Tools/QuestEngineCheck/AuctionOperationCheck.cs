@@ -155,10 +155,53 @@ internal static class AuctionOperationCheck
             Require(await Scalar($"SELECT COUNT(*) FROM TPOSTTABLE WHERE szTitle='endpaid' AND dwCharID={Seller} AND dwSilver=1 AND dwCooper=940") == 1, "The seller's price letter is wrong");
             Require(await Scalar($"SELECT COUNT(*) FROM TITEMTABLE WHERE dlID={winnerRow} AND dwOwnerID={Buyer} AND bStorageType=2") == 1 && await Mails("unsold", Seller) == 0, "The winner's item is wrong");
             Require(await Scalar($"SELECT COUNT(*) FROM TITEMTABLE WHERE dlID={endRow}") == 0, "The end left the lot's row");
+
+            // replay of the same record (buy, cancel, end) runs nothing: same result, no second letter
+            long replayRow = next++, replayMail = next++;
+            var lot6 = await Reg(replayRow, 1, 24, 10_000, 1_000);
+            var cancelOp = Op(PostOperationKind.AuctionCancel, Seller, "T13Seller", Call(lot6.AuctionId, 0, 0, 0, 0, 0, replayRow, null,
+                Letter(AuctionRecipient.Seller, AuctionWhen.Done, "replaycancel", 0, false, replayMail)));
+            var cancel1 = await Apply(cancelOp);
+            Require(cancel1.Result == 0 && await Mails("replaycancel", Seller) == 1, "Cancel for the replay probe failed");
+            Require(JsonSerializer.Serialize(await Apply(cancelOp)) == JsonSerializer.Serialize(cancel1) && await Mails("replaycancel", Seller) == 1, "A replayed cancel ran again");
+            long replayStack = next++, replayBought = next++;
+            var lot7 = await Reg(replayStack, 5, 24, 1_000, 100);
+            var buyOp = Op(PostOperationKind.AuctionBuy, Buyer, "T13Buyer", Call(lot7.AuctionId, 0, 0, 0, 100, 2, replayStack, null,
+                Letter(AuctionRecipient.Seller, AuctionWhen.Done, "replaybuy", 194),
+                new(AuctionRecipient.Actor, AuctionWhen.Done, "Auctioneer", "replaybought", "body", 0, 0, false, Row(replayBought, 2, 2))));
+            var buy1 = await Apply(buyOp);
+            Require(buy1.Result == 0, "Buy for the replay probe failed");
+            Require(JsonSerializer.Serialize(await Apply(buyOp)) == JsonSerializer.Serialize(buy1) && await Mails("replaybuy", Seller) == 1
+                && await Scalar($"SELECT bCount FROM TITEMTABLE WHERE dlID={replayStack}") == 3, "A replayed buy ran again");
+
+            // refused cancel (the lot is gone: 3, no letter), refused buy (more units than the lot holds: 7, the failure letter) and an end of a lot that is gone (1)
+            var goneCancel = await Apply(Op(PostOperationKind.AuctionCancel, Seller, "T13Seller", Call(lot3.AuctionId, 0, 0, 0, 0, 0, cancelRow, null,
+                Letter(AuctionRecipient.Seller, AuctionWhen.Done, "gonecancel", 0, false, next++))));
+            Require(goneCancel.Result == 3 && await Mails("gonecancel", Seller) == 0, $"Cancel of a gone lot returned {goneCancel.Result}");
+            var tooMany = await Apply(Op(PostOperationKind.AuctionBuy, Buyer, "T13Buyer", Call(lot7.AuctionId, 0, 0, 0, 100, 9, replayStack, null,
+                Letter(AuctionRecipient.Actor, AuctionWhen.Failed, "toomany", 900),
+                Letter(AuctionRecipient.Seller, AuctionWhen.Done, "toomanypaid", 100))));
+            Require(tooMany.Result == 7 && await Mails("toomany", Buyer) == 1 && await Mails("toomanypaid", Seller) == 0
+                && await Scalar($"SELECT bCount FROM TITEMTABLE WHERE dlID={replayStack}") == 3, $"Buy of too many units returned {tooMany.Result}");
+            var goneEnd = await Apply(End(lot5, endRow, next++));
+            Require(goneEnd.Result == 1, $"End of a gone lot returned {goneEnd.Result}, not 1");
+
+            // the 3% tax is an INT in TAuctionReg: a direct price of 80 000 000 000 raises SQL error 8115 inside the proc, which the Map must never journal
+            long huge = next++;
+            tx.Save("overflow");
+            int overflowError = 0;
+            try
+            {
+                await Apply(Op(PostOperationKind.AuctionReg, Seller, "T13Seller", Call(0, 24, 80_000_000_000, 1_000, 0, 0, huge, Row(huge, 0),
+                    Letter(AuctionRecipient.Actor, AuctionWhen.Failed, "hugefail", 1_600_000_000, item: huge))));
+            }
+            catch (SqlException ex) { overflowError = ex.Number; Console.WriteLine($"overflow reproduction: SqlException {ex.Number}: {ex.Message}"); }
+            tx.Rollback("overflow");
+            Require(overflowError == 8115, $"The overflowing register raised {overflowError}, not 8115");
             Console.WriteLine(JsonSerializer.Serialize(new
             {
                 Issue = 13, RegisterAtomicWithReceipt = true, ReplayIdempotent = true, RefusedRegisterUndoneItemReturned = true, BidRefundsInTransaction = true,
-                RefusedBidRefunded = true, PartialBuyNewRow = true, WholeBuyReleasesLot = true, CancelAndEndRelease = true, EndBeforeTimeRefused = true, RolledBack = true,
+                RefusedBidRefunded = true, PartialBuyNewRow = true, WholeBuyReleasesLot = true, CancelAndEndRelease = true, EndBeforeTimeRefused = true, ReplaysRunNothing = true, RefusedCancelBuyEnd = true, TaxOverflowError = overflowError, RolledBack = true,
             }));
         }
         finally

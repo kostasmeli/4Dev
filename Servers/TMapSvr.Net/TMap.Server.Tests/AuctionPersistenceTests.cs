@@ -373,4 +373,110 @@ public sealed class AuctionPersistenceTests
         Assert.Equal(9_700u, paid.Silver * 1000 + paid.Cooper);
         Assert.Single(w.F.Mail.Mails.Single(m => m.CharId == Bob).Items);
     }
+
+    // ================= integrity checks (review of the first version) =================
+
+    [Theory]
+    [InlineData(80_000_000_000L, 1_000L, false)]   // 3% of the direct price does not fit the procs' INT tax (SQL error 8115)
+    [InlineData(5_000L, -10L, false)]              // a negative start price is not a valid operation
+    [InlineData(-5L, -10L, false)]
+    [InlineData(9_000_000_000L, 8_000_000_000L, true)]   // a stack: units x start price is taxed on a buy
+    public async Task RegisterRefusesPricesTheProcsCannotTax(long direct, long start, bool stack)
+    {
+        var w = Open(); w.Ann.EarnMoney(5_000_000_000L);
+        if (stack) w.Give(5, PotionTpl, 10); else w.Give(5, SwordTpl);
+        long money = w.Ann.MoneyTotal;
+        await w.Reg(5, direct, start);
+
+        Assert.Equal(4, World.Ack(w.Ca, Msg.CS_AUCTIONREG_ACK));                 // AR_INVALIDPRICE, nothing journaled, nobody kicked
+        Assert.Equal(0, w.F.Queue.Count); Assert.False(w.Ca.Closed); Assert.True(w.Ann.DbLoaded);
+        Assert.Equal(money, w.Ann.MoneyTotal); Assert.Single(w.Ann.FindInven(0xFF)!.Items);
+    }
+
+    [Fact]
+    public async Task WithoutAnItemIdSeedCancelAndEndMintNothingAndJournalNothing()
+    {
+        var w = Open(); var (lot, id) = ListedLot(w);
+        w.F.Service.ApplyItemIdSeed(0);                                          // the seed failed: ids would restart at 1
+        await w.Cancel(w.A, id);
+        Assert.Equal(1, World.Ack(w.Ca, Msg.CS_AUCTIONREGCANCEL_ACK));           // AR_FAIL
+        w.F.Service.UnixNow = () => 90_000; w.F.Service.RunAuctionEnds();
+
+        Assert.Equal(0, w.F.Queue.Count); Assert.False(lot.Ending);
+    }
+
+    private static MapService Recovered(MemorySaveQueueState state, FakeAuctionOperations ops, FakeAuctionStore db, FakePostStore mail, out IDisposable lease)
+    {
+        var options = new MapServerOptions();
+        options.Db.GameConnectionString = "Server=127.0.0.1,1;Database=4DevQuestTest_unreachable;User Id=fixture;Password=unused;Encrypt=False;Connect Timeout=1;ConnectRetryCount=0;Pooling=False";
+        var templates = new TemplateStore(); templates.Items[Potion] = PotionTpl; templates.Items[Sword] = SwordTpl;
+        var fresh = new MapService(options, new MapState(), new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), templates, NullLogger<MapService>.Instance)
+            { SaveQueueStore = new MemorySaveQueueStore(state), PostOperationStore = ops, PostStore = mail, AuctionStore = db, SnapshotWriter = _ => Task.CompletedTask };
+        lease = fresh.OpenSaveQueue()!;
+        return fresh;
+    }
+
+    [Fact]
+    public async Task ARecoveredBuyDoesNotShrinkTheLotSqlLoadedAfterwards()
+    {
+        var w = Open(); var (_, id) = ListedLot(w, 10, PotionTpl, 1_000, 100);
+        await w.Buy(w.B, id, 3); w.F.Dispose();
+        var db = new FakeAuctionStore(); var mail = new FakePostStore(); var ops = new FakeAuctionOperations(db, mail);
+        var fresh = Recovered(w.F.Queue.Inner.State, ops, db, mail, out var lease);
+        using (lease)
+        {
+            await fresh.RecoverPendingSavesAsync();                                  // SQL now holds 7 units; the continuation is queued for the next tick
+            fresh.AddAuctionForTest(new Auction { Id = id, NpcId = Npc, Seller = Ann, SellerName = "Ann", Direct = 700, Start = 100, Bid = 100, End = 90_000, BidCount = 0,
+                Item = new Item { DlId = 5555, TemplateId = Potion, Count = 7, Template = PotionTpl } });   // as LoadAuctionsAsync does
+            await fresh.OnTimerAsync();
+
+            var lot = fresh.AuctionForTest(id)!;
+            Assert.Equal((7, 700L), ((int)lot.Item.Count, lot.Direct));
+            Assert.Single(ops.Executed);
+        }
+    }
+
+    [Fact]
+    public async Task ARecoveredBidDoesNotCountTwiceOnTheLotSqlLoadedAfterwards()
+    {
+        var w = Open(); var (_, id) = ListedLot(w);
+        await w.Bid(w.B, id, 2_000); w.F.Dispose();
+        var db = new FakeAuctionStore(); var mail = new FakePostStore(); var ops = new FakeAuctionOperations(db, mail);
+        var fresh = Recovered(w.F.Queue.Inner.State, ops, db, mail, out var lease);
+        using (lease)
+        {
+            await fresh.RecoverPendingSavesAsync();
+            fresh.AddAuctionForTest(new Auction { Id = id, NpcId = Npc, Seller = Ann, SellerName = "Ann", Direct = 10_000, Start = 1_000, Bid = 2_000, BidCount = 1, BidderUser = 12,
+                End = 90_000, Item = new Item { DlId = 5555, TemplateId = Sword, Count = 1, Template = SwordTpl } });
+            await fresh.OnTimerAsync();
+
+            Assert.Equal((2_000L, 1), (fresh.AuctionForTest(id)!.Bid, (int)fresh.AuctionForTest(id)!.BidCount));
+        }
+    }
+
+    [Fact]
+    public async Task ALotGoneInSqlIsDroppedWhenItsEndIsRefusedAsGone()
+    {
+        var w = Open(applyAtOnce: true); var (lot, id) = ListedLot(w);
+        w.F.Service.UnixNow = () => 90_000;
+        w.F.Db.End = new AuctionEndResult(1, 0, 0, "", "", 0);                   // TAuctionEnd RETURN 1: no such lot
+        w.F.Service.RunAuctionEnds(); await w.F.Service.RecoverPendingSavesAsync(); await w.Tick();
+
+        Assert.Null(w.F.Service.AuctionForTest(id)); Assert.Equal(1, w.F.Db.EndCalls);
+        w.F.Service.UnixNow = () => 99_999; w.F.Service.RunAuctionEnds(); await w.F.Service.RecoverPendingSavesAsync();
+        Assert.Equal(1, w.F.Db.EndCalls);                                        // no endless retry, no further records
+    }
+
+    [Fact]
+    public async Task AFailureAfterTheAppendKeepsTheLotBusyAndThePlayerBlocked()
+    {
+        var w = Open(); var (lot, id) = ListedLot(w);
+        var page = new HotkeyPage { InvenKey = 7, Save = HotkeyPage.SaveInsert }; w.Bob.HotkeyPages.Add(page);
+        w.F.Queue.BeforeAppend = () => w.Bob.HotkeyPages.Remove(page);           // the snapshot is already taken; the checkpoint step after the append throws
+        await w.Bid(w.B, id, 2_000);                                              // the dispatcher logs the failure
+
+        Assert.Equal(1, w.F.Queue.Count);                                        // the record is durable
+        Assert.True(lot.Ending);                                                 // so the lot stays busy until its continuation
+        Assert.False(w.Bob.DbLoaded);
+    }
 }
