@@ -99,7 +99,7 @@ public sealed partial class MapService
     /// <summary>The war phase of <see cref="CastlePhase"/>: gates closed, the gatekeepers out (but those whose gate is in
     /// <paramref name="openedGates"/>: their keeper fell before a restart, the gate stays open), the castle's monsters suspended, the
     /// power race started, or ended at once without both guilds. Also how a resumed war is rebuilt (MapService.CastleResume.cs).</summary>
-    private void BeginCastleWar(Territory c, long endMs, IReadOnlyList<uint> openedGates)
+    private void BeginCastleWar(Territory c, long endMs, IReadOnlyList<uint> openedGates, Guid? warId = null)
     {
         var z = c.Zone;
         c.Records.Clear();
@@ -110,7 +110,7 @@ public sealed partial class MapService
             else AddWarSpawn(spawn, suspend: true);
         foreach (var id in ZoneSpawnIds(c))
             foreach (var sp in _spawns.Where(p => p.Def.Spawn.Id == id && p.Channel == DefaultChannel)) sp.Suspended = true;
-        StartWar(c, endMs);
+        StartWar(c, endMs, warId);
         if (c.DefGuildId == 0 || c.AtkGuildId == 0) EndCastleWar(c, WinNowar);
         else QueueGodBallCmd(0, GbStartWar, c.Id, 0, "");
     }
@@ -133,14 +133,14 @@ public sealed partial class MapService
     }
 
     /// <summary>C++ <c>CTMap::StartWar</c> (TMap.cpp:1786): the powers, the end, and two god balls a side.</summary>
-    private void StartWar(Territory c, long endMs)
+    private void StartWar(Territory c, long endMs, Guid? warId)
     {
         var war = c.War!;
         uint bonus = LocalBonus(c.DefCountry, c.DPoint, c.CPoint);
         war.DefPower = DefaultWarPower + bonus;
         war.AtkPower = DefaultWarPower + LocalBonusPoint - bonus;
         war.DefKillPoint = war.AtkKillPoint = 0;
-        war.Id = Guid.NewGuid();                                                // also the id of this war's settlement
+        war.Id = warId ?? Guid.NewGuid();                                                // also the id of this war's settlement
         war.EndMs = Math.Max(1, endMs);                                      // 0 means "no war"
         war.DefBallMax = war.AtkBallMax = 2;
         for (int i = 0; i < 2; i++) InitGodBall(c, CampDefend, c.DefGuildId);

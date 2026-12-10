@@ -775,7 +775,7 @@ public class CastleTests
         var h = await Restart(store, later: 600);
         await h.Service.DispatchWorldAsync(WorldConnect());
         Assert.True(h.World.Has(Msg.MW_CASTLEWARINFO_ACK));
-        await h.Service.DispatchWorldAsync(WarInfo(99, 0));                                       // the recompute names other guilds
+        await h.Service.DispatchWorldAsync(WarInfo(99, 88));                                       // the recompute names other guilds
         var c = h.Service.Territories[Castle];
         Assert.Equal((DefGuild, AtkGuild, "Blue", "Red"), (c.DefGuildId, c.AtkGuildId, c.DefName, c.AtkName));
         Assert.Equal(N, c.DefCountry);                                                   // not the recompute's C
@@ -892,6 +892,68 @@ public class CastleTests
         Assert.Equal(writes + 1, store.WarWrites);
         var again = await Restart(store, later: 60);
         Assert.Equal(2222u, War(again).DefPower);
+    }
+
+    [Fact]
+    public async Task ASideTheWorldNoLongerReportsIsDroppedSoTheGuildZeroRuleDecides()
+    {
+        var (_, store) = await RunningWar();
+        var h = await Restart(store, later: 600);
+        await h.Service.DispatchWorldAsync(WarInfo(0, 88));                                        // the defending guild is gone; the recompute names another attacker
+        var c = h.Service.Territories[Castle];
+        Assert.Equal((0u, "", AtkGuild, "Red"), (c.DefGuildId, c.DefName, c.AtkGuildId, c.AtkName));
+        await h.Service.DispatchWorldAsync(CastleEnable(4));
+        var s = Assert.Single(store.Journal).Value.Settlement;
+        Assert.Equal(AtkGuild, s.Guild);                                                           // 2300 against 2100 does not save a defender that is gone
+    }
+
+    [Fact]
+    public async Task AResumedWarWhoseSideIsGoneEndsAtOnceUnderItsId()
+    {
+        var store = new HeldTerritoryStore(0); store.Release.TrySetResult();
+        var id = Guid.NewGuid();
+        store.Wars[Castle] = new((ushort)Castle, id, Now() + 600, ValidWar(0, 20, "\"End\":null"));
+        var h = await Restart(store, later: 0);
+        await Ticks(h, 2);
+        var s = Assert.Single(store.Journal);
+        Assert.Equal((id, AtkGuild), (s.Key, s.Value.Settlement.Guild));
+        Assert.Empty(store.Wars);
+    }
+
+    private static string ValidWar(uint def, uint atk, string tail, string records = "[]")
+        => $"{{\"DefGuild\":{def},\"AtkGuild\":{atk},\"DefName\":\"Blue\",\"AtkName\":\"Red\",\"DefCountry\":3,\"DPoint\":0,\"CPoint\":0,\"DefPower\":5,\"AtkPower\":6,\"DefKill\":0,\"AtkKill\":0,\"OpenedGates\":[],\"Records\":{records},{tail}}}";
+
+    [Theory]
+    [InlineData("\"End\":{\"Type\":1,\"Win\":10,\"Rewardees\":null,\"StatExpChars\":[]}", "[]")]
+    [InlineData("\"End\":{\"Type\":1,\"Win\":10,\"Rewardees\":[],\"StatExpChars\":null}", "[]")]
+    [InlineData("\"End\":{\"Type\":1,\"Win\":10,\"Rewardees\":[{\"CharId\":1,\"Chief\":true,\"Member\":true}],\"StatExpChars\":[]}", "[]")]
+    [InlineData("\"End\":null", "[{\"Guild\":10,\"Char\":1,\"Kills\":1,\"Deaths\":0,\"Gain\":null}]")]
+    [InlineData("\"End\":{\"Type\":1,\"Win\":99,\"Rewardees\":[],\"StatExpChars\":[]}", "[]")]
+    public async Task EachMissingPartOfASnapshotRefusesItBeforeTheCastleIsTouched(string tail, string records)
+    {
+        var store = new HeldTerritoryStore(0);
+        store.Wars[Castle] = new((ushort)Castle, Guid.NewGuid(), Now() + 600, ValidWar(DefGuild, AtkGuild, tail, records));
+        var h = await Restart(store, later: 0);                                                    // must not throw
+        var c = h.Service.Territories[Castle];
+        Assert.Equal((0u, 0u, 0L), (c.DefGuildId, c.AtkGuildId, War(h).EndMs));
+        Assert.Empty(store.Journal);
+    }
+
+    [Fact]
+    public async Task AWarSavedAsOverStillBringsThePeaceNewsWhenTheWorldsAlarmComes()
+    {
+        var store = new HeldTerritoryStore(0) { RecordFault = () => new IOException("the connection dropped") };
+        var (first, _) = await RunningWar(store);
+        await first.Service.DispatchWorldAsync(CastleEnable(4));
+        await first.Service.CastleWarWritesAsync();
+        store.RecordFault = null;
+        var h = await Restart(store, later: 5);
+        var ch = new FakeClientChannel();
+        var s = new ClientSession(ch) { CharId = 9, Key = 19, IsMain = true, EntryValidated = true, Channel = 1, State = EnterState.InGame,
+            Char = new Character { CharId = 9, Name = "Zed", Hp = 100, MaxHp = 100, MapId = 100 } };
+        h.State.Register(s); h.State.EnterWorld(s);
+        await h.Service.DispatchWorldAsync(CastleEnable(4));
+        Assert.Equal((byte)15, new PacketReader(ch.Last(Msg.CS_SYSTEMMSG_ACK)!).ReadByte());       // SM_CASTLE_PEACE
     }
 
     private const ushort Castle = 4, Map = 801, MonId = 500, AttrId = 900, Fort = 1;

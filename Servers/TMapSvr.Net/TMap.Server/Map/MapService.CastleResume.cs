@@ -55,7 +55,7 @@ public sealed partial class MapService
     /// next snapshot replaces it. With <paramref name="end"/> the war ends now: it is saved as already over, with that end's choices.</summary>
     private void SaveCastleWar(Territory c, CastleWarEnd? end = null)
     {
-        if (TerritoryOccupationStore is not { } db || c.War is not { EndMs: not 0 } war || c.DefGuildId == 0 || c.AtkGuildId == 0) return;   // no war to resume
+        if (TerritoryOccupationStore is not { } db || c.War is not { EndMs: not 0 } war || (c.DefGuildId == 0 && c.AtkGuildId == 0)) return;   // no war to resume
         long endUnix = end is null ? UnixNow() + Math.Max(0, war.EndMs - NowMs) / 1000 : UnixNow();
         var z = c.Zone;
         var state = new CastleWarState(c.DefGuildId, c.AtkGuildId, c.DefName, c.AtkName, c.DefCountry, c.DPoint, c.CPoint,
@@ -85,9 +85,9 @@ public sealed partial class MapService
     private static CastleWarState ReadCastleWarState(string payload)
     {
         var s = JsonSerializer.Deserialize<CastleWarState>(payload) ?? throw new InvalidDataException("Empty snapshot.");
-        if (s.DefGuild == 0 || s.AtkGuild == 0 || s.DefName is null || s.AtkName is null || s.OpenedGates is null || s.Records is null
+        if ((s.DefGuild == 0 && s.AtkGuild == 0) || s.DefName is null || s.AtkName is null || s.OpenedGates is null || s.Records is null
             || s.Records.Any(r => r is not { Gain: not null }) || s.End is { Rewardees: null } or { StatExpChars: null }
-            || s.End?.Rewardees.Any(r => r.Name is null) == true)
+            || s.End?.Rewardees.Any(r => r.Name is null) == true || (s.End is { } e && e.Win != s.DefGuild && e.Win != s.AtkGuild))
             throw new InvalidDataException("The snapshot is incomplete.");
         return s;
     }
@@ -99,9 +99,14 @@ public sealed partial class MapService
         var state = ReadCastleWarState(row.Payload);
         (c.DefGuildId, c.AtkGuildId, c.DefName, c.AtkName, c.DefCountry, c.DPoint, c.CPoint) =
             (state.DefGuild, state.AtkGuild, state.DefName, state.AtkName, state.DefCountry, state.DPoint, state.CPoint);
-        BeginCastleWar(c, NowMs + Math.Max(0, row.EndUnix - UnixNow()) * 1000L, state.OpenedGates);
+        // The week: the world's connect (after this) moves NextDefend onto next week's war when the clock is past the war's start; the echo
+        // of this war's result then must not add another one (see HandleCastleEchoAsync).
+        _resumedNextDefend[row.WarId] = c.NextDefend;
+        _castlePhase = BsBattle;                                                 // the war was running when saved: the world's Peace alarm brings the end news
+        BeginCastleWar(c, NowMs + Math.Max(0, row.EndUnix - UnixNow()) * 1000L, state.OpenedGates, row.WarId);
         var war = c.War!;
-        (war.Id, war.DefPower, war.AtkPower, war.DefKillPoint, war.AtkKillPoint) = (row.WarId, state.DefPower, state.AtkPower, state.DefKill, state.AtkKill);
+        if (war.EndMs == 0) return;                                               // a side was gone: it ended at once under this id (the guild-0 rule)
+        (war.DefPower, war.AtkPower, war.DefKillPoint, war.AtkKillPoint) = (state.DefPower, state.AtkPower, state.DefKill, state.AtkKill);
         foreach (var r in state.Records)
         {
             if (!c.Records.TryGetValue(r.Guild, out var byChar)) c.Records[r.Guild] = byChar = new();
@@ -109,11 +114,7 @@ public sealed partial class MapService
             Array.Copy(r.Gain, rec.Gain, Math.Min(r.Gain.Length, rec.Gain.Length));
         }
         c.Status = BsBattle;
-        // The week: the world's connect (after this) moves NextDefend onto next week's war when the clock is past the war's start; the echo
-        // of this war's result then must not add another one (see HandleCastleEchoAsync).
-        _resumedNextDefend[row.WarId] = c.NextDefend;
         if (state.End is { } end) FinishCastleWar(c, end.Type, end.Win, end.Rewardees, end.StatExpChars);   // already over: settled from its saved choices
-        if (war.EndMs != 0) _castlePhase = BsBattle;                              // the world's next Battle alarm is then a plain alarm
         _log.LogInformation("Resumed the war of castle {Castle} (war {War}{Over}): power {Def}/{Atk}, {Left} s left.", c.Id, row.WarId, state.End is null ? "" : ", over",
             war.DefPower, war.AtkPower, Math.Max(0, row.EndUnix - UnixNow()));
     }
