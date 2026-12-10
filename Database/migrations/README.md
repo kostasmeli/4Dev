@@ -560,3 +560,14 @@ Apply it before the Map image, which checks the table at startup. Live check:
 `dotnet run --project Tools/QuestEngineCheck -- --castle-war-rollback Database/migrations/075_castle_war_state.sql` (rolled back; the 072 check also applies 075
 inside its transaction). Operator note: a row that stays in `TCastleWar` after its war is over (an unreadable payload, a war that was never settled) can be
 deleted by hand once no settlement with that `WarId` is open.
+
+### 076 Territory war settled
+
+`076_territory_war_settled.sql` (issue #106, functional defect fix) creates `TTerritoryWarSettled` (`WarId` PK, `Territory`, `SettledAt`). Fort, mission and sky garden
+wars resume after a Map restart through the same `TCastleWar` table as castle wars (its `Castle` column is the territory id of any type; the applied table is not
+renamed). A castle's `TCastleSettlement` row stops a late snapshot reviving a settled war; these types have no journal, so the Map inserts the war's id here in the
+same transaction that runs `TSaveLocalOccupy` / `TSaveMissionOccupy` / `TSaveSkyGardenOccupy` and deletes the war's `TCastleWar` row, and a snapshot of an id
+here is a no-op. Ids older than 7 days are removed by the same statement. Schema only, idempotent (table guarded). Apply it before the Map image, which
+checks the table at startup. Live check: `dotnet run --project Tools/QuestEngineCheck -- --castle-war-rollback Database/migrations/075_castle_war_state.sql
+Database/migrations/076_territory_war_settled.sql` (rolled back; creates the table inside its transaction when missing). Operator note: a `TCastleWar` row of a
+fort, mission or sky garden that stays after its war is over (an unreadable payload) can be deleted by hand once no `TTerritoryWarSettled` row has its `WarId`.

@@ -1,5 +1,36 @@
 # TMapSvr → TMapSvr.Net — Port Status
 
+2026-12-10 fort, mission and sky garden war resume (issue #106; migration 076; MapService.TerritoryResume.cs): these wars resume after a Map restart on the
+castle design, in the same `TCastleWar` table (its `Castle` column is the territory id of any type; the applied table is not renamed, nor are `CastleWarRow` /
+`RestoreCastleWarsAsync` / `FlushCastleWarsAsync` / `SnapshotCastleWars`, which now cover every territory type). Findings first. **Fort:** in-progress state is the
+gates (a keeper's death opens its gate), whether the boss is out and its health and `GuildDamage` (who gets the fort), `Records`, `Kills`; the war is the world's
+Battle status window (`MW_LOCALENABLE_REQ`, no Map clock) and ends at the boss's death (`LocalOccupy` accept, `TSaveLocalOccupy`) or at the Peace status (`!Occupied`:
+defend). **Mission:** no state besides the war itself (spawns suspended; a gatekeeper's death is the capture, at once; Peace without one: country N). **Sky garden:** the
+three points (`Left/Middle/RightOwner`, the guardians' country follows), opened gates, a boss's death wins at once, else the points decide at Peace. None of the
+three went through the #73 settlement journal: each result is one direct occupation proc on the single DB lane (`QueueTerritoryWrite`), not idempotent, nothing
+recorded; C++ keeps none of this state, a restart in a window starts the war over (gates closed, records and points reset; a sky garden's connect even says status 8).
+A restart loses the war's state, the point race, the boss's damage, and a result not yet committed. **No end journal was built:** the result is already one SQL
+transaction, so "exactly once" needs only the war id recorded in it. Design: `Territory.WarId` / `WarEndUnix`; the id is minted by `BeginTerritoryWar` when the world's
+Battle status starts the war (`FortPhase`/`MissionPhase`/`SkyGardenPhase` now take the status's seconds; a repeated Battle status moves the end, `RefreshWarEnd`).
+Snapshots as for castles (start, every 5 ticks unless the last write is on the lane, shutdown flush, end), plus a change check (the last successful write's
+id/end/payload is kept, an unchanged war is not rewritten, so ~20 forts do not load the lane). `EndTerritoryWar` (called first thing by `LocalOccupy`, `MissionOccupy`,
+`SkyGardenOccupy`) saves the end's choices (type, guild, killer, country) as an over snapshot, clears the war, and passes the id to the store: `SaveLocalOccupyAsync` /
+`SaveMissionOccupyAsync` / `SaveSkyGardenOccupyAsync` now run the proc inside a transaction with `GameDatabase.SettleTerritoryWarAsync` (insert the id into
+`TTerritoryWarSettled`, delete the snapshot, drop settled ids older than 7 days), and the snapshot upsert is a no-op for an id there or in `TCastleSettlement`.
+`RestoreTerritoryWar` rebuilds a running war through `BeginFortWar` / `BeginMissionWar` / `BeginSkyGardenWar` (the old phase bodies, now shared, with the opened
+gates passed in) and restores boss damage and health, records, kills, points; a war saved as over is only settled (not rebuilt) with its saved end, as the live end
+left the territory. The restored territory is `Status = Battle`, so the world's connect status is a no-op (a fort's status carries no seconds: the end alarm news is
+skipped when seconds are 0), and a sky garden's status 8 is ignored while a war runs (it reset a running garden war after a World reconnect before). Time: the world's
+Battle status carries the seconds left; a resumed war whose end passed is settled as a peace on the first tick (`ExpireResumedTerritoryWars`), the world's own Peace
+or Normal status does it when that comes first (a resumed or running war meeting Normal is settled as a peace first: a deliberate change, the schedule never
+sends Battle then Normal but an operator can). The fort's next war moves by a day at its echo unless the world's connect moved it already (as for a castle week).
+Deviations from C++ (which resumes nothing): the three wars resume. Not restored: killed ordinary monsters of the area (they come back), the boss's position, the
+other monsters' state. Limits: (1) a restart after the result inside the same war window starts a fresh war at the connect's Battle status: the world's status has no war
+identity (castles do not hit this, their alarms are the only trigger); (2) without an end journal, the News/points after the world's echo are lost if the Map dies
+between the SQL result and the echo, as in the C++ and as before; (3) not real-client verified, not deployed (migration 076 first, then the Map image: it checks the table at
+start). Tests: `TerritoryWarResumeTests` (restore, no fresh war on the world's status, settle once with the id, expired, Normal skipping Peace, crash before/after the
+result, late snapshot, double restart, shutdown flush, change check, unusable snapshot, per fort/mission/sky garden), live `--castle-war-rollback` check extended.
+
 2026-12-10 castle war resume (issue #74; migration 075): a castle war a Map restart interrupts resumes with its score and time left. While a war runs
 the Map snapshots it into `TCastleWar` (one row per castle: war id, absolute end in Unix seconds, JSON payload with both powers, kill points, the
 war's `Records`, sides, names, country, fort points and the opened gates): at the war's start, every 5 ticks (skipped while the previous write is
