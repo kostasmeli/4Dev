@@ -43,6 +43,12 @@ if (args.Length > 0 && args[0] == "--auction-operation-rollback")
     return;
 }
 
+if (args.Length > 0 && args[0] == "--cash-item-back-rollback")
+{
+    await CashItemBackCheck.RunAsync(args[1]);
+    return;
+}
+
 if (args.Length > 0 && args[0] == "--castle-settlement-rollback")
 {
     await CastleSettlementCheck.RunAsync(args[1]);

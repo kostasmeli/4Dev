@@ -347,3 +347,7 @@ with the level-up rule; a castle taken by no guild is refused with no owed stat 
 ## Castle stat exp settlement check
 
 `--castle-statexp-rollback <Database/migrations/073_castle_stat_exp_settlement.sql>` (issue #92, migration 073) runs `TSaveCastleStatExp` in one transaction that is always rolled back (the table and procedure are created from the file inside it when absent), so it may point `QUEST_TEST_DB` at the live `TGame_gsp`. It requires: the first call stores the stats and the marker; replaying the id changes nothing even with other values; a new id for the same guild pays again. No identity seeds.
+
+## Cash item-back check
+
+`--cash-item-back-rollback <074 file>` (issue #64, migration 074) runs the `SendBack` post operation (a cash item's row moves into an operator letter) through `GameDatabase.ApplyPostOperationAsync` inside one transaction that is always rolled back, applying the migration's check constraint inside it when missing, so it may point `QUEST_TEST_DB` at the live `TGame_gsp`. It requires: the letter, the item under it (same dlID, no duplicate row) and the receipt appear together; a replay runs nothing; an item another character owns leaves no header behind.
