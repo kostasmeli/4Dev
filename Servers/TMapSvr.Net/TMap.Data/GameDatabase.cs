@@ -1331,17 +1331,18 @@ FROM TCHARTABLE WHERE dwCharID = @dwCharID AND bDelete = 0";
         return ret;
     }
 
-    /// <summary>The mission result inside the caller's transaction: nothing when the war's result is recorded already (<see cref="TerritoryWarAlreadySettled"/>).</summary>
+    /// <summary>The mission result inside the caller's transaction: when the war's result is recorded already (a retry after a lost answer) the
+    /// proc does not run and the recorded result comes back.</summary>
     public static async Task<int> SaveMissionOccupyAsync(SqlConnection c, SqlTransaction tx, ushort localId, byte type, uint charId, byte country, Guid warId, CancellationToken ct = default)
     {
-        if (await IsTerritoryWarSettledAsync(c, tx, warId, ct)) return TerritoryWarAlreadySettled;
+        if (await SettledTerritoryWarAsync(c, tx, warId, ct) is { } done) return done.Ret;
         var ret = SqlProc.Ret();
         await SqlProc.ExecAsync(c, "TSaveMissionOccupy", ret, new[]
         {
             SqlProc.In("@m0", SqlDbType.SmallInt, unchecked((short)localId)), SqlProc.In("@m1", SqlDbType.TinyInt, type),
             SqlProc.In("@m2", SqlDbType.Int, unchecked((int)charId)), SqlProc.In("@m3", SqlDbType.TinyInt, country),
         }, ct, tx);
-        await SettleTerritoryWarAsync(c, tx, warId, localId, ct);
+        await SettleTerritoryWarAsync(c, tx, warId, localId, ret.AsInt(), country, 0, ct);
         return ret.AsInt();
     }
 
@@ -1357,14 +1358,14 @@ FROM TCHARTABLE WHERE dwCharID = @dwCharID AND bDelete = 0";
 
     public static async Task<int> SaveSkyGardenOccupyAsync(SqlConnection c, SqlTransaction tx, byte country, ushort id, byte type, Guid warId, CancellationToken ct = default)
     {
-        if (await IsTerritoryWarSettledAsync(c, tx, warId, ct)) return TerritoryWarAlreadySettled;
+        if (await SettledTerritoryWarAsync(c, tx, warId, ct) is { } done) return done.Ret;
         var ret = SqlProc.Ret();
         await SqlProc.ExecAsync(c, "TSaveSkyGardenOccupy", ret, new[]
         {
             SqlProc.In("@g0", SqlDbType.TinyInt, country), SqlProc.In("@g1", SqlDbType.SmallInt, unchecked((short)id)),
             SqlProc.In("@g2", SqlDbType.TinyInt, type),
         }, ct, tx);
-        await SettleTerritoryWarAsync(c, tx, warId, id, ct);
+        await SettleTerritoryWarAsync(c, tx, warId, id, ret.AsInt(), country, 0, ct);
         return ret.AsInt();
     }
 
@@ -1384,7 +1385,7 @@ FROM TCHARTABLE WHERE dwCharID = @dwCharID AND bDelete = 0";
     public static async Task<(int Ret, byte Country, uint Guild)> SaveLocalOccupyAsync(SqlConnection c, SqlTransaction tx, ushort localId, byte type, uint guildId, uint charId,
         Guid warId, CancellationToken ct = default)
     {
-        if (await IsTerritoryWarSettledAsync(c, tx, warId, ct)) return (TerritoryWarAlreadySettled, 0, 0);
+        if (await SettledTerritoryWarAsync(c, tx, warId, ct) is { } done) return done;
         var ret = SqlProc.Ret();
         var ps = new[]
         {
@@ -1393,8 +1394,8 @@ FROM TCHARTABLE WHERE dwCharID = @dwCharID AND bDelete = 0";
             SqlProc.Out("@l4", SqlDbType.TinyInt), SqlProc.Out("@l5", SqlDbType.Int),
         };
         await SqlProc.ExecAsync(c, "TSaveLocalOccupy", ret, ps, ct, tx);
-        await SettleTerritoryWarAsync(c, tx, warId, localId, ct);
         static uint U(SqlParameter p) => p.Value is DBNull or null ? 0u : unchecked((uint)Convert.ToInt64(p.Value));
+        await SettleTerritoryWarAsync(c, tx, warId, localId, ret.AsInt(), (byte)U(ps[4]), U(ps[5]), ct);
         return (ret.AsInt(), (byte)U(ps[4]), U(ps[5]));
     }
 

@@ -4,7 +4,9 @@
 -- table is never renamed). A castle's settlement journal row (TCastleSettlement, 072) is what stops a late snapshot from reviving a
 -- settled war; the other territory types have no journal, so this table plays that part: the Map inserts the war's id here in the same
 -- transaction that runs the territory's occupation proc (TSaveLocalOccupy / TSaveMissionOccupy / TSaveSkyGardenOccupy) and deletes the
--- war's TCastleWar row, and a snapshot whose war id is here is a no-op. Rows older than 7 days are removed by the same insert.
+-- war's TCastleWar row, and a snapshot whose war id is here is a no-op. The proc's result (Ret, Country, Guild) is kept with the id, so the retry
+-- of a result that committed with its answer lost gets the same answer back instead of running the proc again. Rows older than 7 days are removed
+-- by the same insert.
 -- Schema only; no data changes, no procedure changes.
 USE [TGame_gsp];
 GO
@@ -15,6 +17,9 @@ BEGIN
     CREATE TABLE dbo.TTerritoryWarSettled(
         WarId uniqueidentifier NOT NULL CONSTRAINT PK_TTerritoryWarSettled PRIMARY KEY,
         Territory smallint NOT NULL,
+        Ret int NULL,
+        Country tinyint NULL,
+        Guild int NULL,
         SettledAt datetime2 NOT NULL CONSTRAINT DF_TTerritoryWarSettled_SettledAt DEFAULT SYSUTCDATETIME()
     );
 END;

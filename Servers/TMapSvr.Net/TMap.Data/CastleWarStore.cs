@@ -44,28 +44,31 @@ END", c, tx);
 
     /// <summary>A fort, mission or sky garden war ends (issue #106, migration 076), inside the transaction of the territory's occupation proc:
     /// the war id is recorded as settled and the war's snapshot goes, so a late snapshot cannot revive it. Nothing for an empty id (a result
-    /// that ends no war the Map knows of). Settled ids older than 7 days are dropped on the way.</summary>
-    public static async Task SettleTerritoryWarAsync(SqlConnection c, SqlTransaction tx, Guid warId, ushort territory, CancellationToken ct = default)
+    /// that ends no war the Map knows of). The proc's result (return value, owner country and guild) is kept with the id: a repeat of a result
+    /// that committed with its answer lost gets the same answer back (<see cref="SettledTerritoryWarAsync"/>) and publishes it. Settled ids
+    /// older than 7 days are dropped on the way.</summary>
+    public static async Task SettleTerritoryWarAsync(SqlConnection c, SqlTransaction tx, Guid warId, ushort territory, int ret = 0, byte country = 0, uint guild = 0, CancellationToken ct = default)
     {
         if (warId == Guid.Empty) return;
         await using var cmd = new SqlCommand(@"IF NOT EXISTS(SELECT 1 FROM dbo.TTerritoryWarSettled WITH(UPDLOCK,HOLDLOCK) WHERE WarId=@id)
-    INSERT dbo.TTerritoryWarSettled(WarId,Territory) VALUES(@id,@territory);
+    INSERT dbo.TTerritoryWarSettled(WarId,Territory,Ret,Country,Guild) VALUES(@id,@territory,@ret,@country,@guild);
 DELETE dbo.TCastleWar WHERE WarId=@id;
 DELETE dbo.TTerritoryWarSettled WHERE SettledAt<DATEADD(day,-7,SYSUTCDATETIME());", c, tx);
-        cmd.Parameters.AddRange([SqlProc.In("@id", SqlDbType.UniqueIdentifier, warId), SqlProc.In("@territory", SqlDbType.SmallInt, unchecked((short)territory))]);
+        cmd.Parameters.AddRange([SqlProc.In("@id", SqlDbType.UniqueIdentifier, warId), SqlProc.In("@territory", SqlDbType.SmallInt, unchecked((short)territory)),
+            SqlProc.In("@ret", SqlDbType.Int, ret), SqlProc.In("@country", SqlDbType.TinyInt, country), SqlProc.In("@guild", SqlDbType.Int, unchecked((int)guild))]);
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
-    /// <summary>What a territory occupation save returns instead of running its proc when the war's result is recorded already (a repeat of a
-    /// result that committed with its answer lost): not a success, so nothing is published twice.</summary>
-    public const int TerritoryWarAlreadySettled = 1;
-
-    public static async Task<bool> IsTerritoryWarSettledAsync(SqlConnection c, SqlTransaction tx, Guid warId, CancellationToken ct = default)
+    /// <summary>The recorded result of a settled war, or null when the id is not settled (or empty): the occupation save returns it instead of
+    /// running its proc again, so the retry of a result whose answer was lost publishes the committed result and pays nothing twice.</summary>
+    public static async Task<(int Ret, byte Country, uint Guild)?> SettledTerritoryWarAsync(SqlConnection c, SqlTransaction tx, Guid warId, CancellationToken ct = default)
     {
-        if (warId == Guid.Empty) return false;
-        await using var cmd = new SqlCommand("SELECT COUNT(*) FROM dbo.TTerritoryWarSettled WITH(UPDLOCK,HOLDLOCK) WHERE WarId=@id", c, tx);
+        if (warId == Guid.Empty) return null;
+        await using var cmd = new SqlCommand("SELECT Ret,Country,Guild FROM dbo.TTerritoryWarSettled WITH(UPDLOCK,HOLDLOCK) WHERE WarId=@id", c, tx);
         cmd.Parameters.Add(SqlProc.In("@id", SqlDbType.UniqueIdentifier, warId));
-        return (int)(await cmd.ExecuteScalarAsync(ct) ?? 0) > 0;
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        if (!await r.ReadAsync(ct)) return null;
+        return (r.IsDBNull(0) ? 0 : r.GetInt32(0), r.IsDBNull(1) ? (byte)0 : r.GetByte(1), r.IsDBNull(2) ? 0u : unchecked((uint)r.GetInt32(2)));
     }
 
     public async Task<Dictionary<ushort, long>> LoadLastSettledTerritoryWarsAsync()
