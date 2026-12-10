@@ -866,14 +866,14 @@ BOOL CTCraftQuestDlg::ResetPos()
 
 			if( cate_size + size <= 15 )
 			{
-				m_pQLIST->SetHeight2( itemSize.cy * size );
-				ptCurrent.y += itemSize.cy * size;
+				m_pQLIST->SetHeight2( itemSize.cy * INT(size) );
+				ptCurrent.y += itemSize.cy * INT(size);
 			}
 			else
 			{
 				bScrollShow = TRUE;
-				m_pQLIST->SetHeight2( itemSize.cy * (15 - cate_size) );
-				ptCurrent.y += itemSize.cy * (15 - cate_size);
+				m_pQLIST->SetHeight2( itemSize.cy * INT(15 - cate_size) );
+				ptCurrent.y += itemSize.cy * INT(15 - cate_size);
 			}
 
 			m_pQLIST->m_pScroll->ShowComponent( bScrollShow );

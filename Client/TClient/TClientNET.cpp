@@ -228,7 +228,7 @@ void CTClientNET::CalcModelLocal(INT nCount)
 
 void CTClientNET::InitMODEL(VTCHARINFO& vCHARINFO)
 {
-	m_nModelCount = vCHARINFO.size();
+	m_nModelCount = INT(vCHARINFO.size());
 
 	CalcModelLocal(m_nModelCount);
 

@@ -1989,7 +1989,7 @@ void CTClientSession::SendCS_AUCTIONFIND_REQ( LPTAUCTIONFINDINFO pFindInfo )
 		<< pFindInfo->bCountPerPage
 		<< pFindInfo->bAlignKind;
 
-	WORD size = pFindInfo->vAuctionCode.size();
+	WORD size = WORD(pFindInfo->vAuctionCode.size());
 	vMSG << size;
 	size_t i =0;
 	for( ; i < size; ++i )

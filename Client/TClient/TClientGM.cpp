@@ -9713,7 +9713,7 @@ int CTClientGame::OnGM_TOURNAMENT_SCHEDULE_RIGHT()
 	{
 		pDLG->m_pCurrentGroup->m_nScheduleTop += 1;
 		if( pDLG->m_pCurrentGroup->m_nScheduleTop > pDLG->m_pCurrentGroup->m_vSchedule.size()-6 )
-			pDLG->m_pCurrentGroup->m_nScheduleTop = pDLG->m_pCurrentGroup->m_vSchedule.size()-6;
+			pDLG->m_pCurrentGroup->m_nScheduleTop = INT(pDLG->m_pCurrentGroup->m_vSchedule.size()-6);
 		
 		pDLG->UpdateSchedule();
 	}

@@ -209,7 +209,7 @@ void CTDetailInfoDlg::ResetINFO(ITDetailInfoPtr pInfo)
 
 
 	CPoint vPos( m_ptTextStart );
-	vPos.y += m_vTEXT.size() * m_vTEXTSIZE.cy;
+	vPos.y += LONG(m_vTEXT.size()) * m_vTEXTSIZE.cy;
 	m_pEND->MoveComponent( vPos );
 
 	BOOL bShowIcon = FALSE;

@@ -212,7 +212,7 @@ void CTBoxOpenListDlg::OnNotify(DWORD from, WORD msg, LPVOID param)
 			m_nListTop++;
 
 			if( m_nListTop > Odmeny.size() - MAX_ITEMS_IN_LIST ) 
-				m_nListTop = Odmeny.size() - MAX_ITEMS_IN_LIST;
+				m_nListTop = INT(Odmeny.size() - MAX_ITEMS_IN_LIST);
 		}
 
 		break;
@@ -271,7 +271,7 @@ void CTBoxOpenListDlg::UpdateScrollPosition()
 	if( m_pTSCROLL &&
 	    m_pTSCROLL->IsTypeOf(TCML_TYPE_SCROLL))
 	{
-		int nRange = Odmeny.size() - MAX_ITEMS_IN_LIST;
+		int nRange = int(Odmeny.size() - MAX_ITEMS_IN_LIST);
 		if(nRange < 0)
 			nRange = 0;
 

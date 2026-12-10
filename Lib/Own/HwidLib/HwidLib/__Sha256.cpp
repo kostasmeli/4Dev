@@ -122,7 +122,7 @@ std::string sha256(std::string input)
 
 	__SHA256 ctx = __SHA256();
 	ctx.init();
-	ctx.update((unsigned char*)input.c_str(), input.length());
+	ctx.update((unsigned char*)input.c_str(), static_cast<unsigned int>(input.length()));
 	ctx.final(digest);
 
 	char buf[2 * __SHA256::DIGEST_SIZE + 1];

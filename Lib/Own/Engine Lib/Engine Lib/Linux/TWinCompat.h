@@ -508,6 +508,7 @@ inline int memcpy_s( void *pDest, size_t nDest, const void *pSource, size_t nCou
 #define _tcsrchr					strrchr
 #define _tcsstr						strstr
 #define _tcstok						strtok
+#define strtok_s					strtok_r
 #define _tcstol						strtol
 #define _tcstoul					strtoul
 #define _tcstod						strtod
@@ -944,6 +945,11 @@ inline int _gmtime64_s( struct tm *pTM, const __time64_t *pTime)
 {
 	time_t nTime = time_t(*pTime);
 	return gmtime_r( &nTime, pTM) ? 0 : EINVAL;
+}
+
+inline int ctime_s( char *pszBuffer, size_t, const time_t *pTime)
+{
+	return ctime_r( pTime, pszBuffer) ? 0 : EINVAL;
 }
 
 inline int localtime_s( struct tm *pTM, const time_t *pTime)

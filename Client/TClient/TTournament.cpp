@@ -1387,7 +1387,7 @@ void CTTournament::CalcScheduleTop()
 			if( m_pCurrentGroup->m_nScheduleTop < 0 )
 				m_pCurrentGroup->m_nScheduleTop = 0;
 			if( m_pCurrentGroup->m_nScheduleTop > m_pCurrentGroup->m_vSchedule.size()-6 )
-				m_pCurrentGroup->m_nScheduleTop = m_pCurrentGroup->m_vSchedule.size()-6;
+				m_pCurrentGroup->m_nScheduleTop = INT(m_pCurrentGroup->m_vSchedule.size()-6);
 		}
 		else
 			m_pCurrentGroup->m_nScheduleTop = 0;

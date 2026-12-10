@@ -371,7 +371,7 @@ void CTachyonBSPMAP::BuildPVS( LPMAPTBSPNODE pPVS,
 
 		pMESH->m_dwCount = 0;
 		for( int i=0; i<INT((*itMESH).second->size()); i++)
-			pMESH->m_dwCount += (*((*itMESH).second))[i]->m_vPoint.size() - 2;
+			pMESH->m_dwCount += DWORD((*((*itMESH).second))[i]->m_vPoint.size() - 2);
 
 		LPMESHVERTEX pVBDATA = new MESHVERTEX[3 * pMESH->m_dwCount];
 		LPMESHVERTEX pDATA = pVBDATA;
@@ -411,7 +411,7 @@ void CTachyonBSPMAP::BuildPVS( LPMAPTBSPNODE pPVS,
 		pLIGHTVB->m_dwCount = 0;
 		for( int i=0; i<INT((*itLIGHT).second->size()); i++)
 			for( int j=0; j<INT((*(*itLIGHT).second)[i]->m_vWINDING.size()); j++)
-				pLIGHTVB->m_dwCount += (*(*itLIGHT).second)[i]->m_vWINDING[j]->m_vPoint.size() - 2;
+				pLIGHTVB->m_dwCount += DWORD((*(*itLIGHT).second)[i]->m_vWINDING[j]->m_vPoint.size() - 2);
 
 		LPLVERTEX pVBDATA = new LVERTEX[3 * pLIGHTVB->m_dwCount];
 		LPLVERTEX pDATA = pVBDATA;
@@ -1446,7 +1446,7 @@ void CTachyonBSPMAP::SaveMAP( CFile* pFile)
 	{
 		for( int i=0; i<INT((*itLIGHT).second->size()); i++)
 			for( int j=0; j<INT((*(*itLIGHT).second)[i]->m_vWINDING.size()); j++)
-				nCount += (*(*itLIGHT).second)[i]->m_vWINDING[j]->m_vPoint.size() - 2;
+				nCount += int((*(*itLIGHT).second)[i]->m_vWINDING[j]->m_vPoint.size() - 2);
 
 		delete (*itLIGHT).second;
 	}

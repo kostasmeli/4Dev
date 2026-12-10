@@ -15,6 +15,9 @@
 #include <tchar.h>
 #include <ctype.h>
 #include <stdio.h>
+#ifdef _WIN32
+#include <share.h>
+#endif
 #include <vector>
 #include "GameConfig.h"
 
@@ -47,7 +50,7 @@ static CString TrimIni( const CString& strText)
 // The file's lines without their ends; FALSE when there is no file.
 static BOOL ReadIniLines( LPCTSTR lpszPath, std::vector<CString>& vLINE)
 {
-	FILE *pFILE = fopen( lpszPath, "rb");
+	FILE *pFILE = _fsopen( lpszPath, "rb", _SH_DENYNO);
 
 	vLINE.clear();
 	if(!pFILE)
@@ -233,7 +236,7 @@ static void WriteIniString( LPCTSTR lpszPath, LPCTSTR lpszSection, LPCTSTR lpszK
 		}
 	}
 
-	FILE *pFILE = fopen( lpszPath, "wb");
+	FILE *pFILE = _fsopen( lpszPath, "wb", _SH_DENYNO);
 
 	if(!pFILE)
 		return;

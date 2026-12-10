@@ -139,7 +139,7 @@ BOOL CTMailSender::SendMail()
 		return FALSE;
 	}
 
-	::send(WinSock, "DATA\r\n", strlen("DATA\r\n"), 0);
+	::send(WinSock, "DATA\r\n", int(strlen("DATA\r\n")), 0);
 	
 	iReturn = recv(WinSock, buf, 511, 0);
 	tmp = buf;
@@ -192,7 +192,7 @@ BOOL CTMailSender::SendMail()
 		CFileException einp;
 		if( cfileinpt.Open(s1, CFile::modeRead, &einp ) )
 		{
-			::send(WinSock, "\r\n\r\n", strlen("\r\n\r\n"),0); 
+			::send(WinSock, "\r\n\r\n", int(strlen("\r\n\r\n")),0); 
 			
 			DWORD fiplen = (DWORD) cfileinpt.GetLength(); 
 			HLOCAL hBuff = ::LocalAlloc(LHND, fiplen);
@@ -210,13 +210,13 @@ BOOL CTMailSender::SendMail()
 			
 			::send(WinSock, tmp.GetBuffer(0), tmp.GetLength(), 0);
 			::send(WinSock, outfl.GetBuffer(0), outfl.GetLength(), 0);
-			::send(WinSock, "\r\n", strlen("\r\n"),0);
+			::send(WinSock, "\r\n", int(strlen("\r\n")),0);
 		}	
 		cfileinpt.Close();
 		cfileinpt.Remove(s1); 
 	}
 	
-	::send(WinSock, "\r\n.\r\n", strlen("\r\n.\r\n"), 0);
+	::send(WinSock, "\r\n.\r\n", int(strlen("\r\n.\r\n")), 0);
 	iReturn = recv(WinSock, buf, 511, 0);
 	tmp = buf;
 
@@ -226,7 +226,7 @@ BOOL CTMailSender::SendMail()
 		return FALSE;
 	}
 
-	::send(WinSock, "QUIT\r\n", strlen("QUIT\r\n"), 0);
+	::send(WinSock, "QUIT\r\n", int(strlen("QUIT\r\n")), 0);
 
 	//::WSACleanup( );
 	
@@ -241,8 +241,8 @@ CString CTMailSender::GenerateMessageID(const CString& sHost)
 	CString sMessageID = "Message-ID: ";
 
 	int idnum = (int)::time(NULL);
-	char tmp[10];
-	itoa(idnum, tmp, 10);
+	char tmp[16];
+	_itoa_s( idnum, tmp, 10);
 	
 	CString s1 = tmp;
 	s1.TrimLeft();

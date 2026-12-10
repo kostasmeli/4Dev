@@ -30,7 +30,7 @@ CTCtrlListItem* CTAuctionCtrlList::AddItem( CTCtrlListItem* pItem )
 		return NULL;
 
 	size_t index = m_vItems.size();
-	pItem->m_nIndex = index;
+	pItem->m_nIndex = UINT(index);
 	m_vItems.push_back( pItem );
 	NotifyUpdate();
 
@@ -43,7 +43,7 @@ CTCtrlListSlot* CTAuctionCtrlList::AddSlot( CTCtrlListSlot* pSlot )
 		return NULL;
 
 	size_t index = m_vSlots.size();
-	pSlot->m_nSlotIndex = index;
+	pSlot->m_nSlotIndex = UINT(index);
 	m_vSlots.push_back( pSlot );
 	NotifyUpdate();
 

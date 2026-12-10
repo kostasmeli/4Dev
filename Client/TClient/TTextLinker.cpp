@@ -261,7 +261,7 @@ CString CTTextLinker::AppendNetString( const CString& strMSG1, const CString& st
 	WORD wBODY = 0;
 	WORD wBASE = 0;
 
-	sscanf( LPCSTR(strMSG1.Left(TCHAT_DWORD_SIZE)), _T("%X"), &dwCODE);
+	sscanf_s( LPCSTR(strMSG1.Left(TCHAT_DWORD_SIZE)), _T("%X"), &dwCODE);
 	wHEAD = HIWORD(dwCODE);
 	wBODY = LOWORD(dwCODE);
 
@@ -278,7 +278,7 @@ CString CTTextLinker::AppendNetString( const CString& strMSG1, const CString& st
 	if( wLENGTH < TCHAT_DWORD_SIZE )
 		return strMSG1;
 
-	sscanf( LPCSTR(strMSG2.Left(TCHAT_DWORD_SIZE)), _T("%X"), &dwCODE);
+	sscanf_s( LPCSTR(strMSG2.Left(TCHAT_DWORD_SIZE)), _T("%X"), &dwCODE);
 	wHEAD = HIWORD(dwCODE);
 	wBODY = LOWORD(dwCODE);
 
@@ -295,7 +295,7 @@ CString CTTextLinker::AppendNetString( const CString& strMSG1, const CString& st
 	{
 		CString strSIZE;
 
-		sscanf( LPCSTR(strDATA.Left(TCHAT_DWORD_SIZE)), _T("%X"), &dwCODE);
+		sscanf_s( LPCSTR(strDATA.Left(TCHAT_DWORD_SIZE)), _T("%X"), &dwCODE);
 		LPWORD pPOS = LPWORD(&dwCODE);
 
 		if( wLENGTH < TCHAT_DWORD_SIZE + pPOS[1] ||
@@ -340,7 +340,7 @@ CString CTTextLinker::MakeNetToLinkText( TComponent* pTxtSettingComp, const CStr
 	WORD wBODY = 0;
 	WORD wBASE = 0;
 
-	sscanf( LPCSTR(strNetMsg.Left(TCHAT_DWORD_SIZE)), _T("%X"), &dwCODE);
+	sscanf_s( LPCSTR(strNetMsg.Left(TCHAT_DWORD_SIZE)), _T("%X"), &dwCODE);
 	wHEAD = HIWORD(dwCODE);
 	wBODY = LOWORD(dwCODE);
 
@@ -358,7 +358,7 @@ CString CTTextLinker::MakeNetToLinkText( TComponent* pTxtSettingComp, const CStr
 		CString strNAME(_T(""));
 		DWORD dwCOLOR;
 
-		sscanf( LPCSTR(strHEAD.Left(TCHAT_DWORD_SIZE)), _T("%X"), &dwCODE);
+		sscanf_s( LPCSTR(strHEAD.Left(TCHAT_DWORD_SIZE)), _T("%X"), &dwCODE);
 		wBODY = LOWORD(dwCODE) + wBASE;
 		wHEAD = HIWORD(dwCODE);
 
@@ -443,7 +443,7 @@ CString CTTextLinker::SplitTextByCrLf( const CString& strMSG, const CString& str
 	WORD wHEAD = 0;
 	WORD wBODY = 0;
 
-	sscanf( LPCSTR(strMSG.Left(TCHAT_DWORD_SIZE)), _T("%X"), &dwCODE);
+	sscanf_s( LPCSTR(strMSG.Left(TCHAT_DWORD_SIZE)), _T("%X"), &dwCODE);
 	wHEAD = HIWORD(dwCODE);
 	wBODY = LOWORD(dwCODE);
 
@@ -472,7 +472,7 @@ CString CTTextLinker::SplitTextByCrLf( const CString& strMSG, const CString& str
 
 	while( wHEAD >= TCHAT_DWORD_SIZE )
 	{
-		sscanf( LPCSTR(strDATA.Left(TCHAT_DWORD_SIZE)), _T("%X"), &dwCODE);
+		sscanf_s( LPCSTR(strDATA.Left(TCHAT_DWORD_SIZE)), _T("%X"), &dwCODE);
 		LPWORD pPOS = LPWORD(&dwCODE);
 
 		if( wHEAD < TCHAT_DWORD_SIZE + pPOS[1] ||

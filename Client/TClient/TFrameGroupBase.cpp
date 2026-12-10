@@ -159,7 +159,7 @@ void CTFrameGroupBase::ShowComponent(BOOL bVisible)
 		{
 			FrameInfo& frminf = m_FrameInfoArray[i];
 
-			if( IsSelect(i) )
+			if( IsSelect(UINT(i)) )
 			{
 				if( m_pBlank )
 				{
@@ -186,7 +186,7 @@ void CTFrameGroupBase::OnLButtonDown(UINT nFlags, CPoint pt)
 	{
 		if( m_FrameInfoArray[i].m_pTabCtrl->HitTest(pt) )
 		{
-			SetSelect(i);
+			SetSelect(UINT(i));
 			break;
 		}
 	}

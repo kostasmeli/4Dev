@@ -142,8 +142,6 @@ void ITDetailInfo::Build()
 	if( !m_bNeedBuild )
 		return;
 
-	m_LinesB.empty();
-
 	LPTDETAILINFO pINFO = CTChart::FindTDETAILINFO( m_dwInfoID );
 	if( pINFO )
 	{
@@ -1082,7 +1080,7 @@ void CTSealedItemDetInfo::Build()
 	m_TitleB.m_strText = m_pItemTemp->m_strNAME;
 	m_TitleB.m_dwColor = TDEFAULT_TEXT_COLOR;
 
-	m_LinesB.empty();
+	m_LinesB.clear();
 
 	LPTDETAILINFO pINFO = CTChart::FindTDETAILINFO(m_dwInfoID);
 	if( pINFO )
@@ -1130,7 +1128,7 @@ void CTCompanionDetInfo::Build()
 	m_wImageID = pMON->m_wFaceIcon;
 
 	_BuildCompanionIcon();
-	m_LinesB.empty();
+	m_LinesB.clear();
 
 	LPTDETAILINFO pINFO = CTChart::FindTDETAILINFO( m_dwInfoID );
 	if( pINFO )
@@ -2102,7 +2100,7 @@ void CTCastleDefInfo::Build()
 	if( !m_bNeedBuild )
 		return;
 
-	m_LinesB.empty();
+	m_LinesB.clear();
 
 	CString strDATE;
 	strDATE = CTChart::Format( TSTR_FMT_TERRITORYTIME,
@@ -2276,7 +2274,7 @@ void CTTerritoryDetInfo::Build()
 	if( !m_bNeedBuild )
 		return;
 
-	m_LinesB.empty();
+	m_LinesB.clear();
 
 	CString strDATE;
 	strDATE = CTChart::Format( TSTR_FMT_TERRITORYTIME,
@@ -2629,7 +2627,7 @@ void CTBRTeamInfo::Build()
 	m_TitleB.m_strText = m_strTitle;
 	m_TitleB.m_dwColor = D3DCOLOR_XRGB( 255, 255, 255 );
 
-	BYTE TeamSize = CTClientGame::GetInstance()->m_vBRTEAM.size();
+	BYTE TeamSize = BYTE(CTClientGame::GetInstance()->m_vBRTEAM.size());
 
 	for (BYTE i = 0; i < TeamSize; ++i)
 		_AddLine(m_strPlayer[i], D3DCOLOR_XRGB(240, 235, 255));
@@ -2790,7 +2788,7 @@ void CTMissionDetInfo::Build()
 	if( !m_bNeedBuild )
 		return;
 
-	m_LinesB.empty();
+	m_LinesB.clear();
 
 	CString strCountry;
 	if( m_bCountry < COUNTRY_COUNT )
@@ -2906,7 +2904,7 @@ void CTPlayerDetInfo::Build()
 		m_bFace,
 		m_bHair ));
 
-	m_LinesB.empty();
+	m_LinesB.clear();
 
 	if( m_bSenior )
 	{

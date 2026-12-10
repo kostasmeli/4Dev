@@ -65,15 +65,15 @@ void CTConsole::Output(const char* szOutput, ...)
 	va_list		va;
 
 	if( szOutput == NULL )
-		sprintf(out, "\n");
+		snprintf( out, sizeof(out), "\n");
 	else
 	{
 		va_start(va, szOutput);
-		vsprintf(out, szOutput, va);
+		vsnprintf( out, sizeof(out), szOutput, va);
 		va_end(va);	
 	}
    
-	WriteConsole(m_hConsole,out,strlen(out),&dwWritten,0);
+	WriteConsole(m_hConsole,out,DWORD(strlen(out)),&dwWritten,0);
 }
 
 void CTConsole::SetTitle(const char *title)

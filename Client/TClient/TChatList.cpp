@@ -186,7 +186,7 @@ INT CTChatList::AddMsgLine(
 	}
 	UpdateScrollPosition();
 
-	return  m_items.size() - 1;
+	return INT(m_items.size()) - 1;
 }
 // ===============================================================================
 void CTChatList::SetHideBackground(BOOL bHide)

@@ -146,7 +146,7 @@ void CTCtrlList::ClearSlot()
 
 INT CTCtrlList::GetSlotCnt() const
 {
-	return m_vSlots.size();
+	return INT(m_vSlots.size());
 }
 
 CTCtrlListSlot* CTCtrlList::GetSlot(INT nSlot) const

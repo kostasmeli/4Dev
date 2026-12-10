@@ -163,7 +163,7 @@ void CTWorldmapDlg::DefaultPosition( CPoint*, BOOL bRestore )
 		m_pTALLWORLDMAP2->MoveComponent(
 			CTClientUIBase::m_vBasis[TBASISPOINT_CENTER_MIDDLE] + test);
 
-		INT nCount = m_vTWORLDBUTTON.size();
+		INT nCount = INT(m_vTWORLDBUTTON.size());
 		for (INT i = 0; i < nCount; ++i)
 		{
 			TFRAMEOFFSET frame_offset = m_vTWORLDBUTTON_OFFSET[i];

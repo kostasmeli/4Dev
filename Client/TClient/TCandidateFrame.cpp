@@ -103,7 +103,7 @@ HRESULT CTCandidateFrame::Render( DWORD dwTickCount )
 
 
 
-		INT nCount = m_vCandidateChar.size();
+		INT nCount = INT(m_vCandidateChar.size());
 
 		for( INT i=0 ; i < 9 ; ++i )
 		{
@@ -153,7 +153,7 @@ void CTCandidateFrame::MoveComponentAdjustText( CRect& rtTEXT )
 	m_pDOWN->GetComponentRealSize(&sizeDOWN);
 	m_pBK[0]->GetComponentRealSize(&sizeBK);
 
-	INT nHeight = sizeUP.cy + sizeDOWN.cy + sizeBK.cy*m_vCandidateChar.size();
+	INT nHeight = sizeUP.cy + sizeDOWN.cy + sizeBK.cy*INT(m_vCandidateChar.size());
 	INT nWidth = sizeUP.cx;
 
 	CPoint pointScreen = CTClientUIBase::GetScreenRect().BottomRight();

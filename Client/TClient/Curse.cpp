@@ -150,7 +150,7 @@ const CString& CCurse::ConvertString( const CString& str, BYTE bCheckHeader)
 		WORD wHEAD = 0;
 		WORD wBODY = 0;
 
-		sscanf( LPCSTR(str.Left(TCHAT_DWORD_SIZE)), _T("%X"), &dwCODE);
+		sscanf_s( LPCSTR(str.Left(TCHAT_DWORD_SIZE)), _T("%X"), &dwCODE);
 		wHEAD = HIWORD(dwCODE);
 		wBODY = LOWORD(dwCODE);
 

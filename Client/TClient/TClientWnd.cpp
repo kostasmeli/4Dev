@@ -3816,8 +3816,9 @@ void CTClientWnd::InitTRESIMG()
 		
 		if( tst.GetLength() > 0 && tst.GetAt(0) != ';' && tst.GetAt(0) != '\n')
 		{
-			CString optName(strtok(rec, SEPARATORS));
-			CString optVal(strtok(NULL, "\n"));
+			char *pCONTEXT = NULL;
+			CString optName(strtok_s( rec, SEPARATORS, &pCONTEXT));
+			CString optVal(strtok_s( NULL, "\n", &pCONTEXT));
 			if( !optName.IsEmpty() )
 			{
 				optName.Trim();
@@ -6308,7 +6309,7 @@ DWORD WINAPI CTClientWnd::_CaptureIMG( LPVOID lpParam)
 
 int CTClientWnd::CheckCharID(LPCSTR str)
 {
-	int l = strlen(str);
+	int l = int(strlen(str));
 	if(0 > l || l > 16) return -1;
 
 	unsigned char* p = (unsigned char *)str;
@@ -6513,7 +6514,7 @@ int CTClientWnd::CheckCharID(LPCSTR str)
 
 int CTClientWnd::CheckComment( LPCSTR str)
 {
-	int l = strlen(str);
+	int l = int(strlen(str));
 
 	unsigned char* p = (unsigned char *)str;
 	unsigned char* e = (unsigned char *)(str+l);

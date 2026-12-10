@@ -1224,7 +1224,7 @@ void CTChatFrame::SaveSetting()
 
 
 	k=0;
-	theApp.WriteProfileInt(_T(REG_KEY), _T(REG_SET_OUTMAXLIST), m_vListArray.size()-TCHAT_SET_COUNT);
+	theApp.WriteProfileInt(_T(REG_KEY), _T(REG_SET_OUTMAXLIST), int(m_vListArray.size()-TCHAT_SET_COUNT));
 
 	for( INT i=0; i<m_vListArray.size(); ++i )
 	{
@@ -1262,7 +1262,7 @@ void CTChatFrame::SaveSetting()
 	}
 
 	
-	theApp.WriteProfileInt(_T(REG_KEY), REG_SET_FRAMENUM, m_vListArray.size());
+	theApp.WriteProfileInt(_T(REG_KEY), REG_SET_FRAMENUM, int(m_vListArray.size()));
 }
 // ===============================================================================
 CTChatTabButton* CTChatFrame::GetHitTab(const CPoint& pt)
@@ -2608,7 +2608,7 @@ void CTChatFrame::AddList(DWORD dwChatFlag)
 	TButton* pTool = (TButton*)pSizeBarFrame->FindKid(ID_CTRLINST_CHATNEW_TOOL);
 	TButton* pTab = (TButton*)pSizeBarFrame->FindKid(ID_CTRLINST_CHATNEW_TAB);
 	
-	int i = m_vListArray.size();
+	int i = int(m_vListArray.size());
 
 	CTChatTabButton* m_vTabs = new CTChatTabButton(this, pTab->m_pDESC.lock());
 	m_vTabs->m_id = GetUniqueID(NULL);

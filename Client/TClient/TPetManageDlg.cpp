@@ -247,7 +247,7 @@ void CTPetManageDlg::UpdateScrollPosition()
 	if( m_pTSCROLL &&
 	    m_pTSCROLL->IsTypeOf(TCML_TYPE_SCROLL))
 	{
-		int nRange = m_vPetArray.size()-TPET_ITEM_PER_PAGE;
+		int nRange = int(m_vPetArray.size()-TPET_ITEM_PER_PAGE);
 		if(nRange < 0)
 			nRange = 0;
 
@@ -778,7 +778,7 @@ void CTPetManageDlg::OnNotify(DWORD from, WORD msg, LPVOID param)
 		{
 			m_nListTop ++;
 			if(m_nListTop > m_vPetArray.size()-TPET_ITEM_PER_PAGE) 
-				m_nListTop = m_vPetArray.size()- TPET_ITEM_PER_PAGE;
+				m_nListTop = INT(m_vPetArray.size()- TPET_ITEM_PER_PAGE);
 		}
 
 		break;
@@ -882,7 +882,7 @@ void CTPetManageDlg::SelectDown(int nLine)
 	int nTarget = (m_nListSelect < 0)? 0: m_nListSelect + nLine;
 
 	if(nTarget >= m_vPetArray.size())
-		nTarget = m_vPetArray.size() -1;
+		nTarget = int(m_vPetArray.size() -1);
 
 	if(nTarget>=0)
 	{
@@ -912,7 +912,7 @@ BYTE CTPetManageDlg::SetCurSelItem( int nLine)
 		m_nListTop += m_nListSelect - ( m_nListTop + TPET_ITEM_PER_PAGE ) + 1;
 
 		if( m_nListTop > m_vPetArray.size() - TPET_ITEM_PER_PAGE ) 
-			m_nListTop = m_vPetArray.size() - TPET_ITEM_PER_PAGE;
+			m_nListTop = INT(m_vPetArray.size() - TPET_ITEM_PER_PAGE);
 	}
 
 	return TRUE;

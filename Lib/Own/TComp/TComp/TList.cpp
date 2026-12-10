@@ -808,7 +808,7 @@ void TList::SelectDown(int nLine)
 	int nTarget = (m_nCurSel < 0) ? 0 : m_nCurSel + nLine;
 
 	if (nTarget >= m_items.size())
-		nTarget = m_items.size() - 1;
+		nTarget = int(m_items.size() - 1);
 
 	if (nTarget >= 0)
 	{

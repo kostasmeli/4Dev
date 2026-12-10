@@ -54,7 +54,7 @@ void CTNormalCabinetDlg::SetupComponent()
 		ID_CTRLINST_CAB3_NEW
 	};
 
-	INT i;
+	
 
 	m_nMaxItemSlot	= MAX_ITEM_SLOT;
 	m_nMaxItemCol	= MAX_ITEM_COLUMN;

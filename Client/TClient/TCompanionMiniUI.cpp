@@ -43,7 +43,7 @@ HRESULT CTCompanionMiniUI::Render(DWORD dwTickCount)
 		ShowComponent( bShown );
 
 	CTCompanionDlg* pInner = static_cast< CTCompanionDlg* >( pGAME->GetFrame( TFRAME_COMPANION ) );
-	BYTE bCount = pInner->m_mapSpolecnici.size();
+	BYTE bCount = BYTE(pInner->m_mapSpolecnici.size());
 	for( BYTE i = 0; i < MAX_COMPANION_COUNT; ++i )
 	{
 		if( i < bCount )

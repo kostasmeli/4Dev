@@ -161,7 +161,7 @@ void CTNumberEdit::OnImeComposition(HWND hWnd, WPARAM wParam, LPARAM lParam)
 				if( 0 <= n && n <= 9 )
 				{
 					char str[3] = { '\n', };
-					itoa( n, str, 10 );
+					_itoa_s( n, str, 10);
 
 					if( str[0] == '0' && m_nCaret == 0 )
 						return;

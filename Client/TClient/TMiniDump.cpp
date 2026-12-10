@@ -204,7 +204,7 @@ LONG WINAPI CTMiniDump::TopLevelExceptionFilter(_EXCEPTION_POINTERS *pException)
 
 	m_vUseData[1].Type = 1;
 	m_vUseData[1].Buffer = (PVOID)g_strUserData.c_str();
-	m_vUseData[1].BufferSize = g_strUserData.size();
+	m_vUseData[1].BufferSize = ULONG(g_strUserData.size());
 
 	sUserInfo.UserStreamCount = 2; 
 	sUserInfo.UserStreamArray = m_vUseData;
@@ -293,7 +293,10 @@ BOOL CTMiniDump::GetExceptionDetail(_EXCEPTION_POINTERS* pExceptionInfo, CString
 		strTEMP.Format("Module Name: %s\n", module_name);
 		outResult += strTEMP;
 
-		strTEMP.Format("Module Time: 0x%08x - %s\n", module_time, ctime(&module_time));
+		char szTIME[26] = { 0 };
+		ctime_s( szTIME, sizeof(szTIME), &module_time);
+
+		strTEMP.Format("Module Time: 0x%08x - %s\n", DWORD(module_time), szTIME);
 		outResult += strTEMP;
 		
 		strTEMP.Format("Exception Type: 0x%08x\n", pExceptionInfo->ExceptionRecord->ExceptionCode);
@@ -421,14 +424,14 @@ void CTMiniDump::SetLogID(const char *pszID)
 	if( pszID )
 		g_strLogID = pszID;
 	else
-		g_strLogID.empty();
+		g_strLogID.clear();
 }
 void CTMiniDump::SetCharID(const char *pszID)
 {
 	if( pszID )
 		g_strCharID = pszID;
 	else
-		g_strLogID.empty();
+		g_strCharID.clear();
 }
 
 void CTMiniDump::SetHWND(HWND hWnd)

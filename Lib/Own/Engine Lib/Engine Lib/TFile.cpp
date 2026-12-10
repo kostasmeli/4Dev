@@ -30,8 +30,8 @@ namespace
 	BOOL InitResolve()
 	{
 #ifdef _WIN32
-		const char *pszValue = getenv("TPATH_RESOLVE");
-		return pszValue && pszValue[0] == '1' ? TRUE : FALSE;
+		CString strValue;
+		return TGetEnv( "TPATH_RESOLVE", strValue) && strValue.Left(1) == _T("1") ? TRUE : FALSE;
 #else
 		return TRUE;
 #endif
@@ -242,6 +242,29 @@ FILE *TFileOpen( LPCTSTR lpszPath, LPCTSTR lpszMode)
 
 	strMode.Remove(_T('t'));
 	return fopen( CTPath::Resolve(lpszPath), strMode);
+#endif
+}
+
+BOOL TGetEnv( LPCSTR lpszName, CString& strValue)
+{
+#ifdef _WIN32
+	char *pszValue = NULL;
+	size_t nSize = 0;
+
+	if( _dupenv_s( &pszValue, &nSize, lpszName) || !pszValue )
+		return FALSE;
+
+	strValue = pszValue;
+	free(pszValue);
+	return TRUE;
+#else
+	const char *pszValue = getenv(lpszName);
+
+	if(!pszValue)
+		return FALSE;
+
+	strValue = pszValue;
+	return TRUE;
 #endif
 }
 

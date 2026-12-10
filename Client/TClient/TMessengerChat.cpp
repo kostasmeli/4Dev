@@ -283,7 +283,7 @@ void CTMessengerChat::UpdateTarget()
 	if( cnt > 0 )
 	{
 		const MSGCHAT_TARGET& t = m_vChatTargets.front();
-		SetChatTitle(t.strName, cnt);
+		SetChatTitle(t.strName, UINT(cnt));
 	}
 
 	m_pChatMembers->RemoveAll();

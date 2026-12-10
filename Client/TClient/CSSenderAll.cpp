@@ -501,7 +501,7 @@ void CTClientGame::SendCS_SKILLUSE_REQ( CTClientObjBase *pATTACK,
 	else
 		pATTACK->m_bShoot = FALSE;
 
-	BYTE bCount = min( 0xFF, INT(pPARAM->m_vTARGET.size()) + INT(pPARAM->m_vTBOUND.size()));
+	BYTE bCount = BYTE(min( 0xFF, INT(pPARAM->m_vTARGET.size()) + INT(pPARAM->m_vTBOUND.size())));
 	BYTE bActionID = pATTACK->GetSkillActivateID(pTSKILL);
 
 	TACTION vActionID = pATTACK->FindActionID(
@@ -822,7 +822,7 @@ void CTClientGame::SendCS_LOOPSKILL_REQ( CTClientObjBase *pATTACK,
 		pATTACK->m_bShoot = TRUE;
 	else
 		pATTACK->m_bShoot = FALSE;
-	BYTE bCount = min( 0xFF, INT(vTARGET.size()) + INT(vTBOUND.size()));
+	BYTE bCount = BYTE(min( 0xFF, INT(vTARGET.size()) + INT(vTBOUND.size())));
 
 	CTClientPet* pTPET = m_pMainChar->GetRidingPet();
 	CTClientRecall *pTRECALL = static_cast<CTClientRecall*>(pTPET);
@@ -923,7 +923,7 @@ void CTClientGame::SendCS_ITEMUSE_REQ( LPD3DXVECTOR2 pPOS,
 	if( fDist < TARGET_BOUND )
 		vTBOUND.push_back(m_pMainChar);
 
-	BYTE bCount = min( 0xFF, INT(vTBOUND.size()));
+	BYTE bCount = BYTE(min( 0xFF, INT(vTBOUND.size())));
 	packet.SetID(CS_ITEMUSE_REQ)
 		<< wTempID
 		<< bInvenID

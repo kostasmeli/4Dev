@@ -32,7 +32,7 @@ void CTGuildAppInnerFrame::CSelecter::Move(BOOL bLeft)
 {
 	INT n = GetCur();
 	if( bLeft )
-		n = (n > 0)? n-1: m_vTXTS.size()-1;
+		n = (n > 0)? n-1: INT(m_vTXTS.size())-1;
 	else
 		n = (n < m_vTXTS.size()-1)? n+1: 0;
 

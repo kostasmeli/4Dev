@@ -16,7 +16,9 @@ libraries in `Lib/Own/`, and the runtime folder with all assets is `Game/`.
 
 `build.ps1` finds Visual Studio through `vswhere`, enters its developer shell, then runs CMake and
 Ninja. Requirements are in [Getting started](../setup/getting-started.md#prerequisites). A full
-build is 647 steps and prints many legacy warnings (C4996, C4267); they are not errors.
+build is 647 steps. The x86 build is free of compiler and linker warnings; the x64 build prints three
+C4244/C4267 warnings from the generated lexer and parser (`Lib/Own/TCML/TCML/TCML.l.cpp`, `TCML.cpp`,
+written by flex/bison and not regenerated). Fix a new warning at its cause; do not suppress it.
 
 Rider can open `Client/` as a CMake project for editing and debugging, but still needs the Visual
 Studio C++ toolchain installed; Rider does not ship a compiler.

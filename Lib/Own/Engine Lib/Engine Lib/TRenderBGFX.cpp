@@ -1083,11 +1083,11 @@ namespace
 
 			if(!bOPEN)
 			{
-				const char *pPATH = getenv("TCLIENT_BGFX_LOG");
+				CString strPATH;
 
 				bOPEN = TRUE;
-				if(pPATH)
-					pFILE = fopen( pPATH, "w");
+				if( TGetEnv( "TCLIENT_BGFX_LOG", strPATH) )
+					pFILE = TFileOpen( strPATH, "w");
 			}
 
 			if(pFILE)
@@ -1961,10 +1961,8 @@ namespace
 		// environment variable over it. Auto, or a renderer this system lacks, lets bgfx choose.
 		static bgfx::RendererType::Enum ChooseRenderer()
 		{
-			const char *pRENDERER = getenv("TCLIENT_RENDERER");
-
-			if(!pRENDERER)
-				pRENDERER = g_strRENDERER.c_str();
+			CString strENV;
+			const char *pRENDERER = TGetEnv( "TCLIENT_RENDERER", strENV) ? LPCSTR(strENV) : g_strRENDERER.c_str();
 
 #ifndef _WIN32
 			// WSL's GPU is reached through Mesa's D3D12 OpenGL driver; its Vulkan is the CPU's.
@@ -4235,8 +4233,9 @@ namespace
 					vN.x, vN.y, vN.z, vWN.x, vWN.y, vWN.z, m_vRS[D3DRS_NORMALIZENORMALS]);
 
 				D3DXVECTOR3 vColor( m_vMATERIAL.Emissive.r, m_vMATERIAL.Emissive.g, m_vMATERIAL.Emissive.b);
-				D3DXCOLOR vAMB(m_vRS[D3DRS_AMBIENT]);
-				vColor += D3DXVECTOR3( vAMB.r * m_vMATERIAL.Ambient.r, vAMB.g * m_vMATERIAL.Ambient.g, vAMB.b * m_vMATERIAL.Ambient.b);
+				FLOAT vAMB[4];
+				ColorToVec4( m_vRS[D3DRS_AMBIENT], vAMB);
+				vColor += D3DXVECTOR3( vAMB[0] * m_vMATERIAL.Ambient.r, vAMB[1] * m_vMATERIAL.Ambient.g, vAMB[2] * m_vMATERIAL.Ambient.b);
 
 				for( std::map< DWORD, BOOL>::iterator it = m_mapLIGHTON.begin(); it != m_mapLIGHTON.end(); it++)
 				{

@@ -922,7 +922,7 @@ TEdit*	CTAuctionMainFrame::GetCurEdit()
 	size_t i = 0;
 	for( ; i < size; ++i )
 	{
-		ITInnerFrame* pFrame = GetInnerFrame( i );
+		ITInnerFrame* pFrame = GetInnerFrame( UINT(i) );
 
 		if( pFrame && pFrame->IsVisible() )
 		{

@@ -769,7 +769,7 @@ void CTachyonRes::LockOBJProgress( LPOBJECT pOBJ, BYTE bStep )
 		return;
 
 	DWORD dwProgress = 0;
-	DWORD dwTotal = pOBJ->m_mapCLKIND.size() + pOBJ->m_mapACTION.size();
+	DWORD dwTotal = DWORD(pOBJ->m_mapCLKIND.size() + pOBJ->m_mapACTION.size());
 
 	RenderBACK( bStep, 0 );
     

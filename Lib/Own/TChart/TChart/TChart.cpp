@@ -1051,7 +1051,7 @@ void CTChart::ReleaseTDETAILINFO()
 	for(; itr!=end; ++itr)
 		delete itr->second;
 
-	CTChart::m_mapTDETAILINFO.empty();
+	CTChart::m_mapTDETAILINFO.clear();
 }
 
 LPTDETAILINFO CTChart::FindTDETAILINFO( DWORD dwInfoID )
@@ -1336,7 +1336,7 @@ void CTChart::ReleaseTACTIONDATA()
 
 LPTACTIONDATA CTChart::GetTACTION( INT nAction )
 {
-	if( m_vTACTION.size() <= nAction || nAction < 0 )
+	if( nAction < 0 || m_vTACTION.size() <= size_t(nAction) )
 		return m_vTACTION[ TA_STAND ];
 
 	return m_vTACTION[ nAction ];

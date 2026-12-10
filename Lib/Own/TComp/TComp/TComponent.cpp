@@ -61,7 +61,7 @@ void TComponent::TextLine::MakeLine( LPTRENDERDEVICE pDevice, INT StartX, INT St
 		pt.m_fPosY = (FLOAT) m_nEndY;
 		vOutput.push_back( pt );
 
-		m_nVertexCount = vOutput.size();
+		m_nVertexCount = INT(vOutput.size());
 		_CreateVB( pDevice, m_nVertexCount);
 
 		if( m_pVB )
@@ -164,7 +164,7 @@ void TComponent::TextLine::MakeDotLine( LPTRENDERDEVICE pDevice, INT StartX, INT
 			}
 		}
 
-		m_nVertexCount = vOutput.size();
+		m_nVertexCount = INT(vOutput.size());
 		_CreateVB( pDevice, m_nVertexCount);
 
 		if( m_pVB )

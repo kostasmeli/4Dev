@@ -413,9 +413,9 @@ namespace
 		::GetWindowsDirectory( szWINDOWS, MAX_PATH);
 		ScanFolder( CString(szWINDOWS) + _T("\\Fonts"), 0);
 
-		const char *pszLOCAL = getenv("LOCALAPPDATA");
-		if(pszLOCAL)
-			ScanFolder( CString(pszLOCAL) + _T("\\Microsoft\\Windows\\Fonts"), 0);
+		CString strLOCAL;
+		if( TGetEnv( "LOCALAPPDATA", strLOCAL) )
+			ScanFolder( strLOCAL + _T("\\Microsoft\\Windows\\Fonts"), 0);
 #else
 		char szPATH[4096] = { 0 };
 		ssize_t nLength = readlink( "/proc/self/exe", szPATH, sizeof(szPATH) - 1);
