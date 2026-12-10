@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "verified_utc": "2026-12-10T12:33:00Z",
+  "source_base_commit": "e81abeb",
+  "deployed_from_dirty_worktree": false,
+  "scope": "Castle war resumes after a Map restart with the same score and remaining time (#74, PR #104). Owner-approved behaviour; functional fix, no publisher balance change.",
+  "database": [
+    {
+      "migration": "075_castle_war_state.sql",
+      "applied_by": "mssql-importer with the game servers stopped (stack was down; no character snapshots pending)",
+      "applied_utc": "2026-12-10T12:27:32",
+      "pre_change_backup": "NONE: the pre-change BACKUP failed (database still starting up, msg 3013) and the importer ran anyway because the steps were not chained. 075 is schema-only (creates the empty TCastleWar table) and changes no existing rows.",
+      "post_change_backup": "TGame_gsp_post075_20261210.bak (CHECKSUM) in the mssql container data directory; not committed",
+      "post_check": "TCastleWar exists with 0 rows; _SchemaMigrations records 075; rolled-back QuestEngineCheck --castle-war-rollback and --castle-settlement-rollback passed before merge"
+    }
+  ],
+  "services": [
+    {
+      "service": "mapsvr",
+      "rebuilt_utc": "2026-12-10T12:31:44",
+      "post_check": "Initialized 25 territories (4 castles); World link connected; listening on 5816/5817; no ERR/WRN in any service log"
+    }
+  ],
+  "not_verified": [
+    "no real-client castle war restart (full_war_restart_verified stays false)",
+    "no castle war was running at deploy time, so no live resume was exercised"
+  ]
+}
