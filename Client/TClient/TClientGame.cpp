@@ -14435,8 +14435,8 @@ void CTClientGame::ShotArrow( CTClientObjBase *pTOBJ, LPTSKILLDATA pSKILLDATA, L
 			DWORD dwOBJPIVOT = FindOBJPIVOT(pTOBJ, pTVISUAL);
 			if( dwOBJPIVOT == (DWORD)T_INVALID )
 			{
-				TRACE("Warning(CTClientGame::ShotArrow): ������(TYPE:%u ID:%u)�� �߻��������� ����� "
-					"�Ǻ���(0x%x)�� ã�� �� ���� Ÿ�ٿ� ���Ͽ� ��ų(%s)�� ����� �� �����ϴ�.\n",
+					TRACE("Warning(CTClientGame::ShotArrow): the target (TYPE:%u ID:%u) has no pivot "
+						"(0x%x) to shoot from, so the skill (%s) cannot be used.\n",
 
 
 

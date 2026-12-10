@@ -2179,7 +2179,7 @@ void CTClientMAP::ResetTMINIMAP( LPTTEXTURE pTARGET,
 								 CD3DDevice *pDevice,
 								 CTClientCAM *pCamera)
 {
-	WORD i,j;
+	WORD j;
 
 	LPTSURFACE pTMINIMAP = NULL;
 	LPTSURFACE pBACK = NULL;

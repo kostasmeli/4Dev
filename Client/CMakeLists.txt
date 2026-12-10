@@ -24,7 +24,23 @@ set(BGFX_CUSTOM_TARGETS OFF CACHE BOOL "" FORCE)
 set(BGFX_CONFIG_VIDEO OFF CACHE BOOL "" FORCE)
 # The engine calls the render layer from its main thread and its loader thread itself.
 set(BGFX_CONFIG_MULTITHREADED OFF CACHE BOOL "" FORCE)
+# bx compiles with /EHs-c- (no exceptions): the client-wide /EHsc must not reach it, or cl warns
+# D9025 on every bx file. The other bgfx libraries get /EHsc as targets below.
+set(TCLIENT_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+set(CMAKE_CXX_FLAGS "")
 add_subdirectory("${TCLIENT_LIB_3RD}/bgfx.cmake" bgfx EXCLUDE_FROM_ALL)
+set(CMAKE_CXX_FLAGS "${TCLIENT_CXX_FLAGS}")
+if(WIN32)
+    target_compile_options(bgfx PRIVATE /EHsc)
+    target_compile_options(bimg PRIVATE /EHsc)
+    target_compile_options(bimg_decode PRIVATE /EHsc)
+    target_compile_options(bimg_encode PRIVATE /EHsc)
+endif()
+# image_decode.cpp includes miniz.c itself; bimg_decode's own miniz.c object only repeats its
+# symbols (linker warning LNK4006).
+get_target_property(BIMG_DECODE_SOURCES bimg_decode SOURCES)
+list(FILTER BIMG_DECODE_SOURCES EXCLUDE REGEX "/miniz\\.c$")
+set_property(TARGET bimg_decode PROPERTY SOURCES ${BIMG_DECODE_SOURCES})
 # Each text string of the engine is its own texture: a busy town goes past bgfx's 4096.
 target_compile_definitions(bgfx PRIVATE BGFX_CONFIG_MAX_TEXTURES=16384)
 # bimg's ASTC encoder uses _mm_popcnt_u64 when clang defines __POPCNT__; it does not exist in

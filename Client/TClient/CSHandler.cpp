@@ -21418,12 +21418,7 @@ int CTClientGame::OnCS_GUILDSKILLACTION_ACK(CTachyonSession *pSession, CPacket *
 
 	DebugMSG("Got it. Action : %d, Params : %d", Action, ParamSize);
 
-	switch (Action)
-	{
-	default: return TERR_NONE;
-	}
-
-
+	// No action is handled yet: the parameters are only read off the packet.
 	delete[] wParam;
 
 	return TERR_NONE;
