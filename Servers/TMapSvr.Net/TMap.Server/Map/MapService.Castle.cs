@@ -36,7 +36,8 @@ namespace TMap.Server.Map;
 /// The castle's end is a journaled settlement (migration 072, issues #73/#78): occupation + letters commit in one SQL
 /// transaction keyed by a settlement id, stat exp is claimed once per winner, the World result is resent until echoed, and
 /// <see cref="ReplayCastleSettlementsAsync"/> finishes what a crash left open.
-/// TODO(TERRITORY_BASELINE): active-war recovery (#74) and the same journal for forts, missions and sky gardens are still open.
+/// A war interrupted by a restart resumes with its score and time left (migration 075, issue #74: MapService.CastleResume.cs).
+ /// TODO(TERRITORY_BASELINE): the same journal for forts, missions and sky gardens is still open.
 /// See Gameforge/territory-wars.json.</para>
 /// </summary>
 public sealed partial class MapService
@@ -86,20 +87,32 @@ public sealed partial class MapService
                 ClearMapMonsters(z.MapId);
                 break;
             case BsBattle:
-                c.Records.Clear();
-                c.CanBattle = true;
-                SetZoneSwitches(z, SwcClose);
-                foreach (var id in new[] { z.LGateKeeperSpawnId, z.RGateKeeperSpawnId, z.CGateKeeperSpawnId }) AddWarSpawn(id, suspend: true);
-                foreach (var id in ZoneSpawnIds(c))
-                    foreach (var sp in _spawns.Where(p => p.Def.Spawn.Id == id && p.Channel == DefaultChannel)) sp.Suspended = true;
-                StartWar(c, NowMs + second * 1000L);
-                if (c.DefGuildId == 0 || c.AtkGuildId == 0) EndCastleWar(c, WinNowar);
-                else QueueGodBallCmd(0, GbStartWar, c.Id, 0, "");
+                BeginCastleWar(c, NowMs + second * 1000L, []);
+                SaveCastleWar(c, final: false);                                   // the first snapshot (none for a war that ended at once)
                 break;
             case BsPeace:
                 EndCastleWar(c, WinTime);
                 break;
         }
+    }
+
+    /// <summary>The war phase of <see cref="CastlePhase"/>: gates closed, the gatekeepers out (but those whose gate is in
+    /// <paramref name="openedGates"/>: their keeper fell before a restart, the gate stays open), the castle's monsters suspended, the
+    /// power race started, or ended at once without both guilds. Also how a resumed war is rebuilt (MapService.CastleResume.cs).</summary>
+    private void BeginCastleWar(Territory c, long endMs, IReadOnlyList<uint> openedGates)
+    {
+        var z = c.Zone;
+        c.Records.Clear();
+        c.CanBattle = true;
+        SetZoneSwitches(z, SwcClose);
+        foreach (var (spawn, gate) in new[] { (z.LGateKeeperSpawnId, z.LSwitchId), (z.RGateKeeperSpawnId, z.RSwitchId), (z.CGateKeeperSpawnId, z.CSwitchId) })
+            if (gate != 0 && openedGates.Contains(gate)) ChangeSwitchModule(DefaultChannel, z.MapId, gate, SwcOpen);
+            else AddWarSpawn(spawn, suspend: true);
+        foreach (var id in ZoneSpawnIds(c))
+            foreach (var sp in _spawns.Where(p => p.Def.Spawn.Id == id && p.Channel == DefaultChannel)) sp.Suspended = true;
+        StartWar(c, endMs);
+        if (c.DefGuildId == 0 || c.AtkGuildId == 0) EndCastleWar(c, WinNowar);
+        else QueueGodBallCmd(0, GbStartWar, c.Id, 0, "");
     }
 
     /// <summary>C++ <c>CTMap::ClearMonster</c>: every live monster on the map dies.</summary>
@@ -127,7 +140,8 @@ public sealed partial class MapService
         war.DefPower = DefaultWarPower + bonus;
         war.AtkPower = DefaultWarPower + LocalBonusPoint - bonus;
         war.DefKillPoint = war.AtkKillPoint = 0;
-        war.EndMs = Math.Max(1, endMs);                                         // 0 means "no war"
+        war.Id = Guid.NewGuid();                                                // also the id of this war's settlement
+        war.EndMs = Math.Max(1, endMs);                                      // 0 means "no war"
         war.DefBallMax = war.AtkBallMax = 2;
         for (int i = 0; i < 2; i++) InitGodBall(c, CampDefend, c.DefGuildId);
         for (int i = 0; i < 2; i++) InitGodBall(c, CampAttack, c.AtkGuildId);
@@ -144,6 +158,9 @@ public sealed partial class MapService
             : c.AtkGuildId == 0 && c.DefGuildId != 0 ? c.DefGuildId
             : war.AtkPower > war.DefPower ? c.AtkGuildId : c.DefGuildId;
         uint bonus = LocalBonus(c.DefCountry, c.DPoint, c.CPoint);
+        // The final score is saved before the settlement's step 1 (the lane is FIFO): a crash in between resumes an expired war
+        // that ends at once with this score and the same id.
+        SaveCastleWar(c, final: true);
 
         var w = new PacketWriter(Msg.CS_ENDWAR_ACK, capacity: 64);
         w.WriteByte(type); w.WriteUInt32(win); w.WriteUInt32(war.DefPower); w.WriteUInt32(war.AtkPower);
@@ -157,7 +174,7 @@ public sealed partial class MapService
         // letters together, and the stat exp is applied once per winner (in memory when online then, else in SQL) - issues #73, #78.
         var letters = CastleLetters(c, CastleRewardees(c, win));
         var statExpChars = _state.AllInGame().Where(s => s.Char is { } ch && ch.LocalId == c.Id && ch.GuildId == win).Select(s => s.CharId).Distinct().ToList();
-        CastleOccupy(c, new CastleSettlement(Guid.NewGuid(), c.Id, win == c.Guild ? OccupyDefend : OccupyAccept, win,
+        CastleOccupy(c, new CastleSettlement(war.Id, c.Id, win == c.Guild ? OccupyDefend : OccupyAccept, win,
             win == c.DefGuildId ? c.AtkGuildId : c.DefGuildId,
             letters.Select(l => BuildOperatorIntent(l.CharId, l.Name, "Castle reward", "", [(l.Tpl, l.Count)], 0, l.Silver, 0, PostPackage)).ToList(),
             statExpChars, CastleOccupyStatExp / 2), letters);
@@ -806,6 +823,8 @@ public sealed class CastleWar
 {
     /// <summary>C++ <c>m_dwEndTick</c> on the map clock (ms); 0 = no war.</summary>
     public long EndMs { get; set; }
+    /// <summary>The war's id, minted at its start: the id of its settlement and of its snapshot (migration 075).</summary>
+    public Guid Id { get; set; }
     public uint DefPower { get; set; }
     public uint AtkPower { get; set; }
     public ushort DefKillPoint { get; set; }

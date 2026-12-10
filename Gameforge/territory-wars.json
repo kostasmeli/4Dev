@@ -100,7 +100,7 @@
     {
       "priority": 2,
       "area": "Active-war restart and distributed ownership",
-      "detail": "Persist/reconstruct phase and remaining duration, castle power/balls/carriers/towers, Sky Garden points and participant records; fence the owning Map. Current reconnect snapshots are not proof of active-war restoration. Test real MapWorker/WorldWorker restarts and cross-Map transitions."
+      "detail": "Castle wars resume after a Map restart with score, kill points, records, sides, opened gates and time left (issue #74, migration 075; balls, towers and tower guards restart fresh; not real-client verified). Still open: forts, missions and the Sky Garden; persist/reconstruct phase and remaining duration, castle power/balls/carriers/towers, Sky Garden points and participant records; fence the owning Map. Current reconnect snapshots are not proof of active-war restoration. Test real MapWorker/WorldWorker restarts and cross-Map transitions."
     },
     {
       "priority": 3,
