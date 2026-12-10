@@ -38,6 +38,7 @@ public class TerritoryWarResumeTests
         t.BattleZones[Fort] = new BattleZone(Fort, "Moswood", FortMap, 0, Boss, GateL, GateR, GateR, SwL, SwR, SwR, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         t.Territories.Add(new TerritoryRow(LocalType.Occupation, Fort, D, 0, "", 0, 0, "", 0));
         foreach (var sw in new[] { SwL, SwR }) t.Switches.Add(new SwitchDef(sw, FortMap, 100, 0, 100, 1, 0, 0, 0));
+        t.LocalPvPoints[(Fort, 2, 5)] = (50, 0);                                    // ENTRY: the records are paid at the echo
         // the mission
         foreach (var (id, country) in new[] { (MGateD, D), (MGateC, C), (MGrunt, D) }) Spawn(id, MissionMap, Mission, country, 2);
         t.BattleZones[Mission] = new BattleZone(Mission, "Yesod", MissionMap, 0, 0, MGateD, MGateC, 0, 0, 0, 0, 0, 0, 1, 806, 807, 15, 0, 0, 0, 0, 0, 0, 0);
@@ -57,10 +58,12 @@ public class TerritoryWarResumeTests
     }
 
     private static byte[] World(ushort id, Action<PacketWriter> body) { var w = new PacketWriter(id); body(w); return w.ToArray(); }
-    private static byte[] LocalEnable(byte status, uint second = 0) => World(Msg.MW_LOCALENABLE_REQ, w =>
-    { w.WriteByte(status); w.WriteUInt32(second); w.WriteUInt32(0); w.WriteByte(0); w.WriteUInt32(0); });
-    private static byte[] MissionEnable(byte status, uint second = 0) => World(Msg.MW_MISSIONENABLE_REQ, w => { w.WriteByte(status); w.WriteUInt32(72000); w.WriteUInt32(second); });
-    private static byte[] SkyEnable(byte status, uint second = 0) => World(Msg.MW_SKYGARDENENABLE_REQ, w => { w.WriteByte(status); w.WriteUInt32(second); w.WriteByte(7); w.WriteUInt32(77400); });
+    private static byte[] LocalEnable(byte status, uint second = 0, uint start = 0) => World(Msg.MW_LOCALENABLE_REQ, w =>
+    { w.WriteByte(status); w.WriteUInt32(second); w.WriteUInt32(start); w.WriteByte(0); w.WriteUInt32(0); });
+    private static byte[] MissionEnable(byte status, uint second = 0, uint start = 72000) => World(Msg.MW_MISSIONENABLE_REQ, w => { w.WriteByte(status); w.WriteUInt32(start); w.WriteUInt32(second); });
+    private static byte[] SkyEnable(byte status, uint second = 0, uint start = 77400) => World(Msg.MW_SKYGARDENENABLE_REQ, w => { w.WriteByte(status); w.WriteUInt32(second); w.WriteByte(7); w.WriteUInt32(start); });
+    /// <summary>The seconds of the local day a war window started <paramref name="ago"/> seconds before <paramref name="clock"/> (as the world sends its start).</summary>
+    private static uint StartedAgo(long clock, long ago) => Math.Max(1u, (uint)DateTimeOffset.FromUnixTimeSeconds(clock - ago).ToLocalTime().TimeOfDay.TotalSeconds);
     private const byte SkyHello = 8;
 
     private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -249,8 +252,62 @@ public class TerritoryWarResumeTests
         var f = h.Service.Territories[Fort];
         Assert.Equal(Guid.Empty, f.WarId);
         Assert.NotEqual(Battle, f.Status);
+        await h.Service.DispatchWorldAsync(LocalEnable(Battle, 0, StartedAgo(Now() + 5, 3600)));   // the world's hello: the window is still on
+        Assert.Equal((Guid.Empty, Battle, true), (f.WarId, f.Status, f.Occupied));          // the fort stays taken: no fresh war
+        Assert.All(new[] { GateL, GateR, Boss }, id => Assert.Null(Live(h, id)));
+        await Settled(h);
+        await h.Service.DispatchWorldAsync(LocalEnable(Peace));                            // and its peace does not hold it again
         await Settled(h);
         Assert.Single(store.TerritoryResults);                                             // nothing is settled a second time
+    }
+
+    [Fact]
+    public async Task AFortWindowThatHadNoResultStartsItsWarAtTheHello()
+    {
+        var (first, _, store) = await RunningFort();
+        await first.Service.DispatchWorldAsync(LocalEnable(Peace));
+        await first.Service.OnTimerAsync();                                                // yesterday's result: the war ended at its peace
+        Assert.Single(store.TerritoryResults);
+        store.SettledAt[Fort] = Now() - 7200;
+        var h = await Restart(store, later: 5);
+        await h.Service.DispatchWorldAsync(LocalEnable(Battle, 0, StartedAgo(Now() + 5, 3600)));
+        var f = h.Service.Territories[Fort];
+        Assert.NotEqual(Guid.Empty, f.WarId);
+        Assert.NotNull(Live(h, GateL));
+    }
+
+    [Fact]
+    public async Task AFortWarSavedAsOverPaysItsRecordsAndKillsAndTheHelloReadsAsAStart()
+    {
+        var store = new HeldTerritoryStore(-1);
+        var (first, a, _) = await RunningFort(store);
+        await Kill(first, a, Live(first, Boss)!);                                          // the boss falls, the result fails, the row is saved as over
+        await first.Service.CastleWarWritesAsync();
+        var ok = new HeldTerritoryStore(0) { Guild = Guild };
+        ok.Release.TrySetResult();
+        foreach (var w in store.Wars.Values) ok.Wars[w.Castle] = w;
+        var h = new MapTestHarness(Store());                                               // the restart by hand: Ann is in the fort when the war is restored
+        h.Service.TerritoryOccupationStore = ok;
+        long at = Now() + 5;
+        h.Service.UnixNow = () => at;
+        Boot(h);
+        var (b, cb) = await h.EnterAsync(1, 1, 1, x: 100, z: 100, name: "Ann", preSeeded: new Character { CharId = 1, Name = "Ann", Level = 10, MaxHp = 100, Hp = 100, MapId = FortMap });
+        b.Char!.Country = C; b.Char.AidCountry = N; b.Char.GuildId = Guild; b.Char.LocalId = Fort;
+        await h.Service.RestoreCastleWarsAsync();
+        cb.Clear(); h.World.Clear();
+        await Settled(h);
+        Assert.Single(ok.TerritoryResults);
+        Assert.True(h.World.Has(Msg.MW_LOCALOCCUPY_ACK), "result not published");
+        Assert.Equal((byte)1, b.Char.Persist.StatLevel);
+        Assert.Equal(500u, b.Char.Persist.StatExp);                                        // the saved kills (3 x 10) took the first step; 500 is the capture's half
+        await h.Service.DispatchWorldAsync(World(Msg.MW_LOCALOCCUPY_REQ, w => { w.WriteByte(1); w.WriteUInt16(Fort); w.WriteByte(C); w.WriteUInt32(Guild); w.WriteString("Wolves"); }));
+        var record = new PacketReader(h.World.Last(Msg.MW_LOCALRECORD_ACK)!);             // the saved records are paid at the echo
+        record.ReadUInt32(); record.ReadUInt32();
+        Assert.Equal(1, record.ReadUInt16());
+        record.ReadUInt32(); record.ReadUInt16();
+        Assert.Equal(1u, record.ReadUInt32());
+        await h.Service.DispatchWorldAsync(LocalEnable(Battle));                           // the hello after a capture the Map did not see start
+        Assert.Equal((byte)2, new PacketReader(cb.Last(Msg.CS_SYSTEMMSG_ACK)!).ReadByte());   // is the news of a start, as after any result
     }
 
     [Fact]
@@ -452,8 +509,28 @@ public class TerritoryWarResumeTests
         Assert.Single(store.TerritoryResults);
         Assert.Empty(store.Wars);
         var h = await Restart(store, later: 5);
-        Assert.Equal(Guid.Empty, h.Service.Territories[Mission].WarId);
-        Assert.NotEqual(Battle, h.Service.Territories[Mission].Status);
+        var m = h.Service.Territories[Mission];
+        Assert.Equal(Guid.Empty, m.WarId);
+        Assert.NotEqual(Battle, m.Status);
+        await h.Service.DispatchWorldAsync(MissionEnable(Battle, 0, StartedAgo(Now() + 5, 3600)));   // the world's hello: the window is still on
+        Assert.Equal((Guid.Empty, Peace, true), (m.WarId, m.Status, m.Occupied));                   // the area stays taken: no fresh war
+        Assert.All(new[] { MGateD, MGateC, MGrunt }, id => Assert.Null(Live(h, id)));
+        await h.Service.DispatchWorldAsync(MissionEnable(Peace));
+        await Settled(h);
+        Assert.Single(store.TerritoryResults);                                                       // and no nobody-took-it result overwrites the capture
+    }
+
+    [Fact]
+    public async Task AMissionWindowThatHadNoResultStartsItsWarAtTheHello()
+    {
+        var (first, _, store) = await RunningMission();
+        await first.Service.DispatchWorldAsync(MissionEnable(Peace));
+        await first.Service.OnTimerAsync();
+        store.SettledAt[Mission] = Now() - 7200;
+        var h = await Restart(store, later: 5);
+        await h.Service.DispatchWorldAsync(MissionEnable(Battle, 0, StartedAgo(Now() + 5, 3600)));
+        Assert.NotEqual(Guid.Empty, h.Service.Territories[Mission].WarId);
+        Assert.NotNull(Live(h, MGateD));
     }
 
     [Fact]
@@ -606,8 +683,29 @@ public class TerritoryWarResumeTests
         Assert.Single(store.TerritoryResults);
         Assert.Empty(store.Wars);
         var h = await Restart(store, later: 5);
-        Assert.Equal(Guid.Empty, h.Service.Territories[Sky].WarId);
-        Assert.NotEqual(Battle, h.Service.Territories[Sky].Status);
+        var g = h.Service.Territories[Sky];
+        Assert.Equal(Guid.Empty, g.WarId);
+        Assert.NotEqual(Battle, g.Status);
+        uint start = StartedAgo(Now() + 5, 3600);
+        await h.Service.DispatchWorldAsync(SkyEnable(SkyHello, 0, start));                          // the world's hello, then its next alarm of the same window
+        await h.Service.DispatchWorldAsync(SkyEnable(Battle, 1800, start));
+        Assert.Equal((Guid.Empty, Peace, true), (g.WarId, g.Status, g.Occupied));                   // the garden stays won: no fresh war
+        Assert.All(new[] { SGateL, SGateC, SMid, SDerAtk }, id => Assert.Null(Live(h, id)));
+    }
+
+    [Fact]
+    public async Task AGardenWindowThatHadNoResultStartsItsWarAtTheAlarm()
+    {
+        var (first, _, store) = await RunningSky();
+        await first.Service.DispatchWorldAsync(SkyEnable(Peace));
+        await first.Service.OnTimerAsync();
+        store.SettledAt[Sky] = Now() - 7200;
+        var h = await Restart(store, later: 5);
+        uint start = StartedAgo(Now() + 5, 3600);
+        await h.Service.DispatchWorldAsync(SkyEnable(SkyHello, 0, start));
+        await h.Service.DispatchWorldAsync(SkyEnable(Battle, 1800, start));
+        Assert.NotEqual(Guid.Empty, h.Service.Territories[Sky].WarId);
+        Assert.NotNull(Live(h, SGateL));
     }
 
     [Fact]
@@ -633,5 +731,70 @@ public class TerritoryWarResumeTests
         await h.Service.FlushCastleWarsAsync();
         var back = await Restart(store, later: 5);
         Assert.Equal(CampAttack, back.Service.Territories[Sky].RightOwner);
+    }
+
+    // ================================ a failed result, a missed peace ================================
+
+    [Fact]
+    public async Task AResultThatFailedOnceIsTriedOnceMoreOnTheNextTick_AndItsRowStaysInTheMeantime()
+    {
+        var store = new HeldTerritoryStore(0) { FailNextSaves = 1 };
+        var (first, a, _) = await RunningMission(store);
+        var id = first.Service.Territories[Mission].WarId;
+        await Kill(first, a, Live(first, MGateD)!);                                         // the capture's first try fails
+        await first.Service.CastleWarWritesAsync();
+        Assert.Empty(store.Settled);
+        Assert.Equal(id, store.Wars[Mission].WarId);                                        // saved as over: a restart settles it
+        await first.Service.OnTimerAsync();                                                 // the next tick queues it again
+        var result = Assert.Single(store.TerritoryResults);
+        Assert.Contains(id, store.Settled);
+        Assert.Equal((Mission, (byte)1, C), (result.Territory, result.Type, result.Country));
+        Assert.True(first.World.Has(Msg.MW_MISSIONOCCUPY_ACK));                             // and published once it worked
+    }
+
+    [Fact]
+    public async Task AResultThatFailedTwiceIsNotTriedAgainWhileTheMapRuns_ItsRowStaysForTheNextStart()
+    {
+        var store = new HeldTerritoryStore(0) { FailNextSaves = 2 };
+        var (first, a, _) = await RunningMission(store);
+        var id = first.Service.Territories[Mission].WarId;
+        await Kill(first, a, Live(first, MGateD)!);
+        await Ticks(first, 3);
+        Assert.Equal(2, store.Calls);                                                       // the first try and the one retry
+        Assert.Empty(store.Settled);
+        Assert.Equal(id, store.Wars[Mission].WarId);
+        var h = await Restart(store, later: 5);                                             // the next start settles it from the saved end
+        await Settled(h);
+        Assert.Contains(id, store.Settled);
+    }
+
+    [Fact]
+    public async Task AResultThatCommittedWithItsAnswerLostIsNotAppliedAgainByTheRetry()
+    {
+        var store = new HeldTerritoryStore(0) { LoseNextAnswer = true };
+        var (first, a, _) = await RunningFort(store);
+        var id = first.Service.Territories[Fort].WarId;
+        await Kill(first, a, Live(first, Boss)!);
+        await Ticks(first, 3);
+        Assert.Contains(id, store.Settled);
+        Assert.Single(store.TerritoryResults);                                              // the retry found the id recorded and ran nothing
+    }
+
+    [Theory]
+    [InlineData(FortMap)]
+    [InlineData(SkyMap)]
+    public async Task AWarPastItsEndAndTheGraceWithNoPeaceFromTheWorldIsSettledByTheMapItself(ushort map)
+    {
+        var (h, _, store) = await FirstLife(map);
+        await h.Service.DispatchWorldAsync(map == FortMap ? LocalEnable(Battle, 100) : SkyEnable(Battle, 100));
+        var id = h.Service.Territories[map == FortMap ? Fort : Sky].WarId;
+        long at = Now();
+        h.Service.UnixNow = () => at + 100 + MapService.WarEndGraceSeconds - 10;           // not yet
+        await h.Service.OnTimerAsync();
+        Assert.Empty(store.TerritoryResults);
+        h.Service.UnixNow = () => at + 100 + MapService.WarEndGraceSeconds + 10;
+        await Settled(h);
+        Assert.Contains(id, store.Settled);
+        Assert.Single(store.TerritoryResults);
     }
 }
