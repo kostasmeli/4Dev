@@ -56,9 +56,11 @@ internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
     /// settlement deletes the war's row (the same transaction in SQL).</summary>
     public readonly Dictionary<ushort, CastleWarRow> Wars = new();
     public int WarWrites;
+    public bool FailWarWrites;
     public Task SaveCastleWarAsync(CastleWarRow war)
     {
         WarWrites++;
+        if (FailWarWrites) throw new IOException("Injected snapshot failure");
         if (!Journal.ContainsKey(war.WarId)) Wars[war.Castle] = war;
         return Task.CompletedTask;
     }

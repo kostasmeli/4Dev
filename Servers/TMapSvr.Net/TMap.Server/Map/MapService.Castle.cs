@@ -88,7 +88,7 @@ public sealed partial class MapService
                 break;
             case BsBattle:
                 BeginCastleWar(c, NowMs + second * 1000L, []);
-                SaveCastleWar(c, final: false);                                   // the first snapshot (none for a war that ended at once)
+                SaveCastleWar(c);                               // the first snapshot (none for a war that ended at once)
                 break;
             case BsPeace:
                 EndCastleWar(c, WinTime);
@@ -157,11 +157,20 @@ public sealed partial class MapService
         uint win = c.AtkGuildId != 0 && c.DefGuildId == 0 ? c.AtkGuildId
             : c.AtkGuildId == 0 && c.DefGuildId != 0 ? c.DefGuildId
             : war.AtkPower > war.DefPower ? c.AtkGuildId : c.DefGuildId;
-        uint bonus = LocalBonus(c.DefCountry, c.DPoint, c.CPoint);
-        // The final score is saved before the settlement's step 1 (the lane is FIFO): a crash in between resumes an expired war
-        // that ends at once with this score and the same id.
-        SaveCastleWar(c, final: true);
+        // C++ picks the recipients here, at the war's end. The final snapshot carries the end type, the winner and the recipients and is
+        // saved before the settlement's step 1 (the lane is FIFO): a crash in between resumes the war already over and settles it from
+        // them (MapService.CastleResume.cs), with no clients needed.
+        var rewardees = CastleRewardees(c, win);
+        var statExpChars = _state.AllInGame().Where(s => s.Char is { } ch && ch.LocalId == c.Id && ch.GuildId == win).Select(s => s.CharId).Distinct().ToList();
+        SaveCastleWar(c, new CastleWarEnd(type, win, rewardees, statExpChars));
+        FinishCastleWar(c, type, win, rewardees, statExpChars);
+    }
 
+    /// <summary>The end of <see cref="EndCastleWar"/> from its frozen choices (also what a resumed, already ended war runs).</summary>
+    private void FinishCastleWar(Territory c, byte type, uint win, IReadOnlyList<CastleRewardee> rewardees, List<uint> statExpChars)
+    {
+        var war = c.War!;
+        uint bonus = LocalBonus(c.DefCountry, c.DPoint, c.CPoint);
         var w = new PacketWriter(Msg.CS_ENDWAR_ACK, capacity: 64);
         w.WriteByte(type); w.WriteUInt32(win); w.WriteUInt32(war.DefPower); w.WriteUInt32(war.AtkPower);
         w.WriteString(c.DefName); w.WriteUInt32(war.DefPower); w.WriteUInt16((ushort)bonus); w.WriteUInt16(war.DefKillPoint);
@@ -169,11 +178,10 @@ public sealed partial class MapService
         var msg = w.ToArray();
         foreach (var s in PlayersOnMap(c.Zone.MapId)) if (s.IsMain) s.Send(msg);
 
-        // C++ picks the recipients here, at the war's end; the rewards still wait for the SQL occupation save (2026-10-30 rule).
-        // The settlement freezes them, the letters and the stat exp winners under one id; the SQL save commits the occupation and the
-        // letters together, and the stat exp is applied once per winner (in memory when online then, else in SQL) - issues #73, #78.
-        var letters = CastleLetters(c, CastleRewardees(c, win));
-        var statExpChars = _state.AllInGame().Where(s => s.Char is { } ch && ch.LocalId == c.Id && ch.GuildId == win).Select(s => s.CharId).Distinct().ToList();
+        // The rewards still wait for the SQL occupation save (2026-10-30 rule). The settlement freezes the recipients, the letters and
+        // the stat exp winners under one id; the SQL save commits the occupation and the letters together, and the stat exp is applied
+        // once per winner (in memory when online then, else in SQL) - issues #73, #78.
+        var letters = CastleLetters(c, rewardees);
         CastleOccupy(c, new CastleSettlement(war.Id, c.Id, win == c.Guild ? OccupyDefend : OccupyAccept, win,
             win == c.DefGuildId ? c.AtkGuildId : c.DefGuildId,
             letters.Select(l => BuildOperatorIntent(l.CharId, l.Name, "Castle reward", "", [(l.Tpl, l.Count)], 0, l.Silver, 0, PostPackage)).ToList(),
@@ -446,7 +454,9 @@ public sealed partial class MapService
         c.Guild = guild; c.Country = country; c.GuildName = guildName; c.LastOccType = type;
         c.DPoint = c.CPoint = 0; c.DefGuildId = c.AtkGuildId = 0; c.DefCount = c.AtkCount = 0; c.DefCountry = TcontryN;
         c.AtkName = c.DefName = "";
-        if (!replayed) c.NextDefend += WeekOne;                                  // a replayed castle was loaded with its week already added
+        // A resumed war whose next war the world's connect already moved past it (NextDefend changed since the restore) has its week.
+        bool moved = _resumedNextDefend.Remove(settlement, out long atRestore) && c.NextDefend != atRestore;
+        if (!replayed && !moved) c.NextDefend += WeekOne;                                 // a replayed castle was loaded with its week already added
         c.Points.Clear(); c.Top3[TcontryD].Clear(); c.Top3[TcontryC].Clear();
         foreach (var l in c.Locals) { Array.Clear(l.OccupyGuild); Array.Clear(l.OccupyType); }
         NotifyLocalInfo(SmCastleEnd, 0, 0, c.Zone.Name, guildName);

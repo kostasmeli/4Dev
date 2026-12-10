@@ -393,7 +393,10 @@ public sealed partial class MapService
         uint atk = r.ReadUInt32(); string atkName = r.ReadString(); ushort cPoint = r.ReadUInt16();
         uint n = r.ReadUInt32();
         if (!_territories.TryGetValue(id, out var c) || c.Type != LocalType.Castle) return;
-        (c.DefCountry, c.DefGuildId, c.DefName, c.DPoint, c.AtkGuildId, c.CPoint, c.AtkName) = (defCountry, def, defName, dPoint, atk, cPoint, atkName);
+        // Deviation from C++ (which overwrites): a running war keeps its sides, country and bonus points, which its power and its result
+        // are scored against. A resumed war meets this recompute on every restart (the world's connect asks the maps for it).
+        if (c.War is not { EndMs: not 0 })
+            (c.DefCountry, c.DefGuildId, c.DefName, c.DPoint, c.AtkGuildId, c.CPoint, c.AtkName) = (defCountry, def, defName, dPoint, atk, cPoint, atkName);
         c.Points.Clear();
         c.Top3[TcontryD].Clear(); c.Top3[TcontryC].Clear();
         for (uint i = 0; i < n; i++) { uint g = r.ReadUInt32(); c.Points[g] = r.ReadUInt32(); }

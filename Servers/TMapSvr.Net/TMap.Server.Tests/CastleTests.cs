@@ -544,11 +544,12 @@ public class CastleTests
     private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
     /// <summary>A war running for a few seconds with a score, kills and a record, its snapshot written (the first Map's life).</summary>
-    private static async Task<(MapTestHarness H, HeldTerritoryStore Store)> RunningWar(HeldTerritoryStore? store = null)
+    private static async Task<(MapTestHarness H, HeldTerritoryStore Store)> RunningWar(HeldTerritoryStore? store = null, TemplateStore? chart = null)
     {
         store ??= new HeldTerritoryStore(0);
         store.Release.TrySetResult();
-        var (h, _, _, _, _) = await Setup();
+        var (h, _, _, _, _) = await Setup(chart: chart);
+        foreach (var m in h.State.AllInGame()) m.Char!.LocalId = Castle;
         h.Service.TerritoryOccupationStore = store;
         await h.Service.DispatchWorldAsync(CastleEnable(1));
         await h.Service.CastleWarWritesAsync();                                                  // the snapshot of the first second is on SQL, so the fifth is not skipped
@@ -567,6 +568,7 @@ public class CastleTests
         long at = Now() + later;
         h.Service.UnixNow = () => at;
         h.Service.InitTerritories();
+        h.Service.InitSwitches();
         await h.Service.RestoreCastleWarsAsync();
         return h;
     }
@@ -738,20 +740,6 @@ public class CastleTests
     }
 
     [Fact]
-    public async Task TheResumedWarsResultDoesNotAddASecondWeekToTheNextWar()
-    {
-        var (_, store) = await RunningWar();
-        var h = await Restart(store, later: 600);
-        var c = h.Service.Territories[Castle];
-        await h.Service.DispatchWorldAsync(Sides(DefGuild, AtkGuild));                            // the world's connect put the next war on next week
-        long next = c.NextDefend;
-        await h.Service.DispatchWorldAsync(CastleEnable(4));
-        await h.Service.DispatchWorldAsync(Echo(h.World.Last(Msg.MW_CASTLEOCCUPY_ACK)!));
-        Assert.Equal(next, c.NextDefend);
-        Assert.Equal(DefGuild, c.Guild);
-    }
-
-    [Fact]
     public async Task AnEndedWarIsNotSnapshottedAgain()
     {
         var (h, store) = await RunningWar();
@@ -759,6 +747,151 @@ public class CastleTests
         await Ticks(h, 10);
         await h.Service.CastleWarWritesAsync();
         Assert.Empty(store.Wars);                                                                  // a late snapshot cannot revive it
+    }
+
+    private static TemplateStore WithGateSwitches()
+    {
+        var t = Store();
+        foreach (uint id in new uint[] { 295, 301, 302 }) t.Switches.Add(new SwitchDef(id, Map, 100, 0, 100, 1, 0, 0, 0));
+        return t;
+    }
+
+    private static byte[] WarInfo(uint def, uint atk) => World(Msg.MW_CASTLEWARINFO_REQ, w =>
+    {
+        w.WriteUInt16(Castle); w.WriteUInt32(def); w.WriteString("Other"); w.WriteByte(C); w.WriteUInt16(55);
+        w.WriteUInt32(atk); w.WriteString("Else"); w.WriteUInt16(66); w.WriteUInt32(1); w.WriteUInt32(DefGuild); w.WriteUInt32(7); w.WriteByte(0);
+    });
+
+    /// <summary>The world's connect: the castles' day and start (MW_LOCALENABLE_REQ), after which the world recomputes the scoreboard.</summary>
+    private static byte[] WorldConnect() => World(Msg.MW_LOCALENABLE_REQ, w =>
+    {
+        w.WriteByte(0); w.WriteUInt32(0); w.WriteUInt32(0); w.WriteByte((byte)((int)DateTime.Now.DayOfWeek + 1)); w.WriteUInt32(70200);
+    });
+
+    [Fact]
+    public async Task TheWorldsScoreboardAfterTheConnectDoesNotChangeTheSidesOfAResumedWar()
+    {
+        var (_, store) = await RunningWar();
+        var h = await Restart(store, later: 600);
+        await h.Service.DispatchWorldAsync(WorldConnect());
+        Assert.True(h.World.Has(Msg.MW_CASTLEWARINFO_ACK));
+        await h.Service.DispatchWorldAsync(WarInfo(99, 0));                                       // the recompute names other guilds
+        var c = h.Service.Territories[Castle];
+        Assert.Equal((DefGuild, AtkGuild, "Blue", "Red"), (c.DefGuildId, c.AtkGuildId, c.DefName, c.AtkName));
+        Assert.Equal(N, c.DefCountry);                                                   // not the recompute's C
+        Assert.Equal(7u, c.Points[DefGuild]);                                                      // the points still follow the world
+        await h.Service.DispatchWorldAsync(CastleEnable(4));
+        Assert.Equal(DefGuild, Assert.Single(store.Journal).Value.Settlement.Guild);               // 2300 against 2100, not against guild 99
+        Assert.Equal(AtkGuild, store.Journal.Values.Single().Settlement.LoseGuild);
+    }
+
+    [Fact]
+    public async Task TheResumedWarsResultDoesNotAddASecondWeekWhenTheWorldsConnectMovedTheNextWar()
+    {
+        var (_, store) = await RunningWar();
+        var h = await Restart(store, later: 600);
+        var c = h.Service.Territories[Castle];
+        long atRestore = c.NextDefend;
+        await h.Service.DispatchWorldAsync(WorldConnect());                                        // the real connect path sets NextDefend from the clock
+        long next = c.NextDefend;
+        Assert.NotEqual(atRestore, next);
+        await h.Service.DispatchWorldAsync(CastleEnable(4));
+        await h.Service.DispatchWorldAsync(Echo(h.World.Last(Msg.MW_CASTLEOCCUPY_ACK)!));
+        Assert.Equal(next, c.NextDefend);
+        Assert.Equal(DefGuild, c.Guild);
+    }
+
+    [Fact]
+    public async Task TheResumedWarsResultAddsItsWeekWhenTheNextWarWasNeverMoved()
+    {
+        var (_, store) = await RunningWar();
+        var h = await Restart(store, later: 600);                                                  // no world state: NextDefend stays the war's own date
+        var c = h.Service.Territories[Castle];
+        long own = c.NextDefend;
+        await h.Service.DispatchWorldAsync(CastleEnable(4));
+        await h.Service.DispatchWorldAsync(Echo(h.World.Last(Msg.MW_CASTLEOCCUPY_ACK)!));
+        Assert.Equal(own + 7 * 86400, c.NextDefend);
+    }
+
+    [Fact]
+    public async Task AWarSavedAsOverIsSettledFromItsSavedRecipientsAndEnd()
+    {
+        var store = new HeldTerritoryStore(0) { RecordFault = () => new IOException("the connection dropped") };
+        var (first, _) = await RunningWar(store);
+        var id = War(first).Id;
+        await first.Service.DispatchWorldAsync(CastleEnable(4));                                   // ends with Ann (the winners' chief) in the castle; step 1 never commits
+        await first.Service.CastleWarWritesAsync();
+        Assert.Empty(store.Journal);
+        store.RecordFault = null;
+
+        var h = await Restart(store, later: 5);                                                    // nobody is in the castle now
+        Assert.Equal((byte)4, h.Service.Territories[Castle].Status);                               // already over: peace
+        await Ticks(h, 2);
+        var s = Assert.Single(store.Journal).Value.Settlement;
+        Assert.Equal(id, s.Id);
+        Assert.Equal(DefGuild, s.Guild);
+        Assert.Equal([1u], s.StatExpChars);                                                        // the winners of the real end
+        Assert.Equal(1, s.Letters.Count(l => l.CharId == 1));
+        Assert.Equal(1, store.Applies);
+    }
+
+    [Fact]
+    public async Task AFailedFinalSnapshotResumesTheLastPeriodicOneAndEndsOnce()
+    {
+        var (first, store) = await RunningWar();
+        var id = War(first).Id;
+        store.FailWarWrites = true;
+        store.RecordFault = () => new IOException("the connection dropped");
+        await first.Service.DispatchWorldAsync(CastleEnable(4));
+        await first.Service.CastleWarWritesAsync();
+        store.FailWarWrites = false; store.RecordFault = null;
+        Assert.Equal(id, store.Wars[Castle].WarId);                                                // the earlier snapshot is what is left
+
+        var h = await Restart(store, later: 4000);
+        await Ticks(h, 2);
+        var settled = Assert.Single(store.Journal);
+        Assert.Equal((id, DefGuild), (settled.Key, settled.Value.Settlement.Guild));
+    }
+
+    [Fact]
+    public async Task ASnapshotWithMissingPartsIsRefusedBeforeTheCastleIsTouched()
+    {
+        var store = new HeldTerritoryStore(0);
+        store.Wars[Castle] = new((ushort)Castle, Guid.NewGuid(), Now() + 600,
+            "{\"DefGuild\":10,\"AtkGuild\":20,\"DefName\":\"Blue\",\"AtkName\":\"Red\",\"DefPower\":5,\"AtkPower\":6,\"OpenedGates\":null,\"Records\":null}");
+        var h = await Restart(store, later: 0);                                                    // must not throw
+        var c = h.Service.Territories[Castle];
+        Assert.Equal((0u, 0u, 0L), (c.DefGuildId, c.AtkGuildId, War(h).EndMs));
+        Assert.NotEqual((byte)1, c.Status);
+        Assert.Empty(c.Records);
+    }
+
+    [Fact]
+    public async Task AnOpenedGateStaysOpenAndItsGatekeeperIsNotBroughtBack()
+    {
+        var (first, store) = await RunningWar(chart: WithGateSwitches());
+        first.State.FindSwitch(1, Map, 295)!.Opened = true;                                        // the left gatekeeper fell
+        await Ticks(first, 5);
+        await first.Service.CastleWarWritesAsync();
+
+        var h = await Restart(store, later: 60, WithGateSwitches());
+        Assert.True(h.State.FindSwitch(1, Map, 295)!.Opened);
+        Assert.False(h.State.FindSwitch(1, Map, 301)!.Opened);
+        Assert.False(h.State.FindSwitch(1, Map, 302)!.Opened);
+        Assert.Null(h.State.FindMonster(Monster.MakeId(GateL, 1, 0)));
+        Assert.NotNull(h.State.FindMonster(Monster.MakeId(GateC, 1, 0)));
+    }
+
+    [Fact]
+    public async Task AGracefulShutdownSavesTheWarAsItStands()
+    {
+        var (h, store) = await RunningWar();
+        War(h).DefPower = 2222;                                                                    // changed since the last snapshot
+        int writes = store.WarWrites;
+        await h.Service.FlushCastleWarsAsync();
+        Assert.Equal(writes + 1, store.WarWrites);
+        var again = await Restart(store, later: 60);
+        Assert.Equal(2222u, War(again).DefPower);
     }
 
     private const ushort Castle = 4, Map = 801, MonId = 500, AttrId = 900, Fort = 1;
@@ -806,10 +939,11 @@ public class CastleTests
     private static byte[] Cs(ushort id, Action<PacketWriter> body) { var w = new PacketWriter(id); body(w); return w.ToArray(); }
 
     /// <summary>A (the defenders' chief) and B (an attacker) in the castle, signed up.</summary>
-    private static async Task<(MapTestHarness h, ClientSession a, FakeClientChannel ca, ClientSession b, FakeClientChannel cb)> Setup(bool sides = true)
+    private static async Task<(MapTestHarness h, ClientSession a, FakeClientChannel ca, ClientSession b, FakeClientChannel cb)> Setup(bool sides = true, TemplateStore? chart = null)
     {
-        var h = new MapTestHarness(Store());
+        var h = new MapTestHarness(chart ?? Store());
         h.Service.InitTerritories();
+        h.Service.InitSwitches();
         var (a, ca) = await h.EnterAsync(1, 1, 1, x: 100, z: 100, name: "Ann", preSeeded: new Character { CharId = 1, Name = "Ann", Level = 19, MaxHp = 100, Hp = 100 });
         var (b, cb) = await h.EnterAsync(2, 2, 2, x: 101, z: 100, name: "Bob", preSeeded: new Character { CharId = 2, Name = "Bob", Level = 19, MaxHp = 100, Hp = 100 });
         foreach (var (s, guild, camp, country) in new[] { (a, DefGuild, CampDefend, D), (b, AtkGuild, CampAttack, C) })

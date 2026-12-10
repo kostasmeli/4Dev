@@ -164,6 +164,7 @@ public sealed class MapWorker : BackgroundService
         await Task.WhenAll(listenTask, controlTask, worldTask, timerTask);
         batch.Writer.TryComplete();
         await batchTask;
+        await service.FlushCastleWarsAsync(); // a running castle war is saved as it stands (resumed at the next start)
         await service.SaveAllCharDataAsync(); // final flush on shutdown (C++ SaveAllCharData); no-op DB-free
         _log.LogInformation("TMapSvr.Net stopped.");
     }

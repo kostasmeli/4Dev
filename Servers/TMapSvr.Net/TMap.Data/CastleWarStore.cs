@@ -29,7 +29,7 @@ public sealed partial class GameDatabase : ICastleWarStore
     {
         await using var cmd = new SqlCommand(@"IF NOT EXISTS(SELECT 1 FROM dbo.TCastleSettlement WITH(UPDLOCK,HOLDLOCK) WHERE SettlementId=@id)
 BEGIN
-    UPDATE dbo.TCastleWar SET WarId=@id,EndUnix=@end,Payload=@payload,UpdatedAt=SYSUTCDATETIME() WHERE Castle=@castle;
+    UPDATE dbo.TCastleWar WITH(UPDLOCK,HOLDLOCK) SET WarId=@id,EndUnix=@end,Payload=@payload,UpdatedAt=SYSUTCDATETIME() WHERE Castle=@castle;
     IF @@ROWCOUNT=0 INSERT dbo.TCastleWar(Castle,WarId,EndUnix,Payload) VALUES(@castle,@id,@end,@payload);
 END", c, tx);
         cmd.Parameters.AddRange([SqlProc.In("@castle", SqlDbType.SmallInt, unchecked((short)war.Castle)), SqlProc.In("@id", SqlDbType.UniqueIdentifier, war.WarId),

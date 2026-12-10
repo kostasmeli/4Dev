@@ -89,15 +89,21 @@ SELECT TOP(0) Castle,WarId,EndUnix,Payload FROM dbo.TCastleWar", c);
     /// <summary>Journals the settlement and its stat exp winners; a no-op when the id is already there.</summary>
     public static async Task RecordCastleSettlementAsync(SqlConnection c, SqlTransaction tx, CastleSettlement s)
     {
-        await using var insert = new SqlCommand(@"DELETE dbo.TCastleWar WHERE WarId=@id;   -- the war is over: a restart must not resume it (migration 075)
-IF NOT EXISTS(SELECT 1 FROM dbo.TCastleSettlement WITH(UPDLOCK,HOLDLOCK) WHERE SettlementId=@id)
+        await using var insert = new SqlCommand(@"IF NOT EXISTS(SELECT 1 FROM dbo.TCastleSettlement WITH(UPDLOCK,HOLDLOCK) WHERE SettlementId=@id)
 BEGIN
     INSERT dbo.TCastleSettlement(SettlementId,Castle,Type,Guild,LoseGuild,Payload) VALUES(@id,@castle,@type,@guild,@lose,@payload);
 END", c, tx);
         insert.Parameters.AddRange([SqlProc.In("@id", SqlDbType.UniqueIdentifier, s.Id), SqlProc.In("@castle", SqlDbType.SmallInt, unchecked((short)s.Castle)),
             SqlProc.In("@type", SqlDbType.TinyInt, s.Type), SqlProc.In("@guild", SqlDbType.Int, unchecked((int)s.Guild)),
             SqlProc.In("@lose", SqlDbType.Int, unchecked((int)s.LoseGuild)), SqlProc.In("@payload", SqlDbType.NVarChar, JsonSerializer.Serialize(s.Letters), -1)]);
-        if (await insert.ExecuteNonQueryAsync() <= 0) return;
+        int inserted = await insert.ExecuteNonQueryAsync();
+        // The war is over: a restart must not resume it (migration 075). After the journal row exists, in the same transaction.
+        await using (var over = new SqlCommand("DELETE dbo.TCastleWar WHERE WarId=@id", c, tx))
+        {
+            over.Parameters.Add(SqlProc.In("@id", SqlDbType.UniqueIdentifier, s.Id));
+            await over.ExecuteNonQueryAsync();
+        }
+        if (inserted <= 0) return;
         foreach (var id in s.StatExpChars.Distinct())
         {
             await using var stat = new SqlCommand("INSERT dbo.TCastleSettlementStatExp(SettlementId,CharId,Inc) VALUES(@id,@char,@inc)", c, tx);
