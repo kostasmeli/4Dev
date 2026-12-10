@@ -46,7 +46,7 @@ public sealed class GuildDestinationTests
     {
         var x = Setup(guild); x.S.State = EnterState.InGame; x.H.State.EnterWorld(x.S);
         await x.H.Service.DispatchWorldAsync(new PacketWriter(Msg.MW_CASTLEOCCUPY_REQ).WriteByte(type).WriteUInt16(1)
-            .WriteUInt32(20).WriteByte(1).WriteString("New").ToArray());
+            .WriteUInt32(20).WriteByte(1).WriteString("New").WriteRaw(Guid.NewGuid().ToByteArray()).ToArray());
         Assert.Equal(returned, x.S.TeleportPending);
     }
     [Fact]

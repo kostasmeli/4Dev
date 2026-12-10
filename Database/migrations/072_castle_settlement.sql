@@ -23,7 +23,9 @@ BEGIN
         Country tinyint NULL,
         CreatedAt datetime2 NOT NULL CONSTRAINT DF_TCastleSettlement_CreatedAt DEFAULT SYSUTCDATETIME(),
         AppliedAt datetime2 NULL,
-        WorldAckedAt datetime2 NULL
+        WorldAckedAt datetime2 NULL,
+        QuarantinedAt datetime2 NULL,            -- parked by the Map: its replay can never succeed (see the migrations README)
+        LastError nvarchar(max) NULL
     );
 END;
 IF OBJECT_ID(N'dbo.TCastleSettlementStatExp', N'U') IS NULL

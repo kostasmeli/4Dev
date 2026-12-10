@@ -73,12 +73,20 @@ internal static class CastleSettlementCheck
             Require(await Text($"SELECT CONVERT(varchar(10), dateWarTime, 120) FROM TCASTLETABLE WHERE wCastle={Castle}") == "2030-01-08" &&
                 await Text($"SELECT COUNT(*) FROM TPOSTTABLE WHERE dwCharID={Winner}") == "1", "Replay moved the war again or mailed twice");
 
-            Require(await GameDatabase.ClaimCastleStatExpAsync(db, tx, s.Id, (uint)Winner, inSql: true), "Stat exp claim refused");
+            Require(await GameDatabase.ClaimCastleStatExpAsync(db, tx, s.Id, (uint)Winner), "Stat exp claim refused");
             Require(await Text($"SELECT CAST(bStatLevel AS varchar)+'/'+CAST(bStatPoint AS varchar)+'/'+CAST(dwStatExp AS varchar) FROM TCHARTABLE WHERE dwCharID={Winner}") == "2/1/0",
                 "Stat exp level-up rule not applied");
-            Require(!await GameDatabase.ClaimCastleStatExpAsync(db, tx, s.Id, (uint)Winner, inSql: true), "Stat exp claimed twice");
+            Require(!await GameDatabase.ClaimCastleStatExpAsync(db, tx, s.Id, (uint)Winner), "Stat exp claimed twice");
             Require(await Text($"SELECT CAST(bStatLevel AS varchar)+'/'+CAST(dwStatExp AS varchar) FROM TCHARTABLE WHERE dwCharID={Winner}") == "2/0", "A second claim changed the character");
             await Exec($"UPDATE TCastleSettlement SET WorldAckedAt = SYSUTCDATETIME() WHERE SettlementId = '{s.Id}'");
+
+            // a stat level already at 255 stays (the C++ byte wrapped to 0)
+            var capped = new CastleSettlement(Guid.NewGuid(), (ushort)Castle, 0, (uint)GuildId, 0, [], [(uint)Winner], 1000);
+            await GameDatabase.RecordCastleSettlementAsync(db, tx, capped);
+            await Exec($"UPDATE TCHARTABLE SET bStatLevel = 255, bStatPoint = 255, dwStatExp = 400000 WHERE dwCharID = {Winner}");
+            Require(await GameDatabase.ClaimCastleStatExpAsync(db, tx, capped.Id, (uint)Winner), "Capped claim refused");
+            Require(await Text($"SELECT CAST(bStatLevel AS varchar)+'/'+CAST(bStatPoint AS varchar)+'/'+CAST(dwStatExp AS varchar) FROM TCHARTABLE WHERE dwCharID={Winner}") == "255/255/401000",
+                "The stat level wrapped at 255");
 
             var refused = new CastleSettlement(Guid.NewGuid(), (ushort)Castle, 1, 0, 0, [], [(uint)Winner], 1000);
             await GameDatabase.RecordCastleSettlementAsync(db, tx, refused);

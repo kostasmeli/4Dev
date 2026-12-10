@@ -9,7 +9,7 @@ internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
     public sealed class JournalRow
     {
         public required CastleSettlement Settlement;
-        public bool Applied, Acked;
+        public bool Applied, Acked, Quarantined;
         public int Ret;
         public byte Country;
         public HashSet<uint> StatExpPending = new();
@@ -18,7 +18,11 @@ internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
     public readonly TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
     public readonly TaskCompletionSource Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
     public readonly Dictionary<Guid, JournalRow> Journal = new();
-    public readonly List<(uint CharId, bool InSql)> Claims = new();
+    public readonly List<uint> Claims = new();
+    /// <summary>The stat exp each character's stored row received (the claim adds it in the same transaction as its mark).</summary>
+    public readonly Dictionary<uint, int> SqlStatExp = new();
+    /// <summary>Throws from <c>SettleCastleAsync</c> (after the journal row exists) while it returns an exception.</summary>
+    public Func<CastleSettlement, Exception?>? SettleFault;
     public byte Country = 1;
     public uint Guild = 17;
     public int Calls, Applies;
@@ -44,6 +48,7 @@ internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
         if (!Journal.TryGetValue(s.Id, out var row))
             Journal[s.Id] = row = new() { Settlement = s, StatExpPending = s.StatExpChars.ToHashSet() };   // recorded before any side effect
         if (row.Applied) return new(row.Ret, row.Country, []);
+        if (SettleFault?.Invoke(s) is { } fault) throw fault;
         int ret = await Save(s.Castle, s.Type);
         (row.Applied, row.Ret, row.Country) = (true, ret, Country);
         Applies++;
@@ -52,15 +57,23 @@ internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
     }
 
     public Task<List<CastleSettlementRecord>> OpenCastleSettlementsAsync() => Task.FromResult(Journal.Values
-        .Where(r => !r.Applied || !r.Acked || r.StatExpPending.Count != 0)
+        .Where(r => !r.Quarantined && (!r.Applied || !r.Acked || r.StatExpPending.Count != 0))
         .Select(r => new CastleSettlementRecord(r.Settlement, r.Applied, r.Ret, r.Country, r.Acked, r.StatExpPending.Order().ToList())).ToList());
 
-    public Task<bool> ClaimCastleStatExpAsync(Guid settlementId, uint charId, bool inSql)
+    public Task<bool> ClaimCastleStatExpAsync(Guid settlementId, uint charId)
     {
-        bool claimed = Journal[settlementId].StatExpPending.Remove(charId);
-        if (claimed) Claims.Add((charId, inSql));
+        var row = Journal[settlementId];
+        bool claimed = row.StatExpPending.Remove(charId);
+        if (claimed) { Claims.Add(charId); SqlStatExp[charId] = SqlStatExp.GetValueOrDefault(charId) + row.Settlement.StatExp; }
         return Task.FromResult(claimed);
     }
 
-    public Task AckCastleSettlementAsync(Guid settlementId) { Journal[settlementId].Acked = true; return Task.CompletedTask; }
+    public Task<bool> AckCastleSettlementAsync(Guid settlementId)
+    {
+        bool first = !Journal[settlementId].Acked;
+        Journal[settlementId].Acked = true;
+        return Task.FromResult(first);
+    }
+
+    public Task QuarantineCastleSettlementAsync(Guid settlementId, string error) { Journal[settlementId].Quarantined = true; return Task.CompletedTask; }
 }

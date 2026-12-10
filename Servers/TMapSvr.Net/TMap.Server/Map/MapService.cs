@@ -560,7 +560,7 @@ public sealed partial class MapService
                 case Msg.MW_GUILDSKILLACTION_ACK: await OnMW_GUILDSKILLACTION_ACK(r); break;              // MapService.GuildSkill.cs
                 case Msg.MW_UPDATEGUILDCOOLDOWN_REQ: await OnMW_UPDATEGUILDCOOLDOWN_REQ(r); break;
                 case Msg.MW_ADDCOOLDOWN_REQ: OnMW_ADDCOOLDOWN_REQ(r); break;
-                case Msg.MW_CASTLEOCCUPY_REQ: OnMW_CASTLEOCCUPY_REQ(r); break;
+                case Msg.MW_CASTLEOCCUPY_REQ: await OnMW_CASTLEOCCUPY_REQ(r); break;
                 case Msg.MW_ENDWAR_REQ: OnMW_ENDWAR_REQ(r); break;
                 case Msg.MW_MISSIONENABLE_REQ: OnMW_MISSIONENABLE_REQ(r); break;
                 case Msg.MW_SKYGARDENENABLE_REQ: OnMW_SKYGARDENENABLE_REQ(r); break;

@@ -230,7 +230,21 @@ public sealed partial class MapService
         }
         QueueTerritoryWrite(c, async () =>
         {
-            var outcome = await SaveTerritoryResultAsync(() => db.SettleCastleAsync(s));
+            CastleSettlementOutcome outcome;
+            try
+            {
+                try { outcome = await SaveTerritoryResultAsync(() => db.SettleCastleAsync(s)); }
+                catch (IOException ex) when (CastleSettlementErrors.IsTransient(ex))
+                {
+                    _log.LogWarning(ex, "Castle settlement {Id} hit a transient SQL error; trying once more.", s.Id);
+                    outcome = await SaveTerritoryResultAsync(() => db.SettleCastleAsync(s));
+                }
+            }
+            catch (Exception ex)
+            {
+                _log.LogError(ex, "Castle settlement {Id} for castle {Castle} did not commit; nothing was sent to the world. It stays in the journal and is finished at the next Map start.", s.Id, c.Id);
+                return;
+            }
             if (outcome.Ret != 0) return;
             foreach (var post in outcome.Posts)
                 if (s.Letters.FirstOrDefault(l => l.CharId == post.CharId) is { } intent)
@@ -258,20 +272,18 @@ public sealed partial class MapService
         var w = new PacketWriter(Msg.MW_CASTLEOCCUPY_ACK);
         w.WriteByte(type); w.WriteUInt16(castle); w.WriteUInt32(guild); w.WriteByte(country); w.WriteUInt32(loseGuild); w.WriteRaw(id.ToByteArray());
         _settlementsToEcho.Add(id);
-        SendOccupyResult(w, Msg.MW_CASTLEOCCUPY_REQ, castle);
+        SendOccupyResult(w, Msg.MW_CASTLEOCCUPY_REQ, castle, id);
     }
 
-    /// <summary>Each winner owes the settlement's stat exp once: one in the game now gets it in memory (the actor is held while
-    /// the claim runs, so nobody can log in or out in between); anyone else gets it in their stored character, behind their own save on
-    /// the SQL lane. The claim marks it applied in the same transaction, so a replay never gives it twice or skips it.</summary>
+    /// <summary>Each winner owes the settlement's stat exp once. The claim adds it to the stored character and marks it applied in one
+    /// SQL transaction, for a winner in the game and one who left alike, so a crash never loses it and a replay never repeats it. A winner
+    /// in the game then gets it in memory too (the actor is held while the claim runs, so nobody logs in or out in between, and any
+    /// snapshot queued from now on carries it): the next save overwrites the row with the memory value, which counts it once.</summary>
     private async Task ApplyCastleStatExpAsync(ICastleSettlementStore db, Guid id, IEnumerable<uint> chars, int inc)
     {
         foreach (var charId in chars)
-        {
-            var online = _state.FindByChar(charId)?.Char;
-            if (await SaveTerritoryResultAsync(() => db.ClaimCastleStatExpAsync(id, charId, inSql: online is null)) && online is not null)
+            if (await SaveTerritoryResultAsync(() => db.ClaimCastleStatExpAsync(id, charId)) && _state.FindByChar(charId)?.Char is { } online)
                 IncreaseStatExp(online, (ushort)inc);
-        }
     }
 
     public Task VerifyCastleSettlementStorageAsync() => TerritoryOccupationStore?.VerifyCastleSettlementSchemaAsync() ?? Task.CompletedTask;
@@ -285,18 +297,45 @@ public sealed partial class MapService
         foreach (var rec in await db.OpenCastleSettlementsAsync())
         {
             var s = rec.Settlement;
-            int ret = rec.Ret; byte country = rec.Country;
-            if (!rec.Applied)
+            try
             {
-                var outcome = await db.SettleCastleAsync(s);
-                (ret, country) = (outcome.Ret, outcome.Country);
+                try { await ReplayCastleSettlementAsync(db, rec); }
+                catch (Exception ex) when (CastleSettlementErrors.IsTransient(ex))
+                {
+                    _log.LogWarning(ex, "Castle settlement {Id} hit a transient SQL error on replay; trying once more.", s.Id);
+                    await ReplayCastleSettlementAsync(db, rec);
+                }
             }
-            if (ret != 0) continue;
-            await ApplyCastleStatExpAsync(db, s.Id, rec.StatExpPending, s.StatExp);
-            _replayedSettlements[s.Id] = s.LoseGuild;
-            if (!rec.Acked) SendCastleOccupyAck(s.Id, s.Type, s.Castle, s.Guild, country, s.LoseGuild);
-            _log.LogInformation("Replayed castle settlement {Id} for castle {Castle}.", s.Id, s.Castle);
+            catch (Exception ex) when (CastleSettlementErrors.IsTransient(ex))
+            {
+                // Not parked: it is the next start's turn. Starting must not depend on it.
+                _log.LogError(ex, "Castle settlement {Id} for castle {Castle} could not be replayed (transient SQL error twice); it stays open for the next start.", s.Id, s.Castle);
+            }
+            catch (Exception ex)
+            {
+                _log.LogError(ex, "Castle settlement {Id} for castle {Castle} can never be replayed; parked (QuarantinedAt) so the Map can start. An operator must repair it, see Database/migrations/README.md (072).", s.Id, s.Castle);
+                try { await db.QuarantineCastleSettlementAsync(s.Id, ex.ToString()); }
+                catch (Exception parkFailure) { _log.LogError(parkFailure, "Castle settlement {Id} could not be parked either; it is retried at the next start.", s.Id); }
+            }
         }
+    }
+
+    private async Task ReplayCastleSettlementAsync(ICastleSettlementStore db, CastleSettlementRecord rec)
+    {
+        var s = rec.Settlement;
+        int ret = rec.Ret; byte country = rec.Country;
+        if (!rec.Applied)
+        {
+            var outcome = await db.SettleCastleAsync(s);
+            (ret, country) = (outcome.Ret, outcome.Country);
+        }
+        if (ret != 0) return;
+        await ApplyCastleStatExpAsync(db, s.Id, rec.StatExpPending, s.StatExp);
+        if (rec.Acked) return;
+        // The castle's previous owner, for the echo's points: a defence keeps its guild, a capture takes it from the loser.
+        _replayedSettlements[s.Id] = s.Type == OccupyDefend ? s.Guild : s.LoseGuild;
+        SendCastleOccupyAck(s.Id, s.Type, s.Castle, s.Guild, country, s.LoseGuild);
+        _log.LogInformation("Replayed castle settlement {Id} for castle {Castle}.", s.Id, s.Castle);
     }
 
     /// <summary>Settlements this run loaded after their occupation (and their previous owner), those already echoed, and those whose
@@ -306,17 +345,34 @@ public sealed partial class MapService
 
     /// <summary>C++ <c>OnMW_CASTLEOCCUPY_REQ</c> (SSHandler.cpp:11465): the new owner (a new guild loses the hero), the war's
     /// sides and points reset, the next war a week on, the forts' week wiped; the news; the points.</summary>
-    private void OnMW_CASTLEOCCUPY_REQ(PacketReader r)
+    private async Task OnMW_CASTLEOCCUPY_REQ(PacketReader r)
     {
         byte type = r.ReadByte();
         ushort id = r.ReadUInt16();
         uint guild = r.ReadUInt32();
         byte country = r.ReadByte();
         string guildName = r.ReadString();
+        if (r.Remaining != 16)
+        {
+            _log.LogError("MW_CASTLEOCCUPY_REQ for castle {Id} has no settlement id ({Left} bytes left): the world is an older build. Deploy mapsvr and worldsvr together. The result was not applied.", id, r.Remaining);
+            foreach (var key in _unechoedOccupy.Keys.Where(k => k.Echo == Msg.MW_CASTLEOCCUPY_REQ && k.Territory == id).ToList()) _unechoedOccupy.Remove(key);
+            return;
+        }
         var settlement = new Guid(r.ReadBytes(16));
-        _unechoedOccupy.Remove((Msg.MW_CASTLEOCCUPY_REQ, id));
-        if (_settlementsToEcho.Remove(settlement) && TerritoryOccupationStore is { } store && _territories.TryGetValue(id, out var origin))
-            QueueTerritoryWrite(origin, () => store.AckCastleSettlementAsync(settlement));
+        bool mine = _settlementsToEcho.Contains(settlement) || _replayedSettlements.ContainsKey(settlement);
+        if (mine && TerritoryOccupationStore is { } store)
+        {
+            // The echo is committed before anything it causes: a crash after this never repeats the points or the kick-out, and an echo the
+            // journal already holds (a resend after a restart) changes nothing. A failed write keeps the result queued for the next resend.
+            if (!await SaveTerritoryResultAsync(() => store.AckCastleSettlementAsync(settlement)))
+            {
+                _replayedSettlements.Remove(settlement); _settlementsToEcho.Remove(settlement);
+                _unechoedOccupy.Remove((Msg.MW_CASTLEOCCUPY_REQ, id, settlement));
+                return;
+            }
+        }
+        _settlementsToEcho.Remove(settlement);
+        _unechoedOccupy.Remove((Msg.MW_CASTLEOCCUPY_REQ, id, settlement));
         if (!_echoedSettlements.Add(settlement)) return;                         // the world broadcast a resent result again
         if (!_territories.TryGetValue(id, out var c) || c.Type != LocalType.Castle) return;
         if (c.Guild != guild) { c.Hero = ""; c.HeroTime = 0; }

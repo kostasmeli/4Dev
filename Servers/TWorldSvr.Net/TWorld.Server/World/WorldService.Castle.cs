@@ -39,7 +39,13 @@ public sealed partial class WorldService
         uint guildId = r.ReadUInt32();
         byte country = r.ReadByte();
         uint loseGuildId = r.ReadUInt32();
-        var settlement = new Guid(r.ReadRemaining());   // the map's settlement id (#73): a resent result must not pay twice
+        var rest = r.ReadRemaining();
+        if (rest.Length != 16)
+        {
+            _log.LogError("MW_CASTLEOCCUPY_ACK for castle {Castle} has no settlement id ({Left} bytes): the map is an older build. Deploy mapsvr and worldsvr together. The result was dropped.", castleId, rest.Length);
+            return;
+        }
+        var settlement = new Guid(rest);                // the map's settlement id (#73): a resent result must not pay twice
 
         var guild = _state.FindGuild(guildId);
         if (guild is not null)

@@ -22,10 +22,30 @@ public interface ICastleSettlementStore
     /// <summary>Records the settlement, then applies the occupation proc and the letters in one transaction. Idempotent per id.</summary>
     Task<CastleSettlementOutcome> SettleCastleAsync(CastleSettlement settlement);
     Task<List<CastleSettlementRecord>> OpenCastleSettlementsAsync();
-    /// <summary>Marks the character's stat exp applied; when <paramref name="inSql"/> also adds it to the stored character (the
-    /// character is not in memory). False when it was already applied.</summary>
-    Task<bool> ClaimCastleStatExpAsync(Guid settlementId, uint charId, bool inSql);
-    Task AckCastleSettlementAsync(Guid settlementId);
+    /// <summary>Adds the settlement's stat exp to the stored character and marks it applied, in one transaction (the same for a
+    /// character in the game: its memory follows, see the Map). False when it was already applied.</summary>
+    Task<bool> ClaimCastleStatExpAsync(Guid settlementId, uint charId);
+    /// <summary>Commits the World's echo; true only for the call that set it (false: already echoed).</summary>
+    Task<bool> AckCastleSettlementAsync(Guid settlementId);
+    /// <summary>Parks a settlement that can never succeed (replay skips it until an operator clears <c>QuarantinedAt</c>).</summary>
+    Task QuarantineCastleSettlementAsync(Guid settlementId, string error);
+}
+
+/// <summary>The stat exp rule of C++ <c>CTPlayer::IncreaseStatExp</c> (TPlayer.cpp:7808), shared by the Map's in-memory and SQL paths:
+/// past the level's need (level x 1200) the stat level and point go up and the exp starts over. A level or point already at 255 stays
+/// (the C++ byte wraps to 0, a defect not kept).</summary>
+public static class StatExpRule
+{
+    public static (byte Level, byte Point, uint Exp) Add(byte level, byte point, uint exp, uint inc)
+        => level < byte.MaxValue && exp + inc > level * 1200u ? ((byte)(level + 1), (byte)Math.Min(point + 1, byte.MaxValue), 0u) : (level, point, exp + inc);
+}
+
+/// <summary>What separates a SQL failure worth one retry (the next start retries it again) from one that repeats forever.</summary>
+public static class CastleSettlementErrors
+{
+    // 1205 deadlock victim, 1222 lock request timeout, -2 command timeout, 51072 the settlement's own applock timeout.
+    public static bool IsTransient(Exception ex)
+        => ex is TimeoutException or SqlException { Number: 1205 or 1222 or -2 or 51072 } || (ex.InnerException is { } inner && IsTransient(inner));
 }
 
 public sealed partial class GameDatabase : ICastleSettlementStore
@@ -33,7 +53,7 @@ public sealed partial class GameDatabase : ICastleSettlementStore
     public async Task VerifyCastleSettlementSchemaAsync()
     {
         await using var c = await OpenAsync(default);
-        await using var cmd = new SqlCommand(@"SELECT TOP(0) SettlementId,Castle,Type,Guild,LoseGuild,Payload,Ret,Country,AppliedAt,WorldAckedAt FROM dbo.TCastleSettlement;
+        await using var cmd = new SqlCommand(@"SELECT TOP(0) SettlementId,Castle,Type,Guild,LoseGuild,Payload,Ret,Country,AppliedAt,WorldAckedAt,QuarantinedAt,LastError FROM dbo.TCastleSettlement;
 SELECT TOP(0) SettlementId,CharId,Inc,AppliedAt FROM dbo.TCastleSettlementStatExp", c);
         await cmd.ExecuteNonQueryAsync(); // migration 072 is required: no silent fallback to the unjournaled save
     }
@@ -129,16 +149,22 @@ IF @ret<>0 UPDATE dbo.TCastleSettlementStatExp SET AppliedAt=SYSUTCDATETIME() WH
     {
         await using var c = await OpenAsync(default);
         var list = new List<CastleSettlementRecord>();
+        var unreadable = new List<(Guid Id, string Error)>();
         await using (var cmd = new SqlCommand(@"SELECT s.SettlementId,s.Castle,s.Type,s.Guild,s.LoseGuild,s.Payload,s.AppliedAt,s.Ret,s.Country,s.WorldAckedAt
-FROM dbo.TCastleSettlement s WHERE s.AppliedAt IS NULL OR s.WorldAckedAt IS NULL
-   OR EXISTS(SELECT 1 FROM dbo.TCastleSettlementStatExp e WHERE e.SettlementId=s.SettlementId AND e.AppliedAt IS NULL) ORDER BY s.CreatedAt", c))
+FROM dbo.TCastleSettlement s WHERE s.QuarantinedAt IS NULL AND (s.AppliedAt IS NULL OR s.WorldAckedAt IS NULL
+   OR EXISTS(SELECT 1 FROM dbo.TCastleSettlementStatExp e WHERE e.SettlementId=s.SettlementId AND e.AppliedAt IS NULL)) ORDER BY s.CreatedAt", c))
         {
             await using var r = await cmd.ExecuteReaderAsync();
             while (await r.ReadAsync())
-                list.Add(new(new(r.GetGuid(0), r.GetUShortSafe(1), r.GetByteSafe(2), r.GetUIntSafe(3), r.GetUIntSafe(4),
-                    JsonSerializer.Deserialize<List<OperatorPostIntent>>(r.GetString(5)) ?? [], [], 0),
+            {
+                List<OperatorPostIntent> letters;
+                try { letters = JsonSerializer.Deserialize<List<OperatorPostIntent>>(r.GetString(5)) ?? []; }
+                catch (JsonException ex) { unreadable.Add((r.GetGuid(0), "Stored letters do not deserialize: " + ex.Message)); continue; }
+                list.Add(new(new(r.GetGuid(0), r.GetUShortSafe(1), r.GetByteSafe(2), r.GetUIntSafe(3), r.GetUIntSafe(4), letters, [], 0),
                     !r.IsDBNull(6), r.GetIntSafe(7), r.GetByteSafe(8), !r.IsDBNull(9), []));
+            }
         }
+        foreach (var (id, error) in unreadable) await QuarantineAsync(c, id, error);   // never retried: the same bytes fail again
         for (int i = 0; i < list.Count; i++)
         {
             var rec = list[i];
@@ -156,39 +182,63 @@ FROM dbo.TCastleSettlement s WHERE s.AppliedAt IS NULL OR s.WorldAckedAt IS NULL
         return list;
     }
 
-    public async Task<bool> ClaimCastleStatExpAsync(Guid settlementId, uint charId, bool inSql)
+    public async Task<bool> ClaimCastleStatExpAsync(Guid settlementId, uint charId)
     {
         await using var c = await OpenAsync(default);
         await using var tx = (SqlTransaction)await c.BeginTransactionAsync();
-        bool claimed = await ClaimCastleStatExpAsync(c, tx, settlementId, charId, inSql);
+        bool claimed = await ClaimCastleStatExpAsync(c, tx, settlementId, charId);
         await tx.CommitAsync();
         return claimed;
     }
 
-    public static async Task<bool> ClaimCastleStatExpAsync(SqlConnection c, SqlTransaction tx, Guid settlementId, uint charId, bool inSql)
+    public static async Task<bool> ClaimCastleStatExpAsync(SqlConnection c, SqlTransaction tx, Guid settlementId, uint charId)
     {
-        // Same rule as CTPlayer::IncreaseStatExp: past the level's need (level x 1200) the stat level and point go up and the exp restarts.
-        await using var cmd = new SqlCommand(@"DECLARE @inc int;
-SELECT @inc=Inc FROM dbo.TCastleSettlementStatExp WITH(UPDLOCK,HOLDLOCK) WHERE SettlementId=@id AND CharId=@char AND AppliedAt IS NULL;
-IF @inc IS NULL BEGIN SELECT CAST(0 AS bit); RETURN; END;
-IF @inSql=1
-    UPDATE dbo.TCHARTABLE SET
-        bStatLevel=CASE WHEN dwStatExp+@inc>bStatLevel*1200 AND bStatLevel<255 THEN bStatLevel+1 ELSE bStatLevel END,
-        bStatPoint=CASE WHEN dwStatExp+@inc>bStatLevel*1200 AND bStatLevel<255 AND bStatPoint<255 THEN bStatPoint+1 ELSE bStatPoint END,
-        dwStatExp=CASE WHEN dwStatExp+@inc>bStatLevel*1200 AND bStatLevel<255 THEN 0 ELSE dwStatExp+@inc END
-    WHERE dwCharID=@char AND bDelete=0;
-UPDATE dbo.TCastleSettlementStatExp SET AppliedAt=SYSUTCDATETIME() WHERE SettlementId=@id AND CharId=@char;
-SELECT CAST(1 AS bit);", c, tx);
-        cmd.Parameters.AddRange([SqlProc.In("@id", SqlDbType.UniqueIdentifier, settlementId), SqlProc.In("@char", SqlDbType.Int, unchecked((int)charId)),
-            SqlProc.In("@inSql", SqlDbType.Int, inSql ? 1 : 0)]);
-        return (bool)(await cmd.ExecuteScalarAsync() ?? false);
+        int inc;
+        await using (var owed = new SqlCommand("SELECT Inc FROM dbo.TCastleSettlementStatExp WITH(UPDLOCK,HOLDLOCK) WHERE SettlementId=@id AND CharId=@char AND AppliedAt IS NULL", c, tx))
+        {
+            owed.Parameters.AddRange([SqlProc.In("@id", SqlDbType.UniqueIdentifier, settlementId), SqlProc.In("@char", SqlDbType.Int, unchecked((int)charId))]);
+            if (await owed.ExecuteScalarAsync() is not int found) return false;
+            inc = found;
+        }
+        (byte Level, byte Point, uint Exp)? now = null;
+        await using (var read = new SqlCommand("SELECT bStatLevel,bStatPoint,dwStatExp FROM dbo.TCHARTABLE WITH(UPDLOCK) WHERE dwCharID=@char AND bDelete=0", c, tx))
+        {
+            read.Parameters.Add(SqlProc.In("@char", SqlDbType.Int, unchecked((int)charId)));
+            await using var r = await read.ExecuteReaderAsync();
+            if (await r.ReadAsync()) now = (r.GetByteSafe(0), r.GetByteSafe(1), r.GetUIntSafe(2));
+        }
+        if (now is { } cur)
+        {
+            var (level, point, exp) = StatExpRule.Add(cur.Level, cur.Point, cur.Exp, (uint)inc);
+            await using var write = new SqlCommand("UPDATE dbo.TCHARTABLE SET bStatLevel=@level,bStatPoint=@point,dwStatExp=@exp WHERE dwCharID=@char", c, tx);
+            write.Parameters.AddRange([SqlProc.In("@level", SqlDbType.TinyInt, level), SqlProc.In("@point", SqlDbType.TinyInt, point),
+                SqlProc.In("@exp", SqlDbType.Int, unchecked((int)exp)), SqlProc.In("@char", SqlDbType.Int, unchecked((int)charId))]);
+            await write.ExecuteNonQueryAsync();
+        }
+        await using var mark = new SqlCommand("UPDATE dbo.TCastleSettlementStatExp SET AppliedAt=SYSUTCDATETIME() WHERE SettlementId=@id AND CharId=@char", c, tx);
+        mark.Parameters.AddRange([SqlProc.In("@id", SqlDbType.UniqueIdentifier, settlementId), SqlProc.In("@char", SqlDbType.Int, unchecked((int)charId))]);
+        await mark.ExecuteNonQueryAsync();
+        return true;
     }
 
-    public async Task AckCastleSettlementAsync(Guid settlementId)
+    public async Task<bool> AckCastleSettlementAsync(Guid settlementId)
     {
         await using var c = await OpenAsync(default);
         await using var cmd = new SqlCommand("UPDATE dbo.TCastleSettlement SET WorldAckedAt=SYSUTCDATETIME() WHERE SettlementId=@id AND WorldAckedAt IS NULL", c);
         cmd.Parameters.Add(SqlProc.In("@id", SqlDbType.UniqueIdentifier, settlementId));
+        return await cmd.ExecuteNonQueryAsync() > 0;
+    }
+
+    public async Task QuarantineCastleSettlementAsync(Guid settlementId, string error)
+    {
+        await using var c = await OpenAsync(default);
+        await QuarantineAsync(c, settlementId, error);
+    }
+
+    private static async Task QuarantineAsync(SqlConnection c, Guid settlementId, string error)
+    {
+        await using var cmd = new SqlCommand("UPDATE dbo.TCastleSettlement SET QuarantinedAt=SYSUTCDATETIME(),LastError=@error WHERE SettlementId=@id AND QuarantinedAt IS NULL", c);
+        cmd.Parameters.AddRange([SqlProc.In("@id", SqlDbType.UniqueIdentifier, settlementId), SqlProc.In("@error", SqlDbType.NVarChar, error, -1)]);
         await cmd.ExecuteNonQueryAsync();
     }
 }

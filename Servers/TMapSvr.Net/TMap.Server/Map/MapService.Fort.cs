@@ -188,8 +188,7 @@ public sealed partial class MapService
     private void IncreaseStatExp(Character ch, ushort inc)
     {
         var p = ch.Persist;
-        if (p.StatExp + inc > p.StatLevel * 1200u) { p.StatLevel++; p.StatPoint++; p.StatExp = 0; }
-        else p.StatExp += inc;
+        (p.StatLevel, p.StatPoint, p.StatExp) = StatExpRule.Add(p.StatLevel, p.StatPoint, p.StatExp, inc);
         ScheduleQuestCheckpoint(ch); // the shared SQL character snapshot also owns war stat rewards
         if (_state.FindByChar(ch.CharId) is { IsMain: true } s && ReferenceEquals(s.Char, ch))
             SendToWorld(Msg.MW_GUILDINFO_ACK, s); // native IncreaseStatExp refreshes the client's guild/stat window
@@ -203,7 +202,7 @@ public sealed partial class MapService
         byte country = r.ReadByte();
         uint guild = r.ReadUInt32();
         string guildName = r.ReadString();
-        _unechoedOccupy.Remove((Msg.MW_LOCALOCCUPY_REQ, id));
+        _unechoedOccupy.Remove((Msg.MW_LOCALOCCUPY_REQ, id, Guid.Empty));
         if (_territories.TryGetValue(id, out var t) && t.Type == LocalType.Occupation)
         {
             if (type == OccupyAccept) NotifyLocalInfo(SmBattleBossDie, country, 0, t.Zone.Name, guildName);

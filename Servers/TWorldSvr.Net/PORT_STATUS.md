@@ -141,7 +141,9 @@ separately. Tested (`TacticsHireTests`, `QuestEngineCheck --guild-tactics-hire-r
 
 `MW_CASTLEOCCUPY_ACK` from a Map now ends with the Map's 16-byte settlement id (migration 072 journal). World applies the castle guild
 stat exp once per id (`_appliedCastleSettlements`) and still broadcasts `MW_CASTLEOCCUPY_REQ` (with the id) every time so the Map can
-mark the result echoed. Limit: the applied ids are in memory, so a World restart between applying and the Map's echo can pay once more.
+mark the result echoed. A result without the id (an older Map) is logged as an error and dropped: **deploy mapsvr and worldsvr together**.
+Limit: the applied ids are in memory, so a World restart between applying and the Map's echo can pay once more (making them durable needs
+`TSaveGuildStats` and a marker in one transaction; its failure is swallowed today, so it is a separate change).
 Fort/mission/Sky Garden results are unchanged. Tested (`CastleTests`), not real-client verified.
 
 ## 2026-12-09 - expiries are awaited by the world loop (issue #79)
