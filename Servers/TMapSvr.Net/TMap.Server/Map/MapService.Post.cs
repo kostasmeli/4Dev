@@ -51,12 +51,15 @@ public sealed partial class MapService
     private readonly Dictionary<uint, HashSet<Guid>> _unappliedPostOps = new();
     private bool PostUnapplied(Character ch) => _unappliedPostOps.ContainsKey(ch.CharId);
 
+    // Exposed for tests.
+    public bool PostOperationPendingForTest(uint charId) => _unappliedPostOps.ContainsKey(charId);
+    public void CompleteForTest(PostOperation op, PostOperationResult result) => CompletePostOperation(op, result);
+
     /// <summary>Appends the operation + snapshot while the already-mutated responses are still held, publishes them
     /// only once the record is durable, then waits for it to be applied. An append failure leaks nothing.</summary>
     private async Task JournalPostOperation(ClientSession s, PostOperation op, Action mutateAndRespond, Action? nothingAppended = null)
     {
         Task applied;
-        long before = -1;
         void Pend()
         {
             if (!_unappliedPostOps.TryGetValue(op.CharId, out var pending)) _unappliedPostOps[op.CharId] = pending = new();
@@ -66,7 +69,6 @@ public sealed partial class MapService
         {
             try
             {
-                before = SaveQueue.Boundary;
                 mutateAndRespond(); applied = QueueCharacterSave(s, op);
                 Pend();
             }
@@ -74,9 +76,7 @@ public sealed partial class MapService
             {
                 // A durable record may exist even though a later step threw: then the operation is pending and whatever
                 // the caller holds for it (a busy lot) stays until its continuation; only an operation never appended is undone.
-                bool appended;
-                try { appended = before != -1 && SaveQueue.Boundary != before; } catch { appended = true; }
-                if (appended) Pend(); else nothingAppended?.Invoke();
+                if (_appendedOperation == op.OperationId) Pend(); else nothingAppended?.Invoke();
                 responses.Discard(); QuarantinePersistence(s); throw;
             }
         }

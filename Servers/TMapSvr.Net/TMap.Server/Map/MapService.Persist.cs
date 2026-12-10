@@ -295,6 +295,9 @@ public sealed partial class MapService
     /// periodic throttle — used by the disconnect/logout path (C++ <c>SetEventCloseSession</c>).</summary>
     private void SaveCharData(ClientSession s) => QueueCharacterSave(s);
 
+    /// <summary>The operation whose record was appended last: whether THIS operation is durable, whatever else was appended.</summary>
+    private Guid _appendedOperation;
+
     private Task QueueCharacterSave(ClientSession s, PostOperation? post = null)
     {
         if (_capturingQuestPost is not null || _gameDb is null || !s.IsMain || s.Char is not { DbLoaded: true, TournamentBackup: null } ch)
@@ -309,6 +312,7 @@ public sealed partial class MapService
         var upserts = combinedItems ? _pendingItemUpserts.Values.Select(x => new DirectItemSave(x.charId, x.data)).ToList() : null;
         var deletes = combinedItems ? _pendingItemDeletes.Keys.ToList() : null;
         SaveQueue.Append(post is null ? SaveQueueEntry.Full(snapshot, upserts, deletes) : SaveQueueEntry.CharacterPost(snapshot, post, upserts!, deletes!));
+        if (post is not null) _appendedOperation = post.OperationId;
         if (combinedItems) { _pendingItemUpserts.Clear(); _pendingItemDeletes.Clear(); }
         if (postSnapshot) _unpublishedQuestPost = null;
         CompleteCharacterCheckpoint(ch, snapshot);

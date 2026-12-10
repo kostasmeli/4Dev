@@ -19,7 +19,10 @@ public sealed class Auction
     /// <summary>The best bidder's account (C++ <c>m_dwBidder</c>, compared with the bidder's user id).</summary>
     public uint BidderUser;
     /// <summary>The end is being settled; and when to try again if the database said it had not ended yet.</summary>
-    public bool Ending;
+    /// <summary>The operation in flight on the lot (null: free). A continuation only touches a lot it marked, so a replayed
+    /// continuation cannot change a lot a newer operation holds.</summary>
+    public Guid? BusyOp;
+    public bool Ending => BusyOp is not null;
     public long RetryAt;
 }
 
@@ -441,11 +444,12 @@ public sealed partial class MapService
         var call = new AuctionCall(npcId, id, 0, 0, 0, 0, 0, a.Item.DlId, null, 0, UnixNow(), [
             Letter(AuctionRecipient.Seller, AuctionWhen.Done, MsgAuctionRegCancel, ItemNetText(SvrMsg(MsgAuctionRegCancelBody), a.Item), PostPackage, item: a.Item),
             Letter(AuctionRecipient.Other, AuctionWhen.DoneWithOther, MsgAuctionRegCancelDrop, ItemNetText(SvrMsg(MsgAuctionDropBody), a.Item), PostNormal, moneyFromProc: true)]);
-        a.Ending = true;                                                                        // busy until the operation's continuation
-        try { _ = JournalLotOperation(AuctionOperation(PostOperationKind.AuctionCancel, ch.CharId, ch.Name, call)); }
+        var op = AuctionOperation(PostOperationKind.AuctionCancel, ch.CharId, ch.Name, call);
+        a.BusyOp = op.OperationId;                                                              // busy until the operation's continuation
+        try { _ = JournalLotOperation(op); }
         catch (Exception ex)
         {
-            a.Ending = false;
+            a.BusyOp = null;
             _log.LogError(ex, "Auction cancel for lot {Auction} could not be journaled.", id);
             SendByteAck(s, Msg.CS_AUCTIONREGCANCEL_ACK, ArFail);
         }
@@ -479,12 +483,13 @@ public sealed partial class MapService
         var call = new AuctionCall(npcId, id, 0, 0, 0, bid, 0, a.Item.DlId, null, s.UserId, UnixNow(), [
             Letter(AuctionRecipient.Actor, AuctionWhen.Failed, MsgAuctionBidFail, ItemNetText(SvrMsg(MsgAuctionBidFailBody), a.Item), PostNormal, bid),
             Letter(AuctionRecipient.Other, AuctionWhen.DoneWithOther, MsgAuctionOtherBidder, ItemNetText(SvrMsg(MsgAuctionOtherBidderBody), a.Item), PostNormal, moneyFromProc: true)]);
-        a.Ending = true;                                                                        // busy until the operation's continuation
-        await JournalPostOperation(s, AuctionOperation(PostOperationKind.AuctionBid, ch.CharId, ch.Name, call), () =>
+        var op = AuctionOperation(PostOperationKind.AuctionBid, ch.CharId, ch.Name, call);
+        a.BusyOp = op.OperationId;                                                              // busy until the operation's continuation
+        await JournalPostOperation(s, op, () =>
         {
             ch.UseMoney(bid, commit: true);
             SendCS_MONEY_ACK(s, ch);
-        }, nothingAppended: () => a.Ending = false);
+        }, nothingAppended: () => a.BusyOp = null);
     }
 
     /// <summary>C++ <c>OnCS_AUCTIONBUYDIRECT_REQ</c> (CSHandler.cpp:16109) and <c>OnDM_AUCTIONBUYDIRECT_ACK</c> (SSHandler.cpp:16935): at the
@@ -517,12 +522,13 @@ public sealed partial class MapService
                 total - (long)(total * AuctionSuccessFee)),
             Letter(AuctionRecipient.Actor, AuctionWhen.Done, MsgAuctionBidSuccess, ItemNetText(SvrMsg(MsgAuctionBidSuccessBody), bought), PostPackage, item: bought),
             Letter(AuctionRecipient.Other, AuctionWhen.DoneWithOther, MsgAuctionOtherWin, ItemNetText(SvrMsg(MsgAuctionOtherBuyBody), bought), PostNormal, moneyFromProc: true)]);
-        a.Ending = true;                                                                        // busy until the operation's continuation
-        await JournalPostOperation(s, AuctionOperation(PostOperationKind.AuctionBuy, ch.CharId, ch.Name, call), () =>
+        var op = AuctionOperation(PostOperationKind.AuctionBuy, ch.CharId, ch.Name, call);
+        a.BusyOp = op.OperationId;                                                              // busy until the operation's continuation
+        await JournalPostOperation(s, op, () =>
         {
             ch.UseMoney(total, commit: true);
             SendCS_MONEY_ACK(s, ch);
-        }, nothingAppended: () => a.Ending = false);
+        }, nothingAppended: () => a.BusyOp = null);
     }
 
     // ================================ the end ================================
@@ -539,11 +545,12 @@ public sealed partial class MapService
                 Letter(AuctionRecipient.Seller, AuctionWhen.DoneWithoutOther, MsgAuctionFail, ItemNetText(SvrMsg(MsgAuctionFailBody), a.Item), PostPackage, item: a.Item),
                 Letter(AuctionRecipient.Seller, AuctionWhen.DoneWithOther, MsgAuctionPrice, ItemNetText(SvrMsg(MsgAuctionPriceBody), a.Item), PostNormal, moneyFromProc: true),
                 Letter(AuctionRecipient.Other, AuctionWhen.DoneWithOther, MsgAuctionBidSuccess, ItemNetText(SvrMsg(MsgAuctionBidSuccessBody), a.Item), PostPackage, item: a.Item)]);
-            a.Ending = true;
-            try { _ = JournalLotOperation(AuctionOperation(PostOperationKind.AuctionEnd, a.Seller, a.SellerName, call)); }
+            var op = AuctionOperation(PostOperationKind.AuctionEnd, a.Seller, a.SellerName, call);
+            a.BusyOp = op.OperationId;
+            try { _ = JournalLotOperation(op); }
             catch (Exception ex)
             {
-                a.Ending = false; a.RetryAt = now + 60;
+                a.BusyOp = null; a.RetryAt = now + 60;
                 _log.LogError(ex, "Auction end for lot {Auction} could not be journaled.", a.Id);
             }
         }
@@ -559,9 +566,9 @@ public sealed partial class MapService
         var call = op.Auction!;
         var o = result.Auction ?? throw new InvalidDataException("Auction operation without its outcome.");
         var actor = ActorOf(op);
-        // Only a lot this process marked busy was left untouched by the record: a record recovered at start is already in the
-        // lots SQL loaded afterwards, and applying it to them again would count it twice.
-        var lot = FindAuction(call.AuctionId) is { Ending: true } busy ? busy : null;
+        // Only the lot this very operation marked busy was left untouched by the record: a record recovered at start is already in
+        // the lots SQL loaded afterwards, and a replayed continuation must not touch a lot a newer operation holds.
+        var lot = FindAuction(call.AuctionId) is { } found && found.BusyOp == op.OperationId ? found : null;
         bool done = o.Ret == 0;
         switch (op.Kind)
         {
@@ -618,7 +625,7 @@ public sealed partial class MapService
                 else lot.RetryAt = UnixNow() + 60;                                             // RETURN 2; fixed: the C++ left it stuck
                 break;
         }
-        if (lot is not null) lot.Ending = false;                                               // a lot that is gone no longer matters
+        if (lot is not null) lot.BusyOp = null;                                               // a lot that is gone no longer matters
         foreach (var letter in o.Delivered) NotifyPostRecv(letter.PostId, letter.Sender, letter.Target, letter.Title, letter.Type, letter.Time);
     }
 }

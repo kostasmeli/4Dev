@@ -51,6 +51,8 @@ internal static class AuctionOperationCheck
         {
             if (await Scalar("SELECT COUNT(*) FROM sys.tables WHERE name = 'TPostOperation'") == 0) await Migrate(migration070);
             if (await Scalar("SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID('TPostOperation') AND name = 'Outcome'") == 0) await Migrate(migration071);
+            Require(await Scalar("SELECT COUNT(*) FROM sys.check_constraints WHERE name=N'CK_TPostOperation_Kind' AND parent_object_id=OBJECT_ID(N'dbo.TPostOperation') AND definition LIKE N'%[[]Kind]=(8)%'") == 1,
+                "The Kind check does not match the startup check's pattern for kind 8");
             await Exec("SET XACT_ABORT OFF"); // the migrations turn it on for the session; the refusal probes need a savepoint to survive
             await Exec(Setup);
             long next = await Scalar("SELECT ISNULL(MAX(dlID), 0) + 1000 FROM TITEMTABLE");

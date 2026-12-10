@@ -479,4 +479,52 @@ public sealed class AuctionPersistenceTests
         Assert.True(lot.Ending);                                                 // so the lot stays busy until its continuation
         Assert.False(w.Bob.DbLoaded);
     }
+
+    // ================= second review =================
+
+    [Fact]
+    public async Task AReplayedContinuationCannotTouchALotANewerOperationHolds()
+    {
+        var w = Open(applyAtOnce: true); var (lot, id) = ListedLot(w);
+        await w.Bid(w.B, id, 2_000); await w.Tick();
+        var first = w.F.Ops.Executed.Single(); var result = w.F.Ops.Receipts[first.OperationId];
+        Assert.Equal(1, (int)lot.BidCount);
+
+        var (c, _, _) = w.F.Enter(Cid, 13, "Cid");
+        w.F.Queue.BlockDrain = true;                                             // the newer operation stays in flight
+        await w.Bid(c, id, 5_000);
+        var newer = lot.BusyOp; Assert.NotNull(newer); Assert.NotEqual(first.OperationId, newer);
+
+        w.F.Service.CompleteForTest(first, result);                              // a drain re-applied the old record and queued its continuation again
+
+        Assert.Equal(1, (int)lot.BidCount); Assert.Equal(2_000L, lot.Bid);       // not counted twice
+        Assert.Equal(newer, lot.BusyOp);                                         // and the newer operation still owns the lot
+    }
+
+    [Fact]
+    public async Task ABidWhoseTaxOverflowsIsRefusedAndABuyAboveTheCapIsFailed()
+    {
+        var w = Open(); w.Bob.EarnMoney(200_000_000_000L);
+        var (_, bidLot) = ListedLot(w, direct: 200_000_000_000L, start: 1_000);
+        await w.Bid(w.B, bidLot, 80_000_000_000L);
+        Assert.Equal(5, World.Ack(w.Cb, Msg.CS_AUCTIONBID_ACK));                 // ABR_LOWPRICE
+        Assert.Equal(0, w.F.Queue.Count); Assert.False(w.F.Service.AuctionForTest(bidLot)!.Ending);
+
+        w.F.Service.AddAuctionForTest(new Auction { Id = 701, NpcId = Npc, Seller = Ann, SellerName = "Ann", Direct = 9_000_000_000L, Start = 8_000_000_000L, Bid = 8_000_000_000L,
+            End = 90_000, Item = new Item { DlId = 5556, TemplateId = Potion, Count = 10, Template = PotionTpl } });
+        await w.Buy(w.B, 701, 10);                                               // 10 units x 8e9 start price: the tax does not fit
+        Assert.Equal(1, World.Ack(w.Cb, Msg.CS_AUCTIONBUYDIRECT_ACK));           // ABR_FAIL
+        Assert.Equal(0, w.F.Queue.Count);
+    }
+
+    [Theory]
+    [InlineData(71_582_788_266L, true)]    // 3% is 2 147 483 647.98: truncates to the INT maximum
+    [InlineData(71_582_788_267L, false)]   // 3% is 2 147 483 648.01
+    public async Task TheTaxCapIsExactlyWhereTheIntOverflows(long direct, bool accepted)
+    {
+        var w = Open(); w.Ann.EarnMoney(5_000_000_000L); w.Give(5, SwordTpl);
+        await w.Reg(5, direct, 1_000);
+
+        if (accepted) Assert.Equal(1, w.F.Queue.Count); else { Assert.Equal(4, World.Ack(w.Ca, Msg.CS_AUCTIONREG_ACK)); Assert.Equal(0, w.F.Queue.Count); }
+    }
 }

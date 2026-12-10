@@ -9,6 +9,10 @@ version only answered the bid. Cancel and end are gated on the item-id seed like
 the continuation only touches a lot this process marked busy (the guard is local to the invariant; draining before the load would depend on the startup order). An end
 refused as RETURN 1 (lot gone) drops the lot; only RETURN 2 (not yet due) retries. A failure after a successful append keeps the lot busy. Migration 071 is one
 transaction and the startup check verifies the Kind constraint admits kind 8.
+Second review: a lot is held by the operation id (`Auction.BusyOp`), so a replayed continuation (a transient acknowledge failure re-applies the record) cannot touch a lot
+a newer operation holds; whether an operation was appended is reported by the append itself, not the global queue boundary. Known limit: an ambiguous append (the SQL
+commit happened but the call threw) counts as not appended; the player is quarantined and the lot is freed in memory while the record may still apply, and the lot is
+then changed in SQL without memory knowing until the next start.
 
 2026-12-09 durable auction operations (issue #13): with a database, AUCTIONREG, AUCTIONBID and AUCTIONBUYDIRECT are one version-5
 `TCharacterSaveQueue` record and AUCTIONREGCANCEL and the end of a lot (`RunAuctionEnds`) are one version-6 record (`SaveQueueEntry.Operation`,
