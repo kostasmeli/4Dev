@@ -54,7 +54,6 @@
                         <ComboBox x:Name="ResoCombo" Grid.Column="1" />
                     </Grid>
                     <CheckBox x:Name="WindowedChk" Content="Windowed mode" Margin="0,8,0,0" />
-                    <CheckBox x:Name="ShaderChk" Content="Use shaders" />
 
                     <TextBlock Text="QUALITY" Style="{StaticResource H}" />
                     <Grid>

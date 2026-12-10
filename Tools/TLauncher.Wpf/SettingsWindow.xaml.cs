@@ -51,7 +51,6 @@ public partial class SettingsWindow : Window
         ResoCombo.SelectedItem = cur;
 
         WindowedChk.IsChecked = GetBool("WindowedMode", false);
-        ShaderChk.IsChecked = GetBool("UseShader", true);
 
         TexCombo.SelectedIndex = Math.Clamp(GetInt("TextureDetail", 1), 0, 2);
         MapCombo.SelectedIndex = Math.Clamp(GetInt("MapDETAIL", 1), 0, 2);
@@ -79,7 +78,6 @@ public partial class SettingsWindow : Window
             }
         }
         Set("WindowedMode", (WindowedChk.IsChecked == true) ? "TRUE" : "FALSE");
-        Set("UseShader", (ShaderChk.IsChecked == true) ? "TRUE" : "FALSE");
 
         Set("TextureDetail", TexCombo.SelectedIndex.ToString());
         Set("MapDETAIL", MapCombo.SelectedIndex.ToString());
