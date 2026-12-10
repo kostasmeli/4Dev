@@ -7417,14 +7417,14 @@ void CTClientWnd::InitChatProc()
 	// spawn_edit_save : 스폰 에디트 저장
 	pChat->AddChatCmdProc("spawn_edit_save", _on_chatcmd_spawn_edit_save, (DWORD_PTR)(&m_MainGame));
 
-	pChat->AddChatCmdProc( "rm", _on_chatcmd_rm, (DWORD)(&m_MainGame) );
+	pChat->AddChatCmdProc( "rm", _on_chatcmd_rm, (DWORD_PTR)(&m_MainGame) );
 
-	pChat->AddChatCmdProc( "fog", _on_chatcmd_fog, (DWORD)(&m_MainGame) );
-	pChat->AddChatCmdProc( "dist", _on_chatcmd_dist, (DWORD)(&m_MainGame) );
-	pChat->AddChatCmdProc( "far", _on_chatcmd_far, (DWORD)(&m_MainGame) );
-	pChat->AddChatCmdProc( "test", _on_chatcmd_test, (DWORD)(&m_MainGame) );
-	pChat->AddChatCmdProc( "move_node_line", _on_chatcmd_move_node_line, (DWORD)(&m_MainGame) );
-	pChat->AddChatCmdProc( "save_node_line", _on_chatcmd_save_node_line, (DWORD)(&m_MainGame) );
+	pChat->AddChatCmdProc( "fog", _on_chatcmd_fog, (DWORD_PTR)(&m_MainGame) );
+	pChat->AddChatCmdProc( "dist", _on_chatcmd_dist, (DWORD_PTR)(&m_MainGame) );
+	pChat->AddChatCmdProc( "far", _on_chatcmd_far, (DWORD_PTR)(&m_MainGame) );
+	pChat->AddChatCmdProc( "test", _on_chatcmd_test, (DWORD_PTR)(&m_MainGame) );
+	pChat->AddChatCmdProc( "move_node_line", _on_chatcmd_move_node_line, (DWORD_PTR)(&m_MainGame) );
+	pChat->AddChatCmdProc( "save_node_line", _on_chatcmd_save_node_line, (DWORD_PTR)(&m_MainGame) );
 #endif
 
 }
