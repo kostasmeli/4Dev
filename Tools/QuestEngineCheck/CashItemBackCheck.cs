@@ -51,6 +51,7 @@ internal static class CashItemBackCheck
             PostMail Mail(string target, uint to, string title) => new(0, to, target, "Operator", title, "body", 1, 0, 0, 0, 1793376000);
             async Task<PostOperationResult> Apply(PostOperation op) => await GameDatabase.ApplyPostOperationAsync(db, tx, op);
 
+            async Task<bool> Replay(PostOperation op, PostOperationResult first) { var again = await Apply(op); return again.Replayed && again with { Replayed = false } == first; }
             // the item's row exists (a letter holds it for the owner): it stands in for the row the cabinet proc left in a bag slot
             await Apply(new PostOperation(Guid.NewGuid(), PostOperationKind.Send, 990641, 0, "T64Owner", 0, Mail("T64Owner", 990641, "Seed") with { SendId = 990642 }, Item(itemId)).Seal());
             Require(await Scalar($"SELECT COUNT(*) FROM TITEMTABLE WHERE dlID={itemId} AND dwOwnerID=990641") == 1, "Seed row missing");
@@ -64,7 +65,7 @@ internal static class CashItemBackCheck
             Require(await Scalar($"SELECT COUNT(*) FROM TITEMTABLE WHERE dlID={itemId}") == 1, "The row was duplicated or lost");
             Require(await Scalar($"SELECT COUNT(*) FROM TITEMTABLE WHERE dlID={itemId} AND dwOwnerID=990641 AND bStorageType=2 AND dwStorageID={done.PostId}") == 1, "The item is not under the new letter");
             Require(await Scalar($"SELECT COUNT(*) FROM TPostOperation WHERE OperationId='{back.OperationId}' AND Kind=9 AND PostId={done.PostId}") == 1, "Receipt missing");
-            Require(await Apply(back) == done, "Replay returned another result");
+            Require(await Replay(back, done), "Replay returned another result");
             Require(await Scalar("SELECT COUNT(*) FROM TPOSTTABLE WHERE dwCharID=990641 AND szTitle='Back'") == 1, "Replay created a second letter");
 
             // an item another character owns is a recorded refusal: no exception (it would hold the queue head), no letter, nothing moved
@@ -77,7 +78,7 @@ internal static class CashItemBackCheck
             Require(await Scalar($"SELECT COUNT(*) FROM TPostOperation WHERE OperationId='{stolen.OperationId}' AND Result={PostOperation.ItemOwnedElsewhere}") == 1, "Refusal receipt missing");
             Require(await Scalar("SELECT COUNT(*) FROM TPOSTTABLE WHERE dwCharID=990641") == letters, "A refused move wrote a letter");
             Require(await Scalar($"SELECT COUNT(*) FROM TITEMTABLE WHERE dlID={other} AND dwOwnerID=990642") == 1, "The other character's item changed");
-            Require(await Apply(stolen) == refused, "Refusal replay returned another result");
+            Require(await Replay(stolen, refused), "Refusal replay returned another result");
 
             // the row is already gone: the letter recreates the item
             long gone = itemId + 2;
@@ -91,7 +92,7 @@ internal static class CashItemBackCheck
             var credited = await Apply(credit);
             Require(credited.Result == 0 && credited.PostId == 0, $"Bonus result {credited}");
             Require(await Scalar("SELECT ISNULL(SUM(CAST(dwBonus AS bigint)), 0) FROM TGLOBAL_GSP.dbo.TCASHTESTTABLE WHERE dwUserID=990641") == before + 300, "The bonus was not credited");
-            Require(await Apply(credit) == credited, "Bonus replay returned another result");
+            Require(await Replay(credit, credited), "Bonus replay returned another result");
             Require(await Scalar("SELECT ISNULL(SUM(CAST(dwBonus AS bigint)), 0) FROM TGLOBAL_GSP.dbo.TCASHTESTTABLE WHERE dwUserID=990641") == before + 300, "A replay credited twice");
             var noChar = Bonus(990649);                                                        // no TCHARTABLE row: the proc refuses
             long posts = await Scalar("SELECT COUNT(*) FROM TPOSTTABLE");
@@ -99,7 +100,7 @@ internal static class CashItemBackCheck
             Require(refusedBonus.Result != 0 && refusedBonus.PostId == 0, $"Refused bonus result {refusedBonus}");
             Require(await Scalar($"SELECT COUNT(*) FROM TPostOperation WHERE OperationId='{noChar.OperationId}' AND Kind=10 AND Result={refusedBonus.Result}") == 1, "Refusal receipt missing");
             Require(await Scalar("SELECT COUNT(*) FROM TPOSTTABLE") == posts, "A refused bonus wrote a letter");
-            Require(await Apply(noChar) == refusedBonus, "Refused bonus replay returned another result");
+            Require(await Replay(noChar, refusedBonus), "Refused bonus replay returned another result");
             Console.WriteLine(JsonSerializer.Serialize(new { Issue = 64, SendBackMovesRowIntoLetter = true, ReplayIdempotent = true, ForeignItemIsARecordedRefusal = true, GoneRowRecreated = true, BonusCreditedOnceWithReceipt = true, RefusedBonusIsAReceiptWithoutLetter = true, RolledBack = true }));
         }
         finally

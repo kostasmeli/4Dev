@@ -52,7 +52,7 @@ public sealed class CashShopPersistenceTests
         public async Task<PostOperationResult> ApplyPostOperationAsync(PostOperation op)
         {
             op.Validate();
-            if (Receipts.TryGetValue(op.OperationId, out var done)) return done;
+            if (Receipts.TryGetValue(op.OperationId, out var done)) return done with { Replayed = true };
             if (FailAttachment) throw new IOException("attachment rejected, transaction rolled back");
             if (op.Kind == PostOperationKind.SendBack && OwnedElsewhere.Contains(op.Attachment!.Value.DlId))
             {
@@ -319,7 +319,8 @@ public sealed class CashShopPersistenceTests
     {
         using var f = new Fixture(); GiveCard(f, drain: false); f.Queue.FailAppend = true;
         await f.Service.DispatchClientAsync(f.Alice, UseBonusCard());
-        Assert.False(f.Ch.DbLoaded); Assert.True(f.Client.Closed); Assert.False(f.Client.Has(Msg.CS_ITEMUSE_ACK));
+        Assert.False(f.Ch.DbLoaded); Assert.True(f.Client.Closed);
+        Assert.False(f.Client.Has(Msg.CS_ITEMUSE_ACK)); Assert.False(f.Client.Has(Msg.CS_DELITEM_ACK)); Assert.False(f.Client.Has(Msg.CS_UPDATEITEM_ACK));
 
         f.Queue.FailAppend = false; f.Queue.BlockDrain = false; f.Service.SnapshotWriter = _ => Task.CompletedTask;
         f.Service.RunPeriodicSaves(1_000_000); f.Service.OnClientDisconnect(f.Alice);
@@ -383,6 +384,37 @@ public sealed class CashShopPersistenceTests
         Assert.Empty(f.Queue.Inner.State.Rows);
     }
 
+    [Fact]
+    public async Task AStackedCardUsesUpOneAndTheSnapshotCarriesTheReducedCount()
+    {
+        using var f = new Fixture(); GiveCard(f, drain: false);
+        f.Ch.FindInven(Bag)!.FindItem(4)!.Count = 3;
+        await f.Service.DispatchClientAsync(f.Alice, UseBonusCard());
+
+        var entry = f.Entry();
+        Assert.Equal((byte)2, Assert.Single(entry.Character!.Items!, i => i.DlId == 66).Count);
+        Assert.DoesNotContain(66L, entry.Deletes!);
+        Assert.True(f.Client.Has(Msg.CS_UPDATEITEM_ACK)); Assert.False(f.Client.Has(Msg.CS_DELITEM_ACK));
+        f.Queue.BlockDrain = false; f.Service.SnapshotWriter = _ => Task.CompletedTask;
+        await f.Service.RecoverPendingSavesAsync();
+        Assert.Equal([(1u, 300u)], f.Ops.Credits);
+    }
+
+    [Fact]
+    public async Task ANonConsumableCashCardIsStillUsedUpSoItCannotCreditAgain()
+    {
+        using var f = new Fixture(); GiveCard(f, drain: false);
+        f.Templates.Items[BonusCard] = f.Templates.Items[BonusCard] with { Consumable = 0 };   // C++: the proc deletes the row whatever m_bConsumable says
+        f.Ch.FindInven(Bag)!.FindItem(4)!.Template = f.Templates.Items[BonusCard];
+        await f.Service.DispatchClientAsync(f.Alice, UseBonusCard());
+
+        Assert.Null(f.Ch.FindInven(Bag)!.FindItem(4));
+        Assert.Contains(66L, f.Entry().Deletes!);
+        f.Queue.BlockDrain = false; f.Service.SnapshotWriter = _ => Task.CompletedTask;
+        await f.Service.RecoverPendingSavesAsync();
+        Assert.Equal([(1u, 300u)], f.Ops.Credits);
+    }
+
     // ================= kept operations: login, shutdown, once =================
 
     private static Task Enter(Fixture f)
@@ -393,16 +425,18 @@ public sealed class CashShopPersistenceTests
     }
 
     [Fact]
-    public async Task ALoginJournalsAKeptOperationBeforeLoadingTheBag()
+    public async Task ALoginJournalsAKeptOperationBeforeRecoveryAndTheLoad()
     {
         using var f = new Fixture(bagSlots: 1); f.Queue.FailAppend = true;
         await f.TakeOutIntoAFullBag();                                                     // kept: the queue is down
-        await Assert.ThrowsAsync<IOException>(() => Enter(f));                              // entry is denied before anything is loaded
+        var denied = await Assert.ThrowsAsync<IOException>(() => Enter(f));                 // denied at the hook: not the recovery, not the load
+        Assert.Equal("SQL queue unavailable", denied.Message);
         Assert.Empty(f.Queue.Inner.State.Rows);
 
-        f.Queue.FailAppend = false;
-        await Assert.ThrowsAnyAsync<Exception>(() => Enter(f));                             // (the unreachable test database then fails the load)
-        Assert.Contains(f.Entries(), e => e.Post is { Kind: PostOperationKind.SendBack });  // journaled first
+        f.Queue.FailAppend = false;                                                        // the drain stays blocked: recovery is the next step
+        var recovery = await Assert.ThrowsAsync<IOException>(() => Enter(f));
+        Assert.StartsWith("Character save recovery is incomplete", recovery.Message);                    // recovery was reached, and the load (SqlException) was not
+        Assert.Contains(f.Entries(), e => e.Post is { Kind: PostOperationKind.SendBack });  // the record was journaled before it
     }
 
     [Fact]
@@ -463,5 +497,29 @@ public sealed class CashShopPersistenceTests
 
         var r = new PacketReader(f.Client.Last(Msg.CS_CASHITEMBUY_ACK)!);
         Assert.Equal((0, 900u), (r.ReadByte(), r.ReadUInt32()));                            // the present is in the cabinet already
+    }
+
+    [Fact]
+    public async Task AfterACrashBothCopiesOfAnAmbiguousRecordTellTheReceiverOnce()
+    {
+        MemorySaveQueueState state;
+        using (var f = new Fixture(bagSlots: 1))
+        {
+            f.Queue.AppendThenFail = true;
+            await f.TakeOutIntoAFullBag();                                                 // committed, answer lost: kept
+            f.Service.RunPeriodicSaves(1_000_000);                                         // appended again: two records, one operation id
+            Assert.Equal(2, f.Queue.Inner.State.Rows.Count); state = f.Queue.Inner.State;
+        }                                                                                  // crash: the in-memory bookkeeping is gone
+
+        var options = Options(); var mapState = new MapState(); var client = new FakeClientChannel();
+        var ops = new Operations(new FakePostStore());
+        var fresh = new MapService(options, mapState, new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), new TemplateStore(), NullLogger<MapService>.Instance)
+            { SaveQueueStore = new MemorySaveQueueStore(state), PostOperationStore = ops, SnapshotWriter = _ => Task.CompletedTask };
+        mapState.Register(new ClientSession(client) { CharId = 1, UserId = 1, Key = 1, Channel = 1, IsMain = true, State = EnterState.InGame, Char = new Character { CharId = 1, Name = "Alice", DbLoaded = true } });
+        using var lease = fresh.OpenSaveQueue();
+        await fresh.RecoverPendingSavesAsync(); await fresh.OnTimerAsync();
+
+        Assert.Single(ops.Executed);
+        Assert.Single(client.WithId(Msg.CS_POSTRECV_ACK));                                 // the second copy hit the receipt and told nobody
     }
 }

@@ -308,15 +308,13 @@ public sealed partial class MapService
     /// appended again before any snapshot of that character (the rewrite is withheld while it cannot be appended) and on every periodic tick.</summary>
     private readonly Dictionary<uint, List<PostOperation>> _unappendedOps = new();
 
-    private readonly HashSet<Guid> _keptOperationIds = new(), _completedKeptOperations = new();
-
     private void AppendOrKeepOperation(PostOperation op)
     {
         try { SaveQueue.Append(SaveQueueEntry.Operation(op)); }
         catch (Exception ex)
         {
             if (!_unappendedOps.TryGetValue(op.CharId, out var list)) _unappendedOps[op.CharId] = list = new();
-            list.Add(op); _keptOperationIds.Add(op.OperationId);
+            list.Add(op);
             _log.LogError(ex, "Operation {Operation} ({Kind}) of character {Character} could not be appended; it is kept and appended before the next save of this character.", op.OperationId, op.Kind, op.CharId);
         }
     }

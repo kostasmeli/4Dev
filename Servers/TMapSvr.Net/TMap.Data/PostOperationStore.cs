@@ -91,9 +91,10 @@ public sealed record PostOperation(Guid OperationId, PostOperationKind Kind, uin
 /// <summary>The stored outcome. <see cref="Result"/> is the proc's code (0 success). Send: <see cref="PostId"/> is the
 /// new mail. Pay: <see cref="NewId"/>, <see cref="Sender"/>, <see cref="RecvName"/> and <see cref="Title"/> are the
 /// bill proc's outputs (the mail that tells the bill's sender about the payment). Auction kinds: <see cref="Auction"/>
-/// is the proc's outcome and the letters written (stored as JSON in the receipt).</summary>
+/// is the proc's outcome and the letters written (stored as JSON in the receipt). <see cref="Replayed"/>: the receipt already existed,
+/// so this application ran nothing (a second copy of an ambiguously appended record, or a record replayed after a crash).</summary>
 public readonly record struct PostOperationResult(int Result, uint PostId, uint NewId, string Sender, string RecvName, string Title,
-    AuctionOutcome? Auction = null);
+    AuctionOutcome? Auction = null, bool Replayed = false);
 
 public interface IPostOperationStore
 {
@@ -138,7 +139,7 @@ FROM dbo.TPostOperation WITH(UPDLOCK,HOLDLOCK) WHERE OperationId=@id", c, tx))
                 if (r.GetUIntSafe(0) != op.CharId || r.GetString(1) != op.Hash)
                     throw new InvalidDataException($"Mail operation {op.Describe()} reuses an operation id with different content (receipt hash {r.GetString(1)}, record hash {op.Hash}).");
                 return new(r.GetInt32(2), r.GetUIntSafe(3), r.GetUIntSafe(4), r.GetStringSafe(5), r.GetStringSafe(6), r.GetStringSafe(7),
-                    r.IsDBNull(8) ? null : JsonSerializer.Deserialize<AuctionOutcome>(r.GetString(8)));
+                    r.IsDBNull(8) ? null : JsonSerializer.Deserialize<AuctionOutcome>(r.GetString(8)), Replayed: true);
             }
         }
 

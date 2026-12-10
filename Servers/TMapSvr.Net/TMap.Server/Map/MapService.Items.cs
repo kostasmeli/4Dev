@@ -540,8 +540,9 @@ public sealed partial class MapService
             if (delay != 0) ch.ItemCoolTime[group] = NowMs + delay;
             if (item.Template is { } du) StartDuringItem(s, ch, du);                 // premium / exp boost (DURINGTYPE_USE)
 
-            // Consume one — C++ gates on m_bConsumable (default 1 ⇒ still consumes for DB-free/synth items).
-            if ((item.Template?.Consumable ?? 1) != 0)
+            // Consume one — C++ gates on m_bConsumable (default 1 ⇒ still consumes for DB-free/synth items). A cash bonus card is always
+            // used up: the C++ proc TGainCashBonus deletes the item's row whatever its m_bConsumable says (no chart card is non-consumable).
+            if (cashBonus is not null || (item.Template?.Consumable ?? 1) != 0)
             {
                 item.Count -= 1;
                 if (item.Count == 0) { inv!.Items.Remove(item); SendCS_DELITEM_ACK(s, invenId, item); }

@@ -343,8 +343,9 @@ public sealed partial class MapService
         if (_unappliedPostOps.TryGetValue(op.CharId, out var pending) && pending.Remove(op.OperationId) && pending.Count == 0)
             _unappliedPostOps.Remove(op.CharId);
         if (op.IsAuction) { CompleteAuctionOperation(op, result); return; }
-        // A kept operation re-appended after an ambiguous append is applied twice (the second hits the receipt): tell the receiver once.
-        if (_keptOperationIds.Contains(op.OperationId) && !_completedKeptOperations.Add(op.OperationId)) return;
+        // A kept SendBack re-appended after an ambiguous append is applied twice (the second hits the receipt, now or after a crash):
+        // the receiver is told by the application that wrote the letter, never by a replay.
+        if (op.Kind == PostOperationKind.SendBack && result.Replayed) return;
         if (op.Kind == PostOperationKind.SendBack && result.Result == PostOperation.ItemOwnedElsewhere)
         {
             _log.LogError("Cash item {Item} (id {DlId}) of character {Character} was not mailed back: its id belongs to another character. Operation {Operation} was recorded as refused.",
