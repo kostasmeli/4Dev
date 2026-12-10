@@ -30,9 +30,9 @@ public enum PostOperationKind : byte { Send = 1, Take = 2, Pay = 3, AuctionReg =
 /// the player could not receive): <see cref="Mail"/> is the letter, <see cref="Attachment"/> the same item (its dlID kept);
 /// the row moves into the letter in the same transaction, and no character snapshot is involved. An item whose id another
 /// character owns is refused with <see cref="ItemOwnedElsewhere"/> (a receipt, no letter), never thrown: a throw would hold the
-/// save queue head forever. CashBonus (issue #64) credits <see cref="Bonus"/> to the character's account (<c>TGainCashBonus</c>);
-/// <see cref="Mail"/> and <see cref="Attachment"/> are the pre-rendered letter returning the used-up bonus item, written in the same
-/// transaction only when the proc refuses.</summary>
+/// save queue head forever. CashBonus (issue #64) credits <see cref="Bonus"/> to the character's account (<c>TGainCashBonus</c>) and is
+/// journaled WITH the character's snapshot (version 5): the used-up card's removal and the credit are one record, so a quarantined or
+/// crashed character can neither keep the card and the credit nor lose both. A refusal (the character row is gone) is a receipt, no letter.</summary>
 public sealed record PostOperation(Guid OperationId, PostOperationKind Kind, uint CharId, uint PostId, string CharName,
     byte BillType, PostMail? Mail, ItemSaveData? Attachment, string Hash = "", AuctionCall? Auction = null, uint Bonus = 0)
 {
@@ -43,7 +43,7 @@ public sealed record PostOperation(Guid OperationId, PostOperationKind Kind, uin
 
     /// <summary>Only a lot that was cancelled or ended is applied without a character snapshot (nothing of the
     /// character changes: the item and the money travel by letter).</summary>
-    public bool NeedsNoSnapshot => Kind is PostOperationKind.AuctionCancel or PostOperationKind.AuctionEnd or PostOperationKind.SendBack or PostOperationKind.CashBonus;
+    public bool NeedsNoSnapshot => Kind is PostOperationKind.AuctionCancel or PostOperationKind.AuctionEnd or PostOperationKind.SendBack;
 
     /// <summary>Stamps the hash of this operation's content, computed once when it is created. The receipt keeps that
     /// hash, so identity reuse is detected without re-serializing the record with whatever shape later code has.</summary>
@@ -68,14 +68,14 @@ public sealed record PostOperation(Guid OperationId, PostOperationKind Kind, uin
         {
             PostOperationKind.Send => Mail is not null && PostId == 0 && BillType == 0,
             PostOperationKind.SendBack => Mail is not null && Attachment is not null && PostId == 0 && BillType == 0 && Bonus == 0,
-            PostOperationKind.CashBonus => Mail is not null && Attachment is not null && PostId == 0 && BillType == 0 && Bonus != 0,
+            PostOperationKind.CashBonus => Mail is null && Attachment is null && PostId == 0 && BillType == 0 && Bonus != 0,
             PostOperationKind.Take => Mail is null && Attachment is null && PostId != 0 && BillType == 0,
             _ => Mail is not null && Attachment is null && PostId != 0 && CharName.Length != 0 && BillType != 0 && Bonus == 0,
         };
         if (!ok) throw new InvalidDataException("Mail operation does not match its kind.");
         if (Attachment is { } item)
         {
-            if (Kind is not (PostOperationKind.Send or PostOperationKind.SendBack or PostOperationKind.CashBonus)) throw new InvalidDataException("Mail attachment must be one complete new item row.");
+            if (Kind is not (PostOperationKind.Send or PostOperationKind.SendBack)) throw new InvalidDataException("Mail attachment must be one complete new item row.");
             ValidateNewMailItem(item);
         }
     }
@@ -166,8 +166,8 @@ FROM dbo.TPostOperation WITH(UPDLOCK,HOLDLOCK) WHERE OperationId=@id", c, tx))
                 result = new(0, await InsertPostAsync(c, tx, op.Mail!, [op.Attachment!.Value], mintItemIds: false), 0, "", "", "");
                 break;
             case PostOperationKind.CashBonus:
-                // TGame_gsp.TGainCashBonus EXECs TGlobal_gsp's proc on this server: one local transaction with the receipt. A refusal
-                // undoes the proc and returns the used-up item by letter in the same transaction; slot 0xFF skips the proc's row delete.
+                // TGame_gsp.TGainCashBonus EXECs TGlobal_gsp's proc on this server: one local transaction with the receipt (and the
+                // snapshot that removes the card). A refusal undoes the proc and is stored as a receipt; slot 0xFF skips the proc's row delete.
                 tx.Save("bonus");
                 var bonusRet = SqlProc.Ret();
                 await SqlProc.ExecAsync(c, "TGainCashBonus", bonusRet, [
@@ -175,7 +175,7 @@ FROM dbo.TPostOperation WITH(UPDLOCK,HOLDLOCK) WHERE OperationId=@id", c, tx))
                     SqlProc.In("@bItemID", SqlDbType.TinyInt, (byte)0xFF), SqlProc.In("@dwBonus", SqlDbType.Int, unchecked((int)op.Bonus))], default, tx);
                 if (bonusRet.AsInt() == 0) break;
                 tx.Rollback("bonus");
-                result = new(bonusRet.AsInt(), await InsertPostAsync(c, tx, op.Mail!, [op.Attachment!.Value], mintItemIds: false), 0, "", "", "");
+                result = new(bonusRet.AsInt(), 0, 0, "", "", "");
                 break;
             case PostOperationKind.Take:
                 await SqlProc.ExecAsync(c, "TPostGetItem", null, [

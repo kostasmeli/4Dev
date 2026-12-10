@@ -8,7 +8,7 @@ using TMap.Data;
 /// check constraint when it is not applied yet (argument: the migration file), so it may point <c>QUEST_TEST_DB</c> at the live
 /// <c>TGame_gsp</c>. Checks: the letter, the item under it (same dlID, the old row gone) and the receipt appear together; a
 /// replay runs nothing; an item whose id another character owns is a recorded refusal (receipt, no letter, no exception); an item whose row
-/// is already gone is recreated under the letter; a bonus credits TCASHTESTTABLE once and a refused one (no such character) returns the item.</summary>
+/// is already gone is recreated under the letter; a bonus credits TCASHTESTTABLE once and a refused one (no such character) is a receipt, no letter.</summary>
 internal static class CashItemBackCheck
 {
     private const string Setup = """
@@ -85,21 +85,22 @@ internal static class CashItemBackCheck
             Require(recreated.Result == 0 && await Scalar($"SELECT COUNT(*) FROM TITEMTABLE WHERE dlID={gone} AND dwOwnerID=990641 AND bStorageType=2 AND dwStorageID={recreated.PostId}") == 1, "A missing row was not recreated");
 
             // a cash bonus: credited once with its receipt; a refusal (no such character) undoes it and returns the item by letter
-            PostOperation Bonus(long id, uint who, string title) => new PostOperation(Guid.NewGuid(), PostOperationKind.CashBonus, who, 0, "T64Owner", 0,
-                Mail("T64Owner", who, title), Item(id), Bonus: 300).Seal();
+            PostOperation Bonus(uint who) => new PostOperation(Guid.NewGuid(), PostOperationKind.CashBonus, who, 0, "T64Owner", 0, null, null, Bonus: 300).Seal();
             long before = await Scalar("SELECT ISNULL(SUM(CAST(dwBonus AS bigint)), 0) FROM TGLOBAL_GSP.dbo.TCASHTESTTABLE WHERE dwUserID=990641");
-            var credit = Bonus(itemId + 3, 990641, "Bonus");
+            var credit = Bonus(990641);
             var credited = await Apply(credit);
             Require(credited.Result == 0 && credited.PostId == 0, $"Bonus result {credited}");
             Require(await Scalar("SELECT ISNULL(SUM(CAST(dwBonus AS bigint)), 0) FROM TGLOBAL_GSP.dbo.TCASHTESTTABLE WHERE dwUserID=990641") == before + 300, "The bonus was not credited");
             Require(await Apply(credit) == credited, "Bonus replay returned another result");
             Require(await Scalar("SELECT ISNULL(SUM(CAST(dwBonus AS bigint)), 0) FROM TGLOBAL_GSP.dbo.TCASHTESTTABLE WHERE dwUserID=990641") == before + 300, "A replay credited twice");
-            Require(await Scalar($"SELECT COUNT(*) FROM TITEMTABLE WHERE dlID={itemId + 3}") == 0, "A credited bonus returned the item");
-            var noChar = Bonus(itemId + 4, 990649, "NoChar");                                 // no TCHARTABLE row: the proc refuses
-            var returned = await Apply(noChar);
-            Require(returned.Result != 0 && returned.PostId != 0, $"Refused bonus result {returned}");
-            Require(await Scalar($"SELECT COUNT(*) FROM TITEMTABLE WHERE dlID={itemId + 4} AND bStorageType=2 AND dwStorageID={returned.PostId}") == 1, "A refused bonus did not return the item");
-            Console.WriteLine(JsonSerializer.Serialize(new { Issue = 64, SendBackMovesRowIntoLetter = true, ReplayIdempotent = true, ForeignItemIsARecordedRefusal = true, GoneRowRecreated = true, BonusCreditedOnceWithReceipt = true, RefusedBonusReturnsItem = true, RolledBack = true }));
+            var noChar = Bonus(990649);                                                        // no TCHARTABLE row: the proc refuses
+            long posts = await Scalar("SELECT COUNT(*) FROM TPOSTTABLE");
+            var refusedBonus = await Apply(noChar);
+            Require(refusedBonus.Result != 0 && refusedBonus.PostId == 0, $"Refused bonus result {refusedBonus}");
+            Require(await Scalar($"SELECT COUNT(*) FROM TPostOperation WHERE OperationId='{noChar.OperationId}' AND Kind=10 AND Result={refusedBonus.Result}") == 1, "Refusal receipt missing");
+            Require(await Scalar("SELECT COUNT(*) FROM TPOSTTABLE") == posts, "A refused bonus wrote a letter");
+            Require(await Apply(noChar) == refusedBonus, "Refused bonus replay returned another result");
+            Console.WriteLine(JsonSerializer.Serialize(new { Issue = 64, SendBackMovesRowIntoLetter = true, ReplayIdempotent = true, ForeignItemIsARecordedRefusal = true, GoneRowRecreated = true, BonusCreditedOnceWithReceipt = true, RefusedBonusIsAReceiptWithoutLetter = true, RolledBack = true }));
         }
         finally
         {

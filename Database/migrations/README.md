@@ -544,7 +544,8 @@ Live check: `dotnet run --project Tools/QuestEngineCheck -- --castle-statexp-rol
 SendBack: a cash cabinet item the player cannot receive (gone before the proc answered, no room) moves into an operator letter, header and
 attachment in one transaction behind the receipt; an item id another character owns is a durable refusal (receipt result 1, no letter,
 an Error in the Map log), never an exception at the queue head. Kind 10, CashBonus: `TGame_gsp.TGainCashBonus` (which runs TGlobal_gsp's
-proc on the same server) and the receipt commit in one transaction, and the used-up bonus item returns by letter in that transaction only
-when the proc refuses; a replay reads the receipt. Both are version-6 queue records (no character snapshot). Schema only, idempotent.
+proc on the same server) and the receipt commit in one transaction, journaled with the character's snapshot (a version-5 record) that removes the
+used-up card, so card and credit stand or fall together; a refusal (character row gone) is a receipt without a letter; a replay reads the receipt. SendBack is a
+version-6 record (no character snapshot). Schema only, idempotent.
 **Drain the Map save queue before deploying**; apply the migration before the Map image, which checks the constraint at startup
 (`VerifyPostOperationSchemaAsync`). Live check: `dotnet run --project Tools/QuestEngineCheck -- --cash-item-back-rollback Database/migrations/074_cash_item_back_operation.sql`.

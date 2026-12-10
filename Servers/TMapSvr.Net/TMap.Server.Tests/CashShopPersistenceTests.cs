@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using TMap.Data;
 using TMap.Protocol;
@@ -21,7 +22,7 @@ public sealed class CashShopPersistenceTests
     private sealed class Store : ICharacterSaveQueueStore
     {
         public readonly MemorySaveQueueStore Inner = new();
-        public bool FailAppend, BlockDrain = true;
+        public bool FailAppend, BlockDrain = true, AppendThenFail;                        // AppendThenFail: the commit happens, the answer is lost
         public void Open(string identity) => Inner.Open(identity);
         public void AssertLease() { if (BlockDrain) throw new IOException("Hold background application"); Inner.AssertLease(); }
         public long Boundary => Inner.Boundary;
@@ -29,7 +30,9 @@ public sealed class CashShopPersistenceTests
         public long Append(Guid id, string checksum, string payload)
         {
             if (FailAppend) throw new IOException("SQL queue unavailable");
-            return Inner.Append(id, checksum, payload);
+            long sequence = Inner.Append(id, checksum, payload);
+            if (AppendThenFail) { AppendThenFail = false; throw new IOException("SQL answer lost after commit"); }
+            return sequence;
         }
         public IReadOnlyList<StoredCharacterSave> Read(long boundary) => Inner.Read(boundary);
         public void Acknowledge(long sequence) => Inner.Acknowledge(sequence);
@@ -56,17 +59,27 @@ public sealed class CashShopPersistenceTests
                 Executed.Add(op);
                 return Receipts[op.OperationId] = new(PostOperation.ItemOwnedElsewhere, 0, 0, "", "", "");
             }
-            if (op.Kind == PostOperationKind.CashBonus && BonusResult == 0)
+            if (op.Kind == PostOperationKind.CashBonus)
             {
-                Credits.Add((op.CharId, op.Bonus)); Executed.Add(op);
-                return Receipts[op.OperationId] = new(0, 0, 0, "", "", "");
+                if (BonusResult == 0) Credits.Add((op.CharId, op.Bonus));
+                Executed.Add(op);
+                return Receipts[op.OperationId] = new(BonusResult, 0, 0, "", "", "");
             }
             var m = op.Mail!;
             var (_, id, _) = await mail.SavePostAsync(m.SendId, m.RecvId, m.Target, m.Sender, m.Title, m.Message, 0, m.Type, m.Gold, m.Silver, m.Cooper, m.Time);
             await mail.SavePostItemAsync(m.RecvId, op.Attachment!.Value with { StorageId = id });
             Executed.Add(op);
-            return Receipts[op.OperationId] = new(op.Kind == PostOperationKind.CashBonus ? BonusResult : 0, id, 0, "", "", "");
+            return Receipts[op.OperationId] = new(0, id, 0, "", "", "");
         }
+    }
+
+    private sealed class ListLogger : ILogger<MapService>
+    {
+        public readonly List<(LogLevel Level, string Text)> Lines = new();
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+            => Lines.Add((logLevel, formatter(state, exception)));
     }
 
     private static MapServerOptions Options()
@@ -89,6 +102,8 @@ public sealed class CashShopPersistenceTests
         public readonly TemplateStore Templates = new();
         private readonly IDisposable _lease;
 
+        public readonly ListLogger Log = new();
+
         public Fixture(byte bagSlots = 16)
         {
             var options = Options();
@@ -97,7 +112,7 @@ public sealed class CashShopPersistenceTests
             Templates.Items[BonusCard] = new(BonusCard, 0, new[] { 1f, 0f, 0f, 0f }, Type: 7, Kind: 86, UseValue: 300);
             Ops = new(Mail);
             var state = new MapState();
-            Service = new(options, state, new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), Templates, NullLogger<MapService>.Instance)
+            Service = new(options, state, new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), Templates, Log)
                 { SaveQueueStore = Queue, PostOperationStore = Ops, PostStore = Mail, CashStore = Cash, UnixNow = () => 1_000_000 };
             _lease = Service.OpenSaveQueue()!;
             Service.ApplyItemIdSeed(1000000);
@@ -279,60 +294,145 @@ public sealed class CashShopPersistenceTests
         f.Ch.FindInven(Bag)!.Items.Add(new Item { DlId = 66, ItemSlot = 4, TemplateId = BonusCard, Template = f.Templates.Items[BonusCard], Count = 1 });
     }
 
-    private static PostOperation BonusOp(Fixture f) => Assert.Single(f.Entries(), e => e.Post is { Kind: PostOperationKind.CashBonus }).Post!;
+    private static ItemUseResult UseResult(Fixture f) => (ItemUseResult)new PacketReader(f.Client.Last(Msg.CS_ITEMUSE_ACK)!).ReadByte();
 
     [Fact]
-    public async Task ACashBonusIsOneOperationNotAnUnconfirmedCall()
+    public async Task ACashBonusIsOneRecordWithTheSnapshotThatRemovesTheCard()
     {
-        using var f = new Fixture(); GiveCard(f);
+        using var f = new Fixture(); GiveCard(f, drain: false);
         await f.Service.DispatchClientAsync(f.Alice, UseBonusCard());
 
-        var op = Assert.Single(f.Ops.Executed);                                            // proc + receipt are one SQL transaction (kind 10)
-        Assert.Equal((1u, 300u, BonusCard), (op.CharId, op.Bonus, op.Attachment!.Value.TemplateId));
-        Assert.True(op.Attachment.Value.DlId > 1000000);                                   // the return letter's item id is minted up front
-        Assert.DoesNotContain(f.Cash.Log, l => l.StartsWith("bonus "));                    // the racy two-step cash call is gone
-        Assert.Equal([(1u, 300u)], f.Ops.Credits);                                         // credited once, and the card is not returned
-        Assert.Empty(f.Mail.Mails);
-    }
-
-    [Fact]
-    public async Task ARefusedBonusReturnsTheItemByTheLetterOfTheSameOperation()
-    {
-        using var f = new Fixture(); GiveCard(f); f.Ops.BonusResult = 1; f.Ch.Name = "Alice";
-        await f.Service.DispatchClientAsync(f.Alice, UseBonusCard());
-        await f.Tick();
-
-        var mail = Assert.Single(f.Mail.Mails);
-        Assert.Equal(BonusCard, Assert.Single(mail.Items).TemplateId);
+        var entry = f.Entry();
+        Assert.Equal(5, entry.Version);                                                    // snapshot + the card's removal + the operation, ONE record
+        Assert.Equal((PostOperationKind.CashBonus, 300u, 1u), (entry.Post!.Kind, entry.Post.Bonus, entry.Post.CharId));
+        Assert.Contains(66L, entry.Deletes!); Assert.DoesNotContain(entry.Character!.Items!, i => i.DlId == 66);
+        Assert.Equal(ItemUseResult.Success, UseResult(f));                                 // answered only once durable
         Assert.Empty(f.Ops.Credits);
-        Assert.True(f.Client.Has(Msg.CS_POSTRECV_ACK));
-    }
 
-    [Fact]
-    public async Task AStuckSaveQueueCannotLoseOrDuplicateTheBonus()
-    {
-        using var f = new Fixture(); GiveCard(f, drain: false);                           // nothing drains: the operation waits in the queue
-        await f.Service.DispatchClientAsync(f.Alice, UseBonusCard());
-        Assert.Empty(f.Ops.Credits); Assert.Empty(f.Mail.Mails);
-        BonusOp(f);
-
-        f.Queue.BlockDrain = false; f.Service.SnapshotWriter = _ => Task.CompletedTask;   // recovery applies it once
-        await f.Service.RecoverPendingSavesAsync(); await f.Service.RecoverPendingSavesAsync();
+        f.Queue.BlockDrain = false; f.Service.SnapshotWriter = _ => Task.CompletedTask;
+        await f.Service.RecoverPendingSavesAsync();
         Assert.Equal([(1u, 300u)], f.Ops.Credits); Assert.Empty(f.Mail.Mails);
     }
 
     [Fact]
-    public async Task ABonusWhoseAppendFailedIsKeptAndRetriedBeforeTheNextSave()
+    public async Task AQuarantinedBonusKeepsTheCardInSqlAndIsNeverCreditedLater()
     {
         using var f = new Fixture(); GiveCard(f, drain: false); f.Queue.FailAppend = true;
-        await f.Service.DispatchClientAsync(f.Alice, UseBonusCard());                      // the card was used up; the use does not fail
-        Assert.True(f.Client.Has(Msg.CS_ITEMUSE_ACK));
+        await f.Service.DispatchClientAsync(f.Alice, UseBonusCard());
+        Assert.False(f.Ch.DbLoaded); Assert.True(f.Client.Closed); Assert.False(f.Client.Has(Msg.CS_ITEMUSE_ACK));
+
+        f.Queue.FailAppend = false; f.Queue.BlockDrain = false; f.Service.SnapshotWriter = _ => Task.CompletedTask;
+        f.Service.RunPeriodicSaves(1_000_000); f.Service.OnClientDisconnect(f.Alice);
+        await f.Service.RecoverPendingSavesAsync();
+        Assert.Empty(f.Queue.Inner.State.Rows); Assert.Empty(f.Ops.Credits);                // nothing credited, and no snapshot deleted the card
+    }
+
+    [Fact]
+    public async Task ACrashAfterTheAppendLosesNeitherTheCreditNorTheCardsRemoval()
+    {
+        MemorySaveQueueState state;
+        using (var f = new Fixture()) { GiveCard(f, drain: false); await f.Service.DispatchClientAsync(f.Alice, UseBonusCard()); state = f.Queue.Inner.State; }
+
+        var options = Options();
+        var ops = new Operations(new FakePostStore());
+        SaveQueueEntry? written = null;
+        var fresh = new MapService(options, new MapState(), new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), new TemplateStore(), NullLogger<MapService>.Instance)
+            { SaveQueueStore = new MemorySaveQueueStore(state), PostOperationStore = ops, SnapshotWriter = e => { written = e; return Task.CompletedTask; } };
+        using var lease = fresh.OpenSaveQueue();
+        await fresh.RecoverPendingSavesAsync();
+
+        Assert.Equal([(1u, 300u)], ops.Credits);
+        Assert.Contains(66L, written!.Deletes!);                                           // the card's removal is applied in the same record
+    }
+
+    [Fact]
+    public async Task AReplayedBonusRecordIsCreditedOnce()
+    {
+        using var f = new Fixture(); GiveCard(f, drain: false);
+        await f.Service.DispatchClientAsync(f.Alice, UseBonusCard());
+        f.Queue.BlockDrain = false;
+        f.Service.SnapshotWriter = _ => throw new IOException("snapshot step failed after the operation");   // applied, NOT acknowledged
+        await Assert.ThrowsAsync<IOException>(() => f.Service.RecoverPendingSavesAsync());
+        Assert.Equal([(1u, 300u)], f.Ops.Credits); Assert.Equal(1, f.Queue.Count);
+
+        f.Service.SnapshotWriter = _ => Task.CompletedTask;
+        await f.Service.RecoverPendingSavesAsync();
+        Assert.Equal([(1u, 300u)], f.Ops.Credits); Assert.Single(f.Ops.Executed);           // the receipt answered the second application
+    }
+
+    [Fact]
+    public async Task ARefusedBonusIsAReceiptWithoutALetter()
+    {
+        using var f = new Fixture(); GiveCard(f); f.Ops.BonusResult = 1;
+        await f.Service.DispatchClientAsync(f.Alice, UseBonusCard());
+        await f.Tick();
+
+        Assert.Empty(f.Ops.Credits); Assert.Empty(f.Mail.Mails); Assert.False(f.Client.Has(Msg.CS_POSTRECV_ACK));
+        Assert.Equal(1, Assert.Single(f.Ops.Receipts.Values).Result);
+        Assert.Contains(f.Log.Lines, l => l.Level == LogLevel.Error && l.Text.Contains("refused"));
+    }
+
+    [Fact]
+    public async Task ABonusThatCannotBeJournaledIsRefusedBeforeTheCardIsUsedUp()
+    {
+        using var f = new Fixture(); GiveCard(f, drain: false); f.Ch.DbLoaded = false;
+        await f.Service.DispatchClientAsync(f.Alice, UseBonusCard());
+
+        Assert.Equal(ItemUseResult.Full, UseResult(f));
+        Assert.Equal(1, f.Ch.FindInven(Bag)!.FindItem(4)!.Count);                           // still there, nothing journaled
+        Assert.Empty(f.Queue.Inner.State.Rows);
+    }
+
+    // ================= kept operations: login, shutdown, once =================
+
+    private static Task Enter(Fixture f)
+    {
+        var s = new ClientSession(new FakeClientChannel()) { CharId = 1, UserId = 1, Key = 2, Channel = 1, IsMain = true, State = EnterState.Entering };
+        var method = typeof(MapService).GetMethod("EnsureCharAsync", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        return (Task)method.Invoke(f.Service, [s])!;
+    }
+
+    [Fact]
+    public async Task ALoginJournalsAKeptOperationBeforeLoadingTheBag()
+    {
+        using var f = new Fixture(bagSlots: 1); f.Queue.FailAppend = true;
+        await f.TakeOutIntoAFullBag();                                                     // kept: the queue is down
+        await Assert.ThrowsAsync<IOException>(() => Enter(f));                              // entry is denied before anything is loaded
         Assert.Empty(f.Queue.Inner.State.Rows);
 
         f.Queue.FailAppend = false;
-        f.Service.OnClientDisconnect(f.Alice);
-        var rows = f.Entries().ToList();
-        Assert.True(rows.FindIndex(e => e.Post is { Kind: PostOperationKind.CashBonus }) is var at and >= 0 && rows.FindIndex(e => e.Character is not null) > at);
+        await Assert.ThrowsAnyAsync<Exception>(() => Enter(f));                             // (the unreachable test database then fails the load)
+        Assert.Contains(f.Entries(), e => e.Post is { Kind: PostOperationKind.SendBack });  // journaled first
+    }
+
+    [Fact]
+    public async Task ShutdownAppendsKeptOperationsAndLogsWhatCannotBeJournaled()
+    {
+        using var f = new Fixture(bagSlots: 1); f.Queue.FailAppend = true;
+        await f.TakeOutIntoAFullBag();
+        f.Queue.BlockDrain = false; f.Service.SnapshotWriter = _ => Task.CompletedTask;
+
+        await f.Service.SaveAllCharDataAsync();                                            // does not stop at the first failure
+        var critical = Assert.Single(f.Log.Lines, l => l.Level == LogLevel.Critical);
+        Assert.Contains("SendBack", critical.Text); Assert.Contains(CabinetDlId.ToString(), critical.Text);   // the serialized operation, for re-journaling
+
+        f.Queue.FailAppend = false;
+        await f.Service.SaveAllCharDataAsync();
+        Assert.Equal(CabinetDlId, Assert.Single(Assert.Single(f.Mail.Mails).Items).DlId);        // the kept operation was appended and applied
+    }
+
+    [Fact]
+    public async Task AnOperationAppendedTwiceAfterAnAmbiguousAppendTellsTheReceiverOnce()
+    {
+        using var f = new Fixture(bagSlots: 1); f.Queue.AppendThenFail = true;
+        await f.TakeOutIntoAFullBag();                                                     // committed, but the answer was lost: kept
+        f.Service.RunPeriodicSaves(1_000_000);                                             // appended again: two records, one operation id
+        Assert.Equal(2, f.Queue.Inner.State.Rows.Count);
+
+        f.Queue.BlockDrain = false; f.Service.SnapshotWriter = _ => Task.CompletedTask;
+        await f.Service.RecoverPendingSavesAsync(); await f.Tick();
+        Assert.Single(f.Ops.Executed); Assert.Single(f.Mail.Mails);
+        Assert.Single(f.Client.WithId(Msg.CS_POSTRECV_ACK));
     }
 
     private static OperatorPostIntent OnlyIntent(Fixture f)

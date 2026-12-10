@@ -1,7 +1,7 @@
--- Cash shop operations (issue #64): the Map journals them in its SQL save queue (version 6, no character snapshot) and applies each
--- once behind the TPostOperation receipt. Kind 9 SendBack mails a cash cabinet item the player could not receive (the row moves into
--- the letter in one transaction); kind 10 CashBonus runs TGainCashBonus and its receipt in one transaction and returns the used-up
--- item by letter only when the proc refuses. Only the Kind check changes; schema only, no data changes.
+-- Cash shop operations (issue #64), applied once behind the TPostOperation receipt. Kind 9 SendBack mails a cash cabinet item the player
+-- could not receive (the row moves into the letter in one transaction; version-6 queue record, no character snapshot). Kind 10
+-- CashBonus runs TGainCashBonus and its receipt in one transaction, journaled with the character's snapshot (version 5) that removes
+-- the used-up card; a refusal is a receipt without a letter. Only the Kind check changes; schema only, no data changes.
 -- Drain the Map save queue before deploying the Map image that writes these records.
 USE [TGame_gsp];
 GO

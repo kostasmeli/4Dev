@@ -224,27 +224,20 @@ public sealed partial class MapService
     /// <summary>C++ <c>IK_CASH</c> → <c>TGainCashBonus</c> → <c>OnDM_GAINCASHBONUS_ACK</c>: the item (already used up here) gives its
     /// value to the bonus. The proc's own row delete is skipped (slot 0xFF): the map's item writes already persist the use, and the
     /// proc deleted a whole stack. When the proc fails, the item comes back by letter (the C++ dropped it).</summary>
-    private async Task GainCashBonus(ClientSession s, Character ch, ItemTemplate t)
+    private async Task GainCashBonus(ClientSession s, Character ch, ItemTemplate t, Action usedUp)
     {
-        if (CashStore is null) return;
         if (_gameDb is not null)
         {
-            // With a database the credit is one journaled CashBonus operation: the proc and its receipt commit in one SQL transaction
-            // (TGame_gsp.TGainCashBonus runs TGlobal_gsp's proc on the same server), and the used-up item returns by letter in that
-            // same transaction only when the proc refuses. A replay reads the receipt, so a lost answer can neither credit twice nor
-            // lose the item.
-            if (!_itemIdReady) throw new InvalidOperationException("The item id counter is not seeded: the cash bonus item cannot be returned by letter.");
-            try { FlushItemDirect(); }                                        // the card's removal precedes its credit; it stays pending when the queue is down
-            catch (Exception ex) { _log.LogWarning(ex, "The cash bonus item's removal could not be appended yet; it stays pending."); }
-            var card = new Item { TemplateId = t.ItemId, Count = 1, Template = t, DuraMax = t.DuraMax, DuraCur = t.DuraMax };
-            LinkItemAttr(card);
-            var attachment = BuildItemSave(0, card) with { DlId = GenItemId(), StorageType = Proto.StoragePost, StorageId = 0, ItemSlot = 0 };
-            var letter = new PostMail(0, ch.CharId, ch.Name, SvrMsg(MsgNameOperator), NetString(SvrMsg(MsgItemErrorTitle)), NetString(SvrMsg(MsgItemErrorMessage)),
-                PostPackage, 0, 0, 0, UnixNow());
-            AppendOrKeepOperation(new PostOperation(Guid.NewGuid(), PostOperationKind.CashBonus, ch.CharId, 0, ch.Name, 0, letter, attachment, Bonus: t.UseValue).Seal());
-            await EnqueueDbWrite(() => Task.CompletedTask);
+            // With a database the credit is one CashBonus operation journaled WITH the character's snapshot (version 5): the card's removal
+            // and the credit are one queue record, applied in one SQL transaction (TGame_gsp.TGainCashBonus runs TGlobal_gsp's proc on the same
+            // server) behind the receipt. An append failure quarantines the player and the card stays in SQL: no credit, no loss; a replay hits
+            // the receipt, so nothing is credited twice.
+            var op = new PostOperation(Guid.NewGuid(), PostOperationKind.CashBonus, ch.CharId, 0, ch.Name, 0, null, null, Bonus: t.UseValue).Seal();
+            await JournalPostOperation(s, op, usedUp);
             return;
         }
+        usedUp();
+        if (CashStore is null) return;
         // DB-free seam: not confirmed (a refusal, or a call that never ran) is never success: the item comes back.
         int? ret = await CashCall(db => db.GainCashBonusAsync(ch.CharId, InvalidSlot, InvalidSlot, t.UseValue), null);
         if (ret is not 0)

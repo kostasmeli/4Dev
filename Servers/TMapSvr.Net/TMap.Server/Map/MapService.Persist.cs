@@ -308,13 +308,15 @@ public sealed partial class MapService
     /// appended again before any snapshot of that character (the rewrite is withheld while it cannot be appended) and on every periodic tick.</summary>
     private readonly Dictionary<uint, List<PostOperation>> _unappendedOps = new();
 
+    private readonly HashSet<Guid> _keptOperationIds = new(), _completedKeptOperations = new();
+
     private void AppendOrKeepOperation(PostOperation op)
     {
         try { SaveQueue.Append(SaveQueueEntry.Operation(op)); }
         catch (Exception ex)
         {
             if (!_unappendedOps.TryGetValue(op.CharId, out var list)) _unappendedOps[op.CharId] = list = new();
-            list.Add(op);
+            list.Add(op); _keptOperationIds.Add(op.OperationId);
             _log.LogError(ex, "Operation {Operation} ({Kind}) of character {Character} could not be appended; it is kept and appended before the next save of this character.", op.OperationId, op.Kind, op.CharId);
         }
     }
@@ -517,8 +519,22 @@ public sealed partial class MapService
     public async Task SaveAllCharDataAsync()
     {
         if (_gameDb is null) return;
-        FlushItemDirect();
-        foreach (var s in _state.AllInGame().ToList()) await QueueCharacterSave(s);
+        // Kept operations first, for characters in the game or not; one that still cannot be appended is logged whole for the operator.
+        foreach (uint charId in _unappendedOps.Keys.ToList())
+        {
+            try { AppendKeptOperations(charId); }
+            catch (Exception ex) { _log.LogWarning(ex, "Kept operation of character {Character} could not be appended at shutdown.", charId); }
+        }
+        foreach (var op in _unappendedOps.Values.SelectMany(l => l))
+            _log.LogCritical("Operation {Operation} ({Kind}) of character {Character} was NOT journaled and is lost at shutdown unless an operator re-journals it: {Payload}",
+                op.OperationId, op.Kind, op.CharId, System.Text.Json.JsonSerializer.Serialize(op, SqlSaveQueue.Json));
+        try { FlushItemDirect(); }
+        catch (Exception ex) { _log.LogError(ex, "The pending item writes could not be appended at shutdown."); }
+        foreach (var s in _state.AllInGame().ToList())
+        {
+            try { await QueueCharacterSave(s); }
+            catch (Exception ex) { _log.LogError(ex, "The shutdown save of character {Character} could not be appended; the other characters are still saved.", s.CharId); }
+        }
         await RecoverPendingSavesAsync();
     }
 }
