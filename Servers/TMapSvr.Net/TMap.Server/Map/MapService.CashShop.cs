@@ -121,8 +121,9 @@ public sealed partial class MapService
     {
         try
         {
+            // The title is wrapped by MailOperator (BuildNetString of the C++), the text here; the sender is the operator's name.
             _ = MailOperator(res.TargetCharId, target, FormatSvrMsg(SvrMsg(MsgPresentTitle), ch.Name),
-                NetString(FormatSvrMsg(SvrMsg(MsgPresentMessage), ch.Name, res.Present)), [], 0, 0, 0, PostNormal);
+                NetString(FormatSvrMsg(SvrMsg(MsgPresentMessage), ch.Name, res.Present)), [], 0, 0, 0, PostNormal, SvrMsg(MsgNameOperator));
         }
         catch (Exception ex)
         {
@@ -226,14 +227,30 @@ public sealed partial class MapService
     private async Task GainCashBonus(ClientSession s, Character ch, ItemTemplate t)
     {
         if (CashStore is null) return;
-        // Not confirmed (a refusal, or a call that never ran or whose answer was lost) is never success: the item comes back.
-        // Remaining window: a proc that committed but whose answer was lost credits the bonus AND returns the item (a
-        // duplicate, never a loss), because the balance proc has no idempotency key to ask afterwards.
+        if (_gameDb is not null)
+        {
+            // With a database the credit is one journaled CashBonus operation: the proc and its receipt commit in one SQL transaction
+            // (TGame_gsp.TGainCashBonus runs TGlobal_gsp's proc on the same server), and the used-up item returns by letter in that
+            // same transaction only when the proc refuses. A replay reads the receipt, so a lost answer can neither credit twice nor
+            // lose the item.
+            if (!_itemIdReady) throw new InvalidOperationException("The item id counter is not seeded: the cash bonus item cannot be returned by letter.");
+            try { FlushItemDirect(); }                                        // the card's removal precedes its credit; it stays pending when the queue is down
+            catch (Exception ex) { _log.LogWarning(ex, "The cash bonus item's removal could not be appended yet; it stays pending."); }
+            var card = new Item { TemplateId = t.ItemId, Count = 1, Template = t, DuraMax = t.DuraMax, DuraCur = t.DuraMax };
+            LinkItemAttr(card);
+            var attachment = BuildItemSave(0, card) with { DlId = GenItemId(), StorageType = Proto.StoragePost, StorageId = 0, ItemSlot = 0 };
+            var letter = new PostMail(0, ch.CharId, ch.Name, SvrMsg(MsgNameOperator), NetString(SvrMsg(MsgItemErrorTitle)), NetString(SvrMsg(MsgItemErrorMessage)),
+                PostPackage, 0, 0, 0, UnixNow());
+            AppendOrKeepOperation(new PostOperation(Guid.NewGuid(), PostOperationKind.CashBonus, ch.CharId, 0, ch.Name, 0, letter, attachment, Bonus: t.UseValue).Seal());
+            await EnqueueDbWrite(() => Task.CompletedTask);
+            return;
+        }
+        // DB-free seam: not confirmed (a refusal, or a call that never ran) is never success: the item comes back.
         int? ret = await CashCall(db => db.GainCashBonusAsync(ch.CharId, InvalidSlot, InvalidSlot, t.UseValue), null);
         if (ret is not 0)
         {
             _log.LogError("Cash bonus item {Item} of character {Character} was not confirmed (result {Result}); returning it by letter.", t.ItemId, ch.CharId, ret);
-            await MailOperatorItem(ch.CharId, ch.Name, NetString(SvrMsg(MsgItemErrorTitle)), NetString(SvrMsg(MsgItemErrorMessage)), t, 1);
+            await MailOperatorItem(ch.CharId, ch.Name, SvrMsg(MsgItemErrorTitle), NetString(SvrMsg(MsgItemErrorMessage)), t, 1);
         }
     }
 
@@ -246,20 +263,16 @@ public sealed partial class MapService
         if (_gameDb is not null)
         {
             // The item's row is still in its slot in SQL: the letter and the row's move are one journaled operation (issue #64).
-            try
+            // TCashItemGet always assigns the row's id (dlID 0 would be a broken answer, not an item to mint for), and the row is deleted
+            // by that id, so it cannot disturb a different item the player holds in the same slot.
+            if (item.DlId <= 0)
             {
-                if (PostOperationStore is null || !_itemIdReady) throw new InvalidOperationException("Durable item-back mail needs the operation store and the item id counter.");
-                if (item.DlId == 0) item.DlId = GenItemId();
-                var attachment = BuildItemSave(0, item) with { StorageType = Proto.StoragePost, StorageId = 0, ItemSlot = 0 };
-                var op = new PostOperation(Guid.NewGuid(), PostOperationKind.SendBack, charId, 0, name, 0,
-                    new(0, charId, name, sender, title, body, PostPackage, 0, 0, 0, now), attachment).Seal();
-                SaveQueue.Append(SaveQueueEntry.Operation(op));
-            }
-            catch (Exception ex)
-            {
-                _log.LogError(ex, "Cash item {Item} (id {DlId}) of character {Character} could not be queued for its letter; its row stays where the database put it.", item.TemplateId, item.DlId, charId);
+                _log.LogError("Cash item {Item} of character {Character} came back without a row id; it cannot be mailed.", item.TemplateId, charId);
                 return;
             }
+            var attachment = BuildItemSave(0, item) with { StorageType = Proto.StoragePost, StorageId = 0, ItemSlot = 0 };
+            AppendOrKeepOperation(new PostOperation(Guid.NewGuid(), PostOperationKind.SendBack, charId, 0, name, 0,
+                new(0, charId, name, sender, title, body, PostPackage, 0, 0, 0, now), attachment).Seal());
             await EnqueueDbWrite(() => Task.CompletedTask);
             return;
         }

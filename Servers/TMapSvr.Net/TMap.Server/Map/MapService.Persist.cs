@@ -287,6 +287,11 @@ public sealed partial class MapService
     {
         if (_gameDb is null) return;
         RetryPendingSaves(nowMs);
+        foreach (uint charId in _unappendedOps.Keys.ToList())
+        {
+            try { AppendKeptOperations(charId); _ = EnqueueDbWrite(() => Task.CompletedTask); }
+            catch (Exception ex) { _log.LogWarning(ex, "Kept operation of character {Character} still cannot be appended.", charId); }
+        }
         foreach (var s in _state.AllInGame().ToList())
             if (IsSaveDue(s, nowMs)) SaveCharData(s);
     }
@@ -298,6 +303,33 @@ public sealed partial class MapService
     /// <summary>The operation whose record was appended last: whether THIS operation is durable, whatever else was appended.</summary>
     private Guid _appendedOperation;
 
+    /// <summary>Snapshot-free operations (a cash item mailed back, a cash bonus credited) whose append failed, by character. The SQL row of
+    /// a cash item the map never held in memory is deleted by the next full inventory rewrite, so such an operation is never dropped: it is
+    /// appended again before any snapshot of that character (the rewrite is withheld while it cannot be appended) and on every periodic tick.</summary>
+    private readonly Dictionary<uint, List<PostOperation>> _unappendedOps = new();
+
+    private void AppendOrKeepOperation(PostOperation op)
+    {
+        try { SaveQueue.Append(SaveQueueEntry.Operation(op)); }
+        catch (Exception ex)
+        {
+            if (!_unappendedOps.TryGetValue(op.CharId, out var list)) _unappendedOps[op.CharId] = list = new();
+            list.Add(op);
+            _log.LogError(ex, "Operation {Operation} ({Kind}) of character {Character} could not be appended; it is kept and appended before the next save of this character.", op.OperationId, op.Kind, op.CharId);
+        }
+    }
+
+    /// <summary>Appends what is kept for the characters (throws while the queue cannot take it, so a snapshot behind it cannot be appended either).</summary>
+    private void AppendKeptOperations(params uint[] chars)
+    {
+        foreach (uint charId in chars)
+        {
+            if (!_unappendedOps.TryGetValue(charId, out var list)) continue;
+            while (list.Count != 0) { SaveQueue.Append(SaveQueueEntry.Operation(list[0])); list.RemoveAt(0); }
+            _unappendedOps.Remove(charId);
+        }
+    }
+
     private Task QueueCharacterSave(ClientSession s, PostOperation? post = null)
     {
         if (_capturingQuestPost is not null || _gameDb is null || !s.IsMain || s.Char is not { DbLoaded: true, TournamentBackup: null } ch)
@@ -305,6 +337,7 @@ public sealed partial class MapService
             // A mail operation must never be silently skipped: the caller discards its responses and quarantines the player.
             return post is null ? Task.CompletedTask : throw new InvalidOperationException("A mail operation cannot be journaled for this character.");
         }
+        AppendKeptOperations(ch.CharId);
         // Item packets accumulated earlier in this batch must precede the full inventory snapshot.
         bool postSnapshot = _questPostReceipts.ContainsKey(ch) || _questPostRequests.ContainsKey(ch);
         bool combinedItems = post is not null || postSnapshot || _pendingItemUpserts.Count != 0 || _pendingItemDeletes.Count != 0;
@@ -347,6 +380,7 @@ public sealed partial class MapService
     private void CheckpointPlayerExchange(Character a, Character b)
     {
         if (_gameDb is null) return;
+        AppendKeptOperations(a.CharId, b.CharId);
         var snapshots = new List<CharacterSaveSnapshot> { CaptureCharacterSave(a), CaptureCharacterSave(b) };
         SaveQueue.Append(SaveQueueEntry.PlayerExchange(snapshots,
             _pendingItemUpserts.Values.Select(x => new DirectItemSave(x.charId, x.data)).ToList(), _pendingItemDeletes.Keys.ToList()));
@@ -388,7 +422,7 @@ public sealed partial class MapService
                 if (result.Result != 0)
                     _log.LogWarning("Server reward mail {Operation} for {Character} rejected: {Result}.", intent.OperationId, intent.CharId, result.Result);
                 else if (result.Created)
-                    _dbResults.Enqueue(() => NotifyPostRecv(result.PostId, "Operator", result.Receiver, intent.Title, intent.Type, intent.Time));
+                    _dbResults.Enqueue(() => NotifyPostRecv(result.PostId, intent.SenderName, result.Receiver, intent.Title, intent.Type, intent.Time));
             }
         }
         await (SnapshotWriter?.Invoke(entry) ?? ApplyCharacterStateAsync(db, entry));

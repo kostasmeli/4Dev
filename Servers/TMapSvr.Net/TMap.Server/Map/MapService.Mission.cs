@@ -150,14 +150,14 @@ public sealed partial class MapService
 
     /// <summary>C++ <c>SendDM_POSTRECVFROMSVR_REQ</c>: a package from the operator with money and new items, one slot each.</summary>
     private Task MailOperator(uint recvId, string recver, string title, string message,
-        IReadOnlyList<(ItemTemplate Tpl, byte Count)> items, uint gold, uint silver, uint cooper, byte type = PostPackage)
+        IReadOnlyList<(ItemTemplate Tpl, byte Count)> items, uint gold, uint silver, uint cooper, byte type = PostPackage, string? sender = null)
     {
         if (_gameDb is not null)
         {
             if (OperatorPostStore is null) throw new InvalidOperationException("Durable server reward mail store required.");
             // Freeze and commit the complete intent to SQL synchronously before returning even an
             // ignored Task. Recovery reuses this identity; a collected/deleted letter is never reissued.
-            var intent = BuildOperatorIntent(recvId, recver, title, message, items, gold, silver, cooper, type);
+            var intent = BuildOperatorIntent(recvId, recver, title, message, items, gold, silver, cooper, type, sender);
             if (OperatorPostEnqueue is { } enqueue)
             {
                 enqueue(intent);
@@ -166,12 +166,12 @@ public sealed partial class MapService
             SaveQueue.Append(SaveQueueEntry.ServerPosts([intent]));
             return EnqueueDbWrite(() => Task.CompletedTask);
         }
-        return DeliverLegacyOperatorPostAsync(recvId, recver, title, message, items, gold, silver, cooper, type);
+        return DeliverLegacyOperatorPostAsync(recvId, recver, title, message, items, gold, silver, cooper, type, sender);
     }
 
     /// <summary>The frozen, complete form of a server letter: new-item snapshots in distinct slots, a fresh operation id.</summary>
     private OperatorPostIntent BuildOperatorIntent(uint recvId, string recver, string title, string message,
-        IReadOnlyList<(ItemTemplate Tpl, byte Count)> items, uint gold, uint silver, uint cooper, byte type)
+        IReadOnlyList<(ItemTemplate Tpl, byte Count)> items, uint gold, uint silver, uint cooper, byte type, string? sender = null)
     {
         var rows = new List<ItemSaveData>();
         for (int i = 0; i < items.Count; i++)
@@ -181,17 +181,18 @@ public sealed partial class MapService
             LinkItemAttr(item);
             rows.Add(BuildItemSave(0, item) with { DlId = 0, StorageType = StoragePost, StorageId = 0, ItemSlot = checked((byte)i) });
         }
-        return new OperatorPostIntent(Guid.NewGuid(), recvId, recver, NetString(title), message, type, gold, silver, cooper, UnixNow(), rows);
+        return new OperatorPostIntent(Guid.NewGuid(), recvId, recver, NetString(title), message, type, gold, silver, cooper, UnixNow(), rows, sender);
     }
 
     // DB-free store seam used by the existing gameplay fixtures. Configured SQL never uses this path.
     private async Task DeliverLegacyOperatorPostAsync(uint recvId, string recver, string title, string message,
-        IReadOnlyList<(ItemTemplate Tpl, byte Count)> items, uint gold, uint silver, uint cooper, byte type)
+        IReadOnlyList<(ItemTemplate Tpl, byte Count)> items, uint gold, uint silver, uint cooper, byte type, string? sender)
     {
         if (PostStore is not { } db) return;
+        sender ??= OperatorPostIntent.DefaultSender;
         long now = UnixNow();
         title = NetString(title);                                          // C++ BuildNetString(NAME_NULL, GetSvrMsg(…)), the text as is
-        (int saved, uint postId, uint recv) = await Safe(() => db.SavePostAsync(0, recvId, recver, "Operator", title, message,
+        (int saved, uint postId, uint recv) = await Safe(() => db.SavePostAsync(0, recvId, recver, sender, title, message,
             0, type, gold, silver, cooper, now), (PostInternal, 0u, 0u));
         if (saved != 0 || postId == 0) return;
         for (int i = 0; i < items.Count; i++)
@@ -202,7 +203,7 @@ public sealed partial class MapService
             var row = BuildItemSave(0, item) with { DlId = _itemIdReady ? GenItemId() : 0, StorageType = StoragePost, StorageId = postId, ItemSlot = (byte)i };
             await Safe(async () => { await db.SavePostItemAsync(recv, row); return 0; }, 0);
         }
-        NotifyPostRecv(postId, "Operator", recver, title, type, now);
+        NotifyPostRecv(postId, sender, recver, title, type, now);
     }
 
     /// <summary>C++ <c>OnMW_MISSIONOCCUPY_REQ</c> (SSHandler.cpp:11439): the news for everyone (who took it, or that nobody did) and

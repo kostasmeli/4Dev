@@ -343,6 +343,20 @@ public sealed partial class MapService
         if (_unappliedPostOps.TryGetValue(op.CharId, out var pending) && pending.Remove(op.OperationId) && pending.Count == 0)
             _unappliedPostOps.Remove(op.CharId);
         if (op.IsAuction) { CompleteAuctionOperation(op, result); return; }
+        if (op.Kind == PostOperationKind.SendBack && result.Result == PostOperation.ItemOwnedElsewhere)
+        {
+            _log.LogError("Cash item {Item} (id {DlId}) of character {Character} was not mailed back: its id belongs to another character. Operation {Operation} was recorded as refused.",
+                op.Attachment!.Value.TemplateId, op.Attachment.Value.DlId, op.CharId, op.OperationId);
+            return;
+        }
+        if (op.Kind == PostOperationKind.CashBonus)
+        {
+            // Nothing to tell on success; a refusal returned the used-up item by letter in the same transaction.
+            if (result.Result == 0) return;
+            _log.LogError("Cash bonus of {Bonus} for character {Character} was refused (result {Result}); the item came back by letter.", op.Bonus, op.CharId, result.Result);
+            NotifyPostRecv(result.PostId, op.Mail!.Sender, op.Mail.Target, op.Mail.Title, op.Mail.Type, op.Mail.Time);
+            return;
+        }
         if (op.Kind is PostOperationKind.Send or PostOperationKind.SendBack)
         {
             var mail = op.Mail!;

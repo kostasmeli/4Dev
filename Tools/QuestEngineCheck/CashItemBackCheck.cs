@@ -2,11 +2,13 @@ using System.Text.Json;
 using Microsoft.Data.SqlClient;
 using TMap.Data;
 
-/// <summary>Issue #64 / migration 074: runs the SendBack operation (a cash item's row moves into an operator letter) through
+/// <summary>Issue #64 / migration 074: runs the SendBack operation (a cash item's row moves into an operator letter) and the CashBonus
+/// operation (TGainCashBonus + receipt in one transaction, the item returned by letter on a refusal) through
 /// <see cref="GameDatabase"/>'s receipt-guarded operation. One transaction, always rolled back, including migration 074's
 /// check constraint when it is not applied yet (argument: the migration file), so it may point <c>QUEST_TEST_DB</c> at the live
 /// <c>TGame_gsp</c>. Checks: the letter, the item under it (same dlID, the old row gone) and the receipt appear together; a
-/// replay runs nothing; an item that cannot move (its id owned by another character) leaves no header behind.</summary>
+/// replay runs nothing; an item whose id another character owns is a recorded refusal (receipt, no letter, no exception); an item whose row
+/// is already gone is recreated under the letter; a bonus credits TCASHTESTTABLE once and a refused one (no such character) returns the item.</summary>
 internal static class CashItemBackCheck
 {
     private const string Setup = """
@@ -37,7 +39,7 @@ internal static class CashItemBackCheck
         async Task Exec(string sql) { await using var q = new SqlCommand(sql, db, tx); await q.ExecuteNonQueryAsync(); }
         try
         {
-            if (await Scalar("SELECT COUNT(*) FROM sys.check_constraints WHERE name = 'CK_TPostOperation_Kind' AND definition LIKE '%[[]Kind]=(9)%'") == 0)
+            if (await Scalar("SELECT COUNT(*) FROM sys.check_constraints WHERE name = 'CK_TPostOperation_Kind' AND definition LIKE '%[[]Kind]=(10)%'") == 0)
                 foreach (var batch in System.Text.RegularExpressions.Regex.Split(await File.ReadAllTextAsync(migrationFile), @"^\s*GO\s*$", System.Text.RegularExpressions.RegexOptions.Multiline))
                     if (!batch.TrimStart().StartsWith("USE ", StringComparison.OrdinalIgnoreCase) && batch.Trim().Length != 0) await Exec(batch);
             await Exec("SET XACT_ABORT OFF"); // the migration turns it on for the session; the failure probe needs a savepoint to survive
@@ -65,18 +67,39 @@ internal static class CashItemBackCheck
             Require(await Apply(back) == done, "Replay returned another result");
             Require(await Scalar("SELECT COUNT(*) FROM TPOSTTABLE WHERE dwCharID=990641 AND szTitle='Back'") == 1, "Replay created a second letter");
 
-            // an item another character owns cannot move: nothing of the letter stays behind
+            // an item another character owns is a recorded refusal: no exception (it would hold the queue head), no letter, nothing moved
             long other = itemId + 1;
             await Apply(new PostOperation(Guid.NewGuid(), PostOperationKind.Send, 990642, 0, "T64Other", 0, Mail("T64Other", 990642, "Seed2") with { SendId = 990641 }, Item(other)).Seal());
             long letters = await Scalar("SELECT COUNT(*) FROM TPOSTTABLE WHERE dwCharID=990641");
-            tx.Save("probe");
-            bool aborted = false;
-            try { await Apply(Back(other, "Stolen")); } catch (SqlException) { aborted = true; }
-            tx.Rollback("probe");
-            Require(aborted, "An item of another character was moved");
-            Require(await Scalar("SELECT COUNT(*) FROM TPOSTTABLE WHERE dwCharID=990641") == letters, "A failed move left a header");
+            var stolen = Back(other, "Stolen");
+            var refused = await Apply(stolen);
+            Require(refused.Result == PostOperation.ItemOwnedElsewhere && refused.PostId == 0, $"Foreign item result {refused}");
+            Require(await Scalar($"SELECT COUNT(*) FROM TPostOperation WHERE OperationId='{stolen.OperationId}' AND Result={PostOperation.ItemOwnedElsewhere}") == 1, "Refusal receipt missing");
+            Require(await Scalar("SELECT COUNT(*) FROM TPOSTTABLE WHERE dwCharID=990641") == letters, "A refused move wrote a letter");
             Require(await Scalar($"SELECT COUNT(*) FROM TITEMTABLE WHERE dlID={other} AND dwOwnerID=990642") == 1, "The other character's item changed");
-            Console.WriteLine(JsonSerializer.Serialize(new { Issue = 64, SendBackMovesRowIntoLetter = true, ReplayIdempotent = true, ForeignItemLeavesNoHeader = true, RolledBack = true }));
+            Require(await Apply(stolen) == refused, "Refusal replay returned another result");
+
+            // the row is already gone: the letter recreates the item
+            long gone = itemId + 2;
+            var recreated = await Apply(Back(gone, "Gone"));
+            Require(recreated.Result == 0 && await Scalar($"SELECT COUNT(*) FROM TITEMTABLE WHERE dlID={gone} AND dwOwnerID=990641 AND bStorageType=2 AND dwStorageID={recreated.PostId}") == 1, "A missing row was not recreated");
+
+            // a cash bonus: credited once with its receipt; a refusal (no such character) undoes it and returns the item by letter
+            PostOperation Bonus(long id, uint who, string title) => new PostOperation(Guid.NewGuid(), PostOperationKind.CashBonus, who, 0, "T64Owner", 0,
+                Mail("T64Owner", who, title), Item(id), Bonus: 300).Seal();
+            long before = await Scalar("SELECT ISNULL(SUM(CAST(dwBonus AS bigint)), 0) FROM TGLOBAL_GSP.dbo.TCASHTESTTABLE WHERE dwUserID=990641");
+            var credit = Bonus(itemId + 3, 990641, "Bonus");
+            var credited = await Apply(credit);
+            Require(credited.Result == 0 && credited.PostId == 0, $"Bonus result {credited}");
+            Require(await Scalar("SELECT ISNULL(SUM(CAST(dwBonus AS bigint)), 0) FROM TGLOBAL_GSP.dbo.TCASHTESTTABLE WHERE dwUserID=990641") == before + 300, "The bonus was not credited");
+            Require(await Apply(credit) == credited, "Bonus replay returned another result");
+            Require(await Scalar("SELECT ISNULL(SUM(CAST(dwBonus AS bigint)), 0) FROM TGLOBAL_GSP.dbo.TCASHTESTTABLE WHERE dwUserID=990641") == before + 300, "A replay credited twice");
+            Require(await Scalar($"SELECT COUNT(*) FROM TITEMTABLE WHERE dlID={itemId + 3}") == 0, "A credited bonus returned the item");
+            var noChar = Bonus(itemId + 4, 990649, "NoChar");                                 // no TCHARTABLE row: the proc refuses
+            var returned = await Apply(noChar);
+            Require(returned.Result != 0 && returned.PostId != 0, $"Refused bonus result {returned}");
+            Require(await Scalar($"SELECT COUNT(*) FROM TITEMTABLE WHERE dlID={itemId + 4} AND bStorageType=2 AND dwStorageID={returned.PostId}") == 1, "A refused bonus did not return the item");
+            Console.WriteLine(JsonSerializer.Serialize(new { Issue = 64, SendBackMovesRowIntoLetter = true, ReplayIdempotent = true, ForeignItemIsARecordedRefusal = true, GoneRowRecreated = true, BonusCreditedOnceWithReceipt = true, RefusedBonusReturnsItem = true, RolledBack = true }));
         }
         finally
         {
