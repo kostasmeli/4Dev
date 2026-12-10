@@ -38,6 +38,10 @@ recompute entirely and drops a side (id and name) when that signal arrives for a
 of `EndCastleWar` decides the winner. Limit: with no online member of the guild the Map hears nothing, so the side stays (the castle could then go to a gone guild, as before).
 A snapshot with a side at 0 is resumed: a saved end settles from its saved choices (the rewards of the real end), otherwise a war without both guilds ends at once under its
 own id (`BeginCastleWar` no longer ends the war itself; `CastlePhase` and the restore do). A snapshot with both sides at 0 is still written.
+Known limits: the extinction signal reaches only the Map that hosts an online member of the gone guild (`SendToChar`); with several Maps (#16) a gone guild whose members are on
+other maps is not dropped by this one. A war with both sides gone has no winner: `TSaveCastleOccupy` (read from the live definition) with guild 0 and a castle that has an owner runs as
+type 1 and takes the `IF @dwGuild <> 0 ... ELSE RETURN 1` branch, changing nothing (no owner change, no week, applicants and fort week kept), so the settlement ends with Ret 1: no
+letters, no world result; the castle keeps its owner. An unowned castle (guild 0) would run as type 0 and only add the week.
 A snapshot whose end winner is neither side is refused. A resumed war that was already over also sets the castle phase to battle, so the world's Peace alarm brings
 `SM_CASTLE_PEACE`. The shutdown flush is tested through `FlushCastleWarsAsync` on the held store; `MapWorker`'s call and the SQL path are not (no MapWorker harness).
 

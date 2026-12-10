@@ -933,7 +933,10 @@ public class CastleTests
         Assert.Contains("\"DefGuild\":0,\"AtkGuild\":0", store.Wars[Castle].Payload);
         var again = await Restart(store, later: 60);
         await Ticks(again, 2);
-        Assert.Equal(0u, Assert.Single(store.Journal).Value.Settlement.Guild);                     // refused by the proc, as a war nobody holds
+        Assert.Equal(0u, Assert.Single(store.Journal).Value.Settlement.Guild);                     // the guild-0 rule: nobody wins (the live proc then returns 1 for an owned castle, see PORT_STATUS)
+        Assert.Equal((byte)4, again.Service.Territories[Castle].Status);                           // peace
+        Assert.Equal(0, War(again).EndMs);
+        Assert.Empty(store.Wars);
     }
 
     [Fact]
@@ -962,6 +965,9 @@ public class CastleTests
         await Ticks(h, 2);
         var s = Assert.Single(store.Journal);
         Assert.Equal((id, AtkGuild), (s.Key, s.Value.Settlement.Guild));
+        Assert.Equal(1, store.Applies);                                                            // settled once
+        Assert.Equal((byte)4, h.Service.Territories[Castle].Status);
+        Assert.Equal(0, War(h).EndMs);
         Assert.Empty(store.Wars);
     }
 
