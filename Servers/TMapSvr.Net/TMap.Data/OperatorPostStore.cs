@@ -6,12 +6,17 @@ namespace TMap.Data;
 
 // Newly created server rewards only. Existing inventory items use their own transfer contracts.
 public sealed record OperatorPostIntent(Guid OperationId, uint CharId, string Receiver, string Title,
-    string Message, byte Type, uint Gold, uint Silver, uint Cooper, long Time, List<ItemSaveData> Items)
+    string Message, byte Type, uint Gold, uint Silver, uint Cooper, long Time, List<ItemSaveData> Items,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Sender = null)
 {
+    /// <summary>The sender's name when the letter does not name one (the payload of an intent without a sender stays byte-identical).</summary>
+    public const string DefaultSender = "Operator";
+    public string SenderName => Sender ?? DefaultSender;
+
     public void Validate()
     {
         if (OperationId == Guid.Empty || CharId == 0 || Receiver is null || Title is null || Message is null ||
-            Receiver.Length > 50 || Title.Length > 256 || Message.Length > 2048 || Time <= 0 || Items is null || Items.Count > 256)
+            Receiver.Length > 50 || (Sender?.Length ?? 0) > 50 || Title.Length > 256 || Message.Length > 2048 || Time <= 0 || Items is null || Items.Count > 256)
             throw new InvalidDataException("Incomplete server reward mail.");
         for (int i = 0; i < Items.Count; i++)
         {
@@ -77,7 +82,7 @@ FROM dbo.TOperatorPostOperation WITH(UPDLOCK,HOLDLOCK) WHERE OperationId=@id", c
         uint postId = 0;
         int result = receiver is null ? 1 : 0; // a deleted recipient is a durable rejection, not an orphan mail or blocked queue
         if (result == 0)
-            postId = await InsertPostAsync(c, tx, new(0, intent.CharId, receiver!, "Operator", intent.Title, intent.Message, intent.Type,
+            postId = await InsertPostAsync(c, tx, new(0, intent.CharId, receiver!, intent.SenderName, intent.Title, intent.Message, intent.Type,
                 intent.Gold, intent.Silver, intent.Cooper, intent.Time), intent.Items, mintItemIds: true);
         await using (var receipt = new SqlCommand(@"INSERT dbo.TOperatorPostOperation(OperationId,CharId,Payload,Result,PostId,ReceiverName)
 VALUES(@id,@char,@payload,@result,@post,@name)", c, tx))

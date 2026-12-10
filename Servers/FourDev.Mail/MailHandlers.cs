@@ -62,7 +62,7 @@ public static class MailHandlers
         return await db.Map.DeliverOperatorPostAsync(intent, async (_, tx, result) =>
         {
             await context.EnlistInOutboxAsync(new DatabaseEnvelopeTransaction((IMessageDatabase)runtime.Storage, tx));
-            await context.SendAsync(new MailDelivered(result.PostId, result.CharId, "Operator", result.Receiver,
+            await context.SendAsync(new MailDelivered(result.PostId, result.CharId, intent.SenderName, result.Receiver,
                 intent.Title, intent.Type, intent.Time));
         });
     }

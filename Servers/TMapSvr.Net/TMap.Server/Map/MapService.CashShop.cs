@@ -110,10 +110,25 @@ public sealed partial class MapService
         if (s.Char != ch) return;
         byte ret = res is null ? CashShopInternal : (byte)res.Ret;
         if (ret != 0 || res is null) { SendCashItemBuyAck(s, ret, 0, 0); return; }
-        if (buyType == CashItemPresent)
-            _ = MailFrom(0, SvrMsg(MsgNameOperator), res.TargetCharId, target, FormatSvrMsg(SvrMsg(MsgPresentTitle), ch.Name),
-                FormatSvrMsg(SvrMsg(MsgPresentMessage), ch.Name, res.Present), PostNormal);
+        if (buyType == CashItemPresent) NotifyPresent(ch, res, target);
         SendCashItemBuyAck(s, 0, res.Cash, res.Bonus);
+    }
+
+    /// <summary>The receiver's letter about a present goes through the durable operator-letter path (committed to the SQL save queue
+    /// before the buyer is answered, applied once by operation id). The present itself is already in the receiver's cabinet, so a letter
+    /// that cannot be queued is logged and never turns the purchase into an error.</summary>
+    private void NotifyPresent(Character ch, CashBuyResult res, string target)
+    {
+        try
+        {
+            // The title is wrapped by MailOperator (BuildNetString of the C++), the text here; the sender is the operator's name.
+            _ = MailOperator(res.TargetCharId, target, FormatSvrMsg(SvrMsg(MsgPresentTitle), ch.Name),
+                NetString(FormatSvrMsg(SvrMsg(MsgPresentMessage), ch.Name, res.Present)), [], 0, 0, 0, PostNormal, SvrMsg(MsgNameOperator));
+        }
+        catch (Exception ex)
+        {
+            _log.LogError(ex, "Present of {Buyer} to {Target} (character {TargetChar}) was bought, but its letter could not be queued.", ch.Name, target, res.TargetCharId);
+        }
     }
 
     // ================================ the cabinet ================================
@@ -209,20 +224,52 @@ public sealed partial class MapService
     /// <summary>C++ <c>IK_CASH</c> → <c>TGainCashBonus</c> → <c>OnDM_GAINCASHBONUS_ACK</c>: the item (already used up here) gives its
     /// value to the bonus. The proc's own row delete is skipped (slot 0xFF): the map's item writes already persist the use, and the
     /// proc deleted a whole stack. When the proc fails, the item comes back by letter (the C++ dropped it).</summary>
-    private async Task GainCashBonus(ClientSession s, Character ch, ItemTemplate t)
+    private async Task GainCashBonus(ClientSession s, Character ch, ItemTemplate t, Action usedUp)
     {
-        int? ret = await CashCall(db => db.GainCashBonusAsync(ch.CharId, InvalidSlot, InvalidSlot, t.UseValue), (int?)0);
+        if (_gameDb is not null)
+        {
+            // With a database the credit is one CashBonus operation journaled WITH the character's snapshot (version 5): the card's removal
+            // and the credit are one queue record, applied in one SQL transaction (TGame_gsp.TGainCashBonus runs TGlobal_gsp's proc on the same
+            // server) behind the receipt. An append failure quarantines the player and the card stays in SQL: no credit, no loss; a replay hits
+            // the receipt, so nothing is credited twice.
+            var op = new PostOperation(Guid.NewGuid(), PostOperationKind.CashBonus, ch.CharId, 0, ch.Name, 0, null, null, Bonus: t.UseValue).Seal();
+            await JournalPostOperation(s, op, usedUp);
+            return;
+        }
+        usedUp();
+        if (CashStore is null) return;
+        // DB-free seam: not confirmed (a refusal, or a call that never ran) is never success: the item comes back.
+        int? ret = await CashCall(db => db.GainCashBonusAsync(ch.CharId, InvalidSlot, InvalidSlot, t.UseValue), null);
         if (ret is not 0)
-            await MailOperatorItem(ch.CharId, ch.Name, NetString(SvrMsg(MsgItemErrorTitle)), NetString(SvrMsg(MsgItemErrorMessage)), t, 1);
+        {
+            _log.LogError("Cash bonus item {Item} of character {Character} was not confirmed (result {Result}); returning it by letter.", t.ItemId, ch.CharId, ret);
+            await MailOperatorItem(ch.CharId, ch.Name, SvrMsg(MsgItemErrorTitle), NetString(SvrMsg(MsgItemErrorMessage)), t, 1);
+        }
     }
 
     /// <summary>C++ <c>SendDM_POSTRECV_REQ(…, MSG_ITEMERROR_TITLE, MSG_ITEMERROR_MESSAGE, POST_PACKATE, …, pItem)</c>: an item that found
     /// no place, sent back by the operator (its row moves to the letter).</summary>
     private async Task MailItemBack(uint charId, string name, Item item)
     {
-        if (PostStore is not { } db) return;
         string sender = SvrMsg(MsgNameOperator), title = NetString(SvrMsg(MsgItemErrorTitle)), body = NetString(SvrMsg(MsgItemErrorMessage));
         long now = UnixNow();
+        if (_gameDb is not null)
+        {
+            // The item's row is still in its slot in SQL: the letter and the row's move are one journaled operation (issue #64).
+            // TCashItemGet always assigns the row's id (dlID 0 would be a broken answer, not an item to mint for), and the row is deleted
+            // by that id, so it cannot disturb a different item the player holds in the same slot.
+            if (item.DlId <= 0)
+            {
+                _log.LogError("Cash item {Item} of character {Character} came back without a row id; it cannot be mailed.", item.TemplateId, charId);
+                return;
+            }
+            var attachment = BuildItemSave(0, item) with { StorageType = Proto.StoragePost, StorageId = 0, ItemSlot = 0 };
+            AppendOrKeepOperation(new PostOperation(Guid.NewGuid(), PostOperationKind.SendBack, charId, 0, name, 0,
+                new(0, charId, name, sender, title, body, PostPackage, 0, 0, 0, now), attachment).Seal());
+            await EnqueueDbWrite(() => Task.CompletedTask);
+            return;
+        }
+        if (PostStore is not { } db) return;
         (int saved, uint postId, _) = await Safe(() => db.SavePostAsync(0, charId, name, sender, title, body, 0, PostPackage, 0, 0, 0, now),
             (PostInternal, 0u, 0u));
         if (saved != 0 || postId == 0) return;

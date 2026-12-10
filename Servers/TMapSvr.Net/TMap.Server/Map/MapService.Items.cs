@@ -516,7 +516,12 @@ public sealed partial class MapService
         else if (kind == IkGainExp) { GainExp(s, ch, item.Template?.SpeedInc ?? 0); used = true; }
         else if (kind == IkMoney && item.Template is { } mt) { OpenMoneyPouch(s, ch, mt); used = true; }
         else if (kind == IkSpecialBox && item.Template is { } bt) used = OpenSpecialBox(s, ch, bt);
-        else if (kind == IkCash && item.Template is { } ct) { cashBonus = ct; used = true; }
+        else if (kind == IkCash && item.Template is { } ct)
+        {
+            // With a database the credit is journaled with the character: refused cleanly, before anything is used up, when it cannot be.
+            used = _gameDb is null || CanJournalPost(s, ch);
+            if (used) cashBonus = ct;
+        }
         else if (kind == IkAp || item.Template?.Type == ItUse) used = true;   // C++ default: just used up
         else
         {
@@ -530,22 +535,27 @@ public sealed partial class MapService
             SendCS_ITEMUSE_ACK(s, ItemUseResult.Full, delayGroup, kind, delay);   // C++: IU_FULL for any item that did not take
             return;
         }
-        if (delay != 0) ch.ItemCoolTime[group] = NowMs + delay;
-        if (item.Template is { } du) StartDuringItem(s, ch, du);                 // premium / exp boost (DURINGTYPE_USE)
-
-        // Consume one — C++ gates on m_bConsumable (default 1 ⇒ still consumes for DB-free/synth items).
-        if ((item.Template?.Consumable ?? 1) != 0)
+        void UseUp()
         {
-            item.Count -= 1;
-            if (item.Count == 0) { inv!.Items.Remove(item); SendCS_DELITEM_ACK(s, invenId, item); }
-            else SendCS_UPDATEITEM_ACK(s, invenId, item);
-        }
+            if (delay != 0) ch.ItemCoolTime[group] = NowMs + delay;
+            if (item.Template is { } du) StartDuringItem(s, ch, du);                 // premium / exp boost (DURINGTYPE_USE)
 
-        SendCS_ITEMUSE_ACK(s, ItemUseResult.Success, delayGroup, kind, delay);
-        CheckQuest(s, 0, ch.PosX, ch.PosY, ch.PosZ, tempId, QttUseItem, TtUseItem, 1);
-        // Queue the consumed item before the cash procedure, and finish its callback on the batch task.
-        // Fire-and-forget let this work outlive dispatch/logout and flush the pre-consumption item state.
-        if (cashBonus is not null) await GainCashBonus(s, ch, cashBonus);
+            // Consume one — C++ gates on m_bConsumable (default 1 ⇒ still consumes for DB-free/synth items). A cash bonus card is always
+            // used up: the C++ proc TGainCashBonus deletes the item's row whatever its m_bConsumable says (no chart card is non-consumable).
+            if (cashBonus is not null || (item.Template?.Consumable ?? 1) != 0)
+            {
+                item.Count -= 1;
+                if (item.Count == 0) { inv!.Items.Remove(item); SendCS_DELITEM_ACK(s, invenId, item); }
+                else SendCS_UPDATEITEM_ACK(s, invenId, item);
+            }
+
+            SendCS_ITEMUSE_ACK(s, ItemUseResult.Success, delayGroup, kind, delay);
+            CheckQuest(s, 0, ch.PosX, ch.PosY, ch.PosZ, tempId, QttUseItem, TtUseItem, 1);
+        }
+        // A cash bonus item is used up INSIDE its journaled operation (the answers are held until the record is durable);
+        // anything else uses up at once. The batch task awaits the operation: fire-and-forget let it outlive dispatch/logout.
+        if (cashBonus is not null) await GainCashBonus(s, ch, cashBonus, UseUp);
+        else UseUp();
     }
 
     /// <summary>C++ <c>SendCS_HPMP_ACK</c> broadcast to the 3×3 view (incl. self): the actor's id + type +

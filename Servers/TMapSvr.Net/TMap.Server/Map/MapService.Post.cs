@@ -343,7 +343,23 @@ public sealed partial class MapService
         if (_unappliedPostOps.TryGetValue(op.CharId, out var pending) && pending.Remove(op.OperationId) && pending.Count == 0)
             _unappliedPostOps.Remove(op.CharId);
         if (op.IsAuction) { CompleteAuctionOperation(op, result); return; }
-        if (op.Kind == PostOperationKind.Send)
+        // A kept SendBack re-appended after an ambiguous append is applied twice (the second hits the receipt, now or after a crash):
+        // the receiver is told by the application that wrote the letter, never by a replay.
+        if (op.Kind == PostOperationKind.SendBack && result.Replayed) return;
+        if (op.Kind == PostOperationKind.SendBack && result.Result == PostOperation.ItemOwnedElsewhere)
+        {
+            _log.LogError("Cash item {Item} (id {DlId}) of character {Character} was not mailed back: its id belongs to another character. Operation {Operation} was recorded as refused.",
+                op.Attachment!.Value.TemplateId, op.Attachment.Value.DlId, op.CharId, op.OperationId);
+            return;
+        }
+        if (op.Kind == PostOperationKind.CashBonus)
+        {
+            // Nothing to tell on success; a refusal (the character row is gone, so there is nobody to mail) is only a receipt.
+            if (result.Result != 0)
+                _log.LogError("Cash bonus of {Bonus} for character {Character} was refused (result {Result}); the used-up item is not returned.", op.Bonus, op.CharId, result.Result);
+            return;
+        }
+        if (op.Kind is PostOperationKind.Send or PostOperationKind.SendBack)
         {
             var mail = op.Mail!;
             if (mail.Type == PostBillsType && FindByName(mail.Sender) is { IsMain: true }) RegisterBill(mail.SendId, result.PostId, mail.Time + PostDuration);

@@ -537,3 +537,15 @@ World paid the guild stat exp for) and `TSaveCastleStatExp`, which inserts the m
 returns `@bApplied` (0 = already paid, nothing changed) plus the guild's stored skill point/level/exp (`@bOut*`), which the World takes over after an
 ambiguous commit. Idempotent (`IF OBJECT_ID`, `CREATE OR ALTER`). Apply it before rebuilding `worldsvr`.
 Live check: `dotnet run --project Tools/QuestEngineCheck -- --castle-statexp-rollback Database/migrations/073_castle_stat_exp_settlement.sql`.
+
+### 074 Cash shop operations
+
+`074_cash_item_back_operation.sql` (issue #64, functional defect fix) widens the `TPostOperation.Kind` check to admit 9 and 10. Kind 9,
+SendBack: a cash cabinet item the player cannot receive (gone before the proc answered, no room) moves into an operator letter, header and
+attachment in one transaction behind the receipt; an item id another character owns is a durable refusal (receipt result 1, no letter,
+an Error in the Map log), never an exception at the queue head. Kind 10, CashBonus: `TGame_gsp.TGainCashBonus` (which runs TGlobal_gsp's
+proc on the same server) and the receipt commit in one transaction, journaled with the character's snapshot (a version-5 record) that removes the
+used-up card, so card and credit stand or fall together; a refusal (character row gone) is a receipt without a letter; a replay reads the receipt. SendBack is a
+version-6 record (no character snapshot). Schema only, idempotent.
+**Drain the Map save queue before deploying**; apply the migration before the Map image, which checks the constraint at startup
+(`VerifyPostOperationSchemaAsync`). Live check: `dotnet run --project Tools/QuestEngineCheck -- --cash-item-back-rollback Database/migrations/074_cash_item_back_operation.sql`.

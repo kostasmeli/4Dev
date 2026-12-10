@@ -595,6 +595,7 @@ public sealed partial class MapService
         {
             try
             {
+                AppendKeptOperations(s.CharId);   // a kept operation (a cash item to mail back) must be journaled before the bag is loaded; a failure denies entry
                 await RecoverPendingSavesAsync(); // previous logout must finish before a new load
                 var row = await _gameDb.LoadCharAsync(s.CharId);
                 if (row is CharLoadRow c)

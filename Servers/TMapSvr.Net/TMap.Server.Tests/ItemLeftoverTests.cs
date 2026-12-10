@@ -17,13 +17,14 @@ internal sealed class FakeCashStore : ICashStore
     public (int Ret, uint NewId)? Putin = (0, 77);
     public int? Gain = 0;
     public Func<Task<int?>>? GainHandler;
+    public Action? OnGet;
     public List<string> Log { get; } = new();
 
     public Task<int?> StopTheClockAsync(uint charId, ushort shopItemId) { Calls.Add((charId, shopItemId)); return Task.FromResult(Ret); }
     public Task<(uint Cash, uint Bonus)> GetCashAsync(uint userId) { Log.Add($"get {userId}"); return Task.FromResult((Cash, Bonus)); }
     public Task<CashCabinet> CabinetAsync(uint charId, uint userId) { Log.Add($"cabinet {charId} {userId}"); return Task.FromResult(Cabinet); }
     public Task<(int Ret, FullItemRow Item)?> CashItemGetAsync(uint userId, uint charId, uint cashItemId, byte inven, byte slot)
-    { Log.Add($"take {cashItemId} {inven} {slot}"); return Task.FromResult(Get); }
+    { Log.Add($"take {cashItemId} {inven} {slot}"); OnGet?.Invoke(); return Task.FromResult(Get); }
     public Task<CashBuyResult?> CashItemBuyAsync(uint userId, uint charId, ushort cashItemId, byte buyType, string target)
     { Log.Add($"buy {cashItemId} {buyType} {target}"); return Task.FromResult(Buy); }
     public Task<(int Ret, long Time, uint Cash, uint Bonus)?> CashCabinetBuyAsync(uint charId, ushort shopItemId)
