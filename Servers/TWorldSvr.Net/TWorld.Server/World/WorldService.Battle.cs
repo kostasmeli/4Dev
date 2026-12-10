@@ -146,8 +146,8 @@ public sealed partial class WorldService
                 default: break;
             }
         }
-        // Non-mission PEACE in the C++ also recalcs guild week records + clears castle-war info; both are
-        // deferred subsystems here (documented), so this is a no-op beyond the broadcast.
+        // The week-record recompute and castle scoreboard clear for a non-mission PEACE run in OnBattlePeace;
+        // this method only broadcasts.
         if (type != (byte)BattleType.Mission && status == BattleStatus.Peace)
             _log.LogDebug("Battle {Type} entered PEACE.", (BattleType)type);
     }

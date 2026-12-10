@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "verified_utc": "2026-12-10T05:40:00Z",
+  "source_base_commit": "4ab5d7e",
+  "deployed_from_dirty_worktree": false,
+  "scope": "World castle stat exp paid once durably (#92, PR #96) and durable cash shop letters + cash bonus (#64, PR #97). Functional defect fixes; no publisher balance changes.",
+  "database": [
+    {
+      "migration": "073_castle_stat_exp_settlement.sql",
+      "applied_utc": "2026-12-10T05:00:12",
+      "pre_change_backup": "TGame_gsp_pre073_20261210.bak (COPY_ONLY, CHECKSUM) in the mssql container data directory; not committed",
+      "post_check": "TCastleStatExpSettlement and TSaveCastleStatExp exist; World startup check passes; rolled-back QuestEngineCheck --castle-statexp-rollback passed before merge",
+      "notes": "worldsvr alone was redeployed at 05:01 for this migration"
+    },
+    {
+      "migration": "074_cash_item_back_operation.sql",
+      "applied_by": "applied with mapsvr and worldsvr stopped and TCharacterSaveQueue verified empty first",
+      "applied_utc": "2026-12-10T05:32:56",
+      "pre_change_backup": "TGame_gsp_pre074_20261210.bak (COPY_ONLY, CHECKSUM) in the mssql container data directory; not committed",
+      "post_check": "CK_TPostOperation_Kind admits kinds 1-10; rolled-back QuestEngineCheck --cash-item-back-rollback passed before merge"
+    }
+  ],
+  "restarted": ["worldsvr", "mapsvr"],
+  "runtime": [
+    {"service": "worldsvr", "image": "sha256:c2ea34a8effe68510df113280eb11844e9cfa280f0a9ce759488591a3bf1d4a9", "started_utc": "2026-12-10T05:34:40.0886372Z", "running": true, "restarts": 0, "log": "Map server and Control server registered; no errors"},
+    {"service": "mapsvr", "image": "sha256:cac12919f875ed2be0c058bcfa3e04637f5374418b3fb6dd41c6b1ea9abfc685", "started_utc": "2026-12-10T05:34:40.726440105Z", "running": true, "restarts": 0, "log": "World link connected; map registered with world; no errors"}
+  ],
+  "save_queue_after": 0,
+  "real_client_verified": false,
+  "notes": "Both services were rebuilt because FourDev.Mail, hosted in both, changed."
+}

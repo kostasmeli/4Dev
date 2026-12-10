@@ -46,7 +46,7 @@ new attachments and receipt commit together. Replay after a process exit or afte
 does not issue again. Required schema is checked before startup recovery; notifications run on the
 actor. All 1,767 Map tests and 58 disposable SQL scenarios pass (15 new cases, 14 new SQL checks).
 See `Gameforge/operator-post-recovery.json`. This protects accepted letters; a whole war result,
-all recipients, points and World delivery still need a shared durable settlement. Not deployed.
+all recipients, points and World delivery still need a shared durable settlement. Deployed in the 2026-10-30 cumulative build (`Gameforge/deployments/`).
 
 Classic territory wars now wait for confirmed SQL occupation results before publishing ownership
 success; castle mail/stat rewards also wait for that result. Fort/castle writes use the existing DB
@@ -54,14 +54,14 @@ lane and actor, and war stat/PvP changes schedule SQL character checkpoints. Sav
 are rechecked on entry and after castle capture; registered operators retain native castle entry.
 Migration 044 repairs the Sky Garden target ID and missing mission/garden targets. Validation:
 1,752 Map tests, 219 World tests and 44 disposable SQL scenarios (11 new territory/application checks).
-See `Gameforge/territory-wars.json`. Source/migration are not deployed. Active-war restart, durable
+See `Gameforge/territory-wars.json`. Source/migration were deployed in the 2026-10-30 cumulative build. Active-war restart, durable
 settlement/reward replay, separate BoW/BR matches and real-client acceptance remain incomplete.
 
 Recovery now uses SQL only. Migration 043 adds `TCharacterSaveOwner`/`TCharacterSaveQueue`; queued
 snapshots are committed before acknowledging quest changes, and replay remains on the single DB lane.
 Character/item state, sibling/nested mail intents and receipts need no filesystem journal. The Map save
 directory setting and `map-state` mount are removed. Evidence: `Gameforge/sql-save-queue.json`.
-Migrations 041/042/043 and this source are not deployed; real-client/MapWorker restart remains open. World-effect
+Migrations 041/042/043 and this source were deployed in the 2026-10-30 cumulative build; real-client/MapWorker restart remains open. World-effect
 continuations: no deployed SendPost quest has TT_EXECQUEST children (verified 2026-12-06 against the live chart: 35 roots, 0 descendants); the runtime refusal is retained and Map now refuses to load a chart with world-effect TT_EXECQUEST descendants under SendPost (see PORT_STATUS.md, 2026-12-06). A durable replay contract is only needed if such content is ever restored. The validation notes below record earlier implementation
 stages; their filesystem journal design is superseded by this SQL-only queue.
 
@@ -70,7 +70,7 @@ journal record joins character/item results, sibling/nested mail intents and rec
 unfinished character/mail actions after the save-recovery barrier. SQL/file failures suppress child
 replies and prevent partial state from escaping through logout or direct saves. All 1,731 Map tests
 and 27 isolated SQL scenarios pass (6 new unit cases, 11 new mail scenarios). See
-`Gameforge/quest-mail-recovery.json`. NOT deployed: migrations 041/042 are required. World-effect
+`Gameforge/quest-mail-recovery.json`. Deployed in the 2026-10-30 cumulative build (migrations 041/042 required). World-effect
 children: none exist in the deployed chart; see the 2026-12-06 note above. Cross-Map ownership and real-client acceptance remain open.
 
 Quest event checkpoints and selected reward validation are implemented. All 1,725 Map tests pass
@@ -78,7 +78,7 @@ Quest event checkpoints and selected reward validation are implemented. All 1,72
 MapService dispatch, immediate process exit without logout, fresh-process journal recovery and SQL
 reload preserve acceptance, hunt, selected rewards, next missions, abandonment and expired timers.
 Direct quest replies wait for durable journal publication; invalid choices preserve ingredients and
-eligibility. See `Gameforge/quest-checkpoints.json`. This is not deployed or real-client verified;
+eligibility. See `Gameforge/quest-checkpoints.json`. This was deployed in the 2026-10-30 cumulative build (`Gameforge/deployments/`) but is not real-client verified;
 RT_SOUL, TT_WARREGION, generic mail-child recovery and cross-Map ownership remain open.
 
 Full-save integrity: migration 041 persists the three Stat* parameters discarded by the inherited
@@ -88,7 +88,7 @@ before its cash procedure and awaits completion on the batch task. Two held-stor
 All 1,703 Map tests pass. Ten new SQL scenarios exercise the REAL full MapService journal callback in a
 disposable SQL instance, including a killed writer, fresh-process recovery, a late companion failure,
 all character/inventory/global timed-item stages and replay without duplicate rows. Migration 041 is
-idempotent. See `Gameforge/full-save-integrity.json`. Migration/source are NOT deployed; full MapWorker
+idempotent. See `Gameforge/full-save-integrity.json`. Migration/source were deployed in the 2026-10-30 cumulative build; full MapWorker
 restart, real-client logout/relog, distributed ownership and atomic cash exchange remain open.
 
 Required auxiliary character loading now rejects database failures before a playable/saveable
@@ -98,7 +98,7 @@ existing chart filtering, timed-item rules and the optional PC-bang fallback rem
 pages/companion arrays are refused. Validation: all 1,701 Map tests (17 new cases) and 36 isolated SQL
 scenarios (12 new character-state checks) pass, including native companion/pet insert/update and fresh
 connection reload. See `Gameforge/character-admission.json`. Full character/global save recovery,
-real-client/restart and distributed ownership verification remain open. Not deployed.
+real-client/restart and distributed ownership verification remain open. Deployed in the 2026-10-30 cumulative build (`Gameforge/deployments/`).
 
 Quest admission now requires a complete saved quest log. Read failures close and unregister the
 session on both client/world entry paths; queued handshake packets cannot finish rejected entry.
@@ -107,7 +107,7 @@ SQL transaction, preventing a concurrent save from mixing versions. Saved comple
 and failed timers are reconstructed before character packets. Validation: 1,684 Map tests (8 new),
 17 quest SQL scenarios (4 new) and 7 separate-process save-recovery checks pass. Evidence and history:
 `Gameforge/quest-admission.json`. The existing 35 SendPost charts have no exec-quest children; general
-child-event recovery stays open. Full real-client/server-restart acceptance remains pending. Not deployed.
+child-event recovery stays open. Full real-client/server-restart acceptance remains pending. Deployed in the 2026-10-30 cumulative build (`Gameforge/deployments/`).
 
 Character-save recovery now journals full snapshots and incremental inventory/cabinet item writes
 before clearing dirty state. Failed SQL work stays in FIFO order across process restarts; startup and
@@ -116,7 +116,7 @@ single DB lane, ID-seed/main/DB-loaded gates, arena/meeting exits and prior ques
 shutdown also excludes temporary tournament characters. Evidence: `Gameforge/quest-save-recovery.json`.
 Separate-process SQL tests cover quest/item/hotkey recovery; full native character/global/pet/companion
 round trips, full game-server restart and real-client acceptance remain open. Cross-Map owner fencing
-is required before using recovery across independently writing Map servers. This source is not deployed.
+is required before using recovery across independently writing Map servers. This source was deployed in the 2026-10-30 cumulative build.
 
 Quest acquisition events now run after successful single-item, take-all and lottery corpse transfers.
 Take-all respects pending draws; only the actual winner advances objectives. Destruction refreshes fetch
@@ -125,7 +125,7 @@ Server timers expire without client cooperation; early/repeated notifications ca
 Repeated saves retain decaying remaining time, expired reloads stay failed and login sends the remaining
 countdown. Main/in-game checks cover loot and lottery recipients. Validation: all 1,662 Map tests pass,
 including 36 new cases, plus thirteen isolated SQL scenarios. See `Gameforge/quest-events.json`.
-World source unchanged; real-client/server-restart acceptance remains pending. Not deployed.
+World source unchanged; real-client/server-restart acceptance remains pending. Deployed in the 2026-10-30 cumulative build (`Gameforge/deployments/`).
 
 Quest mail now persists its issuance counter in the same transaction as its attachments. The chart's
 CountMax survives reload and concurrent Map issuers; already-issued rewards do not replay their children.
@@ -133,7 +133,7 @@ The 19 level-mail templates retain CountMax=1, and the 16 war-region templates r
 Ordinary castle/fort/mission reward mail uses its existing separate path. GiveSkill now activates a
 level-zero catalogue entry using the earlier C# reward fix; abandoning a type-21 objective resets it.
 Follow-up validation: 18 new regressions, all 1,626 Map tests and twelve isolated SQL scenarios pass.
-World source is unchanged (last full suite: 207). See `Gameforge/quest-engine.json`. Not deployed.
+World source is unchanged (last full suite: 207). See `Gameforge/quest-engine.json`. Deployed in the 2026-10-30 cumulative build (`Gameforge/deployments/`).
 
 Quest dispatch now includes SendPost with atomic reservations and World delivery, offline recipients,
 native chart text and complete item properties. Position, level-up and map-exit hooks run; country,
@@ -141,7 +141,7 @@ quest drops, quest EXP, party-once regeneration and type-21 proximity objectives
 uses carried death coordinates, cycles are bounded, and quest headers/terms save transactionally.
 Timers remain active at tick zero and after loading an expired quest; reacceptance starts a fresh timer.
 Validation: 1,608 Map + 207 World tests, including 43 new cases, plus eight isolated SQL scenarios.
-See `Gameforge/quest-engine.json` and `Tools/QuestEngineCheck`. This is not deployed. Twelve RT_SOUL
+See `Gameforge/quest-engine.json` and `Tools/QuestEngineCheck`. This was deployed in the 2026-10-30 cumulative build. Twelve RT_SOUL
 missions, sixteen TT_WARREGION mail templates, crash/retry semantics and real-client verification
 remain open; the quest system is not certified complete.
 

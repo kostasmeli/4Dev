@@ -32,7 +32,7 @@ none change the handler surface. The precise list is at the bottom.
 - [x] **BoW** + **BR** + **Tournament** (scheduler/bracket/betting) + **battle-time machine**
 - [x] **Movement / teleport** — `TELEPORT`/`CONLIST`/`MAPSVRLIST`/`RELEASEMAIN`/`REGION`/`BEGINTELEPORT`/solo-map, ConCess queue, CheckMainCON, main hand-off
 - [x] **Combat / loot** — `LEVELUP`, `MONSTERDIE`, `TAKEMONMONEY`, `ADDITEM`(+`RESULT`), `PARTYORDERTAKEITEM`
-- [x] **Castle war (full lifecycle)** — `CASTLEAPPLY` → battle-time start → `CASTLEWARINFO` scoreboard + defender/attacker selection → `CASTLEOCCUPY`/`LOCALOCCUPY`/`MISSIONOCCUPY`/`SKYGARDENOCCUPY`/`ENDWAR` → war-end (week records + scoreboard clear)
+- [x] **Castle war (implemented + tested, not real-client verified; see the note below the list)** — `CASTLEAPPLY` → battle-time start → `CASTLEWARINFO` scoreboard + defender/attacker selection → `CASTLEOCCUPY`/`LOCALOCCUPY`/`MISSIONOCCUPY`/`SKYGARDENOCCUPY`/`ENDWAR` → war-end (week records + scoreboard clear)
 - [x] **PvP scoring** — `GAINPVPPOINT`, `LOCALRECORD`
 - [x] **Nation balance** — `WARCOUNTRYBALANCE` + `SetCharLevel` war-country ladder
 - [x] **Pets / mounts / summons** — `MONTEMPT`(+`EVO`), `GETBLOOD`, `MAGICMIRROR`, `DEALITEMERROR`, `PETRIDING`, `HELMETHIDE`, `RECALLMONDEL`, `SPOLECNIKMONDEL`, `RECALLMONDATA`
@@ -54,9 +54,13 @@ none change the handler surface. The precise list is at the bottom.
 
 - [x] **Char lifecycle** — `ChangeCountry` (re-bucket nation balance + party/guild/tactics/social fix-ups), rename DB clean-up (friend/soulmate erase, wanted-app + tournament-player name), guild PvP-rank recompute (`CalcGuildRanking`), map-server-drop char cleanup (`SM_DELSESSION`, via `OnDisconnect`).
 
-> **Single-world deployment is functionally complete.** Everything the client + map server exercise is
-> ported, tested (97 xUnit cases), and verified live (char login, pets/summons, guild/party, castle war,
-> BoW/BR, tournaments, TMS, the self-contained CT admin plane). The DB-persistence and config-load gaps are
+> **Single-world deployment is functionally ported.** Everything the client + map server exercise is
+> ported and tested (97 xUnit cases at the time; char login, pets/summons, guild/party, castle war,
+> BoW/BR, tournaments, TMS, the self-contained CT admin plane). None of this is real-client verified, and the
+> castle war in particular is not verified against a real client or across a restart
+> (`Gameforge/territory-wars.json`: `real_client_verified` and `full_war_restart_verified` are false). The
+> 2026-12-09/10 settlement work (#69-#73, #78, #79, #92) made castle results durable and paid once; issue #74
+> (restart of an active war) is still open. The DB-persistence and config-load gaps are
 > all closed (`GenRecallID`, `CTBLSvrMsg`, RPS chart, `CASTLEAPPLY`, RPS records, guild ranking).
 
 ---
