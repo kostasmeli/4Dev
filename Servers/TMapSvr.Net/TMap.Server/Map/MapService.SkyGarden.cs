@@ -150,7 +150,7 @@ public sealed partial class MapService
         byte type = r.ReadByte();
         ushort id = r.ReadUInt16();
         byte country = r.ReadByte();
-        _unechoedOccupy.Remove((Msg.MW_SKYGARDENOCCUPY_REQ, id));
+        _unechoedOccupy.Remove((Msg.MW_SKYGARDENOCCUPY_REQ, id, Guid.Empty));
         if (!_territories.TryGetValue(id, out var g) || g.Type != LocalType.SkyGarden) return;
         g.Guild = 0; g.GuildName = ""; g.Country = country;
         g.DPoint = g.CPoint = 0; g.DefGuildId = g.AtkGuildId = 0; g.DefCount = g.AtkCount = 0; g.DefCountry = TcontryN;

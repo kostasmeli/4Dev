@@ -505,3 +505,27 @@ migration before the Map image; the new Map checks the `Outcome` column at start
 `dotnet run --project Tools/QuestEngineCheck -- --auction-operation-rollback Database/migrations/070_post_operation_receipts.sql Database/migrations/071_auction_operation_receipts.sql`
 (rolled back, applies the schema inside its transaction when missing). The 070 recovery notes apply: a failing auction
 operation at the queue head is logged with its id and kind; never edit `PayloadHash`.
+
+### 072 Castle settlement journal
+
+`072_castle_settlement.sql` (issues #73/#78, functional defect fix) creates `TCastleSettlement` (one row per castle war end, keyed by a
+GUID the Map mints) and `TCastleSettlementStatExp` (one row per snapshotted winner owing the stat exp, with an `AppliedAt` mark).
+Schema only, idempotent (tables guarded), no procedure changes: `TSaveCastleOccupy` is still the inherited non-idempotent proc, now
+called once per settlement id inside the Map transaction that also inserts the reward letters. The Map checks both tables at start,
+so apply the migration before the Map image, then rebuild `mapsvr` (and `worldsvr`: the Map/World castle packets gained the id).
+Open settlements (not applied, stat exp owed, or not echoed by the World) are finished at the next Map start.
+Live check: `dotnet run --project Tools/QuestEngineCheck -- --castle-settlement-rollback Database/migrations/072_castle_settlement.sql`.
+
+**Parked settlements (`QuarantinedAt`, `LastError`).** A settlement whose replay can never succeed is parked at Map start instead of
+crash-looping the Map: the Map logs an Error naming the settlement id, sets `QuarantinedAt`/`LastError`, and skips it from then on. Only an
+error that repeats parks a row (a letter that no longer validates, a rejected attachment, a SQL constraint or THROW error, unreadable stored
+letters). **Anything else** (a lost or busy connection, a deadlock or timeout, an exhausted pool, a blocked save lane, the settlement's own
+applock timeout) is retried once and then left open for the next start, never parked. The Map logs a Warning with the count of parked rows at
+every start. Operator procedure:
+1. `SELECT SettlementId, Castle, Type, Guild, LastError FROM TCastleSettlement WHERE QuarantinedAt IS NOT NULL;`
+2. If `AppliedAt IS NULL` nothing happened for it (castle row, letters, stat exp untouched): fix the cause (data or code), then
+   `UPDATE TCastleSettlement SET QuarantinedAt = NULL, LastError = NULL WHERE SettlementId = '<id>'` and restart the Map, which replays it.
+3. If the castle's owner is already correct and the settlement can only be dropped, close it by hand rather than deleting it:
+   `UPDATE TCastleSettlement SET AppliedAt = ISNULL(AppliedAt, SYSUTCDATETIME()), WorldAckedAt = ISNULL(WorldAckedAt, SYSUTCDATETIME()) WHERE SettlementId = '<id>'`
+   and `UPDATE TCastleSettlementStatExp SET AppliedAt = SYSUTCDATETIME() WHERE SettlementId = '<id>' AND AppliedAt IS NULL`
+   (the owed stat exp is then given by hand, or knowingly forgone). Never re-run `TSaveCastleOccupy` by hand: each call moves the next war a week.

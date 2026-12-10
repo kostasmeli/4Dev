@@ -44,14 +44,15 @@ public sealed partial class MapService
 
     /// <summary>Each SQL-committed war result (castle, fort, mission, sky garden) the world has not echoed back yet, by the
     /// echo's message id and the territory. The world link drops sends while down (C++ the same), so a result is kept until
-    /// its <c>MW_*OCCUPY_REQ</c> arrives and sent again on reconnect; a newer result for the same territory replaces it.
-    /// Known limit: if the world applied a result but its echo was lost, the resend makes it apply twice (#73).</summary>
-    private readonly Dictionary<(ushort Echo, ushort Territory), byte[]> _unechoedOccupy = new();
+    /// its <c>MW_*OCCUPY_REQ</c> arrives and sent again on reconnect; a newer result for the same territory replaces it, except
+    /// castle results, which are keyed by their settlement id (two open settlements of one castle both stay). The world applies a
+    /// castle result once per id, so the resend is harmless there; forts, missions and the Sky Garden still apply twice (#73).</summary>
+    private readonly Dictionary<(ushort Echo, ushort Territory, Guid Settlement), byte[]> _unechoedOccupy = new();
 
-    private void SendOccupyResult(PacketWriter w, ushort echo, ushort territory)
+    private void SendOccupyResult(PacketWriter w, ushort echo, ushort territory, Guid settlement = default)
     {
         var packet = w.ToArray();
-        _unechoedOccupy[(echo, territory)] = packet;
+        _unechoedOccupy[(echo, territory, settlement)] = packet;
         _world.Send(packet);
     }
 

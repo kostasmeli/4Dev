@@ -49,6 +49,42 @@ and drops the packet while the link is down (`SSHandler.cpp:2753-2772`), leaving
 unchanged. Tested (`IWorldSink.IsConnected`, down at war end, resend, echo clears), not real-client verified. Known limit: if World
 applied a result but its echo was lost, the resend makes World apply it twice (guild stat exp), tracked by #73.
 
+2026-12-10 castle settlement journal (issues #73, #78; migration 072): the castle's end now mints a settlement id and stores one row
+(`TCastleSettlement`, plus one `TCastleSettlementStatExp` row per snapshotted winner) before any side effect. A second transaction runs
+`TSaveCastleOccupy`, inserts every reward letter (the same `InsertPostAsync` the operator mail uses, ids minted under its lock) and marks
+the settlement applied, so a crash leaves either nothing or everything; the same id again returns the stored outcome (the proc moves
+`dateWarTime` a week per call, so it is never re-run). Stat exp (#78) is claimed once per winner in SQL: a winner in the game at the
+callback gets it in memory (the actor is held while the claim runs, so nobody logs in or out in between), anyone else gets it added to
+the stored character with the `IncreaseStatExp` level-up rule, behind their own save on the DB lane. `ReplayCastleSettlementsAsync` runs
+at start (before the world link and any client) and finishes what a crash left: applies a recorded settlement, gives owed stat exp, queues
+the result for the World. `MW_CASTLEOCCUPY_ACK` and `MW_CASTLEOCCUPY_REQ` now end with the 16-byte settlement id (internal Map/World
+packets only; no client packet changed; the C++ order of client-visible packets is unchanged). The map marks the settlement echoed in
+SQL when the REQ returns, ignores a REQ id it already handled (a resent result broadcast twice moved the next war two weeks), and a
+replayed castle (loaded after the occupation) does not add its week again. Deviation from the planned wrapper proc: the letters need the
+C# item-snapshot/ID path, so the transaction is opened by `GameDatabase.SettleCastleAsync` (calls the live proc inside it) and the
+migration is schema only. Tests: `CastleTests` (journal before save, replay once, offline/online stat exp once, restart finishing a
+committed settlement), live `--castle-settlement-rollback` in `Tools/QuestEngineCheck`. Not real-client verified; not deployed. Still open:
+forts, missions and the Sky Garden have no journal (their unechoed results are still memory only); a Map restart during a war (#74, needs
+a user decision); a crash before the journal row is written still loses the war's end (the same hole as #74: nothing exists before the journal row is written); a winner who logs in while their SQL stat
+exp is being added could load the pre-update row (the actor-held claim makes this narrow, not impossible across several Maps).
+Review follow-up (2026-12-10): replay is per settlement - a transient SQL error is retried once and then left open for the next start, anything
+else parks the row (`QuarantinedAt`/`LastError`, operator procedure in `Database/migrations/README.md`) so the Map still starts; an unreadable
+stored letters payload parks too. A replayed defence remembers the held guild as the previous owner, so its echo gives DEFEND, not WIN, points.
+Stat exp is claimed in SQL for every winner, in the game or not (the claim commits the exp and its mark together), and an online winner's memory
+then gets the same increment, so a crash between the two loses nothing and the next save overwrites the row with the memory value (counting it
+once). The echo is committed (`WorldAckedAt`, awaited on the DB lane) before its effects; one the journal already holds does nothing. Castle
+results waiting for an echo are keyed by settlement id, so two open settlements of one castle are both resent. A result or echo without the
+16-byte id (an older peer) is logged as an error and dropped: **deploy mapsvr and worldsvr together**. Functional fix, not a baseline change:
+the stat level now stops at 255 in both paths (`StatExpRule`; the C++ byte wrapped to 0). Known limit: World's applied settlement ids are in
+memory only (#92).
+Second review follow-up (2026-12-10): a settlement is parked only for a cause that repeats (`CastleSettlementErrors.IsPermanent`: bad data,
+a rejected letter, a SQL constraint/THROW error); a lost connection, deadlock, timeout, exhausted pool or a blocked save lane is retried once and
+left open, and every start logs the parked count. The live path says which step failed: if the journal row (step 1) could not be written the
+settlement stays in memory and is retried every second (a crash meanwhile still loses it, #74), if step 2 failed it replays at the next start.
+A stat exp claim whose answer was lost is checked against SQL, and the online winner's memory gets the exp when the row has it. A failed
+echo-ack write no longer throws out of the handler: the effects wait and the timer retries; an echo whose ack was already committed (the
+earlier try lost its answer) still acts, once per run.
+
 2026-12-09 castle reward recipients (issue #72): `EndCastleWar` now snapshots the winning guild's members on the castle map
 (and the stat-exp characters) at war end, as C++ `EndWar`/`CastleReward` select them; the SQL-success callback mails that list.
 The 2026-10-30 rule (no reward before the occupation save succeeds) is unchanged, so a winner who logs out while the DB lane is
