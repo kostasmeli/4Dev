@@ -312,7 +312,9 @@ when absent, so it may point `QUEST_TEST_DB` at the live `TGame_gsp`; migration 
 castle's row; step 1 deletes the war's row; an upsert after the settlement exists changes nothing; the castle's next war can be saved again.
 It also checks migration 076 (issue #106, created from the file next to the given one when absent): `TSaveMissionOccupy` runs inside the
 caller's transaction, `GameDatabase.SettleTerritoryWarAsync` deletes a fort's war row and records its id once, a later snapshot of that id is a no-op,
-an empty id records nothing, and ids older than 7 days are pruned.
+an empty id records nothing, and ids older than 7 days are pruned. It calls the shipped `SaveMissionOccupyAsync` / `SaveSkyGardenOccupyAsync` /
+`SaveLocalOccupyAsync` overloads that take the connection and transaction (the instance methods open their own and call these), so the real proc call,
+the settle and the self-guard (a recorded war runs nothing) are exercised inside the rolled-back outer transaction, and `LoadLastSettledTerritoryWarsAsync`.
 
 ## Auction operation check
 

@@ -25,8 +25,20 @@ Battle status carries the seconds left; a resumed war whose end passed is settle
 or Normal status does it when that comes first (a resumed or running war meeting Normal is settled as a peace first: a deliberate change, the schedule never
 sends Battle then Normal but an operator can). The fort's next war moves by a day at its echo unless the world's connect moved it already (as for a castle week).
 Deviations from C++ (which resumes nothing): the three wars resume. Not restored: killed ordinary monsters of the area (they come back), the boss's position, the
-other monsters' state. Limits: (1) a restart after the result inside the same war window starts a fresh war at the connect's Battle status: the world's status has no war
-identity (castles do not hit this, their alarms are the only trigger); (2) without an end journal, the News/points after the world's echo are lost if the Map dies
+other monsters' state. Review follow-up (same day): (a) **a restart after the result inside the same war window** no longer starts a second war: at restore the Map reads the latest
+`SettledAt` of each territory from `TTerritoryWarSettled` (`LoadLastSettledTerritoryWarsAsync`); when the world's Battle status then arrives (a fort's and a mission's
+hello carries the window start as seconds of the local day, a sky garden's every status does; `WindowAlreadySettled` turns it into the window's Unix start, a window that
+began before midnight included) and the settle time is at or after that start, no war begins and the territory is left as the capture left it (`SetEndedState`: a
+fort `Occupied` and in battle, a mission and a garden at peace), so no double capture, no defend result over the capture, no mission reset. A result settled before the
+window's start (yesterday's) does not block. Time bases: `SettledAt` is `SYSUTCDATETIME`, the start is local seconds of day on the Map's own `UnixNow` clock, so both are
+real Unix seconds (DST changes inside a window are not handled); (b) a war saved as over restores its records and kills before it settles, so the echo pays the entry
+points and the kills' stat exp as at a live end (the castle path does the same), and does not set the news phase (the hello then reads as a start, as after any
+result); (c) the occupation transaction checks `TTerritoryWarSettled` first and runs nothing for a recorded war (`TerritoryWarAlreadySettled`, not a success, nothing is
+published twice), so a failed result is queued once more on the next tick without a double apply when its first try committed with the answer lost; a second failure
+is logged, the saved-as-over row stays for the next start; (d) any war, not only a resumed one, is settled as a peace by the Map when its end plus
+`WarEndGraceSeconds` (60) has passed without the world's Peace, so a missed Peace cannot keep a garden in battle until the next day; (e) approved deviation: an
+operator-forced Normal status meeting a running war now settles it as a peace first (the C++ abandoned it without a result); (f) the end alarm news stays suppressed
+when the hello carries no seconds. Limits: (1) the same-window block needs the start the world sent: a hello with start 0 cannot block; (2) without an end journal, the News/points after the world's echo are lost if the Map dies
 between the SQL result and the echo, as in the C++ and as before; (3) not real-client verified, not deployed (migration 076 first, then the Map image: it checks the table at
 start). Tests: `TerritoryWarResumeTests` (restore, no fresh war on the world's status, settle once with the id, expired, Normal skipping Peace, crash before/after the
 result, late snapshot, double restart, shutdown flush, change check, unusable snapshot, per fort/mission/sky garden), live `--castle-war-rollback` check extended.
