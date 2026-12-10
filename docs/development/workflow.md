@@ -31,6 +31,22 @@ docker compose up -d --build mapsvr   # ship one server
 
 The Map tests alone number about 1,800; some Control process tests are known to fail on Linux.
 
+## Deploy
+
+Deploy only merged, committed code, so every running build maps to one commit:
+
+1. `git switch main`, `git pull --ff-only fork main`, and check that `git status --porcelain` prints
+   nothing. Never build containers from a feature branch or a dirty tree.
+2. Wait until `araz-mssql` reports `healthy`, then back up `TGame_gsp` (and `TGlobal_gsp` if the
+   migration touches it) to the mssql data directory, named `<db>_pre<NNN>_<yyyymmdd>.bak`.
+3. Apply migrations only if the backup succeeded: chain it, `backup && docker compose run --rm
+   mssql-importer`. A backup taken while the database is still starting fails (`msg 3013`).
+4. Rebuild only the affected services: `docker compose up -d --build mapsvr`.
+5. Check the logs and the migration row in `TGlobal_gsp.dbo._SchemaMigrations`, then add a record
+   to `Gameforge/deployments/` with the source commit hash (`source_base_commit`),
+   `deployed_from_dirty_worktree: false`, the backup name and the post-checks. The commit hash
+   identifies the build; no extra tag is needed.
+
 ## Project rules (from AGENTS.md)
 
 - The goal is the official Gameforge 5.0.1 game first. No custom balance, boosted starts or new
