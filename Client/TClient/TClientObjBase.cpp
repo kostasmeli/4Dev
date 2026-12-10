@@ -1325,7 +1325,7 @@ bool CTClientObjBase::VerifySkillFunc()
 			{
 			case SDT_STATUS:
 			{
-				DWORD dwValue = CTClientSkill::CalcTSKILLDATA(pTSKILL, i, bLevel);
+				DWORD dwValue = CTClientSkill::CalcTSKILLDATA(pTSKILL, BYTE(i), bLevel);
 				switch (pTSKILLFUNC->m_bFunctionID)
 				{
 				case SDT_STATUS_HIDE:
@@ -2260,7 +2260,7 @@ void CTClientObjBase::ResetEQUIP(CD3DDevice *pDevice,
 
 	CTClientInven *pTEQUIP = FindTInven(m_pTRANS ? INVEN_TRANS : INVEN_EQUIP);
 
-	BYTE i;
+	
 	for (auto i = 0; i<TCLEAR_COUNT; i++)
 		SetCloth(pDevice, vCLEAR[i], 0, 0);
 
@@ -2433,7 +2433,7 @@ void CTClientObjBase::ResetOBJPart(CD3DDevice *pDevice)
 		DWORD dwCostumeHide = 0;
 		for (BYTE i = 0; i < 4; ++i)
 		{
-			CTClientItem* pItem = pTEQUIP->FindTItem(dwCOSTUME[i]);
+			CTClientItem* pItem = pTEQUIP->FindTItem(BYTE(dwCOSTUME[i]));
 			if (pItem)
 			{
 				LPTITEMVISUAL pTCostumeVISUAL = pItem->GetVisual();
@@ -7145,7 +7145,7 @@ CTClientItem *CTClientObjBase::FindSkillWeapon(LPTSKILL pTSKILL)
 
 			for (int i = 0; i<TWEAPON_COUNT; i++)
 			{
-				CTClientItem *pTITEM = pEQUIP->FindTItem(dwEquipID[i]);
+				CTClientItem *pTITEM = pEQUIP->FindTItem(BYTE(dwEquipID[i]));
 
 				if (pTITEM &&
 					(!pTITEM->GetDuraMax() || pTITEM->GetDuraCurrent()) &&
@@ -7904,7 +7904,7 @@ void CTClientObjBase::ApplyCustomTexture(DWORD dwID, BYTE bTexIndex)
 	pTEX = CTClientObjBase::NewCloakTexture(
 		pPART->m_pTEX,
 		pSkinTEX,
-		dwID);
+		WORD(dwID));
 
 	if (pTEX != NULL)
 		pPART->m_pTEX = pTEX;

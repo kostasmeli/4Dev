@@ -4233,8 +4233,9 @@ namespace
 					vN.x, vN.y, vN.z, vWN.x, vWN.y, vWN.z, m_vRS[D3DRS_NORMALIZENORMALS]);
 
 				D3DXVECTOR3 vColor( m_vMATERIAL.Emissive.r, m_vMATERIAL.Emissive.g, m_vMATERIAL.Emissive.b);
-				D3DXCOLOR vAMB(m_vRS[D3DRS_AMBIENT]);
-				vColor += D3DXVECTOR3( vAMB.r * m_vMATERIAL.Ambient.r, vAMB.g * m_vMATERIAL.Ambient.g, vAMB.b * m_vMATERIAL.Ambient.b);
+				FLOAT vAMB[4];
+				ColorToVec4( m_vRS[D3DRS_AMBIENT], vAMB);
+				vColor += D3DXVECTOR3( vAMB[0] * m_vMATERIAL.Ambient.r, vAMB[1] * m_vMATERIAL.Ambient.g, vAMB[2] * m_vMATERIAL.Ambient.b);
 
 				for( std::map< DWORD, BOOL>::iterator it = m_mapLIGHTON.begin(); it != m_mapLIGHTON.end(); it++)
 				{

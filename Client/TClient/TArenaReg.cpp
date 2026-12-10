@@ -304,6 +304,6 @@ void CTArenaRegDlg::UpdateScrollPosition()
 		if (m_Queue.size() < 4)
 			m_pTSCROLL->SetScrollPos(0, 0);
 
-		m_pTSCROLL->SetScrollPos( m_Queue.size() - 4, m_nListTop);
+		m_pTSCROLL->SetScrollPos( int(m_Queue.size() - 4), m_nListTop);
 	}
 }

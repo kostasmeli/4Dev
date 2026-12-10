@@ -84,7 +84,7 @@ BOOL	CTGodTower::InitTower( WORD wTowerID, D3DXVECTOR3& vPosition, CD3DDevice* p
 				else
 					pTITEM->SetItemID( 0 );
 
-				pTITEM->SetItemSlot( i );
+				pTITEM->SetItemSlot( BYTE(i) );
 				pTITEM->SetCount( 1 );
 
 				pTEQUIP->m_mapTITEM.insert( make_pair( pTITEM->GetItemSlot(), pTITEM) );

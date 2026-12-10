@@ -414,7 +414,7 @@ void CTAuctionSearch::OnLButtonDown( UINT nFlags, CPoint pt )
 		size_t i = 0;
 		for( ; i < m_pList->GetSlotCnt(); ++i )
 		{
-			CTSearchSlot* pSlot = static_cast< CTSearchSlot* >( m_pList->GetSlot( i ) );
+			CTSearchSlot* pSlot = static_cast< CTSearchSlot* >( m_pList->GetSlot( INT(i) ) );
 			if( pSlot->OnLButtonDown( pt ) )
 			{
 				m_pCategory->NotifyUpdate();

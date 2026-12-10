@@ -73,7 +73,7 @@ void CTConsole::Output(const char* szOutput, ...)
 		va_end(va);	
 	}
    
-	WriteConsole(m_hConsole,out,strlen(out),&dwWritten,0);
+	WriteConsole(m_hConsole,out,DWORD(strlen(out)),&dwWritten,0);
 }
 
 void CTConsole::SetTitle(const char *title)

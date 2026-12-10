@@ -204,7 +204,7 @@ LONG WINAPI CTMiniDump::TopLevelExceptionFilter(_EXCEPTION_POINTERS *pException)
 
 	m_vUseData[1].Type = 1;
 	m_vUseData[1].Buffer = (PVOID)g_strUserData.c_str();
-	m_vUseData[1].BufferSize = g_strUserData.size();
+	m_vUseData[1].BufferSize = ULONG(g_strUserData.size());
 
 	sUserInfo.UserStreamCount = 2; 
 	sUserInfo.UserStreamArray = m_vUseData;
@@ -424,14 +424,14 @@ void CTMiniDump::SetLogID(const char *pszID)
 	if( pszID )
 		g_strLogID = pszID;
 	else
-		g_strLogID.empty();
+		g_strLogID.clear();
 }
 void CTMiniDump::SetCharID(const char *pszID)
 {
 	if( pszID )
 		g_strCharID = pszID;
 	else
-		g_strLogID.empty();
+		g_strCharID.clear();
 }
 
 void CTMiniDump::SetHWND(HWND hWnd)

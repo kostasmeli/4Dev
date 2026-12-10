@@ -134,7 +134,7 @@ void CTAuctionRegist::OnLButtonDown( UINT nFlags, CPoint pt )
 			if( m_dwTerm != i &&
 				m_pTermBtn[i]->IsStateDown() )
 			{
-				dwTemp = i;
+				dwTemp = DWORD(i);
 				m_pTermBtn[i]->Select( TRUE );
 			}
 			else

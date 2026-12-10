@@ -601,9 +601,9 @@ void CTBSPNode::CreateBigWinding( LPPOINTWINDING pResult,
 		pPlane,
 		pPlane);
 
-	FLOAT fAxisX = fabs(pPlane->a);
-	FLOAT fAxisY = fabs(pPlane->b);
-	FLOAT fAxisZ = fabs(pPlane->c);
+	FLOAT fAxisX = FLOAT(fabs(pPlane->a));
+	FLOAT fAxisY = FLOAT(fabs(pPlane->b));
+	FLOAT fAxisZ = FLOAT(fabs(pPlane->c));
 	FLOAT fMAX = max( max( fAxisX, fAxisY), fAxisZ);
 
 	while(!pResult->m_vPoint.empty())
@@ -1053,7 +1053,7 @@ CTBSPPortal *CTBSPNode::CullPortal( LPD3DXPLANE pHostPlane,
 	vNormal /= D3DXVec3Length(&vNormal);
 
 	CTBSPPortal *pResult = new CTBSPPortal(pTarget);
-	int nCount = pHost->m_vFace.m_vPoint.size();
+	int nCount = int(pHost->m_vFace.m_vPoint.size());
 
 	for( int i=0; i<nCount; i++)
 	{

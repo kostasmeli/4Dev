@@ -79,7 +79,7 @@ void CTHelpFrame::LeftPage()
 			LPTHELP pOldHelp = m_pCurrentHelp;
 			PrevHelp();
 			if( pOldHelp != m_pCurrentHelp ) // 카테고리가 바꼈다면!
-				SetPage( (m_pCurrentHelp->m_vPage.size() != 0) ? m_pCurrentHelp->m_vPage.size()-1 : 0 );
+				SetPage( WORD((m_pCurrentHelp->m_vPage.size() != 0) ? m_pCurrentHelp->m_vPage.size()-1 : 0) );
 		}
 	}
 }

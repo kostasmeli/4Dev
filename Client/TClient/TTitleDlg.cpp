@@ -408,7 +408,7 @@ void CTTitleDlg::AddLists()
 
 	for( itTTITLE = CTChart::m_mapTTITLETEMP.begin(); itTTITLE != CTChart::m_mapTTITLETEMP.end(); itTTITLE++)
 	{
-		Add((*itTTITLE).second->m_wTitleID, (*itTTITLE).second->m_strTitle, (*itTTITLE).second->m_strRequirement, (*itTTITLE).second->m_bKind, (*itTTITLE).second->m_dwRequirement, CTChart::m_mapTTITLETEMP.size());
+		Add((*itTTITLE).second->m_wTitleID, (*itTTITLE).second->m_strTitle, (*itTTITLE).second->m_strRequirement, (*itTTITLE).second->m_bKind, (*itTTITLE).second->m_dwRequirement, BYTE(CTChart::m_mapTTITLETEMP.size()));
 	}
 
 	for( itTTITLEGROUP = CTChart::m_mapTTITLEGROUPTEMP.begin(); itTTITLEGROUP != CTChart::m_mapTTITLEGROUPTEMP.end(); itTTITLEGROUP++)

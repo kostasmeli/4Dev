@@ -124,7 +124,7 @@ int CTClientWnd::OnGM_EXIT()
 int CTClientWnd::OnGM_NEXT_CHAR()
 {
 	m_TNet.m_fCharROT = 0.0f;
-	m_bSlotID = (m_bSlotID + m_vTCHARINFO.size() - 1) % m_vTCHARINFO.size();
+	m_bSlotID = BYTE((m_bSlotID + m_vTCHARINFO.size() - 1) % m_vTCHARINFO.size());
 	SelectCHAR();
 	m_TNet.SetTargetSlot( m_bSlotID, -1 );
 	return TERR_NONE;

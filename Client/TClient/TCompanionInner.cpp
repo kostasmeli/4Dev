@@ -264,7 +264,7 @@ void CTCompanionDlg::SelLeft()
 	if( m_bCurSelSlot > 0 )
 		m_bCurSelSlot--;
 	else
-		m_bCurSelSlot = m_mapSpolecnici.size() - 1;
+		m_bCurSelSlot = BYTE(m_mapSpolecnici.size() - 1);
 
 	CCompStyleDlg* pStyleDlg = (CCompStyleDlg*) CTClientGame::GetInstance()->GetFrame(TFRAME_COMPSTYLE);
 	if (pStyleDlg->IsVisible() && !pStyleDlg->m_bFinished)
@@ -497,7 +497,7 @@ HRESULT CTCompanionDlg::Render(DWORD dwTickCount)
 
 				for(size_t i = 0; i < m_mapSpolecnici.size(); ++i )
 				{
-					CTClientCompanion* pCompanion = GetSelectedCompanion( i );
+					CTClientCompanion* pCompanion = GetSelectedCompanion( BYTE(i) );
 
 					GetAttrString( pSTATS->m_pAttr[ i ]->m_strText, pCompanion );
 					pSTATS->m_pAttrV[ i ]->m_strText.Format( pCompanion->GetBonusID() == 88 ? "+%.1f%%" : "+%g", pCompanion->GetBonusValue() ); //nevieme kade is

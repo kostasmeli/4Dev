@@ -40,13 +40,13 @@ void CTDetailNameDlg::ResetText( CString& str)
 		m_pTEXT->m_strText = str;
 
 		if( m_nTextWidth < m_nDefaultWidth )
-			RemoveBlock( m_vExtBLOCK.size() );
+			RemoveBlock( INT(m_vExtBLOCK.size()) );
 		else
 		{
 			INT nExtWidth = m_nTextWidth - m_nDefaultWidth;
 			INT nNeedCount = (INT)( floorf( FLOAT(nExtWidth) / m_nBlockWidth + 0.5f )) + 1;
 
-			INT n = nNeedCount - m_vExtBLOCK.size();
+			INT n = nNeedCount - INT(m_vExtBLOCK.size());
 
 			if( n > 0 ) // nNeedCount > m_vExtBLOCK.size()
 				AddBlock( n );
@@ -108,7 +108,7 @@ void CTDetailNameDlg::AddBlock( INT nCount )
 
 void CTDetailNameDlg::RemoveBlock( INT nCount )
 {
-	nCount = m_vExtBLOCK.size() < nCount ? m_vExtBLOCK.size() : nCount;
+	nCount = INT((std::min)( m_vExtBLOCK.size(), size_t(nCount)));
 
 	TCOMP_LIST::iterator it = m_vExtBLOCK.begin();
 

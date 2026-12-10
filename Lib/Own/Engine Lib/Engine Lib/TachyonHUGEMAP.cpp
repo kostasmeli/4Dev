@@ -824,7 +824,7 @@ void CTachyonHUGEMAP::ResetVB( CD3DDevice *pDevice,
 			if( fDIR < -D3DX_PI )
 				fDIR += 2.0f * D3DX_PI;
 
-			fDIFF = fabs(m_fDIR - fDIR);
+			fDIFF = FLOAT(fabs(m_fDIR - fDIR));
 			if( fDIFF > D3DX_PI )
 				fDIFF = 2.0f * D3DX_PI - fDIFF;
 		}
@@ -961,7 +961,7 @@ void CTachyonHUGEMAP::ResetVB32( CD3DDevice *pDevice,
 				m_vDIFFUSEID.push_back(BYTE((*itDIFFUSE).second));
 				m_vBLEND.push_back(0);
 				m_vCOUNT.push_back(0);
-				vINDEX[(*itTILE).first] = m_vDETAIL.size() - 1;
+				vINDEX[(*itTILE).first] = DWORD(m_vDETAIL.size() - 1);
 			}
 
 		for(auto i=0; i<m_nBlockCount; i++)
@@ -1162,7 +1162,7 @@ void CTachyonHUGEMAP::ResetVB16( CD3DDevice *pDevice,
 			{
 				m_vBLEND.push_back(0);
 				m_vCOUNT.push_back(0);
-				vCOUNT[i][TILE_MAX-1] = m_vCOUNT.size() - 1;
+				vCOUNT[i][TILE_MAX-1] = DWORD(m_vCOUNT.size() - 1);
 			}
 		}
 
@@ -1175,13 +1175,13 @@ void CTachyonHUGEMAP::ResetVB16( CD3DDevice *pDevice,
 				m_vDETAIL.push_back(m_vDETAILDATA[(*itTILE).first]);
 
 				m_vDIFFUSEID.push_back(BYTE((*itDIFFUSE).second));
-				vINDEX[(*itTILE).first] = m_vDETAIL.size() - 1;
+				vINDEX[(*itTILE).first] = DWORD(m_vDETAIL.size() - 1);
 
 				for(auto i=0; i<9; i++)
 				{
 					m_vBLEND.push_back(0);
 					m_vCOUNT.push_back(0);
-					vCOUNT[i][(*itTILE).first] = m_vCOUNT.size() - 1;
+					vCOUNT[i][(*itTILE).first] = DWORD(m_vCOUNT.size() - 1);
 				}
 			}
 

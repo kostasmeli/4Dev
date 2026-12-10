@@ -6309,7 +6309,7 @@ DWORD WINAPI CTClientWnd::_CaptureIMG( LPVOID lpParam)
 
 int CTClientWnd::CheckCharID(LPCSTR str)
 {
-	int l = strlen(str);
+	int l = int(strlen(str));
 	if(0 > l || l > 16) return -1;
 
 	unsigned char* p = (unsigned char *)str;
@@ -6514,7 +6514,7 @@ int CTClientWnd::CheckCharID(LPCSTR str)
 
 int CTClientWnd::CheckComment( LPCSTR str)
 {
-	int l = strlen(str);
+	int l = int(strlen(str));
 
 	unsigned char* p = (unsigned char *)str;
 	unsigned char* e = (unsigned char *)(str+l);
