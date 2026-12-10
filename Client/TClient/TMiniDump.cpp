@@ -296,7 +296,7 @@ BOOL CTMiniDump::GetExceptionDetail(_EXCEPTION_POINTERS* pExceptionInfo, CString
 		char szTIME[26] = { 0 };
 		ctime_s( szTIME, sizeof(szTIME), &module_time);
 
-		strTEMP.Format("Module Time: 0x%08x - %s\n", module_time, szTIME);
+		strTEMP.Format("Module Time: 0x%08x - %s\n", DWORD(module_time), szTIME);
 		outResult += strTEMP;
 		
 		strTEMP.Format("Exception Type: 0x%08x\n", pExceptionInfo->ExceptionRecord->ExceptionCode);

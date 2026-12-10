@@ -142,8 +142,6 @@ void ITDetailInfo::Build()
 	if( !m_bNeedBuild )
 		return;
 
-	m_LinesB.clear();
-
 	LPTDETAILINFO pINFO = CTChart::FindTDETAILINFO( m_dwInfoID );
 	if( pINFO )
 	{
