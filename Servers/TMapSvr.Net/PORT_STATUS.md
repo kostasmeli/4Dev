@@ -38,7 +38,15 @@ published twice), so a failed result is queued once more on the next tick withou
 is logged, the saved-as-over row stays for the next start; (d) any war, not only a resumed one, is settled as a peace by the Map when its end plus
 `WarEndGraceSeconds` (60) has passed without the world's Peace, so a missed Peace cannot keep a garden in battle until the next day; (e) approved deviation: an
 operator-forced Normal status meeting a running war now settles it as a peace first (the C++ abandoned it without a result); (f) the end alarm news stays suppressed
-when the hello carries no seconds. Limits: (1) the same-window block needs the start the world sent: a hello with start 0 cannot block; (2) without an end journal, the News/points after the world's echo are lost if the Map dies
+when the hello carries no seconds. Second review follow-up: (g) the window start is read on the world's clock, seconds of the **UTC** day (WorldService.Rank.cs
+takes `DateTime.UtcNow.TimeOfDay`; the Map's own NextDefend code uses local time, left as it was), so `start = now - now % 86400 + windowStart % 86400`, a start more
+than 300 s ahead is yesterday's (a few seconds of clock skew ahead is today's); (h) the check covers only the first window after the start: the first Normal or Peace
+the world shows for a territory drops its entry (`ForgetSettledBeforeStart`), so an operator's war before the day's window or the next day's window is not blocked;
+(i) a result that committed with its answer lost is not lost: `TTerritoryWarSettled` keeps the proc's `Ret`, `Country` and `Guild` (migration 076, not yet applied
+anywhere, so its columns were added in place), the retry's transaction returns that recorded answer without running the proc and the Map publishes it (the
+ack, recolour, rewards and stat exp follow once, since the first attempt never reached them); (j) a blocked window announces no start news, and a blocked sky garden
+keeps its points (they reset only when a war really starts); (k) a retry the territory's lane did not take (another write waiting) stays queued for the next tick.
+Limits: (1) the same-window block needs the start the world sent: a hello with start 0 cannot block; (2) without an end journal, the News/points after the world's echo are lost if the Map dies
 between the SQL result and the echo, as in the C++ and as before; (3) not real-client verified, not deployed (migration 076 first, then the Map image: it checks the table at
 start). Tests: `TerritoryWarResumeTests` (restore, no fresh war on the world's status, settle once with the id, expired, Normal skipping Peace, crash before/after the
 result, late snapshot, double restart, shutdown flush, change check, unusable snapshot, per fort/mission/sky garden), live `--castle-war-rollback` check extended.
