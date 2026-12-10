@@ -47,7 +47,7 @@ anywhere, so its columns were added in place), the retry's transaction returns t
 ack, recolour, rewards and stat exp follow once, since the first attempt never reached them); (j) a blocked window announces no start news, and a blocked sky garden
 keeps its points (they reset only when a war really starts); (k) a retry the territory's lane did not take (another write waiting) stays queued for the next tick.
 Limits: (1) the same-window block needs the start the world sent: a hello with start 0 cannot block; (2) without an end journal, the News/points after the world's echo are lost if the Map dies
-between the SQL result and the echo, as in the C++ and as before; (3) not real-client verified, not deployed (migration 076 first, then the Map image: it checks the table at
+between the SQL result and the echo, as in the C++ and as before; this includes a crash after the result commits but before the Map publishes it: the ack, recolour, rewards and stat exp of that war are lost (nothing retries a settled war); (2b) the block is dropped at the first Normal/Peace after a restart, so an operator-forced Normal then Battle inside the same window can start a second war (the world's own schedule never sends that sequence); (3) not real-client verified, not deployed (migration 076 first, then the Map image: it checks the table at
 start). Tests: `TerritoryWarResumeTests` (restore, no fresh war on the world's status, settle once with the id, expired, Normal skipping Peace, crash before/after the
 result, late snapshot, double restart, shutdown flush, change check, unusable snapshot, per fort/mission/sky garden), live `--castle-war-rollback` check extended.
 
