@@ -343,7 +343,7 @@ public sealed partial class MapService
         if (_unappliedPostOps.TryGetValue(op.CharId, out var pending) && pending.Remove(op.OperationId) && pending.Count == 0)
             _unappliedPostOps.Remove(op.CharId);
         if (op.IsAuction) { CompleteAuctionOperation(op, result); return; }
-        if (op.Kind == PostOperationKind.Send)
+        if (op.Kind is PostOperationKind.Send or PostOperationKind.SendBack)
         {
             var mail = op.Mail!;
             if (mail.Type == PostBillsType && FindByName(mail.Sender) is { IsMain: true }) RegisterBill(mail.SendId, result.PostId, mail.Time + PostDuration);

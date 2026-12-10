@@ -110,10 +110,24 @@ public sealed partial class MapService
         if (s.Char != ch) return;
         byte ret = res is null ? CashShopInternal : (byte)res.Ret;
         if (ret != 0 || res is null) { SendCashItemBuyAck(s, ret, 0, 0); return; }
-        if (buyType == CashItemPresent)
-            _ = MailFrom(0, SvrMsg(MsgNameOperator), res.TargetCharId, target, FormatSvrMsg(SvrMsg(MsgPresentTitle), ch.Name),
-                FormatSvrMsg(SvrMsg(MsgPresentMessage), ch.Name, res.Present), PostNormal);
+        if (buyType == CashItemPresent) NotifyPresent(ch, res, target);
         SendCashItemBuyAck(s, 0, res.Cash, res.Bonus);
+    }
+
+    /// <summary>The receiver's letter about a present goes through the durable operator-letter path (committed to the SQL save queue
+    /// before the buyer is answered, applied once by operation id). The present itself is already in the receiver's cabinet, so a letter
+    /// that cannot be queued is logged and never turns the purchase into an error.</summary>
+    private void NotifyPresent(Character ch, CashBuyResult res, string target)
+    {
+        try
+        {
+            _ = MailOperator(res.TargetCharId, target, FormatSvrMsg(SvrMsg(MsgPresentTitle), ch.Name),
+                NetString(FormatSvrMsg(SvrMsg(MsgPresentMessage), ch.Name, res.Present)), [], 0, 0, 0, PostNormal);
+        }
+        catch (Exception ex)
+        {
+            _log.LogError(ex, "Present of {Buyer} to {Target} (character {TargetChar}) was bought, but its letter could not be queued.", ch.Name, target, res.TargetCharId);
+        }
     }
 
     // ================================ the cabinet ================================
@@ -211,18 +225,45 @@ public sealed partial class MapService
     /// proc deleted a whole stack. When the proc fails, the item comes back by letter (the C++ dropped it).</summary>
     private async Task GainCashBonus(ClientSession s, Character ch, ItemTemplate t)
     {
-        int? ret = await CashCall(db => db.GainCashBonusAsync(ch.CharId, InvalidSlot, InvalidSlot, t.UseValue), (int?)0);
+        if (CashStore is null) return;
+        // Not confirmed (a refusal, or a call that never ran or whose answer was lost) is never success: the item comes back.
+        // Remaining window: a proc that committed but whose answer was lost credits the bonus AND returns the item (a
+        // duplicate, never a loss), because the balance proc has no idempotency key to ask afterwards.
+        int? ret = await CashCall(db => db.GainCashBonusAsync(ch.CharId, InvalidSlot, InvalidSlot, t.UseValue), null);
         if (ret is not 0)
+        {
+            _log.LogError("Cash bonus item {Item} of character {Character} was not confirmed (result {Result}); returning it by letter.", t.ItemId, ch.CharId, ret);
             await MailOperatorItem(ch.CharId, ch.Name, NetString(SvrMsg(MsgItemErrorTitle)), NetString(SvrMsg(MsgItemErrorMessage)), t, 1);
+        }
     }
 
     /// <summary>C++ <c>SendDM_POSTRECV_REQ(…, MSG_ITEMERROR_TITLE, MSG_ITEMERROR_MESSAGE, POST_PACKATE, …, pItem)</c>: an item that found
     /// no place, sent back by the operator (its row moves to the letter).</summary>
     private async Task MailItemBack(uint charId, string name, Item item)
     {
-        if (PostStore is not { } db) return;
         string sender = SvrMsg(MsgNameOperator), title = NetString(SvrMsg(MsgItemErrorTitle)), body = NetString(SvrMsg(MsgItemErrorMessage));
         long now = UnixNow();
+        if (_gameDb is not null)
+        {
+            // The item's row is still in its slot in SQL: the letter and the row's move are one journaled operation (issue #64).
+            try
+            {
+                if (PostOperationStore is null || !_itemIdReady) throw new InvalidOperationException("Durable item-back mail needs the operation store and the item id counter.");
+                if (item.DlId == 0) item.DlId = GenItemId();
+                var attachment = BuildItemSave(0, item) with { StorageType = Proto.StoragePost, StorageId = 0, ItemSlot = 0 };
+                var op = new PostOperation(Guid.NewGuid(), PostOperationKind.SendBack, charId, 0, name, 0,
+                    new(0, charId, name, sender, title, body, PostPackage, 0, 0, 0, now), attachment).Seal();
+                SaveQueue.Append(SaveQueueEntry.Operation(op));
+            }
+            catch (Exception ex)
+            {
+                _log.LogError(ex, "Cash item {Item} (id {DlId}) of character {Character} could not be queued for its letter; its row stays where the database put it.", item.TemplateId, item.DlId, charId);
+                return;
+            }
+            await EnqueueDbWrite(() => Task.CompletedTask);
+            return;
+        }
+        if (PostStore is not { } db) return;
         (int saved, uint postId, _) = await Safe(() => db.SavePostAsync(0, charId, name, sender, title, body, 0, PostPackage, 0, 0, 0, now),
             (PostInternal, 0u, 0u));
         if (saved != 0 || postId == 0) return;

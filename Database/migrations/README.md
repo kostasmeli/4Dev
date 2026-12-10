@@ -537,3 +537,11 @@ World paid the guild stat exp for) and `TSaveCastleStatExp`, which inserts the m
 returns `@bApplied` (0 = already paid, nothing changed) plus the guild's stored skill point/level/exp (`@bOut*`), which the World takes over after an
 ambiguous commit. Idempotent (`IF OBJECT_ID`, `CREATE OR ALTER`). Apply it before rebuilding `worldsvr`.
 Live check: `dotnet run --project Tools/QuestEngineCheck -- --castle-statexp-rollback Database/migrations/073_castle_stat_exp_settlement.sql`.
+
+### 074 Cash item-back operation
+
+`074_cash_item_back_operation.sql` (issue #64, functional defect fix) widens the `TPostOperation.Kind` check to admit 9, the
+SendBack operation: a cash cabinet item the player cannot receive (gone before the proc answered, no room) moves into an
+operator letter, header and attachment in one transaction behind the receipt (version-6 queue record, no character snapshot).
+Schema only, idempotent. **Drain the Map save queue before deploying**; apply the migration before the Map image, which checks
+the check constraint at startup (`VerifyPostOperationSchemaAsync`).
