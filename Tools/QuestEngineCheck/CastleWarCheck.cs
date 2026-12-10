@@ -1,3 +1,4 @@
+using System.Data;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Data.SqlClient;
@@ -10,7 +11,7 @@ using TMap.Data;
 /// Needs migration 072 (the settlement tables).</summary>
 internal static class CastleWarCheck
 {
-    private const short Castle = 7301;
+    private const short Castle = 7301, Fort = 7302;
 
     public static async Task RunAsync(string migrationFile)
     {
@@ -28,9 +29,11 @@ internal static class CastleWarCheck
         try
         {
             Require(await Text("SELECT COUNT(*) FROM sys.tables WHERE name = 'TCastleSettlement'") != "0", "Migration 072 is required");
-            if (await Text("SELECT COUNT(*) FROM sys.tables WHERE name = 'TCastleWar'") == "0")
-                foreach (var batch in Regex.Split(await File.ReadAllTextAsync(migrationFile), @"^\s*GO\s*$", RegexOptions.Multiline))
-                    if (!batch.TrimStart().StartsWith("USE ", StringComparison.OrdinalIgnoreCase) && batch.Trim().Length != 0) await Exec(batch);
+            // migration 075 is the given file, 076 (issue #106) sits next to it
+            foreach (var (table, file) in new[] { ("TCastleWar", migrationFile), ("TTerritoryWarSettled", Path.Combine(Path.GetDirectoryName(migrationFile)!, "076_territory_war_settled.sql")) })
+                if (await Text($"SELECT COUNT(*) FROM sys.tables WHERE name = '{table}'") == "0")
+                    foreach (var batch in Regex.Split(await File.ReadAllTextAsync(file), @"^\s*GO\s*$", RegexOptions.Multiline))
+                        if (!batch.TrimStart().StartsWith("USE ", StringComparison.OrdinalIgnoreCase) && batch.Trim().Length != 0) await Exec(batch);
             await Exec("SET XACT_ABORT OFF");
             Require(await Text($"SELECT COUNT(*) FROM TCastleWar WHERE Castle={Castle}") == "0", "The test castle already has a war row");
 
@@ -52,7 +55,32 @@ internal static class CastleWarCheck
             var next = Guid.NewGuid();                                                              // the castle's next war is unaffected
             await GameDatabase.SaveCastleWarAsync(db, tx, new((ushort)Castle, next, 1_800_002_000, "{\"v\":4}"));
             Require(await Text($"SELECT LOWER(CAST(WarId AS varchar(40))) FROM TCastleWar WHERE Castle={Castle}") == next.ToString(), "The next war's snapshot was refused");
-            Console.WriteLine(JsonSerializer.Serialize(new { Issue = 74, UpsertCreates = true, UpsertReplaces = true, StepOneDeletes = true, LateSnapshotIsNoOp = true, RolledBack = true }));
+
+            // Issue #106: a fort / mission / sky garden war's result, in the transaction of the territory's occupation proc.
+            Require(await Text($"SELECT COUNT(*) FROM TCastleWar WHERE Castle={Fort}") == "0", "The test fort already has a war row");
+            var fortWar = Guid.NewGuid();
+            await GameDatabase.SaveCastleWarAsync(db, tx, new((ushort)Fort, fortWar, 0, "{\"v\":1}"));
+            Require(await Text($"SELECT COUNT(*) FROM TCastleWar WHERE Castle={Fort}") == "1", "The fort's snapshot was not written");
+            // the proc runs inside the caller's transaction (a missing mission: refused, nothing changed), then the war is settled in it
+            var ret = SqlProc.Ret();
+            await SqlProc.ExecAsync(db, "TSaveMissionOccupy", ret, [SqlProc.In("@m0", SqlDbType.SmallInt, (short)31999), SqlProc.In("@m1", SqlDbType.TinyInt, (byte)1),
+                SqlProc.In("@m2", SqlDbType.Int, 0), SqlProc.In("@m3", SqlDbType.TinyInt, (byte)1)], default, tx);
+            Require(ret.AsInt() != 0, "The proc accepted a mission that does not exist");
+            await GameDatabase.SettleTerritoryWarAsync(db, tx, fortWar, (ushort)Fort);
+            Require(await Text($"SELECT COUNT(*) FROM TCastleWar WHERE WarId='{fortWar}'") == "0", "Settling did not delete the war row");
+            Require(await Text($"SELECT COUNT(*) FROM TTerritoryWarSettled WHERE WarId='{fortWar}' AND Territory={Fort}") == "1", "Settling did not record the war id");
+            await GameDatabase.SettleTerritoryWarAsync(db, tx, fortWar, (ushort)Fort);                // idempotent
+            Require(await Text($"SELECT COUNT(*) FROM TTerritoryWarSettled WHERE WarId='{fortWar}'") == "1", "Settling twice recorded the id twice");
+            await GameDatabase.SaveCastleWarAsync(db, tx, new((ushort)Fort, fortWar, 0, "{\"v\":2}"));   // a late snapshot
+            Require(await Text($"SELECT COUNT(*) FROM TCastleWar WHERE Castle={Fort}") == "0", "A late snapshot revived a settled territory war");
+            await GameDatabase.SettleTerritoryWarAsync(db, tx, Guid.Empty, (ushort)Fort);              // a result that ends no war the Map knows of
+            Require(await Text($"SELECT COUNT(*) FROM TTerritoryWarSettled WHERE WarId='{Guid.Empty}'") == "0", "An empty war id was recorded");
+            var old = Guid.NewGuid();
+            await Exec($"INSERT TTerritoryWarSettled(WarId,Territory,SettledAt) VALUES('{old}',{Fort},DATEADD(day,-8,SYSUTCDATETIME()))");
+            await GameDatabase.SettleTerritoryWarAsync(db, tx, Guid.NewGuid(), (ushort)Fort);
+            Require(await Text($"SELECT COUNT(*) FROM TTerritoryWarSettled WHERE WarId='{old}'") == "0", "A settled id older than 7 days was kept");
+            Console.WriteLine(JsonSerializer.Serialize(new { Issue = 74, UpsertCreates = true, UpsertReplaces = true, StepOneDeletes = true, LateSnapshotIsNoOp = true,
+                Issue106 = new { ProcInTransaction = true, SettleDeletesAndRecords = true, SettleIsIdempotent = true, LateSnapshotIsNoOp = true, OldIdsPruned = true }, RolledBack = true }));
         }
         finally { await tx.RollbackAsync(); }
     }

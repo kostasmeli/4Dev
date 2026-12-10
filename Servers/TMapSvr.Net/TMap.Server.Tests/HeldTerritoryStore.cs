@@ -45,10 +45,25 @@ internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
         if (result < 0) throw new IOException("Injected SQL failure");
         return result;
     }
-    public Task<int> SaveMissionOccupyAsync(ushort id, byte type, uint ch, byte country, CancellationToken ct = default) => Save(id, type);
-    public Task<int> SaveSkyGardenOccupyAsync(byte country, ushort id, byte type, CancellationToken ct = default) => Save(id, type);
-    public async Task<(int Ret, byte Country, uint Guild)> SaveLocalOccupyAsync(ushort id, byte type, uint guild, uint ch, CancellationToken ct = default)
-        => (await Save(id, type), Country, Guild);
+    /// <summary>Migration 076's table, with the occupation proc's transaction: a failing save (a negative result) settles nothing; a successful
+    /// one records the war id and takes the war's snapshot with it.</summary>
+    public readonly HashSet<Guid> Settled = new();
+    public readonly List<(ushort Territory, byte Type, uint Guild, uint Char, byte Country)> TerritoryResults = new();
+    private async Task<int> SaveWar(ushort id, byte type, Guid warId, uint guild = 0, uint ch = 0, byte country = 0)
+    {
+        int result = await Save(id, type);
+        TerritoryResults.Add((id, type, guild, ch, country));
+        if (warId != Guid.Empty)
+        {
+            Settled.Add(warId);
+            foreach (var w in Wars.Values.Where(w => w.WarId == warId).ToList()) Wars.Remove(w.Castle);
+        }
+        return result;
+    }
+    public Task<int> SaveMissionOccupyAsync(ushort id, byte type, uint ch, byte country, Guid warId = default, CancellationToken ct = default) => SaveWar(id, type, warId, 0, ch, country);
+    public Task<int> SaveSkyGardenOccupyAsync(byte country, ushort id, byte type, Guid warId = default, CancellationToken ct = default) => SaveWar(id, type, warId, 0, 0, country);
+    public async Task<(int Ret, byte Country, uint Guild)> SaveLocalOccupyAsync(ushort id, byte type, uint guild, uint ch, Guid warId = default, CancellationToken ct = default)
+        => (await SaveWar(id, type, warId, guild, ch), Country, Guild);
 
     public Task VerifyCastleSettlementSchemaAsync() => Task.CompletedTask;
 
@@ -61,7 +76,7 @@ internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
     {
         WarWrites++;
         if (FailWarWrites) throw new IOException("Injected snapshot failure");
-        if (!Journal.ContainsKey(war.WarId)) Wars[war.Castle] = war;
+        if (!Journal.ContainsKey(war.WarId) && !Settled.Contains(war.WarId)) Wars[war.Castle] = war;
         return Task.CompletedTask;
     }
     public Task<List<CastleWarRow>> LoadCastleWarsAsync() => Task.FromResult(Wars.Values.OrderBy(w => w.Castle).ToList());
