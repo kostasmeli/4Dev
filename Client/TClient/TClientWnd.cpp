@@ -3816,8 +3816,9 @@ void CTClientWnd::InitTRESIMG()
 		
 		if( tst.GetLength() > 0 && tst.GetAt(0) != ';' && tst.GetAt(0) != '\n')
 		{
-			CString optName(strtok(rec, SEPARATORS));
-			CString optVal(strtok(NULL, "\n"));
+			char *pCONTEXT = NULL;
+			CString optName(strtok_s( rec, SEPARATORS, &pCONTEXT));
+			CString optVal(strtok_s( NULL, "\n", &pCONTEXT));
 			if( !optName.IsEmpty() )
 			{
 				optName.Trim();

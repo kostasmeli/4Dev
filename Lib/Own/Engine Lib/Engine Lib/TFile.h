@@ -29,6 +29,9 @@ public:
 // fopen; the file stays open to other readers and writers, like CFile's shareDenyNone.
 FILE *TFileOpen( LPCTSTR lpszPath, LPCTSTR lpszMode);
 
+// The value of an environment variable; FALSE when it is not set.
+BOOL TGetEnv( LPCSTR lpszName, CString& strValue);
+
 // A file or folder of that name exists.
 BOOL TFileExists( LPCTSTR lpszPath);
 

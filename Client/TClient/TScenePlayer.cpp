@@ -700,7 +700,7 @@ void CTScenePlayer::LoadScript( CD3DDevice *pDevice,
 
 				strTEXT = strLINE.Tokenize( strTSEP, nPOS);
 				if(!strTEXT.IsEmpty())
-					sscanf( strTEXT, _T("%x"), &pTCODE->m_dwCOLOR);
+					sscanf_s( strTEXT, _T("%x"), &pTCODE->m_dwCOLOR);
 
 				pTCODE->m_eCode = TSCENE_PLAYER_CODE_DRAW_COLOR;
 			}
@@ -751,11 +751,11 @@ void CTScenePlayer::LoadScript( CD3DDevice *pDevice,
 
 				strTEXT = strLINE.Tokenize( strTSEP, nPOS);
 				if(!strTEXT.IsEmpty())
-					sscanf( strTEXT, _T("%x"), &pTCODE->m_dwCOLOR);
+					sscanf_s( strTEXT, _T("%x"), &pTCODE->m_dwCOLOR);
 
 				strTEXT = strLINE.Tokenize( strTSEP, nPOS );
 				if(!strTEXT.IsEmpty())
-					sscanf( strTEXT, _T("%d"), &pTCODE->m_dwUV);
+					sscanf_s( strTEXT, _T("%d"), &pTCODE->m_dwUV);
                
 				pTCODE->m_eCode = TSCENE_PLAYER_CODE_FADE_IN_TEXTURE;
 			}
@@ -779,11 +779,11 @@ void CTScenePlayer::LoadScript( CD3DDevice *pDevice,
 
 				strTEXT = strLINE.Tokenize( strTSEP, nPOS);
 				if(!strTEXT.IsEmpty())
-					sscanf( strTEXT, _T("%x"), &pTCODE->m_dwCOLOR);
+					sscanf_s( strTEXT, _T("%x"), &pTCODE->m_dwCOLOR);
 
 				strTEXT = strLINE.Tokenize( strTSEP, nPOS );
 				if(!strTEXT.IsEmpty())
-					sscanf( strTEXT, _T("%d"), &pTCODE->m_dwUV);
+					sscanf_s( strTEXT, _T("%d"), &pTCODE->m_dwUV);
 
 				pTCODE->m_eCode = TSCENE_PLAYER_CODE_FADE_OUT_TEXTURE;
 			}
@@ -891,7 +891,7 @@ void CTScenePlayer::LoadScript( CD3DDevice *pDevice,
 
 				strTEXT = strLINE.Tokenize( strTSEP, nPOS);
 				if(!strTEXT.IsEmpty())
-					sscanf( strTEXT, _T("%x"), &pTCODE->m_dwCOLOR);
+					sscanf_s( strTEXT, _T("%x"), &pTCODE->m_dwCOLOR);
 
 				pTCODE->m_eCode = TSCENE_PLAYER_CODE_DRAW_COLOR_FADEIN;
 			}

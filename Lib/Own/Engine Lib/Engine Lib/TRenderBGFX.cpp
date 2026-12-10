@@ -1083,11 +1083,11 @@ namespace
 
 			if(!bOPEN)
 			{
-				const char *pPATH = getenv("TCLIENT_BGFX_LOG");
+				CString strPATH;
 
 				bOPEN = TRUE;
-				if(pPATH)
-					pFILE = fopen( pPATH, "w");
+				if( TGetEnv( "TCLIENT_BGFX_LOG", strPATH) )
+					pFILE = TFileOpen( strPATH, "w");
 			}
 
 			if(pFILE)
@@ -1961,10 +1961,8 @@ namespace
 		// environment variable over it. Auto, or a renderer this system lacks, lets bgfx choose.
 		static bgfx::RendererType::Enum ChooseRenderer()
 		{
-			const char *pRENDERER = getenv("TCLIENT_RENDERER");
-
-			if(!pRENDERER)
-				pRENDERER = g_strRENDERER.c_str();
+			CString strENV;
+			const char *pRENDERER = TGetEnv( "TCLIENT_RENDERER", strENV) ? LPCSTR(strENV) : g_strRENDERER.c_str();
 
 #ifndef _WIN32
 			// WSL's GPU is reached through Mesa's D3D12 OpenGL driver; its Vulkan is the CPU's.

@@ -241,8 +241,8 @@ CString CTMailSender::GenerateMessageID(const CString& sHost)
 	CString sMessageID = "Message-ID: ";
 
 	int idnum = (int)::time(NULL);
-	char tmp[10];
-	itoa(idnum, tmp, 10);
+	char tmp[16];
+	_itoa_s( idnum, tmp, 10);
 	
 	CString s1 = tmp;
 	s1.TrimLeft();

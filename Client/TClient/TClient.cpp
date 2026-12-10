@@ -435,10 +435,20 @@ BOOL CTClientApp::InitInstance()
 		{
 			DWORD dwChannel = 1;
 
-			sscanf( m_lpCmdLine, "%s %d %d",
-				LPCTSTR(m_pTachyonWnd->m_strIPAddr),
-				&m_pTachyonWnd->m_dwPort,
-				&dwChannel);
+			// The address is the first word, then come the port and the channel.
+			CString strWORDS(m_lpCmdLine);
+			int nPOS = 0;
+			CString strADDR = strWORDS.Tokenize( _T(" \t\r\n\v\f"), nPOS);
+
+			if( !strADDR.IsEmpty() )
+			{
+				m_pTachyonWnd->m_strIPAddr = strADDR;
+
+				if( nPOS >= 0 )
+					sscanf_s( LPCSTR(strWORDS.Mid(nPOS)), "%d %d",
+						&m_pTachyonWnd->m_dwPort,
+						&dwChannel);
+			}
 			((CTClientWnd *) m_pTachyonWnd)->m_bChannel = BYTE(dwChannel);
 		}
 	}
