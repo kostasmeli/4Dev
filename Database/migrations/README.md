@@ -529,3 +529,10 @@ every start. Operator procedure:
    `UPDATE TCastleSettlement SET AppliedAt = ISNULL(AppliedAt, SYSUTCDATETIME()), WorldAckedAt = ISNULL(WorldAckedAt, SYSUTCDATETIME()) WHERE SettlementId = '<id>'`
    and `UPDATE TCastleSettlementStatExp SET AppliedAt = SYSUTCDATETIME() WHERE SettlementId = '<id>' AND AppliedAt IS NULL`
    (the owed stat exp is then given by hand, or knowingly forgone). Never re-run `TSaveCastleOccupy` by hand: each call moves the next war a week.
+
+### 073 Castle stat exp settlement marker
+
+`073_castle_stat_exp_settlement.sql` (issue #92, functional defect fix) creates `TCastleStatExpSettlement` (one row per castle settlement id the
+World paid the guild stat exp for) and `TSaveCastleStatExp`, which inserts the marker and calls `TSaveGuildStats` in one transaction and
+returns `@bApplied` (0 = already paid, nothing changed). Idempotent (`IF OBJECT_ID`, `CREATE OR ALTER`). Apply it before rebuilding `worldsvr`.
+Live check: `dotnet run --project Tools/QuestEngineCheck -- --castle-statexp-rollback Database/migrations/073_castle_stat_exp_settlement.sql`.

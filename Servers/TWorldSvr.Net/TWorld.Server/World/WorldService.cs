@@ -40,6 +40,7 @@ public sealed partial class WorldService
         _brDb = brDb;
         _gameDb = gameDb;
         CastleApplicantStore = gameDb;
+        CastleStatExpStore = gameDb;
         GmItemGrantStore = gameDb;
         ReservedPostStore = gameDb;
         _globalDb = globalDb;

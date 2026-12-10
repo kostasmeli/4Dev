@@ -25,6 +25,12 @@ if (args.Length > 0 && args[0] == "--auction-buydirect-rollback")
     return;
 }
 
+if (args.Length > 0 && args[0] == "--castle-statexp-rollback")
+{
+    await CastleStatExpCheck.RunAsync(args[1]);
+    return;
+}
+
 if (args.Length > 0 && args[0] == "--post-operation-rollback")
 {
     await PostOperationCheck.RunAsync(args[1]);

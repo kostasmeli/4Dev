@@ -142,9 +142,19 @@ separately. Tested (`TacticsHireTests`, `QuestEngineCheck --guild-tactics-hire-r
 `MW_CASTLEOCCUPY_ACK` from a Map now ends with the Map's 16-byte settlement id (migration 072 journal). World applies the castle guild
 stat exp once per id (`_appliedCastleSettlements`) and still broadcasts `MW_CASTLEOCCUPY_REQ` (with the id) every time so the Map can
 mark the result echoed. A result without the id (an older Map) is logged as an error and dropped: **deploy mapsvr and worldsvr together**.
-Limit: the applied ids are in memory, so a World restart between applying and the Map's echo can pay once more (making them durable needs
-`TSaveGuildStats` and a marker in one transaction; its failure is swallowed today, so it is a separate change).
 Fort/mission/Sky Garden results are unchanged. Tested (`CastleTests`), not real-client verified.
+
+## 2026-12-10 - castle stat exp is paid durably, once per settlement (issue #92)
+
+The settlement id is now durable: migration 073 adds `TCastleStatExpSettlement` and `TSaveCastleStatExp`, which writes the id marker and calls
+`TSaveGuildStats` in ONE transaction and returns whether it paid (`GameDatabase.ApplyCastleStatExpAsync`, `ICastleStatExpStore`). A resent
+result after a World restart is a no-op in SQL, and the in-memory guild is only changed after the commit (`RollStatExp` computes the new
+point/level/exp without touching the guild). A failed SQL write is logged, nothing changes in memory and **the result is not echoed**: the Map keeps
+it in `_unechoedOccupy` and resends it on the next World connect (`ResendOccupyResults`; there is no timer, so a transient failure while the link
+stays up waits for the next reconnect or Map start, where the journal also resends it). The loop awaits the write like #79/#84.
+Fort, mission and Sky Garden results carry no settlement id and still apply on every resend (out of scope; the C++ `SaveGuildStats` path used
+by local occupations and guild skills is unchanged and still only logs a failed save). Tested (`CastleStatExpSettlementTests`,
+`QuestEngineCheck --castle-statexp-rollback`), not real-client verified. Migration 073 is not applied live by this change.
 
 ## 2026-12-09 - expiries are awaited by the world loop (issue #79)
 

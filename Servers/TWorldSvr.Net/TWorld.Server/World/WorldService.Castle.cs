@@ -50,13 +50,25 @@ public sealed partial class WorldService
         var guild = _state.FindGuild(guildId);
         if (guild is not null)
         {
-            ResetCastleApply(guild, castleId);
-            // shortcut: applied ids live in memory only, so a World restart between applying and the map's echo can pay once more; persist them if that ever bites.
-            if (_appliedCastleSettlements.Add(settlement))
+            // Pay first and change nothing in memory until SQL committed. A failed write is not echoed, so the map keeps
+            // the result and resends it when the world link comes back (MapService.ResendOccupyResults).
+            if (!_appliedCastleSettlements.Contains(settlement))
             {
-                guild.StatExp += Proto.CastleOccupyStatExp;
-                await SaveGuildStats(guild);
+                var (point, level, exp) = RollStatExp(guild, Proto.CastleOccupyStatExp);
+                bool paid = true;
+                if (CastleStatExpStore is { } store)
+                {
+                    try { paid = await store.ApplyCastleStatExpAsync(settlement, guild.Id, point, level, exp); }
+                    catch (Exception ex)
+                    {
+                        _log.LogError(ex, "Castle {Castle} settlement {Settlement}: the guild {Guild} stat exp was not saved. Not echoed; the map resends it on the next world connect.", castleId, settlement, guildId);
+                        return;
+                    }
+                }
+                if (paid) (guild.StatPoint, guild.StatLevel, guild.StatExp) = (point, level, exp);   // already paid in SQL: memory was loaded after it
+                _appliedCastleSettlements.Add(settlement);
             }
+            ResetCastleApply(guild, castleId);
         }
         if (_state.FindGuild(loseGuildId) is { } lose) ResetCastleApply(lose, castleId);
 
@@ -67,6 +79,10 @@ public sealed partial class WorldService
         BroadcastServers(w.ToArray());
     }
 
+    /// <summary>Where a castle settlement's guild stat exp is paid, exactly once per id (the game DB; tests swap it).</summary>
+    public ICastleStatExpStore? CastleStatExpStore { get; set; }
+
+    /// <summary>Settlements paid by this run: spares the SQL round trip on a resend. The store is the durable record.</summary>
     private readonly HashSet<Guid> _appliedCastleSettlements = new();
 
     /// <summary>A local territory was captured. Broa (the neutral/raid nation) doesn't hold locals as a guild,
@@ -228,17 +244,22 @@ public sealed partial class WorldService
         return w.ToArray();
     }
 
+    /// <summary>The guild's stat point, level and exp after adding <paramref name="gain"/>, rolling over to the next level when
+    /// exp crosses the threshold. Does not change the guild.</summary>
+    private static (byte Point, byte Level, uint Exp) RollStatExp(Guild guild, uint gain)
+    {
+        uint exp = guild.StatExp + gain;
+        return exp >= (uint)guild.StatLevel * Proto.GuildStatExpPerLevel
+            ? ((byte)(guild.StatPoint + 1), (byte)(guild.StatLevel + 1), 0u)
+            : (guild.StatPoint, guild.StatLevel, exp);
+    }
+
     /// <summary>C++ SaveGuildStats — roll over to the next stat level when exp crosses the threshold, then
     /// persist (TSaveGuildStats). No-op on persistence in DB-free tests. A failed save is logged and the caller goes on, as
-    /// the C++ DB thread's would (a capture must still be relayed to the maps).</summary>
+    /// the C++ DB thread's would. Castle settlements do not use this path (they pay through <see cref="CastleStatExpStore"/>).</summary>
     private async Task SaveGuildStats(Guild guild)
     {
-        if (guild.StatExp >= (uint)guild.StatLevel * Proto.GuildStatExpPerLevel)
-        {
-            guild.StatLevel++;
-            guild.StatPoint++;
-            guild.StatExp = 0;
-        }
+        (guild.StatPoint, guild.StatLevel, guild.StatExp) = RollStatExp(guild, 0);
         if (_guildDb is null) return;
         try { await _guildDb.SaveGuildStatsAsync(guild.Id, guild.StatPoint, guild.StatLevel, guild.StatExp); }
         catch (Exception ex) { _log.LogWarning(ex, "TSaveGuildStats failed for guild {Guild}.", guild.Id); }
