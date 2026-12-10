@@ -2445,7 +2445,7 @@ Not needed here:
   the .NET Map treats them as no-ops (BoW battle-server handlers not ported). Tracked in issue #8.
 
 ### Infrastructure
-- `CUdpSocket` / `CDebugSocket` UDP log-sink integration (LogIp/LogPort).
+- `CUdpSocket` / `CDebugSocket` UDP log-sink integration (LogIp/LogPort): retired by owner decision 2026-12-10 (issue #10); the options are removed, operator audit events use the Serilog `Audit` category instead.
 - `CTTextLinker` clickable in-chat links: the server's link builders are ported (`MapService.ItemLink` = `PackItem`,
   `ItemNetText` = `MakeItemNetText`, `NetString` = `BuildNetString`, pinned byte-for-byte by `TextLinkTests`); player
   chat links are opaque client text the server relays, so the rest is client-only.

@@ -133,7 +133,6 @@ is 3815). A client's path through the stack is `patchsvr → loginsvr → mapsvr
 | `WorldIp` / `WorldPort` | 127.0.0.1 / 3816 | The world to connect to (use 3815 for `TWorldSvr.Net`). |
 | `GroupId` / `ServerId` | 1 / 1 | This map's identity in the topology. |
 | `Channels` | `[1]` | Channels announced in `MW_CONNECT_ACK`. |
-| `LogIp` / `LogPort` | 127.0.0.1 / 7000 | UDP log-sink endpoint (integration deferred). |
 | `NoCrypt` | false | Set true to accept clients in plaintext (interop with a plaintext bot/client). |
 | `SaveQueueName` | `<group>-<server>` | SQL save queue ownership scope, protected by a session SQL lock. Keep matching game/global databases; pending/corrupt rows block admission. No save directory or file fallback. |
 | `Db:GameConnectionString` | — | Empty ⇒ run DB-free (char synthesized). |

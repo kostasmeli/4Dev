@@ -29,7 +29,7 @@ built with **MSVC** — the projects are `PlatformToolset v141` (Visual Studio 2
 ```
 Client/    C++ game client source (built with CMake) + TClientCmd.tif (the compiled-UI artifact shipped with source)
 Lib/       Own/ (engine + UI + net libraries) and 3rdParty/
-Servers/   The ATL Windows-service cluster (TServer.sln); TLogSvr is now in Legacy/
+Servers/   The ATL Windows-service cluster (TServer.sln); TLogSvr was retired
 Tools/     Current tools; the old C++ Happy, TLauncher and TCMLParser are in Legacy/
 Game/      The COMPILED runtime client + all assets (this is what actually runs; = 4retro's Game/)
 Install Services/   .lnk shortcuts that install each server as a Windows service
@@ -53,7 +53,7 @@ msbuild Servers\TServer.sln /p:Configuration=Release /p:Platform=x86
 # Client — TClient, Engine Lib, TChart, TCML, TComp, HwidLib: CMake only
 .\Client\build.ps1
 
-# Log server (Legacy/TLogSvr), Happy (Legacy/Happy) and the others in Legacy/ are no longer built
+# Happy (Legacy/Happy) and the others in Legacy/ are no longer built
 ```
 
 ## Deployment & configuration (the important difference from 4retro)
@@ -98,7 +98,7 @@ services connect to it. Inter-server messages are split by plane in `Lib/Own/TPr
 | `TMapSvr`     | Per-map/zone game logic (mobs, NPCs, movement, quests, combat); deployed as multiple instances (`TMAP_GSP`/`TMAP2`/`TMAP3`), each connecting up to TWorldSvr. |
 | `TControlSvr` | Admin/monitoring service. |
 | `TPatchSvr`   | Client file patch distribution (see `TPatchSvr/ReadMe.txt`). |
-| `TLogSvr`     | Centralized **UDP** log sink (`LogServer.cpp`, now in `Legacy/TLogSvr`). |
+| `TLogSvr`     | Centralized **UDP** log sink. Retired by owner decision 2026-12-10 (issue #10): the C++ servers never sent to it (`DEF_UDPLOG` was commented out) and nothing read its tables; the .NET servers log through Serilog. |
 
 ### Shared server code
 
