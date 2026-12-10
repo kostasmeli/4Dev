@@ -61,15 +61,19 @@ internal static class CastleWarCheck
             await GameDatabase.SaveCastleWarAsync(db, tx, new((ushort)Fort, fortWar, 0, "{\"v\":1}"));
             Require(await Text($"SELECT COUNT(*) FROM TCastleWar WHERE Castle={Fort}") == "1", "The fort's snapshot was not written");
             // The shipped save paths, inside this transaction: the proc runs (territory 7302 is no mission, garden or fort: refused, nothing changed)
-            // and the war is settled in the same transaction; a repeat finds the id recorded and runs nothing.
-            await GameDatabase.SaveMissionOccupyAsync(db, tx, (ushort)Fort, 1, 0, 1, fortWar);
-            Require(await GameDatabase.SaveMissionOccupyAsync(db, tx, (ushort)Fort, 1, 0, 1, fortWar) == GameDatabase.TerritoryWarAlreadySettled, "A settled war's mission result ran its proc again");
+            // and the war is settled in the same transaction with the proc's answer; a repeat finds the id recorded and returns that answer.
+            int missionRet = await GameDatabase.SaveMissionOccupyAsync(db, tx, (ushort)Fort, 1, 0, 1, fortWar);
+            Require(missionRet != 0, "The proc accepted a mission that does not exist");
+            Require(await Text($"SELECT CAST(Ret AS varchar)+'/'+CAST(Country AS varchar) FROM TTerritoryWarSettled WHERE WarId='{fortWar}'") == $"{missionRet}/1", "The settled war does not keep the proc's answer");
+            Require(await GameDatabase.SaveMissionOccupyAsync(db, tx, (ushort)Fort, 1, 0, 2, fortWar) == missionRet, "A settled war's mission result ran its proc again");
+            Require(await Text($"SELECT Country FROM TTerritoryWarSettled WHERE WarId='{fortWar}'") == "1", "A repeat changed the recorded answer");
             var skyWar = Guid.NewGuid();
-            await GameDatabase.SaveSkyGardenOccupyAsync(db, tx, 1, (ushort)Fort, 1, skyWar);
-            Require(await GameDatabase.SaveSkyGardenOccupyAsync(db, tx, 1, (ushort)Fort, 1, skyWar) == GameDatabase.TerritoryWarAlreadySettled, "A settled war's garden result ran its proc again");
+            int skyRet = await GameDatabase.SaveSkyGardenOccupyAsync(db, tx, 1, (ushort)Fort, 1, skyWar);
+            Require(skyRet != 0, "The proc accepted a garden that does not exist");
+            Require(await GameDatabase.SaveSkyGardenOccupyAsync(db, tx, 2, (ushort)Fort, 1, skyWar) == skyRet, "A settled war's garden result ran its proc again");
             var localWar = Guid.NewGuid();
-            await GameDatabase.SaveLocalOccupyAsync(db, tx, (ushort)Fort, 1, 0, 0, localWar);
-            Require((await GameDatabase.SaveLocalOccupyAsync(db, tx, (ushort)Fort, 1, 0, 0, localWar)).Ret == GameDatabase.TerritoryWarAlreadySettled, "A settled war's fort result ran its proc again");
+            var localFirst = await GameDatabase.SaveLocalOccupyAsync(db, tx, (ushort)Fort, 1, 0, 0, localWar);
+            Require(await GameDatabase.SaveLocalOccupyAsync(db, tx, (ushort)Fort, 1, 0, 0, localWar) == localFirst, "A settled war's fort result did not return its recorded answer");
             Require(await Text($"SELECT COUNT(*) FROM TTerritoryWarSettled WHERE WarId IN('{skyWar}','{localWar}')") == "2", "The garden and fort saves did not settle their wars");
             var last = await GameDatabase.LoadLastSettledTerritoryWarsAsync(db, tx);
             Require(last.TryGetValue((ushort)Fort, out long at) && Math.Abs(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - at) < 120, "The latest settled time of the territory is wrong");
@@ -86,7 +90,7 @@ internal static class CastleWarCheck
             await GameDatabase.SettleTerritoryWarAsync(db, tx, Guid.NewGuid(), (ushort)Fort);
             Require(await Text($"SELECT COUNT(*) FROM TTerritoryWarSettled WHERE WarId='{old}'") == "0", "A settled id older than 7 days was kept");
             Console.WriteLine(JsonSerializer.Serialize(new { Issue = 74, UpsertCreates = true, UpsertReplaces = true, StepOneDeletes = true, LateSnapshotIsNoOp = true,
-                Issue106 = new { ShippedSavesInTransaction = true, SelfGuard = true, LastSettled = true, SettleDeletesAndRecords = true, SettleIsIdempotent = true, LateSnapshotIsNoOp = true, OldIdsPruned = true }, RolledBack = true }));
+                Issue106 = new { ShippedSavesInTransaction = true, SelfGuardReturnsTheRecordedAnswer = true, LastSettled = true, SettleDeletesAndRecords = true, SettleIsIdempotent = true, LateSnapshotIsNoOp = true, OldIdsPruned = true }, RolledBack = true }));
         }
         finally { await tx.RollbackAsync(); }
     }

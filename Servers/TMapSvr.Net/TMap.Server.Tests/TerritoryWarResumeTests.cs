@@ -62,8 +62,8 @@ public class TerritoryWarResumeTests
     { w.WriteByte(status); w.WriteUInt32(second); w.WriteUInt32(start); w.WriteByte(0); w.WriteUInt32(0); });
     private static byte[] MissionEnable(byte status, uint second = 0, uint start = 72000) => World(Msg.MW_MISSIONENABLE_REQ, w => { w.WriteByte(status); w.WriteUInt32(start); w.WriteUInt32(second); });
     private static byte[] SkyEnable(byte status, uint second = 0, uint start = 77400) => World(Msg.MW_SKYGARDENENABLE_REQ, w => { w.WriteByte(status); w.WriteUInt32(second); w.WriteByte(7); w.WriteUInt32(start); });
-    /// <summary>The seconds of the local day a war window started <paramref name="ago"/> seconds before <paramref name="clock"/> (as the world sends its start).</summary>
-    private static uint StartedAgo(long clock, long ago) => Math.Max(1u, (uint)DateTimeOffset.FromUnixTimeSeconds(clock - ago).ToLocalTime().TimeOfDay.TotalSeconds);
+    /// <summary>The seconds of the UTC day a war window started <paramref name="ago"/> seconds before <paramref name="clock"/> (as the world sends its start).</summary>
+    private static uint StartedAgo(long clock, long ago) => Math.Max(1u, (uint)((clock - ago) % 86400));   // the world sends seconds of the UTC day
     private const byte SkyHello = 8;
 
     private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -100,11 +100,15 @@ public class TerritoryWarResumeTests
     }
 
     /// <summary>The Map is started again on the same store, <paramref name="later"/> seconds on, and restores its wars.</summary>
-    private static async Task<MapTestHarness> Restart(HeldTerritoryStore store, long later)
+    private static Task<MapTestHarness> Restart(HeldTerritoryStore store, long later) => RestartAt(store, Now() + later);
+
+    private static long Midnight() => Now() - Now() % 86400;
+
+    /// <summary>The restart on an absolute Unix clock.</summary>
+    private static async Task<MapTestHarness> RestartAt(HeldTerritoryStore store, long at)
     {
         var h = new MapTestHarness(Store());
         h.Service.TerritoryOccupationStore = store;
-        long at = Now() + later;
         h.Service.UnixNow = () => at;
         Boot(h);
         await h.Service.RestoreCastleWarsAsync();
@@ -769,25 +773,43 @@ public class TerritoryWarResumeTests
     }
 
     [Fact]
-    public async Task AResultThatCommittedWithItsAnswerLostIsNotAppliedAgainByTheRetry()
+    public async Task AResultThatCommittedWithItsAnswerLostIsPublishedOnceByTheRetry_WithoutRunningTheProcAgain()
     {
         var store = new HeldTerritoryStore(0) { LoseNextAnswer = true };
         var (first, a, _) = await RunningFort(store);
         var id = first.Service.Territories[Fort].WarId;
+        first.World.Clear();
         await Kill(first, a, Live(first, Boss)!);
+        Assert.False(first.World.Has(Msg.MW_LOCALOCCUPY_ACK));                              // the answer was lost: nothing published yet
         await Ticks(first, 3);
         Assert.Contains(id, store.Settled);
-        Assert.Single(store.TerritoryResults);                                              // the retry found the id recorded and ran nothing
+        Assert.Single(store.TerritoryResults);                                              // the retry found the id recorded and ran nothing...
+        Assert.Single(first.World.WithId(Msg.MW_LOCALOCCUPY_ACK));                          // ...and the committed result went out, once
+        var ack = new PacketReader(first.World.Last(Msg.MW_LOCALOCCUPY_ACK)!);
+        Assert.Equal(((byte)1, Fort, store.Country, store.Guild), (ack.ReadByte(), ack.ReadUInt16(), ack.ReadByte(), ack.ReadUInt32()));
+    }
+
+    [Fact]
+    public async Task AMissionResultThatCommittedWithItsAnswerLostIsPublishedOnceByTheRetry()
+    {
+        var store = new HeldTerritoryStore(0) { LoseNextAnswer = true };
+        var (first, a, _) = await RunningMission(store);
+        first.World.Clear();
+        await Kill(first, a, Live(first, MGateD)!);
+        await Ticks(first, 3);
+        Assert.Single(store.TerritoryResults);
+        Assert.Single(first.World.WithId(Msg.MW_MISSIONOCCUPY_ACK));
     }
 
     [Theory]
     [InlineData(FortMap)]
+    [InlineData(MissionMap)]
     [InlineData(SkyMap)]
     public async Task AWarPastItsEndAndTheGraceWithNoPeaceFromTheWorldIsSettledByTheMapItself(ushort map)
     {
         var (h, _, store) = await FirstLife(map);
-        await h.Service.DispatchWorldAsync(map == FortMap ? LocalEnable(Battle, 100) : SkyEnable(Battle, 100));
-        var id = h.Service.Territories[map == FortMap ? Fort : Sky].WarId;
+        await h.Service.DispatchWorldAsync(map == FortMap ? LocalEnable(Battle, 100) : map == MissionMap ? MissionEnable(Battle, 100) : SkyEnable(Battle, 100));
+        var id = h.Service.Territories[map == FortMap ? Fort : map == MissionMap ? Mission : Sky].WarId;
         long at = Now();
         h.Service.UnixNow = () => at + 100 + MapService.WarEndGraceSeconds - 10;           // not yet
         await h.Service.OnTimerAsync();
@@ -796,5 +818,132 @@ public class TerritoryWarResumeTests
         await Settled(h);
         Assert.Contains(id, store.Settled);
         Assert.Single(store.TerritoryResults);
+    }
+
+    [Fact]
+    public async Task AnEndAlarmThatMovedTheEndPostponesTheMapsOwnExpiry()
+    {
+        var (h, _, store) = await FirstLife(FortMap);
+        long at = Now();
+        h.Service.UnixNow = () => at;
+        await h.Service.DispatchWorldAsync(LocalEnable(Battle, 100));
+        h.Service.UnixNow = () => at + 90;
+        await h.Service.DispatchWorldAsync(LocalEnable(Battle, 500));                      // the end alarm: 500 s left at +90
+        h.Service.UnixNow = () => at + 100 + MapService.WarEndGraceSeconds + 10;            // past the first end and its grace
+        await h.Service.OnTimerAsync();
+        Assert.Empty(store.TerritoryResults);                                              // but not past the moved one
+        h.Service.UnixNow = () => at + 90 + 500 + MapService.WarEndGraceSeconds + 10;
+        await Settled(h);
+        Assert.Single(store.TerritoryResults);
+    }
+
+    // ================================ the window of a result, on the world's UTC clock ================================
+
+    private static HeldTerritoryStore SettledAt(ushort territory, long at)
+    {
+        var store = new HeldTerritoryStore(0);
+        store.Release.TrySetResult();
+        store.SettledAt[territory] = at;
+        return store;
+    }
+
+    [Fact]
+    public async Task AWindowThatBeganBeforeMidnightIsTheOneTheResultWasIn()
+    {
+        long clock = Midnight() + 86400 + 600;                                             // 00:10 UTC
+        const uint start = 84600;                                                          // the window began at 23:30 UTC the evening before
+        var h = await RestartAt(SettledAt(Fort, clock - 1500), clock);                     // settled at 23:45
+        await h.Service.DispatchWorldAsync(LocalEnable(Battle, 0, start));
+        var f = h.Service.Territories[Fort];
+        Assert.Equal((Guid.Empty, true), (f.WarId, f.Occupied));                           // blocked
+        var late = await RestartAt(SettledAt(Fort, clock - 3000), clock);                  // settled at 23:20, before the window
+        await late.Service.DispatchWorldAsync(LocalEnable(Battle, 0, start));
+        Assert.NotEqual(Guid.Empty, late.Service.Territories[Fort].WarId);
+    }
+
+    [Fact]
+    public async Task TheWindowIsReadOnTheWorldsUtcClock_NotTheMapsLocalOne()
+    {
+        long clock = Midnight() + 12 * 3600;                                               // noon UTC
+        var h = await RestartAt(SettledAt(Fort, clock - 1200), clock);                     // settled 20 minutes ago
+        await h.Service.DispatchWorldAsync(LocalEnable(Battle, 0, 11 * 3600 + 1800));      // the window began at 11:30 UTC: the result was in it
+        Assert.Equal(Guid.Empty, h.Service.Territories[Fort].WarId);
+        var before = await RestartAt(SettledAt(Fort, clock - 5400), clock);                // settled at 10:30, an hour before the window
+        await before.Service.DispatchWorldAsync(LocalEnable(Battle, 0, 11 * 3600 + 1800));
+        Assert.NotEqual(Guid.Empty, before.Service.Territories[Fort].WarId);               // so a new war starts, whatever the Map's local zone is
+    }
+
+    [Fact]
+    public async Task AnOperatorsWarBeforeTodaysWindowAfterAnOvernightRestartIsNotBlocked()
+    {
+        long clock = Midnight() + 8 * 3600;                                                // 08:00 UTC
+        var h = await RestartAt(SettledAt(Fort, clock - 10 * 3600), clock);                // yesterday's window ended with a result at 22:00
+        await h.Service.DispatchWorldAsync(LocalEnable(Normal, 0, 75600));                 // the hello: Normal, today's window is at 21:00
+        await h.Service.DispatchWorldAsync(LocalEnable(Battle, 600));                      // an operator forces a war now
+        Assert.NotEqual(Guid.Empty, h.Service.Territories[Fort].WarId);
+        Assert.NotNull(Live(h, GateL));
+    }
+
+    [Fact]
+    public async Task TheNextDaysWindowAfterABlockedOneStartsItsWar()
+    {
+        long clock = Midnight() + 20 * 3600;                                               // 20:00 UTC
+        var h = await RestartAt(SettledAt(Fort, clock - 1200), clock);
+        uint start = StartedAgo(clock, 3600);
+        await h.Service.DispatchWorldAsync(LocalEnable(Battle, 0, start));
+        Assert.Equal(Guid.Empty, h.Service.Territories[Fort].WarId);
+        await h.Service.DispatchWorldAsync(LocalEnable(Peace));
+        await h.Service.DispatchWorldAsync(LocalEnable(Normal));
+        h.Service.UnixNow = () => clock + 86400;                                           // tomorrow, the same hour
+        await h.Service.DispatchWorldAsync(LocalEnable(Battle, 3600, start));
+        Assert.NotEqual(Guid.Empty, h.Service.Territories[Fort].WarId);
+    }
+
+    [Fact]
+    public async Task AWindowStartASmallClockSkewAheadIsStillTodaysWindow()
+    {
+        long clock = Midnight() + 12 * 3600;
+        var h = await RestartAt(SettledAt(Fort, clock - 1200), clock);
+        await h.Service.DispatchWorldAsync(LocalEnable(Battle, 0, (uint)((clock + 100) % 86400)));   // the world's clock is 100 s ahead of the Map's
+        Assert.NotEqual(Guid.Empty, h.Service.Territories[Fort].WarId);                    // an earlier result is not this window's
+    }
+
+    [Fact]
+    public async Task ABlockedSkyGardenKeepsItsPointsAndAnnouncesNoStart()
+    {
+        long clock = Midnight() + 20 * 3600;
+        var h = await RestartAt(SettledAt(Sky, clock - 1200), clock);
+        var (b, cb) = await h.EnterAsync(1, 1, 1, x: 100, z: 100, name: "Ann", preSeeded: new Character { CharId = 1, Name = "Ann", Level = 10, MaxHp = 100, Hp = 100, MapId = FortMap });
+        cb.Clear();
+        var g = h.Service.Territories[Sky];
+        g.LeftOwner = CampAttack;                                                          // as a saved war left it
+        uint start = StartedAgo(clock, 3600);
+        await h.Service.DispatchWorldAsync(SkyEnable(SkyHello, 0, start));
+        cb.Clear();
+        await h.Service.DispatchWorldAsync(SkyEnable(Battle, 1800, start));
+        Assert.Equal((Guid.Empty, Peace, CampAttack), (g.WarId, g.Status, g.LeftOwner));    // blocked, points untouched
+        Assert.False(cb.Has(Msg.CS_SYSTEMMSG_ACK));                                        // and no "the war starts" news
+    }
+
+    [Fact]
+    public async Task ABlockedFortAndMissionAnnounceNoStart_AWarThatStartsDoes()
+    {
+        long clock = Midnight() + 20 * 3600;
+        uint start = StartedAgo(clock, 3600);
+        var h = await RestartAt(SettledAt(Fort, clock - 1200), clock);
+        var (_, cb) = await h.EnterAsync(1, 1, 1, x: 100, z: 100, name: "Ann", preSeeded: new Character { CharId = 1, Name = "Ann", Level = 10, MaxHp = 100, Hp = 100, MapId = FortMap });
+        cb.Clear();
+        await h.Service.DispatchWorldAsync(LocalEnable(Battle, 0, start));
+        Assert.False(cb.Has(Msg.CS_SYSTEMMSG_ACK));
+        var m = await RestartAt(SettledAt(Mission, clock - 1200), clock);
+        var (_, cm) = await m.EnterAsync(1, 1, 1, x: 100, z: 100, name: "Ann", preSeeded: new Character { CharId = 1, Name = "Ann", Level = 10, MaxHp = 100, Hp = 100, MapId = MissionMap });
+        cm.Clear();
+        await m.Service.DispatchWorldAsync(MissionEnable(Battle, 0, start));
+        Assert.False(cm.Has(Msg.CS_SYSTEMMSG_ACK));
+        var fresh = await RestartAt(SettledAt(Fort, clock - 7200), clock);                 // a result before the window: the war starts and is announced
+        var (_, cf) = await fresh.EnterAsync(1, 1, 1, x: 100, z: 100, name: "Ann", preSeeded: new Character { CharId = 1, Name = "Ann", Level = 10, MaxHp = 100, Hp = 100, MapId = FortMap });
+        cf.Clear();
+        await fresh.Service.DispatchWorldAsync(LocalEnable(Battle, 0, start));
+        Assert.True(cf.Has(Msg.CS_SYSTEMMSG_ACK));
     }
 }
