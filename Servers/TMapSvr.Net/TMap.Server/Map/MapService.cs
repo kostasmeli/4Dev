@@ -696,6 +696,7 @@ public sealed partial class MapService
         FlushItemDirect();                     // incremental item persistence (TSaveItemDirect); off-thread write
         await RunPostBills();                  // unpaid bills past 3 days go back to their sender
         await RetryWelcomeMailAsync();         // SQL-only first-entry gifts, including interrupted dispatch
+        await RetryCastleSettlementsAsync();   // castle results not yet journaled, echoes not yet committed (MapService.Castle.cs)
         RunAuctionEnds();                // auctions whose time is up (MapService.Auction.cs)
         ArenaTick();                           // the arenas' ready and battle clocks (MapService.Arena.cs)
         TournamentTick();                      // the tournament's countdowns and drawn matches (MapService.TournamentMatch.cs)

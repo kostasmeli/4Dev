@@ -76,7 +76,14 @@ once). The echo is committed (`WorldAckedAt`, awaited on the DB lane) before its
 results waiting for an echo are keyed by settlement id, so two open settlements of one castle are both resent. A result or echo without the
 16-byte id (an older peer) is logged as an error and dropped: **deploy mapsvr and worldsvr together**. Functional fix, not a baseline change:
 the stat level now stops at 255 in both paths (`StatExpRule`; the C++ byte wrapped to 0). Known limit: World's applied settlement ids are in
-memory only (follow-up issue).
+memory only (#92).
+Second review follow-up (2026-12-10): a settlement is parked only for a cause that repeats (`CastleSettlementErrors.IsPermanent`: bad data,
+a rejected letter, a SQL constraint/THROW error); a lost connection, deadlock, timeout, exhausted pool or a blocked save lane is retried once and
+left open, and every start logs the parked count. The live path says which step failed: if the journal row (step 1) could not be written the
+settlement stays in memory and is retried every second (a crash meanwhile still loses it, #74), if step 2 failed it replays at the next start.
+A stat exp claim whose answer was lost is checked against SQL, and the online winner's memory gets the exp when the row has it. A failed
+echo-ack write no longer throws out of the handler: the effects wait and the timer retries; an echo whose ack was already committed (the
+earlier try lost its answer) still acts, once per run.
 
 2026-12-09 castle reward recipients (issue #72): `EndCastleWar` now snapshots the winning guild's members on the castle map
 (and the stat-exp characters) at war end, as C++ `EndWar`/`CastleReward` select them; the SQL-success callback mails that list.

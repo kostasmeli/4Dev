@@ -3,8 +3,9 @@
 -- journals one settlement per war end under a GUID minted at that moment. The Map then runs the occupation proc, the
 -- winners' reward letters (TSavePost + attachments) and the settlement's completion mark in ONE transaction, keyed by the
 -- GUID: a replay after a crash or a lost connection returns the stored outcome and never runs the proc twice.
--- Also stored: which snapshotted winners still owe their stat exp (applied exactly once, in memory when they are online
--- at the time, else by SQL) and whether the World has echoed the result (a Map restart resends the pending ones).
+-- Also stored: which snapshotted winners still owe their stat exp (always added to the stored character by SQL, in the same
+-- transaction that marks it applied; a winner in the game gets it in memory as well) and whether the World has echoed the
+-- result (a Map restart resends the pending ones). A settlement whose replay can never succeed is parked (QuarantinedAt).
 -- Schema only; no data changes, no procedure changes.
 USE [TGame_gsp];
 GO

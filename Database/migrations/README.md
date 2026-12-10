@@ -516,11 +516,12 @@ so apply the migration before the Map image, then rebuild `mapsvr` (and `worldsv
 Open settlements (not applied, stat exp owed, or not echoed by the World) are finished at the next Map start.
 Live check: `dotnet run --project Tools/QuestEngineCheck -- --castle-settlement-rollback Database/migrations/072_castle_settlement.sql`.
 
-**Parked settlements (`QuarantinedAt`, `LastError`).** A settlement whose replay can never succeed (a letter that no longer validates,
-stored letters that no longer deserialize, an attachment the item insert refuses) is parked at Map start instead of crash-looping the
-Map: the Map logs an Error naming the settlement id, sets `QuarantinedAt`/`LastError`, and skips it from then on. A transient SQL error
-(deadlock, lock or command timeout, the settlement's own applock timeout) is retried once and then left open for the next start, never
-parked. Operator procedure:
+**Parked settlements (`QuarantinedAt`, `LastError`).** A settlement whose replay can never succeed is parked at Map start instead of
+crash-looping the Map: the Map logs an Error naming the settlement id, sets `QuarantinedAt`/`LastError`, and skips it from then on. Only an
+error that repeats parks a row (a letter that no longer validates, a rejected attachment, a SQL constraint or THROW error, unreadable stored
+letters). **Anything else** (a lost or busy connection, a deadlock or timeout, an exhausted pool, a blocked save lane, the settlement's own
+applock timeout) is retried once and then left open for the next start, never parked. The Map logs a Warning with the count of parked rows at
+every start. Operator procedure:
 1. `SELECT SettlementId, Castle, Type, Guild, LastError FROM TCastleSettlement WHERE QuarantinedAt IS NOT NULL;`
 2. If `AppliedAt IS NULL` nothing happened for it (castle row, letters, stat exp untouched): fix the cause (data or code), then
    `UPDATE TCastleSettlement SET QuarantinedAt = NULL, LastError = NULL WHERE SettlementId = '<id>'` and restart the Map, which replays it.

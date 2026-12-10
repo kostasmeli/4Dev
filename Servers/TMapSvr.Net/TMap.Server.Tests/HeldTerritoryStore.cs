@@ -10,6 +10,7 @@ internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
     {
         public required CastleSettlement Settlement;
         public bool Applied, Acked, Quarantined;
+        public string? Unreadable;
         public int Ret;
         public byte Country;
         public HashSet<uint> StatExpPending = new();
@@ -23,6 +24,14 @@ internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
     public readonly Dictionary<uint, int> SqlStatExp = new();
     /// <summary>Throws from <c>SettleCastleAsync</c> (after the journal row exists) while it returns an exception.</summary>
     public Func<CastleSettlement, Exception?>? SettleFault;
+    /// <summary>Throws from <c>RecordCastleSettlementAsync</c> (before anything is journaled) while it returns an exception.</summary>
+    public Func<Exception?>? RecordFault;
+    /// <summary>Throws from <c>AckCastleSettlementAsync</c>; <c>true</c> in the first element commits the ack before throwing (the answer was lost).</summary>
+    public Func<(bool Commit, Exception Fault)?>? AckFault;
+    /// <summary>Throws after the claim committed (the answer was lost) while it returns true.</summary>
+    public Func<bool>? ClaimLosesItsAnswer;
+    /// <summary>Called inside a claim after SQL took the exp and before the Map hears of it.</summary>
+    public Action<uint>? OnClaim;
     public byte Country = 1;
     public uint Guild = 17;
     public int Calls, Applies;
@@ -43,6 +52,17 @@ internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
 
     public Task VerifyCastleSettlementSchemaAsync() => Task.CompletedTask;
 
+    public Task RecordCastleSettlementAsync(CastleSettlement s)
+    {
+        if (RecordFault?.Invoke() is { } fault) throw fault;
+        Journal.TryAdd(s.Id, new() { Settlement = s, StatExpPending = s.StatExpChars.ToHashSet() });
+        return Task.CompletedTask;
+    }
+
+    public Task<int> CountQuarantinedCastleSettlementsAsync() => Task.FromResult(Journal.Values.Count(r => r.Quarantined));
+
+    public Task<bool> IsCastleStatExpAppliedAsync(Guid settlementId, uint charId) => Task.FromResult(!Journal[settlementId].StatExpPending.Contains(charId));
+
     public async Task<CastleSettlementOutcome> SettleCastleAsync(CastleSettlement s)
     {
         if (!Journal.TryGetValue(s.Id, out var row))
@@ -58,19 +78,29 @@ internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
 
     public Task<List<CastleSettlementRecord>> OpenCastleSettlementsAsync() => Task.FromResult(Journal.Values
         .Where(r => !r.Quarantined && (!r.Applied || !r.Acked || r.StatExpPending.Count != 0))
-        .Select(r => new CastleSettlementRecord(r.Settlement, r.Applied, r.Ret, r.Country, r.Acked, r.StatExpPending.Order().ToList())).ToList());
+        .Select(r => new CastleSettlementRecord(r.Settlement, r.Applied, r.Ret, r.Country, r.Acked, r.StatExpPending.Order().ToList(), r.Unreadable)).ToList());
 
     public Task<bool> ClaimCastleStatExpAsync(Guid settlementId, uint charId)
     {
         var row = Journal[settlementId];
         bool claimed = row.StatExpPending.Remove(charId);
-        if (claimed) { Claims.Add(charId); SqlStatExp[charId] = SqlStatExp.GetValueOrDefault(charId) + row.Settlement.StatExp; }
+        if (claimed)
+        {
+            Claims.Add(charId); SqlStatExp[charId] = SqlStatExp.GetValueOrDefault(charId) + row.Settlement.StatExp;
+            OnClaim?.Invoke(charId);
+            if (ClaimLosesItsAnswer?.Invoke() == true) throw new IOException("The connection dropped after the commit.");
+        }
         return Task.FromResult(claimed);
     }
 
     public Task<bool> AckCastleSettlementAsync(Guid settlementId)
     {
         bool first = !Journal[settlementId].Acked;
+        if (AckFault?.Invoke() is var (commit, fault))
+        {
+            if (commit) Journal[settlementId].Acked = true;
+            throw fault;
+        }
         Journal[settlementId].Acked = true;
         return Task.FromResult(first);
     }

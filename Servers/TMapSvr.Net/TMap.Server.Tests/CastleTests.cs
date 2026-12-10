@@ -101,7 +101,7 @@ public class CastleTests
         }
         finally { store.Release.TrySetResult(); }
         await finish;
-        Assert.Equal(1, store.Calls); Assert.Equal(Castle, store.Territory);
+        Assert.Equal(result < 0 ? 2 : 1, store.Calls); Assert.Equal(Castle, store.Territory);   // a failure that may not repeat is tried once more
         Assert.Equal(result == 0, h.World.Last(Msg.MW_CASTLEOCCUPY_ACK) is not null);
         Assert.Equal(result == 0 ? 1000u : 0u, a.Char.Persist.StatExp);
         Assert.Equal(result == 0, h.World.Last(Msg.MW_GUILDINFO_ACK) is not null);
@@ -319,8 +319,12 @@ public class CastleTests
         War(h).DefPower = War(h).AtkPower + 1;
         var finish = h.Service.DispatchWorldAsync(CastleEnable(4));
         await store.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        uint? memoryAtClaim = null;
+        store.OnClaim = _ => memoryAtClaim = a.Char.Persist.StatExp;
         store.Release.TrySetResult();
         await finish;
+        Assert.Equal(0u, memoryAtClaim);                                                        // SQL took the exp first, memory followed
+        Assert.Equal(1000u, a.Char.Persist.StatExp);
         // the process dies here: memory (and its not yet written snapshot) is gone; a fresh service replays the journal
         var restarted = new MapTestHarness(Store());
         restarted.Service.TerritoryOccupationStore = store;
@@ -329,9 +333,9 @@ public class CastleTests
         Assert.Single(store.Claims);
     }
 
-    /// <summary>Issue #73 review M1: an echo the journal already holds changes nothing.</summary>
+    /// <summary>Issue #73 re-review M-b: an echo the journal already holds (an earlier try committed but lost its answer) still acts, once per run.</summary>
     [Fact]
-    public async Task AnAlreadyAckedEchoChangesNothing()
+    public async Task AnAlreadyAckedEchoStillActsOncePerRun()
     {
         var store = new HeldTerritoryStore(0); store.Release.TrySetResult();
         store.Journal[Open.Id] = new() { Settlement = Open, Applied = true, Country = D, StatExpPending = [] };
@@ -339,11 +343,97 @@ public class CastleTests
         h.Service.TerritoryOccupationStore = store;
         await h.Service.ReplayCastleSettlementsAsync();
         var ack = h.World.Last(Msg.MW_CASTLEOCCUPY_ACK)!;
-        store.Journal[Open.Id].Acked = true;                                                    // an earlier run already committed this echo
+        store.Journal[Open.Id].Acked = true;                                                    // committed by a try whose answer never came
         h.World.Clear();
         await h.Service.DispatchWorldAsync(Echo(ack));
-        Assert.Empty(Gains(h));                                                                 // no points again
-        Assert.Equal(Owner, h.Service.Territories[Castle].Guild);                               // nor the owner change
+        Assert.Contains((DefGuild, 500u, (byte)7, true), Gains(h));                             // acted
+        h.World.Clear();
+        await h.Service.DispatchWorldAsync(Echo(ack));
+        Assert.Empty(Gains(h));                                                                 // but only once
+    }
+
+    /// <summary>Issue #73 re-review M-b: a failed ack write does not throw out of the handler; the effects wait and the timer retries.</summary>
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public async Task AFailedAckWriteIsRetriedOnTheTimerAndTheEffectsFollowOnce(bool committedBeforeFailing)
+    {
+        var store = new HeldTerritoryStore(0); store.Release.TrySetResult();
+        store.Journal[Open.Id] = new() { Settlement = Open, Applied = true, Country = D, StatExpPending = [] };
+        var (h, _, _, _, _) = await Setup();
+        h.Service.TerritoryOccupationStore = store;
+        await h.Service.ReplayCastleSettlementsAsync();
+        var ack = h.World.Last(Msg.MW_CASTLEOCCUPY_ACK)!;
+        int failures = 1;
+        store.AckFault = () => failures-- > 0 ? (committedBeforeFailing, new IOException("connection dropped")) : null;
+        h.World.Clear();
+        await h.Service.DispatchWorldAsync(Echo(ack));                                          // must not throw
+        Assert.Equal(Owner, h.Service.Territories[Castle].Guild);                               // the effects wait for the commit
+        Assert.Empty(Gains(h));
+        await h.Service.OnTimerAsync();                                                         // the retry
+        Assert.Equal(DefGuild, h.Service.Territories[Castle].Guild);
+        Assert.Contains((DefGuild, 500u, (byte)7, true), Gains(h));
+        Assert.True(store.Journal[Open.Id].Acked);
+        h.World.Clear();
+        await h.Service.OnTimerAsync();
+        Assert.Empty(Gains(h));                                                                 // not again
+    }
+
+    /// <summary>Issue #73 re-review M-a: a claim that committed but lost its answer still reaches the online winner's memory.</summary>
+    [Fact]
+    public async Task AStatExpClaimWhoseAnswerWasLostIsStillAppliedInMemory()
+    {
+        var (h, a, _, _, _) = await Setup();
+        a.Char!.LocalId = Castle; a.Char.Persist.StatLevel = 1;
+        var store = new HeldTerritoryStore(0); store.Release.TrySetResult(); h.Service.TerritoryOccupationStore = store;
+        store.ClaimLosesItsAnswer = () => true;
+        await h.Service.DispatchWorldAsync(CastleEnable(1));
+        War(h).DefPower = War(h).AtkPower + 1;
+        await h.Service.DispatchWorldAsync(CastleEnable(4));
+        Assert.Equal(1000, store.SqlStatExp[a.CharId]);
+        Assert.Equal(1000u, a.Char.Persist.StatExp);                                            // memory has it, so the next save keeps it
+    }
+
+    /// <summary>Issue #73 re-review M-d: a failed journal write is kept in memory and retried; the settlement then completes.</summary>
+    [Fact]
+    public async Task AFailedJournalWriteIsRetriedOnTheTimer()
+    {
+        var (h, _, _, _, _) = await Setup();
+        var store = new HeldTerritoryStore(0); store.Release.TrySetResult(); h.Service.TerritoryOccupationStore = store;
+        int failures = 1;
+        store.RecordFault = () => failures-- > 0 ? new IOException("connection dropped") : null;
+        await h.Service.DispatchWorldAsync(CastleEnable(1));
+        War(h).DefPower = War(h).AtkPower + 1;
+        await h.Service.DispatchWorldAsync(CastleEnable(4));
+        Assert.Empty(store.Journal);                                                            // step 1 failed: nothing journaled, nothing applied
+        Assert.False(h.World.Has(Msg.MW_CASTLEOCCUPY_ACK));
+        await h.Service.OnTimerAsync();
+        var row = Assert.Single(store.Journal.Values);
+        Assert.True(row.Applied);
+        Assert.True(h.World.Has(Msg.MW_CASTLEOCCUPY_ACK));
+    }
+
+    /// <summary>Issue #73 re-review M-c: only an error that repeats parks a row; a blocked lane or a busy server leaves it open.</summary>
+    [Fact]
+    public void OnlyARepeatingErrorIsPermanent()
+    {
+        Assert.True(CastleSettlementErrors.IsPermanent(new InvalidDataException("bad")));
+        Assert.True(CastleSettlementErrors.IsPermanent(new IOException("wrapper", new InvalidDataException("bad letter"))));
+        Assert.True(CastleSettlementErrors.IsPermanent(new System.Text.Json.JsonException("bad json")));
+        Assert.False(CastleSettlementErrors.IsPermanent(new IOException("Earlier SQL recovery blocked the territory save.")));
+        Assert.False(CastleSettlementErrors.IsPermanent(new TimeoutException()));
+        Assert.False(CastleSettlementErrors.IsPermanent(new IOException("pool exhausted", new InvalidOperationException("timeout expired"))));
+    }
+
+    /// <summary>Issue #73 re-review L-a: a row whose letters cannot be read parks like any permanent failure.</summary>
+    [Fact]
+    public async Task ARowWithUnreadableLettersIsParked()
+    {
+        var store = new HeldTerritoryStore(0); store.Release.TrySetResult();
+        store.Journal[Open.Id] = new() { Settlement = Open, Unreadable = "Stored letters do not deserialize" };
+        var (h, _, _, _, _) = await Setup();
+        h.Service.TerritoryOccupationStore = store;
+        await h.Service.ReplayCastleSettlementsAsync();
+        Assert.True(store.Journal[Open.Id].Quarantined);
     }
 
     /// <summary>Issue #73 review M1: the live echo commits its ack (once) before acting.</summary>

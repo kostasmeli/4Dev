@@ -14,14 +14,21 @@ public sealed record CastleSettlement(Guid Id, ushort Castle, byte Type, uint Gu
 public sealed record CastleSettlementOutcome(int Ret, byte Country, List<OperatorPostResult> Posts);
 
 /// <summary>A settlement that is not finished: not applied yet, stat exp still owed, or not echoed by the World.</summary>
-public sealed record CastleSettlementRecord(CastleSettlement Settlement, bool Applied, int Ret, byte Country, bool Acked, List<uint> StatExpPending);
+public sealed record CastleSettlementRecord(CastleSettlement Settlement, bool Applied, int Ret, byte Country, bool Acked, List<uint> StatExpPending, string? Unreadable = null);
 
 public interface ICastleSettlementStore
 {
     Task VerifyCastleSettlementSchemaAsync();
     /// <summary>Records the settlement, then applies the occupation proc and the letters in one transaction. Idempotent per id.</summary>
     Task<CastleSettlementOutcome> SettleCastleAsync(CastleSettlement settlement);
+    /// <summary>Journals the settlement (step 1 alone); a no-op when the id is already there.</summary>
+    Task RecordCastleSettlementAsync(CastleSettlement settlement);
+    /// <summary>The settlements that still need work; parked ones are left out. A row whose stored letters cannot be read comes back
+    /// with <see cref="CastleSettlementRecord.Unreadable"/> set instead of failing the whole read.</summary>
     Task<List<CastleSettlementRecord>> OpenCastleSettlementsAsync();
+    Task<int> CountQuarantinedCastleSettlementsAsync();
+    /// <summary>Whether the character's stat exp of the settlement is marked applied (the answer to a claim whose result was lost).</summary>
+    Task<bool> IsCastleStatExpAppliedAsync(Guid settlementId, uint charId);
     /// <summary>Adds the settlement's stat exp to the stored character and marks it applied, in one transaction (the same for a
     /// character in the game: its memory follows, see the Map). False when it was already applied.</summary>
     Task<bool> ClaimCastleStatExpAsync(Guid settlementId, uint charId);
@@ -40,12 +47,16 @@ public static class StatExpRule
         => level < byte.MaxValue && exp + inc > level * 1200u ? ((byte)(level + 1), (byte)Math.Min(point + 1, byte.MaxValue), 0u) : (level, point, exp + inc);
 }
 
-/// <summary>What separates a SQL failure worth one retry (the next start retries it again) from one that repeats forever.</summary>
+/// <summary>What parks a settlement. Only a cause that repeats on every try does (bad data, a constraint, a THROW of ours); a lost or
+/// busy connection, a deadlock, a timeout, an exhausted pool or a blocked save lane all stay open for the next try.</summary>
 public static class CastleSettlementErrors
 {
-    // 1205 deadlock victim, 1222 lock request timeout, -2 command timeout, 51072 the settlement's own applock timeout.
-    public static bool IsTransient(Exception ex)
-        => ex is TimeoutException or SqlException { Number: 1205 or 1222 or -2 or 51072 } || (ex.InnerException is { } inner && IsTransient(inner));
+    // SQL: 515 null insert, 547 constraint, 2601/2627 duplicate key, 2628/8152 truncation, 245/248/8114 conversion; user THROWs (>= 50000)
+    // except 51072, the settlement's own applock timeout.
+    public static bool IsPermanent(Exception ex)
+        => ex is InvalidDataException or JsonException or SqlException { Number: 515 or 547 or 2601 or 2627 or 2628 or 8152 or 245 or 248 or 8114 }
+            or SqlException { Number: >= 50000 and not 51072 }
+        || (ex.InnerException is { } inner && IsPermanent(inner));
 }
 
 public sealed partial class GameDatabase : ICastleSettlementStore
@@ -129,8 +140,13 @@ IF @r<0 THROW 51072,'Castle settlement lock unavailable',1;", c, apply)) await c
                     receiver = await find.ExecuteScalarAsync() as string;
                 }
                 if (receiver is null) continue; // a deleted winner gets no letter (as in OperatorPost)
-                uint postId = await InsertPostAsync(c, apply, new(0, intent.CharId, receiver, "Operator", intent.Title, intent.Message, intent.Type,
-                    intent.Gold, intent.Silver, intent.Cooper, intent.Time), intent.Items, mintItemIds: true);
+                uint postId;
+                try
+                {
+                    postId = await InsertPostAsync(c, apply, new(0, intent.CharId, receiver, "Operator", intent.Title, intent.Message, intent.Type,
+                        intent.Gold, intent.Silver, intent.Cooper, intent.Time), intent.Items, mintItemIds: true);
+                }
+                catch (IOException ex) { throw new InvalidDataException("A castle reward letter was rejected: " + ex.Message, ex); }   // the same letter fails again
                 posts.Add(new(0, postId, intent.CharId, receiver, true));
             }
         // A refused settlement (no winning guild) changed nothing: it owes nobody a stat exp and has nothing to tell the World.
@@ -145,11 +161,33 @@ IF @ret<>0 UPDATE dbo.TCastleSettlementStatExp SET AppliedAt=SYSUTCDATETIME() WH
         return new(result, owner, posts);
     }
 
+    public async Task RecordCastleSettlementAsync(CastleSettlement s)
+    {
+        await using var c = await OpenAsync(default);
+        await using var tx = (SqlTransaction)await c.BeginTransactionAsync();
+        await RecordCastleSettlementAsync(c, tx, s);
+        await tx.CommitAsync();
+    }
+
+    public async Task<int> CountQuarantinedCastleSettlementsAsync()
+    {
+        await using var c = await OpenAsync(default);
+        await using var cmd = new SqlCommand("SELECT COUNT(*) FROM dbo.TCastleSettlement WHERE QuarantinedAt IS NOT NULL", c);
+        return (int)(await cmd.ExecuteScalarAsync() ?? 0);
+    }
+
+    public async Task<bool> IsCastleStatExpAppliedAsync(Guid settlementId, uint charId)
+    {
+        await using var c = await OpenAsync(default);
+        await using var cmd = new SqlCommand("SELECT COUNT(*) FROM dbo.TCastleSettlementStatExp WHERE SettlementId=@id AND CharId=@char AND AppliedAt IS NOT NULL", c);
+        cmd.Parameters.AddRange([SqlProc.In("@id", SqlDbType.UniqueIdentifier, settlementId), SqlProc.In("@char", SqlDbType.Int, unchecked((int)charId))]);
+        return (int)(await cmd.ExecuteScalarAsync() ?? 0) > 0;
+    }
+
     public async Task<List<CastleSettlementRecord>> OpenCastleSettlementsAsync()
     {
         await using var c = await OpenAsync(default);
         var list = new List<CastleSettlementRecord>();
-        var unreadable = new List<(Guid Id, string Error)>();
         await using (var cmd = new SqlCommand(@"SELECT s.SettlementId,s.Castle,s.Type,s.Guild,s.LoseGuild,s.Payload,s.AppliedAt,s.Ret,s.Country,s.WorldAckedAt
 FROM dbo.TCastleSettlement s WHERE s.QuarantinedAt IS NULL AND (s.AppliedAt IS NULL OR s.WorldAckedAt IS NULL
    OR EXISTS(SELECT 1 FROM dbo.TCastleSettlementStatExp e WHERE e.SettlementId=s.SettlementId AND e.AppliedAt IS NULL)) ORDER BY s.CreatedAt", c))
@@ -159,12 +197,16 @@ FROM dbo.TCastleSettlement s WHERE s.QuarantinedAt IS NULL AND (s.AppliedAt IS N
             {
                 List<OperatorPostIntent> letters;
                 try { letters = JsonSerializer.Deserialize<List<OperatorPostIntent>>(r.GetString(5)) ?? []; }
-                catch (JsonException ex) { unreadable.Add((r.GetGuid(0), "Stored letters do not deserialize: " + ex.Message)); continue; }
+                catch (JsonException ex)
+                {
+                    list.Add(new(new(r.GetGuid(0), r.GetUShortSafe(1), r.GetByteSafe(2), r.GetUIntSafe(3), r.GetUIntSafe(4), [], [], 0), false, 0, 0, false, [],
+                        "Stored letters do not deserialize: " + ex.Message));
+                    continue;
+                }
                 list.Add(new(new(r.GetGuid(0), r.GetUShortSafe(1), r.GetByteSafe(2), r.GetUIntSafe(3), r.GetUIntSafe(4), letters, [], 0),
                     !r.IsDBNull(6), r.GetIntSafe(7), r.GetByteSafe(8), !r.IsDBNull(9), []));
             }
         }
-        foreach (var (id, error) in unreadable) await QuarantineAsync(c, id, error);   // never retried: the same bytes fail again
         for (int i = 0; i < list.Count; i++)
         {
             var rec = list[i];
