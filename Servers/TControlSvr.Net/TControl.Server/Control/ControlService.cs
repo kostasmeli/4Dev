@@ -21,6 +21,8 @@ public sealed partial class ControlService
     private readonly ControlState _state;
     private readonly ControlDatabase? _db;
     private readonly ILogger<ControlService> _log;
+    private readonly ILogger _audit;
+    private bool AuditOn => _audit.IsEnabled(LogLevel.Information);
     private readonly IServiceController _svcCtl;
     private readonly IPlatformMonitor _platform;
     private readonly IFileDeploy _fileDeploy;
@@ -31,7 +33,7 @@ public sealed partial class ControlService
     private ManagerSession? _uploadOwner;
 
     public ControlService(
-        ControlState state, ControlDatabase? db, ILogger<ControlService> log,
+        ControlState state, ControlDatabase? db, ILogger<ControlService> log, ILogger audit,
         IServiceController svcCtl, IPlatformMonitor platform, IFileDeploy fileDeploy,
         IOperatorAuthenticator? authenticator = null, ControlServerOptions? options = null,
         CancellationToken stoppingToken = default, Action<ProcessStopResult>? stopCompletion = null)
@@ -39,6 +41,7 @@ public sealed partial class ControlService
         _state = state;
         _db = db;
         _log = log;
+        _audit = audit;
         _svcCtl = svcCtl;
         _platform = platform;
         _fileDeploy = fileDeploy;

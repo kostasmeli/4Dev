@@ -1,9 +1,0 @@
-SCC = This is a Source Code Control file
-
-[4SLogServer.sln]
-SCC_Aux_Path = "E:\TProject"
-SCC_Project_Name = "$/TServer/TLogSvr", QGXAAAAA
-
-[4SLogServer.vcproj]
-SCC_Aux_Path = "E:\TProject"
-SCC_Project_Name = "$/TServer/TLogSvr", QGXAAAAA

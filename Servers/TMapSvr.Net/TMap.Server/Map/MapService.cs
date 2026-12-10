@@ -24,6 +24,10 @@ public sealed partial class MapService
     private readonly IMapEntryStore? _entryStore;
     private readonly TemplateStore _templates;
     private readonly ILogger<MapService> _log;
+    private readonly ILogger _audit;
+
+    /// <summary>Audit events build their strings only when the Audit category is not muted (Serilog override).</summary>
+    private bool AuditOn => _audit.IsEnabled(LogLevel.Information);
 
     private bool _worldReady;
     private uint _tickSeconds;
@@ -33,7 +37,7 @@ public sealed partial class MapService
     public uint NowMs { get; set; }
 
     public MapService(MapServerOptions opt, MapState state, IWorldSink world, GameDatabase? gameDb,
-        TemplateStore templates, ILogger<MapService> log, IMapEntryStore? entryStore = null)
+        TemplateStore templates, ILogger<MapService> log, ILogger audit, IMapEntryStore? entryStore = null)
     {
         _opt = opt;
         _state = state;
@@ -59,6 +63,7 @@ public sealed partial class MapService
         CloakStore = gameDb;
         _templates = templates;
         _log = log;
+        _audit = audit;
     }
 
     // Exposed for tests.

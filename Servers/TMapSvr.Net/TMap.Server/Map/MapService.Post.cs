@@ -255,8 +255,15 @@ public sealed partial class MapService
         if (post.Type == PostBillsType && post.Read == 0) { SendPostResult(s, Msg.CS_POSTGETITEM_ACK, PostNotFound); return; }
         var items = post.Items.ToList();
         long money = ch.MoneyOf(post.Gold, post.Silver, post.Cooper);
-        await JournalPostOperation(s, new PostOperation(Guid.NewGuid(), PostOperationKind.Take, ch.CharId, postId, ch.Name, 0, null, null).Seal(),
-            () => GrantPostContents(s, ch, post, items, money));
+        bool audit = AuditOn;
+        string[] taken = audit ? items.Select(AuditEvents.Describe).ToArray() : [];     // before the push can merge stacks
+        var takeOp = new PostOperation(Guid.NewGuid(), PostOperationKind.Take, ch.CharId, postId, ch.Name, 0, null, null).Seal();
+        await JournalPostOperation(s, takeOp, () => GrantPostContents(s, ch, post, items, money));
+        // Only now is the record durable and applied; a failed append threw above and logs nothing.
+        if (audit && (items.Count != 0 || money != 0))
+            _audit.LogInformation(AuditEvents.MailTaken,
+                "Mail taken on map {Map}: {CharId} ({CharName}) took {Money} copper and {Items} from mail {Post} (operation {Operation})",
+                ch.MapId, ch.CharId, ch.Name, money, taken, postId, takeOp.OperationId);
     }
 
     /// <summary>The player's side of taking a mail's contents: empty the open mail, credit its items and money.</summary>
@@ -364,6 +371,11 @@ public sealed partial class MapService
             var mail = op.Mail!;
             if (mail.Type == PostBillsType && FindByName(mail.Sender) is { IsMain: true }) RegisterBill(mail.SendId, result.PostId, mail.Time + PostDuration);
             NotifyPostRecv(result.PostId, mail.Sender, mail.Target, mail.Title, mail.Type, mail.Time);
+            if (op.Kind == PostOperationKind.Send)
+                if (AuditOn) _audit.LogInformation(AuditEvents.MailSent,
+                    "Mail sent: {CharId} ({CharName}) sent mail {Post} to {Target} with {Money} copper and {Item} (operation {Operation})",
+                    op.CharId, op.CharName, result.PostId, mail.Target, mail.Gold * 1_000_000L + mail.Silver * 1_000L + mail.Cooper,
+                    op.Attachment is { } a ? AuditEvents.Describe(a.TemplateId, a.Count, a.DlId) : "no item", op.OperationId);
         }
         else if (op.Kind == PostOperationKind.Pay)
             FinishBill(op.CharName, op.PostId, op.BillType,

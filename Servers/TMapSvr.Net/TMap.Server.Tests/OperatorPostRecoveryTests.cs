@@ -85,7 +85,7 @@ public sealed class OperatorPostRecoveryTests
             t.Territories.Add(new(LocalType.SkyGarden, 9, 0, 0, "", 0, 0, "", 0));
             var options = new MapServerOptions(); options.Db.GameConnectionString = "Server=fixture;Database=fixture";
             var state = new MapState();
-            S = new(options, state, new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), t, NullLogger<MapService>.Instance)
+            S = new(options, state, new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), t, NullLogger<MapService>.Instance, NullLogger.Instance)
                 { SaveQueueStore = Queue, OperatorPostStore = Posts, PostStore = new FakePostStore(), AuctionEnabled = false };
             _lease = S.OpenSaveQueue()!; S.InitTerritories();
             Ch = new() { CharId = 1, Name = "Hero", Country = 1, AidCountry = 3, MapId = 900, Hp = 100, MaxHp = 100 };

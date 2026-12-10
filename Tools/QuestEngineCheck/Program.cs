@@ -262,7 +262,7 @@ MapService TimerService()
 {
     var templates = new TemplateStore(); templates.Quests[1001] = timerTemplate;
     return new MapService(new MapServerOptions(), new MapState(), new DiscardWorld(), null, templates,
-        NullLogger<MapService>.Instance);
+        NullLogger<MapService>.Instance, NullLogger.Instance);
 }
 var firstTimerService = TimerService(); var timed = new Character { CharId = 1 };
 firstTimerService.LoadQuestProgress(timed, new[] { new QuestLoadRow(1001, 1000, 0, 1) }, Array.Empty<QuestTermLoadRow>());

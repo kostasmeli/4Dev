@@ -221,7 +221,7 @@ public sealed class SqlSaveQueueTests
         options.Db.GameConnectionString = "Server=127.0.0.1,1;Database=4DevQuestTest_unreachable;User Id=fixture;Password=unused;Encrypt=False;Connect Timeout=1;ConnectRetryCount=0;Pooling=False";
         var state = new MapState();
         var service = new MapService(options, state, new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString),
-            new TemplateStore(), Microsoft.Extensions.Logging.Abstractions.NullLogger<MapService>.Instance);
+            new TemplateStore(), Microsoft.Extensions.Logging.Abstractions.NullLogger<MapService>.Instance, Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
         service.SaveQueueStore = new MemorySaveQueueStore(_state);
         using var lease = service.OpenSaveQueue();
         service.ApplyItemIdSeed(1000);
@@ -248,7 +248,7 @@ public sealed class SqlSaveQueueTests
         var options = new TMap.Server.MapServerOptions();
         options.Db.GameConnectionString = "Server=unavailable;Database=fixture";
         var service = new MapService(options, new MapState(), new FakeWorldSink(), null, new TemplateStore(),
-            Microsoft.Extensions.Logging.Abstractions.NullLogger<MapService>.Instance);
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<MapService>.Instance, Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
         Assert.Throws<InvalidOperationException>(() => service.OpenSaveQueue());
     }
 
@@ -262,7 +262,7 @@ public sealed class SqlSaveQueueTests
         options.Db.GameConnectionString = "Server=127.0.0.1,1;Database=4DevQuestTest_unreachable;Connect Timeout=1;ConnectRetryCount=0";
         var state = new MapState();
         var service = new MapService(options, state, new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString),
-            new TemplateStore(), Microsoft.Extensions.Logging.Abstractions.NullLogger<MapService>.Instance);
+            new TemplateStore(), Microsoft.Extensions.Logging.Abstractions.NullLogger<MapService>.Instance, Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
         service.SaveQueueStore = new MemorySaveQueueStore(_state);
         using var lease = service.OpenSaveQueue();
         var ch = new Character { CharId = 17, DbLoaded = loaded, LastSaveMs = 123,

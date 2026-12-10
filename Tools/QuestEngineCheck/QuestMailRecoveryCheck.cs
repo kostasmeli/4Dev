@@ -85,7 +85,7 @@ internal static class QuestMailRecoveryCheck
         opt.Db.GameConnectionString = connection;
         opt.Db.GlobalConnectionString = new SqlConnectionStringBuilder(connection) { InitialCatalog = "TGlobal_gsp" }.ConnectionString;
         var db = new GameDatabase(connection); var state = new MapState(); var channel = new Channel();
-        var service = new MapService(opt, state, new World(), db, t, NullLogger<MapService>.Instance)
+        var service = new MapService(opt, state, new World(), db, t, NullLogger<MapService>.Instance, NullLogger.Instance)
         { QuestPostStore = new FaultStore(db, mode) };
         service.InitQuests(); service.ApplyItemIdSeed(2000000000L + charId * 1000);
         using var journal = service.OpenSaveQueue(); await service.RecoverPendingSavesAsync();

@@ -98,7 +98,7 @@ internal static class FullSaveCheck
         {
             var opt = new MapServerOptions { SaveQueueName = args[1] };
             opt.Db.GameConnectionString = connection; opt.Db.GlobalConnectionString = global;
-            return new(opt, new MapState(), new Discard(), map, new TemplateStore(), NullLogger<MapService>.Instance);
+            return new(opt, new MapState(), new Discard(), map, new TemplateStore(), NullLogger<MapService>.Instance, NullLogger.Instance);
         }
         if (args[0] is "--full-write" or "--full-fail" or "--full-recover")
         {

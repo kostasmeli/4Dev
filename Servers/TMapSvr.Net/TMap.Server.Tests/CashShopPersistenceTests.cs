@@ -112,7 +112,7 @@ public sealed class CashShopPersistenceTests
             Templates.Items[BonusCard] = new(BonusCard, 0, new[] { 1f, 0f, 0f, 0f }, Type: 7, Kind: 86, UseValue: 300);
             Ops = new(Mail);
             var state = new MapState();
-            Service = new(options, state, new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), Templates, Log)
+            Service = new(options, state, new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), Templates, Log, NullLogger.Instance)
                 { SaveQueueStore = Queue, PostOperationStore = Ops, PostStore = Mail, CashStore = Cash, UnixNow = () => 1_000_000 };
             _lease = Service.OpenSaveQueue()!;
             Service.ApplyItemIdSeed(1000000);
@@ -209,7 +209,7 @@ public sealed class CashShopPersistenceTests
 
         var options = Options();
         var ops = new Operations(new FakePostStore());
-        var fresh = new MapService(options, new MapState(), new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), new TemplateStore(), NullLogger<MapService>.Instance)
+        var fresh = new MapService(options, new MapState(), new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), new TemplateStore(), NullLogger<MapService>.Instance, NullLogger.Instance)
             { SaveQueueStore = new MemorySaveQueueStore(state), PostOperationStore = ops, SnapshotWriter = _ => Task.CompletedTask };
         using var lease = fresh.OpenSaveQueue();
         await fresh.RecoverPendingSavesAsync();
@@ -337,7 +337,7 @@ public sealed class CashShopPersistenceTests
         var options = Options();
         var ops = new Operations(new FakePostStore());
         SaveQueueEntry? written = null;
-        var fresh = new MapService(options, new MapState(), new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), new TemplateStore(), NullLogger<MapService>.Instance)
+        var fresh = new MapService(options, new MapState(), new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), new TemplateStore(), NullLogger<MapService>.Instance, NullLogger.Instance)
             { SaveQueueStore = new MemorySaveQueueStore(state), PostOperationStore = ops, SnapshotWriter = e => { written = e; return Task.CompletedTask; } };
         using var lease = fresh.OpenSaveQueue();
         await fresh.RecoverPendingSavesAsync();
@@ -513,7 +513,7 @@ public sealed class CashShopPersistenceTests
 
         var options = Options(); var mapState = new MapState(); var client = new FakeClientChannel();
         var ops = new Operations(new FakePostStore());
-        var fresh = new MapService(options, mapState, new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), new TemplateStore(), NullLogger<MapService>.Instance)
+        var fresh = new MapService(options, mapState, new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), new TemplateStore(), NullLogger<MapService>.Instance, NullLogger.Instance)
             { SaveQueueStore = new MemorySaveQueueStore(state), PostOperationStore = ops, SnapshotWriter = _ => Task.CompletedTask };
         mapState.Register(new ClientSession(client) { CharId = 1, UserId = 1, Key = 1, Channel = 1, IsMain = true, State = EnterState.InGame, Char = new Character { CharId = 1, Name = "Alice", DbLoaded = true } });
         using var lease = fresh.OpenSaveQueue();

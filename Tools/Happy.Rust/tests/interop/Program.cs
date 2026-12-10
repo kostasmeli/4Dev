@@ -37,7 +37,7 @@ state.Events.Add(42, example); state.EventIndex = 42;
 var golden = new PacketWriter(Msg.CT_EVENTLIST_ACK).WriteUInt16(1); example.Write(golden);
 File.WriteAllBytes(Path.Combine(root, "event-packet.bin"), golden.ToArray());
 
-var service = new ControlService(state, null, NullLogger<ControlService>.Instance,
+var service = new ControlService(state, null, NullLogger<ControlService>.Instance, NullLogger.Instance,
     new FixtureProcesses(), new FixtureMonitor(), files, new FixtureAuth(), options);
 var batch = Channel.CreateUnbounded<Func<Task>>();
 using var stop = new CancellationTokenSource();

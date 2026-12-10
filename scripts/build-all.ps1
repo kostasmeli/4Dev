@@ -7,7 +7,7 @@
     builds Servers\TServer.sln (servers + TNetLib + TProtocol). That is the only
     MSBuild solution still maintained: the game client builds with CMake
     (Client/build.ps1) and the .NET servers with Servers\Servers.Net.slnx. The
-    old TachyonControl, TLogSvr, TCMLParser, TLauncher and Happy solutions now
+    old TachyonControl, TCMLParser, TLauncher and Happy solutions now
     live under Legacy\ and are not built.
 
     It keeps going after a failure and prints a pass/fail summary at the end.

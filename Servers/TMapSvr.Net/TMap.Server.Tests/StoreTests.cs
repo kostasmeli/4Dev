@@ -158,6 +158,21 @@ public class StoreTests
     }
 
     [Fact]
+    public async Task Buy_IsAuditedAsAPlayerTrade_AndARefusedBuyIsNot()
+    {
+        var store = Store();
+        var (h, s, b) = await Opened(store, offerCount: 5, stackCount: 5);
+        s.Char!.FindInven(Back)!.FindItem(0)!.DlId = 555;
+
+        await h.Service.DispatchClientAsync(b, MapTestHarness.StoreItemBuyReq("Seller", item: 0, count: 9));   // more than offered
+        Assert.Empty(h.Audit.Entries);
+        await h.Service.DispatchClientAsync(b, MapTestHarness.StoreItemBuyReq("Seller", item: 0, count: 2));
+
+        var e = h.Audit.Single(AuditEvents.StoreTraded).Properties;
+        Assert.Equal(2u, e["Buyer"]); Assert.Equal(1u, e["Seller"]); Assert.Equal($"{Tradable}x2#555", e["Item"]); Assert.Equal(2000L, e["Money"]);
+    }
+
+    [Fact]
     public async Task Buy_LastOffer_AutoClosesStore()
     {
         var store = Store();

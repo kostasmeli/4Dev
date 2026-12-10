@@ -47,7 +47,7 @@ internal sealed class AuctionFixture : IDisposable
         var options = new MapServerOptions();
         options.Db.GameConnectionString = "Server=127.0.0.1,1;Database=4DevQuestTest_unreachable;User Id=fixture;Password=unused;Encrypt=False;Connect Timeout=1;ConnectRetryCount=0;Pooling=False";
         Ops = new(Db, Mail);
-        Service = new(options, State, new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), Templates, NullLogger<MapService>.Instance)
+        Service = new(options, State, new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), Templates, NullLogger<MapService>.Instance, NullLogger.Instance)
             { SaveQueueStore = Queue, PostOperationStore = Ops, PostStore = Mail, AuctionStore = Db, UnixNow = () => 500 };
         _lease = Service.OpenSaveQueue()!;
         Service.ApplyItemIdSeed(1000000);
@@ -246,7 +246,7 @@ public sealed class AuctionPersistenceTests
         var options = new MapServerOptions();
         options.Db.GameConnectionString = "Server=127.0.0.1,1;Database=4DevQuestTest_unreachable;User Id=fixture;Password=unused;Encrypt=False;Connect Timeout=1;ConnectRetryCount=0;Pooling=False";
         var db = new FakeAuctionStore(); var mail = new FakePostStore(); var ops = new FakeAuctionOperations(db, mail);
-        var fresh = new MapService(options, new MapState(), new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), new TemplateStore(), NullLogger<MapService>.Instance)
+        var fresh = new MapService(options, new MapState(), new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), new TemplateStore(), NullLogger<MapService>.Instance, NullLogger.Instance)
             { SaveQueueStore = new MemorySaveQueueStore(state), PostOperationStore = ops, AuctionStore = db };
         using var lease = fresh.OpenSaveQueue();
         await Assert.ThrowsAsync<IOException>(() => fresh.RecoverPendingSavesAsync());                // the snapshot step of the unreachable database
@@ -410,7 +410,7 @@ public sealed class AuctionPersistenceTests
         var options = new MapServerOptions();
         options.Db.GameConnectionString = "Server=127.0.0.1,1;Database=4DevQuestTest_unreachable;User Id=fixture;Password=unused;Encrypt=False;Connect Timeout=1;ConnectRetryCount=0;Pooling=False";
         var templates = new TemplateStore(); templates.Items[Potion] = PotionTpl; templates.Items[Sword] = SwordTpl;
-        var fresh = new MapService(options, new MapState(), new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), templates, NullLogger<MapService>.Instance)
+        var fresh = new MapService(options, new MapState(), new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), templates, NullLogger<MapService>.Instance, NullLogger.Instance)
             { SaveQueueStore = new MemorySaveQueueStore(state), PostOperationStore = ops, PostStore = mail, AuctionStore = db, SnapshotWriter = _ => Task.CompletedTask };
         lease = fresh.OpenSaveQueue()!;
         return fresh;

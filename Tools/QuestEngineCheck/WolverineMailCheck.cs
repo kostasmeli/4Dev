@@ -172,7 +172,7 @@ internal static class WolverineMailCheck
         var opt = new TMap.Server.MapServerOptions { SaveQueueName = "wolverine-legacy-" + Guid.NewGuid().ToString("N") };
         opt.Db.GameConnectionString = connection;
         var service = new TMap.Server.Map.MapService(opt, new(), new DiscardWorld(), new GameDatabase(connection), new(),
-            Microsoft.Extensions.Logging.Abstractions.NullLogger<TMap.Server.Map.MapService>.Instance)
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<TMap.Server.Map.MapService>.Instance, Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance)
             { OperatorPostStore = mail, LegacyOperatorPostForward = mail.ForwardLegacyIntentAsync };
         using (var queue = (TMap.Server.Map.SqlSaveQueue)service.OpenSaveQueue()!)
         {

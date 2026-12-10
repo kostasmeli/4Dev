@@ -36,15 +36,11 @@ public sealed class MapServerOptions
     /// </summary>
     public byte[] Channels { get; set; } = Array.Empty<byte>();
 
-    /// <summary>UDP log-sink endpoint. C++ <c>LogIP</c>/<c>LogPort</c> (default 127.0.0.1:7000).</summary>
-    public string LogIp { get; set; } = "127.0.0.1";
-
     /// <summary>Legacy configuration compatibility only. Source IP no longer grants Control privileges.</summary>
     public string ControlIp { get; set; } = "";
     /// <summary>Dedicated mutual-TLS control listener; 0 disables direct Control access.</summary>
     public int ControlPort { get; set; }
     public Security.PeerTlsServerOptions ControlTls { get; set; } = new();
-    public int LogPort { get; set; } = 7000;
 
     /// <summary>
     /// When true the client plane is accepted in plaintext (no RC4/XOR cipher). The deployed C++ map runs

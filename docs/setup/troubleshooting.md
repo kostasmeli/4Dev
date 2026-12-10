@@ -28,6 +28,33 @@ Most problems come from Docker not running, a failed migration, or missing LFS f
 | VS installer run from a script appears to do nothing | Installer needs elevation; window was closed | Run it elevated: `Start-Process ... -Verb RunAs -Wait` and check exit code 0 |
 | Control log: `Server NNNNN requires configured PeerTls; connection denied` | Extra servers in the backup's topology tables | Expected locally; Control still registers with World and Map |
 
+## Audit log
+
+Map and Control write operator audit events to the normal Serilog console output under the logger category
+`Audit` (`docker compose logs mapsvr | grep Audit`). One Information event is written after a successful action,
+never for a refused one, with named properties (character id and name, item as `templateIdxcount#uid`, money in
+copper, map, partner or target). The event ids are in `AuditEvents.cs` of each project.
+
+| Server | Events |
+|---|---|
+| Map | `DealCompleted` (9001), `AuctionRegistered` / `AuctionBid` / `AuctionBought` / `AuctionSettled` (9010-9013), `StoreBought` / `StoreSold` / `StoreTraded` (9020-9022, the last is a player-store purchase), `QuestItemTaken` (9023, a routing-quest pickup from an NPC), `ItemDestroyed` (9030, an item dropped out of the bags), `ItemPickedUp` (9031, corpse loot), `MailSent` / `MailTaken` (9040-9041) |
+| Control | `Announcement`, `Kick` (a kick requested and relayed), `Move`, `Ban`, `ChatBan` (9101-9105), each with the operator's id |
+
+Auction and mail events may repeat after a restart replays an unfinished operation: they carry an `Operation` id,
+so dedupe by it. Deal, player-store, auction and mail events are written once the exchange is durable. Shop buy and
+sell, item destroy and corpse pickup follow the immediate client answer and are not durable: a crash before the
+next character save can roll the action back although its event was written. A mail take whose record was saved
+but whose later step failed is applied by the next replay without a `MailTaken` line.
+
+Mute or change them with the existing Serilog configuration, per server, in `appsettings.json` or as an
+environment variable in `docker-compose.yml`:
+
+```json
+"Serilog": { "MinimumLevel": { "Override": { "Audit": "Warning" } } }
+```
+
+`Serilog__MinimumLevel__Override__Audit=Warning` is the same setting as an environment variable.
+
 ## Crash dumps
 
 Every .NET server (login, world, map, patch, control) writes a dump when the runtime crashes on an unhandled

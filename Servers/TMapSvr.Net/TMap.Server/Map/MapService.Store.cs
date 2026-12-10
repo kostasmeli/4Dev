@@ -170,6 +170,10 @@ public sealed partial class MapService
             if (t.Store.IsOpen) SendCS_STOREITEMLIST_ACK(s, t);          // refresh the buyer's list (C++ 11541)
             SendCS_STOREITEMBUY_ACK(s, StoreResult.Success, itemId, count);
             CheckpointPlayerExchange(buyer, seller);
+            if (AuditOn)
+                _audit.LogInformation(AuditEvents.StoreTraded,
+                    "Player store trade on map {Map}: {Buyer} ({BuyerName}) bought {Item} from {Seller} ({SellerName}) for {Money} copper",
+                    buyer.MapId, buyer.CharId, buyer.Name, AuditEvents.Describe(itemId, count, sellItem.DlId), seller.CharId, seller.Name, money);
             if (closeStore) BroadcastStoreClose(t, p => p != s && p != t);
         }
         catch

@@ -52,7 +52,7 @@ public sealed class PeerTransportTests
             await client.ConnectAsync((IPEndPoint)listener.LocalEndpoint);
             await using var connection = new ClientConnection(await listener.AcceptSocketAsync(), NullLogger.Instance);
             var options = new MapServerOptions { ControlIp = "127.0.0.1" };
-            var service = new MapService(options, new(), new FakeWorldSink(), null, new(), NullLogger<MapService>.Instance);
+            var service = new MapService(options, new(), new FakeWorldSink(), null, new(), NullLogger<MapService>.Instance, NullLogger.Instance);
             await service.OnClientConnectedAsync(connection);
             Assert.False(((ClientSession)connection.State!).IsControl);
             Assert.True(connection.UseCrypt);
@@ -69,7 +69,7 @@ public sealed class PeerTransportTests
         using var tls = new TlsPeerAuthenticator(certificates.Server);
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         var port = FreePort();
-        var service = new MapService(new(), new(), new FakeWorldSink(), null, new(), NullLogger<MapService>.Instance);
+        var service = new MapService(new(), new(), new FakeWorldSink(), null, new(), NullLogger<MapService>.Instance, NullLogger.Instance);
         var listener = new ClientListener(NullLogger.Instance) { ControlAuthenticator = tls };
         var listen = listener.ListenAsync(port,
             (conn, packet) => new ValueTask(service.DispatchClientAsync((ClientSession)conn.State!, packet)),

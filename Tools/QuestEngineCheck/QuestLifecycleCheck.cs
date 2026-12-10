@@ -35,7 +35,7 @@ internal static class QuestLifecycleCheck
         opt.Db.GameConnectionString = connection;
         opt.Db.GlobalConnectionString = new SqlConnectionStringBuilder(connection) { InitialCatalog = "TGlobal_gsp" }.ConnectionString;
         var map = new GameDatabase(connection); var state = new MapState(); var channel = new Channel();
-        var service = new MapService(opt, state, new World(), map, templates, NullLogger<MapService>.Instance);
+        var service = new MapService(opt, state, new World(), map, templates, NullLogger<MapService>.Instance, NullLogger.Instance);
         service.InitQuests(); service.ApplyItemIdSeed(2000000000);
         using var journal = service.OpenSaveQueue();
         await service.RecoverPendingSavesAsync();

@@ -20,7 +20,7 @@ internal static class GorPortalLifecycleCheck
         {
             ushort npcId=route.GetProperty("npc_id").GetUInt16(),portal=route.GetProperty("portal_id").GetUInt16();
             var expected=route.GetProperty("expected");ushort mapId=expected.GetProperty("map_id").GetUInt16();float x=expected.GetProperty("x").GetSingle(),y=expected.GetProperty("y").GetSingle(),z=expected.GetProperty("z").GetSingle();
-            var state=new MapState();var world=new Sink();var client=new Sink();var service=new MapService(new MapServerOptions{Channels=new byte[]{1}},state,world,null,templates,NullLogger<MapService>.Instance);service.InitNpcs();
+            var state=new MapState();var world=new Sink();var client=new Sink();var service=new MapService(new MapServerOptions{Channels=new byte[]{1}},state,world,null,templates,NullLogger<MapService>.Instance, NullLogger.Instance);service.InitNpcs();
             var npc=state.FindNpc(npcId) ?? throw new InvalidOperationException("Source NPC missing");
             var ch=new Character{CharId=1,Country=4,Hp=73,MaxHp=100,MapId=npc.MapId,PosX=npc.PosX,PosY=npc.PosY,PosZ=npc.PosZ};
             var session=new ClientSession(client){CharId=1,UserId=1,Key=11,IsMain=true,Channel=1,State=EnterState.InGame,Char=ch};state.Register(session);

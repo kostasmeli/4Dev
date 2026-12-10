@@ -584,6 +584,11 @@ public sealed partial class MapService
                         Bid = call.Start, StartTime = o.Start, End = o.End, Code = item.Template?.Code ?? 0,
                     });
                 }
+                if (done)
+                    if (AuditOn) _audit.LogInformation(AuditEvents.AuctionRegistered,
+                        "Auction registered: {CharId} ({CharName}) listed {Item} as lot {Auction} at NPC {Npc}, start {Start} direct {Direct} copper (operation {Operation})",
+                        op.CharId, op.CharName, AuditEvents.Describe(call.LotItem!.Value.TemplateId, call.LotItem.Value.Count, call.LotItemId),
+                        o.AuctionId, call.NpcId, call.Start, call.Direct, op.OperationId);
                 break;
             case PostOperationKind.AuctionBid:
                 if (actor is not null) SendByteAck(actor, Msg.CS_AUCTIONBID_ACK, (byte)o.Ret);
@@ -597,6 +602,9 @@ public sealed partial class MapService
                         SaveInterest(bidder);
                     }
                     if (o.OtherName.Length != 0 && FindByName(o.OtherName)?.Char is { } dropped) ListSave(dropped.AuctionBid, false, call.AuctionId);
+                    if (AuditOn) _audit.LogInformation(AuditEvents.AuctionBid,
+                        "Auction bid: {CharId} ({CharName}) bid {Bid} copper on lot {Auction} (item uid {ItemUid}), outbidding {Outbid} (operation {Operation})",
+                        op.CharId, op.CharName, call.Price, call.AuctionId, call.LotItemId, o.OtherName, op.OperationId);
                 }
                 break;
             case PostOperationKind.AuctionBuy:
@@ -609,6 +617,9 @@ public sealed partial class MapService
                         else { lot.Item.Count -= call.Count; lot.Direct -= call.Price * call.Count; }
                     }
                     if (o.OtherName.Length != 0 && FindByName(o.OtherName)?.Char is { } dropped) ListSave(dropped.AuctionBid, false, call.AuctionId);
+                    if (AuditOn) _audit.LogInformation(AuditEvents.AuctionBought,
+                        "Auction buy: {CharId} ({CharName}) bought {Count} of lot {Auction} (item uid {ItemUid}) from {Seller} for {Total} copper (operation {Operation})",
+                        op.CharId, op.CharName, call.Count, call.AuctionId, call.LotItemId, o.SellerName, call.Price * call.Count, op.OperationId);
                 }
                 break;
             case PostOperationKind.AuctionCancel:
@@ -625,6 +636,10 @@ public sealed partial class MapService
                 else lot.RetryAt = UnixNow() + 60;                                             // RETURN 2; fixed: the C++ left it stuck
                 break;
         }
+        if (done && op.Kind == PostOperationKind.AuctionEnd)
+            if (AuditOn) _audit.LogInformation(AuditEvents.AuctionSettled,
+                "Auction settled: lot {Auction} (item uid {ItemUid}) of {Seller} ended with buyer {Buyer} for {Price} copper (operation {Operation})",
+                call.AuctionId, call.LotItemId, op.CharName, o.OtherName.Length != 0 ? o.OtherName : "none (returned)", o.Price, op.OperationId);
         if (lot is not null) lot.BusyOp = null;                                               // a lot that is gone no longer matters
         foreach (var letter in o.Delivered) NotifyPostRecv(letter.PostId, letter.Sender, letter.Target, letter.Title, letter.Type, letter.Time);
     }

@@ -43,7 +43,7 @@ public sealed class DealPersistenceTests
             var state = new MapState(); var templates = new TemplateStore();
             templates.Items[300] = new(300, 0, new float[4], IsSell: 1);
             templates.Items[301] = new(301, 0, new float[4], IsSell: 1);
-            Service = new(options, state, new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), templates, NullLogger<MapService>.Instance);
+            Service = new(options, state, new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), templates, NullLogger<MapService>.Instance, NullLogger.Instance);
             Service.SaveQueueStore = Queue; Lease = Service.OpenSaveQueue()!;
             if (seeded) Service.ApplyItemIdSeed(1000000);
             ClientSession Player(uint id, string name, FakeClientChannel client, ushort itemId)
