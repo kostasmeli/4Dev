@@ -66,6 +66,7 @@ public sealed partial class MapService
                 SendEveryoneOut(z.MapId);
                 break;
             case BsBattle:
+                if (WindowAlreadySettled(g, _skyWindowStart)) { SetEndedState(g, true); break; }   // a restart after the win: no second war
                 BeginSkyGardenWar(g, []);
                 BeginTerritoryWar(g, second);
                 break;
@@ -139,7 +140,7 @@ public sealed partial class MapService
         Guid warId = EndTerritoryWar(g, new TerritoryWarEnd(type, 0, 0, country), resumed);
         if (TerritoryOccupationStore is { } db)
         {
-            QueueTerritoryWrite(g, async () =>
+            QueueTerritoryResult(g, warId, async () =>
             {
                 int result = await SaveTerritoryResultAsync(() => db.SaveSkyGardenOccupyAsync(country, g.Id, type, warId));
                 if (result == 0) SendSkyGardenOccupied(g, type, country);

@@ -77,6 +77,7 @@ public sealed partial class MapService
                 foreach (var id in new[] { z.BossSpawnId, z.LGateKeeperSpawnId, z.RGateKeeperSpawnId }) DelMonSpawn(id, DefaultChannel);
                 break;
             case BsBattle:
+                if (WindowAlreadySettled(t, _localWindowStart)) { SetEndedState(t, true); break; }   // a restart after the capture: no second war
                 BeginFortWar(t, []);
                 BeginTerritoryWar(t, second);
                 break;
@@ -144,7 +145,7 @@ public sealed partial class MapService
             OnLocalOccupied(t, 0, type, country, guild);
             return;
         }
-        QueueTerritoryWrite(t, async () =>
+        QueueTerritoryResult(t, warId, async () =>
         {
             var result = await SaveTerritoryResultAsync(() => db.SaveLocalOccupyAsync(t.Id, type, guildId, charId, warId));
             OnLocalOccupied(t, result.Ret, type, result.Country, result.Guild);

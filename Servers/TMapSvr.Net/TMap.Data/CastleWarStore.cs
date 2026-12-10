@@ -13,6 +13,9 @@ public interface ICastleWarStore
     /// <summary>Replaces the castle's snapshot; a no-op when a settlement with that war id exists (a late snapshot never revives a settled war).</summary>
     Task SaveCastleWarAsync(CastleWarRow war);
     Task<List<CastleWarRow>> LoadCastleWarsAsync();
+    /// <summary>When each territory's latest settled war (migration 076) was settled, in Unix seconds: a restart inside a war window must not
+    /// start a second war there.</summary>
+    Task<Dictionary<ushort, long>> LoadLastSettledTerritoryWarsAsync();
 }
 
 public sealed partial class GameDatabase : ICastleWarStore
@@ -51,6 +54,33 @@ DELETE dbo.TCastleWar WHERE WarId=@id;
 DELETE dbo.TTerritoryWarSettled WHERE SettledAt<DATEADD(day,-7,SYSUTCDATETIME());", c, tx);
         cmd.Parameters.AddRange([SqlProc.In("@id", SqlDbType.UniqueIdentifier, warId), SqlProc.In("@territory", SqlDbType.SmallInt, unchecked((short)territory))]);
         await cmd.ExecuteNonQueryAsync(ct);
+    }
+
+    /// <summary>What a territory occupation save returns instead of running its proc when the war's result is recorded already (a repeat of a
+    /// result that committed with its answer lost): not a success, so nothing is published twice.</summary>
+    public const int TerritoryWarAlreadySettled = 1;
+
+    public static async Task<bool> IsTerritoryWarSettledAsync(SqlConnection c, SqlTransaction tx, Guid warId, CancellationToken ct = default)
+    {
+        if (warId == Guid.Empty) return false;
+        await using var cmd = new SqlCommand("SELECT COUNT(*) FROM dbo.TTerritoryWarSettled WITH(UPDLOCK,HOLDLOCK) WHERE WarId=@id", c, tx);
+        cmd.Parameters.Add(SqlProc.In("@id", SqlDbType.UniqueIdentifier, warId));
+        return (int)(await cmd.ExecuteScalarAsync(ct) ?? 0) > 0;
+    }
+
+    public async Task<Dictionary<ushort, long>> LoadLastSettledTerritoryWarsAsync()
+    {
+        await using var c = await OpenAsync(default);
+        return await LoadLastSettledTerritoryWarsAsync(c, null);
+    }
+
+    public static async Task<Dictionary<ushort, long>> LoadLastSettledTerritoryWarsAsync(SqlConnection c, SqlTransaction? tx)
+    {
+        await using var cmd = new SqlCommand("SELECT Territory,DATEDIFF_BIG(second,'1970-01-01',MAX(SettledAt)) FROM dbo.TTerritoryWarSettled GROUP BY Territory", c, tx);
+        await using var r = await cmd.ExecuteReaderAsync();
+        var map = new Dictionary<ushort, long>();
+        while (await r.ReadAsync()) map[r.GetUShortSafe(0)] = r.GetInt64(1);
+        return map;
     }
 
     public async Task<List<CastleWarRow>> LoadCastleWarsAsync()

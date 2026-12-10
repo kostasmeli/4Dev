@@ -35,8 +35,36 @@ public sealed partial class MapService
     /// <summary>The fort's next war date at its restore, to tell whether the world's connect has moved it since (as for a castle).</summary>
     private readonly Dictionary<ushort, long> _resumedFortNextDefend = new();
 
-    /// <summary>The wars this run rebuilt from a snapshot and that are not over: only these end on their own saved time.</summary>
-    private readonly HashSet<Guid> _resumedWars = new();
+    /// <summary>How long past its end a war may run before the Map settles it as a peace itself: the world's Peace status normally comes first.
+    /// Without this a missed Peace (the Map was down, or the world's alarm was lost) would leave the territory at war until the next day.</summary>
+    public const int WarEndGraceSeconds = 60;
+
+    /// <summary>When each territory's latest war was settled before this start (migration 076), to tell a window that already had its
+    /// result from a new one; read at restore, empty without a database.</summary>
+    private Dictionary<ushort, long> _settledBeforeStart = new();
+    // The war window's start the world last told, as seconds of the local day (a fort's and a mission's hello, a sky garden's every status).
+    private uint _localWindowStart, _missionWindowStart, _skyWindowStart;
+
+    /// <summary>The world's Battle status reaches a territory with no war while its window already had a result (a restart after a capture,
+    /// the world's hello says Battle again): no second war is started; the territory stays as the capture left it.</summary>
+    private bool WindowAlreadySettled(Territory t, uint windowStart)
+    {
+        if (windowStart == 0 || !_settledBeforeStart.TryGetValue(t.Id, out long settledAt)) return false;
+        long now = UnixNow(), start = now - (long)LocalNow().TimeOfDay.TotalSeconds + windowStart % 86400;
+        if (start > now) start -= 86400;                                         // the window began yesterday, past midnight
+        if (settledAt < start) return false;
+        _log.LogInformation("Territory {Territory} had its result at {At} inside the war window that began at {Start}; no second war is started.", t.Id, settledAt, start);
+        return true;
+    }
+
+    /// <summary>The state a territory is left in by a war that ended in a capture (also the live end's): a fort stays in battle until the
+    /// peace, a mission and a sky garden are at peace; a held end is peace for all.</summary>
+    private static void SetEndedState(Territory t, bool taken)
+    {
+        t.Occupied = taken;
+        t.CanBattle = taken || t.Type == LocalType.Mission;
+        if (t.Type != LocalType.Occupation || !taken) t.Status = BsPeace;
+    }
 
     /// <summary>What each territory's last successful snapshot said (war id, end, payload), so an unchanged war is not written again every
     /// five seconds. Set on the DB lane after the write, so a failed one is tried again.</summary>
@@ -69,8 +97,31 @@ public sealed partial class MapService
         if (!alreadySaved) SaveTerritoryWar(t, end);
         t.WarId = Guid.Empty;
         t.WarEndUnix = 0;
-        _resumedWars.Remove(id);
         return id;
+    }
+
+    /// <summary>A fort's, mission's or sky garden's result write: when it fails and ends a war, it is queued once more on the next tick (a lost
+    /// connection or a deadlock; a result that committed with its answer lost is refused by the transaction's own check), and a second failure
+    /// is logged by the territory lane. The war's row, saved as over, stays for the next start.</summary>
+    private void QueueTerritoryResult(Territory t, Guid warId, Func<Task> write)
+    {
+        QueueTerritoryWrite(t, async () =>
+        {
+            try { await write(); }
+            catch (Exception ex) when (warId != Guid.Empty)
+            {
+                _log.LogWarning(ex, "The result of war {War} of territory {Territory} failed; it is tried once more on the next tick, its row stays for a restart.", warId, t.Id);
+                _territoryResultRetries.Add((t, write));
+            }
+        });
+    }
+
+    private readonly List<(Territory Territory, Func<Task> Write)> _territoryResultRetries = new();
+
+    private void RetryTerritoryResults()
+    {
+        foreach (var (t, write) in _territoryResultRetries.ToList()) QueueTerritoryWrite(t, write);
+        _territoryResultRetries.Clear();
     }
 
     private IEnumerable<Monster> LiveMonsters(ushort spawnId)
@@ -106,14 +157,13 @@ public sealed partial class MapService
             if (!_castleWarWrites.TryGetValue(t.Id, out var last) || last.IsCompleted) SaveTerritoryWar(t);
     }
 
-    /// <summary>The timer's share: a resumed war whose saved end has passed is over (the world told the Map nothing while it was down, and a sky
-    /// garden's connect says nothing about its status): settled as a peace would.</summary>
-    private void ExpireResumedTerritoryWars()
+    /// <summary>The timer's share: a war whose end passed by the grace period is over (the world told the Map nothing while it was down, a sky
+    /// garden's connect says nothing about its status, or the world's Peace was lost): settled as a peace would.</summary>
+    private void ExpireTerritoryWars()
     {
-        if (_resumedWars.Count == 0) return;
-        foreach (var t in WarTerritories.Where(t => _resumedWars.Contains(t.WarId) && t.WarEndUnix != 0 && UnixNow() >= t.WarEndUnix).ToList())
+        foreach (var t in WarTerritories.Where(t => t.WarId != Guid.Empty && t.WarEndUnix != 0 && UnixNow() >= t.WarEndUnix + WarEndGraceSeconds).ToList())
         {
-            _log.LogInformation("The resumed war {War} of territory {Territory} ran out while the Map was down; settled as a peace.", t.WarId, t.Id);
+            _log.LogInformation("The war {War} of territory {Territory} is past its end and the world's peace did not come; settled as a peace.", t.WarId, t.Id);
             t.Status = BsPeace;
             switch (t.Type)
             {
@@ -141,15 +191,17 @@ public sealed partial class MapService
         t.WarEndUnix = row.EndUnix;
         t.Status = BsBattle;
         (t.LeftOwner, t.MiddleOwner, t.RightOwner) = (state.LeftOwner, state.MiddleOwner, state.RightOwner);
-        _resumedWars.Add(row.WarId);
-        // The world's connect shows the status and the news follow its alarms; a Battle the Map already is in starts nothing.
-        switch (t.Type)
-        {
-            case LocalType.Occupation: _localPhase = BsBattle; _resumedFortNextDefend[t.Id] = t.NextDefend; break;
-            case LocalType.Mission: _missionPhase = BsBattle; break;
-            default: _skyPhase = BsBattle; break;
-        }
-        if (state.End is { } end) ResumeEndedTerritoryWar(t, end);
+        // The world's connect shows the status and the news follow its alarms; a Battle the Map already is in starts nothing. A war saved as
+        // over leaves the news phase alone: the world's Battle then reads as a start, as it does after any result.
+        if (t.Type == LocalType.Occupation) _resumedFortNextDefend[t.Id] = t.NextDefend;
+        if (state.End is null)
+            switch (t.Type)
+            {
+                case LocalType.Occupation: _localPhase = BsBattle; break;
+                case LocalType.Mission: _missionPhase = BsBattle; break;
+                default: _skyPhase = BsBattle; break;
+            }
+        if (state.End is { } end) ResumeEndedTerritoryWar(t, state, end);
         else ResumeRunningTerritoryWar(t, state);
         _log.LogInformation("Resumed the war of {Kind} {Territory} (war {War}{Over}), {Left} s left.", t.Type, t.Id, row.WarId, state.End is null ? "" : ", over",
             row.EndUnix == 0 ? "unknown" : Math.Max(0, row.EndUnix - UnixNow()).ToString());
@@ -186,12 +238,12 @@ public sealed partial class MapService
 
     /// <summary>A war saved as over (a crash between its end and its result's transaction): the war is not rebuilt, only settled, from the
     /// saved choices and as the live end left the territory (a capture of a fort or the war's status after it).</summary>
-    private void ResumeEndedTerritoryWar(Territory t, TerritoryWarEnd end)
+    private void ResumeEndedTerritoryWar(Territory t, TerritoryWarState state, TerritoryWarEnd end)
     {
-        bool taken = end.Type == OccupyAccept;
-        t.Occupied = taken;
-        t.CanBattle = taken || t.Type == LocalType.Mission;
-        if (t.Type != LocalType.Occupation || !taken) t.Status = BsPeace;
+        SetEndedState(t, end.Type == OccupyAccept);
+        // The result's echo pays the points from the records and the stat exp from the kills, as at a live end.
+        RestoreRecords(t, state.Records);
+        foreach (var (ch, kills) in state.Kills) t.Kills[ch] = kills;
         switch (t.Type)
         {
             case LocalType.Occupation: LocalOccupy(t, end.Type, end.Guild, end.Char, resumed: true); break;

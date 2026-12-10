@@ -47,7 +47,7 @@ public sealed partial class MapService
     /// <summary>The timer's share: each running war is saved every few seconds, unless its last write is still on the lane.</summary>
     private void SnapshotCastleWars()
     {
-        ExpireResumedTerritoryWars();
+        ExpireTerritoryWars();
         if (_tickSeconds % CastleWarSnapshotTicks != 0) return;
         foreach (var c in _castles)
             if (!_castleWarWrites.TryGetValue(c.Id, out var last) || last.IsCompleted) SaveCastleWar(c);
@@ -89,6 +89,7 @@ public sealed partial class MapService
     public async Task RestoreCastleWarsAsync()
     {
         if (TerritoryOccupationStore is not { } db) return;
+        _settledBeforeStart = await db.LoadLastSettledTerritoryWarsAsync();    // a restart inside a war window that had its result (MapService.TerritoryResume.cs)
         foreach (var row in await db.LoadCastleWarsAsync())
         {
             try
@@ -98,7 +99,7 @@ public sealed partial class MapService
             }
             catch (Exception ex) when (ex is JsonException or InvalidDataException)
             {
-                _log.LogError(ex, "Castle war snapshot of castle {Castle} (war {War}) cannot be restored; the war is not resumed. Its row in TCastleWar stays for an operator.", row.Castle, row.WarId);
+                _log.LogError(ex, "War snapshot of territory {Castle} (war {War}) cannot be restored; the war is not resumed. Its row in TCastleWar stays for an operator.", row.Castle, row.WarId);
             }
         }
     }

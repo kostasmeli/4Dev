@@ -71,6 +71,7 @@ public sealed partial class MapService
                 foreach (var id in ZoneSpawnIds(m)) DelMonSpawn(id, DefaultChannel);
                 break;
             case BsBattle:
+                if (WindowAlreadySettled(m, _missionWindowStart)) { SetEndedState(m, true); break; }   // a restart after the capture: no second war
                 BeginMissionWar(m);
                 BeginTerritoryWar(m, second);
                 break;
@@ -116,7 +117,7 @@ public sealed partial class MapService
         Guid warId = EndTerritoryWar(m, new TerritoryWarEnd(type, 0, charId, country), resumed);
         if (TerritoryOccupationStore is { } db)
         {
-            QueueTerritoryWrite(m, async () =>
+            QueueTerritoryResult(m, warId, async () =>
             {
                 int result = await SaveTerritoryResultAsync(() => db.SaveMissionOccupyAsync(m.Id, type, charId, country, warId));
                 if (result == 0) OnMissionOccupied(m, type, country);

@@ -200,6 +200,7 @@ public sealed partial class MapService
         uint castleStart = r.ReadUInt32();
         var now = LocalNow();
         uint clt = (uint)now.TimeOfDay.TotalSeconds;
+        if (localStart != 0) _localWindowStart = localStart;
         long unix = UnixNow();
         foreach (var t in _occupations)
         {
@@ -263,6 +264,7 @@ public sealed partial class MapService
         byte status = r.ReadByte();
         uint start = r.ReadUInt32(), second = r.ReadUInt32();
         if (_missionStart == 0) _missionStart = start;
+        if (start != 0) _missionWindowStart = start;
         long midnight = UnixNow() - (long)LocalNow().TimeOfDay.TotalSeconds;
         foreach (var m in _missions)
         {
@@ -295,6 +297,7 @@ public sealed partial class MapService
         uint second = r.ReadUInt32();
         r.ReadByte();                                                   // bSkyGardenDay
         uint start = r.ReadUInt32();
+        if (start != 0) _skyWindowStart = start;
         var now = LocalNow();
         uint clt = (uint)now.TimeOfDay.TotalSeconds;
         long midnight = UnixNow() - clt;

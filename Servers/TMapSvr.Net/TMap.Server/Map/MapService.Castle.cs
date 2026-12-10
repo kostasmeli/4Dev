@@ -338,6 +338,7 @@ public sealed partial class MapService
     /// <summary>The timer's share: results whose journal row could not be written yet, and echoes whose ack could not be committed yet.</summary>
     private async Task RetryCastleSettlementsAsync()
     {
+        RetryTerritoryResults();                                              // fort / mission / sky garden results that failed once (MapService.TerritoryResume.cs)
         foreach (var (c, s, letters) in _unjournaledSettlements.ToList())
         {
             _unjournaledSettlements.Remove((c, s, letters));
