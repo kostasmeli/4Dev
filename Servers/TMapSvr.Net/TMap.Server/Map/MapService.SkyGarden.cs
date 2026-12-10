@@ -67,6 +67,8 @@ public sealed partial class MapService
                 break;
             case BsBattle:
                 if (WindowAlreadySettled(g, _skyWindowStart)) { SetEndedState(g, true); break; }   // a restart after the win: no second war
+                g.CanBattle = true;
+                g.LeftOwner = g.MiddleOwner = g.RightOwner = CampDefend;       // every point starts with the defenders
                 BeginSkyGardenWar(g, []);
                 BeginTerritoryWar(g, second);
                 break;

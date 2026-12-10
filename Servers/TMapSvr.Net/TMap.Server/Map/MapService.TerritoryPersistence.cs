@@ -9,9 +9,12 @@ public sealed partial class MapService
     private readonly Queue<(Territory Territory, Func<Task> Write)> _territoryWrites = new();
     private readonly HashSet<Territory> _pendingTerritoryWrites = new();
 
-    private void QueueTerritoryWrite(Territory territory, Func<Task> write)
+    /// <summary>False when the territory already has a write waiting: the second is dropped (the caller may keep it for later).</summary>
+    private bool QueueTerritoryWrite(Territory territory, Func<Task> write)
     {
-        if (_pendingTerritoryWrites.Add(territory)) _territoryWrites.Enqueue((territory, write));
+        if (!_pendingTerritoryWrites.Add(territory)) return false;
+        _territoryWrites.Enqueue((territory, write));
+        return true;
     }
 
     // Preserve the single DB lane and apply native acknowledgements on the actor, before the next

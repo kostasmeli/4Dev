@@ -42,19 +42,32 @@ public sealed partial class MapService
     /// <summary>When each territory's latest war was settled before this start (migration 076), to tell a window that already had its
     /// result from a new one; read at restore, empty without a database.</summary>
     private Dictionary<ushort, long> _settledBeforeStart = new();
-    // The war window's start the world last told, as seconds of the local day (a fort's and a mission's hello, a sky garden's every status).
+    // The war window's start the world last told, as seconds of the UTC day (the world's battle clock: WorldService.Rank.cs takes
+    // DateTime.UtcNow.TimeOfDay): a fort's and a mission's hello, a sky garden's every status.
     private uint _localWindowStart, _missionWindowStart, _skyWindowStart;
+    // What the world's last status of each war type did to the windows: a start that was blocked is not announced as a start.
+    private bool _windowBlocked, _warBegun;
+    private const int WindowClockSkewSeconds = 300;
 
     /// <summary>The world's Battle status reaches a territory with no war while its window already had a result (a restart after a capture,
-    /// the world's hello says Battle again): no second war is started; the territory stays as the capture left it.</summary>
+    /// the world's hello says Battle again): no second war is started; the territory stays as the capture left it. Only the first window
+    /// after the start is checked (<see cref="ForgetSettledBeforeStart"/>).</summary>
     private bool WindowAlreadySettled(Territory t, uint windowStart)
     {
         if (windowStart == 0 || !_settledBeforeStart.TryGetValue(t.Id, out long settledAt)) return false;
-        long now = UnixNow(), start = now - (long)LocalNow().TimeOfDay.TotalSeconds + windowStart % 86400;
-        if (start > now) start -= 86400;                                         // the window began yesterday, past midnight
+        long now = UnixNow(), start = now - now % 86400 + windowStart % 86400;   // the world's seconds of the UTC day
+        if (start > now + WindowClockSkewSeconds) start -= 86400;                // the window began yesterday, past midnight
         if (settledAt < start) return false;
         _log.LogInformation("Territory {Territory} had its result at {At} inside the war window that began at {Start}; no second war is started.", t.Id, settledAt, start);
+        _windowBlocked = true;
         return true;
+    }
+
+    /// <summary>The first Normal or Peace the world shows after the start ends the check of the window the Map started in: a later war (an
+    /// operator's before the day's window, the next day's window) is a new one.</summary>
+    private void ForgetSettledBeforeStart(Territory t, byte status)
+    {
+        if (status is BsNormal or BsPeace) _settledBeforeStart.Remove(t.Id);
     }
 
     /// <summary>The state a territory is left in by a war that ended in a capture (also the live end's): a fort stays in battle until the
@@ -78,6 +91,7 @@ public sealed partial class MapService
     {
         t.WarId = Guid.NewGuid();
         t.WarEndUnix = second == 0 ? 0 : UnixNow() + second;
+        _warBegun = true;
         SaveTerritoryWar(t);
     }
 
@@ -120,8 +134,9 @@ public sealed partial class MapService
 
     private void RetryTerritoryResults()
     {
-        foreach (var (t, write) in _territoryResultRetries.ToList()) QueueTerritoryWrite(t, write);
+        var kept = _territoryResultRetries.Where(r => !QueueTerritoryWrite(r.Territory, r.Write)).ToList();   // one the territory's lane did not take waits
         _territoryResultRetries.Clear();
+        _territoryResultRetries.AddRange(kept);
     }
 
     private IEnumerable<Monster> LiveMonsters(ushort spawnId)
