@@ -7759,7 +7759,7 @@ int CTClientGame::OnGM_DUELINVITE_BUSY()
 	{
 		m_pSESSION->SendCS_DUELINVITEREPLY_REQ(
 			ASK_BUSY,
-			m_dwCmdParam /*Inviter*/ );
+			(DWORD)m_dwCmdParam /*Inviter*/ );
 	}
 	return TERR_NONE;
 }
@@ -7772,7 +7772,7 @@ int CTClientGame::OnGM_GUILDINVITE_ACK_BUSY()
 	{
 		m_pSESSION->SendCS_GUILDINVITEANSWER_REQ(
 			ASK_BUSY,
-			m_dwCmdParam /*Inviter*/ );
+			(DWORD)m_dwCmdParam /*Inviter*/ );
 	}
 	return TERR_NONE;
 }
@@ -9536,7 +9536,7 @@ int CTClientGame::OnGM_TOURNAMENT_REMOVE_PARTY() // 파티원 삭제
 	if( strPartyLeaderName.IsEmpty() )
 		return TERR_NONE;
 	
-	LPTMATCHPARTY pPARTY = (LPTMATCHPARTY) pDLG->m_pENTRY_PARTY_LIST->GetItemData( m_dwCmdParam, 0 );
+	LPTMATCHPARTY pPARTY = (LPTMATCHPARTY) pDLG->m_pENTRY_PARTY_LIST->GetItemData( (int)m_dwCmdParam, 0 );
 	if( !pPARTY )
 		return TERR_NONE;
 
@@ -9573,7 +9573,7 @@ int CTClientGame::OnGM_TOURNAMENT_REMOVE_PARTY_DO() // 파티원 삭제
 	if( m_pSESSION )
 	{
 		m_pSESSION->SendCS_TOURNAMENTPARTYDEL_REQ(
-			m_dwCmdParam );
+			(DWORD)m_dwCmdParam );
 	}
 	return TERR_NONE;
 }
@@ -10031,7 +10031,7 @@ int CTClientGame::OnGM_RPS_END()
 
 int CTClientGame::OnGM_RPS_ASK_COST()
 {
-	DWORD dwType = m_dwCmdParam;
+	DWORD dwType = (DWORD)m_dwCmdParam;
 
 	if( !m_pTARGET || m_pTARGET->m_bType != OT_NPC || (
 		!m_pTARGET->m_bDrawGhost && (
@@ -11703,7 +11703,7 @@ int CTClientGame::OnGM_WARN_COMPITEM()
 	m_pMainWnd->CloseMessageBox();
 
 if(m_pSESSION && pCompanion->IsVisible() && pSelCompanion)
-		m_pSESSION->SendCS_USEPETITEM_REQ( m_dwCmdParam, pCompanion->m_bCurSelSlot );
+		m_pSESSION->SendCS_USEPETITEM_REQ( (DWORD)m_dwCmdParam, pCompanion->m_bCurSelSlot );
 
 	return TERR_NONE;
 }

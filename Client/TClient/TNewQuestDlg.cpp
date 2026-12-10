@@ -2257,7 +2257,7 @@ DWORD CTNewQuestDlg::GetSelTermID()
 {
 	INT nTop = m_pTerm->GetTop();
 	INT nSel = m_pTerm->GetSel();
-	INT idx = m_pTerm->GetItemData( nSel, 0 );
+	INT idx = (INT)m_pTerm->GetItemData( nSel, 0 );
 
 	return idx;
 }

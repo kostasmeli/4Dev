@@ -638,7 +638,7 @@ typedef map< LPVOID, CTDynamicBillboard *>				MAPTDBB, *LPMAPTDBB;
 struct tagCOMMAND
 {
 	DWORD m_dwID;
-	DWORD m_dwParam;
+	DWORD_PTR m_dwParam;
 
 	tagCOMMAND()
 		: m_dwID(0),
@@ -650,7 +650,7 @@ struct tagCOMMAND
 		m_dwParam(0)
 	{}
 
-	tagCOMMAND( DWORD dwID, DWORD dwPARAM)
+	tagCOMMAND( DWORD dwID, DWORD_PTR dwPARAM)
 		: m_dwID(dwID),
 		m_dwParam(dwPARAM)
 	{}

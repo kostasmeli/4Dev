@@ -340,9 +340,9 @@ ITDetailInfoPtr CTGuildWarInfoNewDlg::GetTInfoKey(const CPoint& point)
 			DWORD dwParam = 0;
 
 			if (pHITITEM != NULL)
-				dwParam = pHITITEM->m_param;
+				dwParam = (DWORD)pHITITEM->m_param;
 			else
-				dwParam = m_pList->GetItemData(nIndexNew, 0);
+				dwParam = (DWORD)m_pList->GetItemData(nIndexNew, 0);
 
 			WORD dwCastleIndex = HIWORD(dwParam);
 			WORD dwLocalIndex = LOWORD(dwParam);
@@ -372,9 +372,9 @@ ITDetailInfoPtr CTGuildWarInfoNewDlg::GetTInfoKey(const CPoint& point)
 			DWORD dwParam = 0;
 
 			if (pHITITEM2 != NULL)
-				dwParam = pHITITEM2->m_param;
+				dwParam = (DWORD)pHITITEM2->m_param;
 			else
-				dwParam = m_pList2->GetItemData(nIndexNew2, 0);
+				dwParam = (DWORD)m_pList2->GetItemData(nIndexNew2, 0);
 
 			WORD dwCastleIndex2 = HIWORD(dwParam);
 			WORD dwLocalIndex2 = LOWORD(dwParam);
@@ -423,9 +423,9 @@ ITDetailInfoPtr CTGuildWarInfoNewDlg::GetTInfoKey(const CPoint& point)
 		{
 			DWORD dwParam = 0;
 			if (pHITITEM3 != NULL)
-				dwParam = pHITITEM3->m_param;
+				dwParam = (DWORD)pHITITEM3->m_param;
 			else
-				dwParam = m_pList3->GetItemData(nIndexNew3, 0);
+				dwParam = (DWORD)m_pList3->GetItemData(nIndexNew3, 0);
 
 			CTGuildCommander* pCmd = CTGuildCommander::GetInstance();
 			if (dwParam >= pCmd->m_MissionVec.size())

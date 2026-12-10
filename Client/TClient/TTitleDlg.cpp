@@ -310,7 +310,7 @@ void CTTitleDlg::OnLButtonDown( UINT nFlags, CPoint pt )
 
 			ClearMainList();
 
-			DWORD dwID = m_pGroupList->GetHitItemData(pt);
+			DWORD dwID = (DWORD)m_pGroupList->GetHitItemData(pt);
 			BYTE bCount = 0;
 
 			for( itTTITLE = CTChart::m_mapTTITLETEMP.begin(); itTTITLE != CTChart::m_mapTTITLETEMP.end(); itTTITLE++)
@@ -341,7 +341,7 @@ void CTTitleDlg::OnLButtonDown( UINT nFlags, CPoint pt )
 		{
 			DWORD dwTitleID;
 	
-			dwTitleID = m_pMainList->GetHitItemData( pt );
+			dwTitleID = (DWORD)m_pMainList->GetHitItemData( pt );
 
 			LPTTITLE pTitle = CTChart::FindTTITLETEMP(dwTitleID);
 
@@ -369,7 +369,7 @@ void CTTitleDlg::OnLButtonDown( UINT nFlags, CPoint pt )
 
 		if( pHITITEM && pHITITEM != NULL)
 		{
-			DWORD dwTitleID = m_pAqList->GetItemData(m_pAqList->GetSel(), 0);
+			DWORD dwTitleID = (DWORD)m_pAqList->GetItemData(m_pAqList->GetSel(), 0);
 
 			CTClientSession* pSESSION = CTClientGame::GetInstance()->GetSession();
 

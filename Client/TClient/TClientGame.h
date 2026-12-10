@@ -533,7 +533,7 @@ public:
 	BOOL m_bDoKICKOUTMAP;
 	DWORD m_dwLeftTickKICKOUTMAP;
 	WORD m_wKICKOUTMAP;
-	DWORD m_dwCmdParam;
+	DWORD_PTR m_dwCmdParam;
 	BOOL m_bOrgTKEY_ROT; 	// TKEY_CAM_ROT180, TKEY_CHAR_ROT180
 	LPTOPENBYCASH m_pOpenShopByCash;
 	INT m_nRunAwayIndex;

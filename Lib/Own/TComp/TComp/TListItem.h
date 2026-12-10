@@ -15,7 +15,7 @@ class TListItem
 {
 public:
 	CString m_strText;
-	DWORD_PTR m_param;
+	DWORD_PTR m_param; // pointer-sized: may hold a pointer; readers of a small id/flag narrow it explicitly
 	DWORD m_dwTextColor;
 	BOOL m_blIsImageList;
 	int m_nImageIndex;
