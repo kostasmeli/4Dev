@@ -1,4 +1,3 @@
-using System.Data;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Data.SqlClient;
@@ -62,10 +61,7 @@ internal static class CastleWarCheck
             await GameDatabase.SaveCastleWarAsync(db, tx, new((ushort)Fort, fortWar, 0, "{\"v\":1}"));
             Require(await Text($"SELECT COUNT(*) FROM TCastleWar WHERE Castle={Fort}") == "1", "The fort's snapshot was not written");
             // the proc runs inside the caller's transaction (a missing mission: refused, nothing changed), then the war is settled in it
-            var ret = SqlProc.Ret();
-            await SqlProc.ExecAsync(db, "TSaveMissionOccupy", ret, [SqlProc.In("@m0", SqlDbType.SmallInt, (short)31999), SqlProc.In("@m1", SqlDbType.TinyInt, (byte)1),
-                SqlProc.In("@m2", SqlDbType.Int, 0), SqlProc.In("@m3", SqlDbType.TinyInt, (byte)1)], default, tx);
-            Require(ret.AsInt() != 0, "The proc accepted a mission that does not exist");
+            Require(await Text("DECLARE @r int; EXEC @r = dbo.TSaveMissionOccupy 31999, 1, 0, 1; SELECT @r") != "0", "The proc accepted a mission that does not exist");
             await GameDatabase.SettleTerritoryWarAsync(db, tx, fortWar, (ushort)Fort);
             Require(await Text($"SELECT COUNT(*) FROM TCastleWar WHERE WarId='{fortWar}'") == "0", "Settling did not delete the war row");
             Require(await Text($"SELECT COUNT(*) FROM TTerritoryWarSettled WHERE WarId='{fortWar}' AND Territory={Fort}") == "1", "Settling did not record the war id");
