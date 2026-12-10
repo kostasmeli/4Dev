@@ -45,9 +45,11 @@ internal static class CastleSettlementCheck
         async Task Exec(string sql) { await using var q = new SqlCommand(sql, db, tx); await q.ExecuteNonQueryAsync(); }
         try
         {
-            if (await Text("SELECT COUNT(*) FROM sys.tables WHERE name = 'TCastleSettlement'") == "0")
-                foreach (var batch in Regex.Split(await File.ReadAllTextAsync(migrationFile), @"^\s*GO\s*$", RegexOptions.Multiline))
-                    if (!batch.TrimStart().StartsWith("USE ", StringComparison.OrdinalIgnoreCase) && batch.Trim().Length != 0) await Exec(batch);
+            // step 1 also deletes the war's snapshot row, so migration 075 (next to the given file) is part of the schema under test
+            foreach (var (table, file) in new[] { ("TCastleSettlement", migrationFile), ("TCastleWar", Path.Combine(Path.GetDirectoryName(migrationFile)!, "075_castle_war_state.sql")) })
+                if (await Text($"SELECT COUNT(*) FROM sys.tables WHERE name = '{table}'") == "0")
+                    foreach (var batch in Regex.Split(await File.ReadAllTextAsync(file), @"^\s*GO\s*$", RegexOptions.Multiline))
+                        if (!batch.TrimStart().StartsWith("USE ", StringComparison.OrdinalIgnoreCase) && batch.Trim().Length != 0) await Exec(batch);
             await Exec("SET XACT_ABORT OFF");
             await Exec(Setup);
             ushort template = ushort.Parse(await Text("SELECT TOP 1 wItemID FROM TITEMCHART ORDER BY wItemID"));

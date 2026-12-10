@@ -49,6 +49,12 @@ if (args.Length > 0 && args[0] == "--cash-item-back-rollback")
     return;
 }
 
+if (args.Length > 0 && args[0] == "--castle-war-rollback")
+{
+    await CastleWarCheck.RunAsync(args[1]);
+    return;
+}
+
 if (args.Length > 0 && args[0] == "--castle-settlement-rollback")
 {
     await CastleSettlementCheck.RunAsync(args[1]);

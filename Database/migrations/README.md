@@ -549,3 +549,14 @@ used-up card, so card and credit stand or fall together; a refusal (character ro
 version-6 record (no character snapshot). Schema only, idempotent.
 **Drain the Map save queue before deploying**; apply the migration before the Map image, which checks the constraint at startup
 (`VerifyPostOperationSchemaAsync`). Live check: `dotnet run --project Tools/QuestEngineCheck -- --cash-item-back-rollback Database/migrations/074_cash_item_back_operation.sql`.
+
+### 075 Castle war state
+
+`075_castle_war_state.sql` (issue #74, functional defect fix) creates `TCastleWar`: one row per castle with a running war (`Castle` PK, `WarId`,
+`EndUnix` the absolute end in Unix seconds, `Payload` JSON, `UpdatedAt`). The Map snapshots each running war there and resumes it after a restart
+(see the Map `PORT_STATUS.md`, 2026-12-10 castle war resume). `WarId` is also the war's `TCastleSettlement.SettlementId`; journaling the settlement
+deletes the row in the same transaction, and a snapshot for a war whose settlement exists is a no-op. Schema only, idempotent (table guarded).
+Apply it before the Map image, which checks the table at startup. Live check:
+`dotnet run --project Tools/QuestEngineCheck -- --castle-war-rollback Database/migrations/075_castle_war_state.sql` (rolled back; the 072 check also applies 075
+inside its transaction). Operator note: a row that stays in `TCastleWar` after its war is over (an unreadable payload, a war that was never settled) can be
+deleted by hand once no settlement with that `WarId` is open.

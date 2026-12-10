@@ -52,9 +52,22 @@ internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
 
     public Task VerifyCastleSettlementSchemaAsync() => Task.CompletedTask;
 
+    /// <summary>Migration 075's table: one snapshot per castle; the upsert is a no-op for a war that has a settlement and journaling the
+    /// settlement deletes the war's row (the same transaction in SQL).</summary>
+    public readonly Dictionary<ushort, CastleWarRow> Wars = new();
+    public int WarWrites;
+    public Task SaveCastleWarAsync(CastleWarRow war)
+    {
+        WarWrites++;
+        if (!Journal.ContainsKey(war.WarId)) Wars[war.Castle] = war;
+        return Task.CompletedTask;
+    }
+    public Task<List<CastleWarRow>> LoadCastleWarsAsync() => Task.FromResult(Wars.Values.OrderBy(w => w.Castle).ToList());
+
     public Task RecordCastleSettlementAsync(CastleSettlement s)
     {
         if (RecordFault?.Invoke() is { } fault) throw fault;
+        foreach (var w in Wars.Values.Where(w => w.WarId == s.Id).ToList()) Wars.Remove(w.Castle);
         Journal.TryAdd(s.Id, new() { Settlement = s, StatExpPending = s.StatExpChars.ToHashSet() });
         return Task.CompletedTask;
     }
@@ -67,6 +80,7 @@ internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
     {
         if (!Journal.TryGetValue(s.Id, out var row))
             Journal[s.Id] = row = new() { Settlement = s, StatExpPending = s.StatExpChars.ToHashSet() };   // recorded before any side effect
+        foreach (var w in Wars.Values.Where(w => w.WarId == s.Id).ToList()) Wars.Remove(w.Castle);
         if (row.Applied) return new(row.Ret, row.Country, []);
         if (SettleFault?.Invoke(s) is { } fault) throw fault;
         int ret = await Save(s.Castle, s.Type);
