@@ -65,7 +65,7 @@ SQL when the REQ returns, ignores a REQ id it already handled (a resent result b
 replayed castle (loaded after the occupation) does not add its week again. Deviation from the planned wrapper proc: the letters need the
 C# item-snapshot/ID path, so the transaction is opened by `GameDatabase.SettleCastleAsync` (calls the live proc inside it) and the
 migration is schema only. Tests: `CastleTests` (journal before save, replay once, offline/online stat exp once, restart finishing a
-committed settlement), live `--castle-settlement-rollback` in `Tools/QuestEngineCheck`. Not real-client verified; not deployed. Still open:
+committed settlement), live `--castle-settlement-rollback` in `Tools/QuestEngineCheck`. Not real-client verified; deployed 2026-12-10 with migration 072 (`Gameforge/deployments/`). Still open:
 forts, missions and the Sky Garden have no journal (their unechoed results are still memory only); a Map restart during a war (#74, needs
 a user decision); a crash before the journal row is written still loses the war's end (the same hole as #74: nothing exists before the journal row is written); a winner who logs in while their SQL stat
 exp is being added could load the pre-update row (the actor-held claim makes this narrow, not impossible across several Maps).
@@ -354,7 +354,7 @@ level-up and map-exit events are wired; country/drop/quest-EXP rules, local part
 spawn proximity, carried Regen coordinates, cycle protection and atomic quest persistence are covered.
 Validation: 1,608 Map + 207 World cases; 43 new regressions and eight isolated SQL scenarios pass.
 Details and explicit remaining gaps: `Gameforge/quest-engine.json`. RT_SOUL, TT_WARREGION, durable
-original-event issuance/retry and real-client/restart acceptance remain incomplete. Source is not deployed.
+original-event issuance/retry and real-client/restart acceptance remain incomplete. Source is deployed (`Gameforge/deployments/`).
 Older phase notes below describe their historical implementation state.
 
 Nearby secondary party copies now send their base monster EXP share and hunt event through World to
@@ -364,7 +364,7 @@ Native remote shares keep their own bonus policy; the local main-only bonus/soul
 Monster `wKind` is now loaded for local/routed hunt objectives, using the kill position. A live read-only
 loader check matches 3,707 rows, including 920 kinds differing from model IDs. Validation: 19 new cases,
 1,568 Map + 204 World tests and six preservation checks pass. See `Gameforge/monster-reward-relay.json`.
-This source is not deployed; real distributed topology/client/persistence verification remains pending.
+This source is deployed (`Gameforge/deployments/`); real distributed topology/client/persistence verification remains pending.
 
 TMS reopening now retains native invitation set semantics, correlates each answer with a pending
 server-owned message and current target main/key, and reports missing/disconnected peers to the sender.
@@ -372,7 +372,7 @@ Leaving or logging out cancels pending requests; Map loading/secondary sessions 
 approve them. Rosters remain representable by their existing byte count (255 allowed, overflow refused
 atomically). The prior C# per-recipient roster and logout fixes are preserved. Validation: 28 new TMS
 cases, 1,550 Map + 203 World tests and five focused preservation checks pass on Linux .NET 10.
-Evidence: `Gameforge/tms-recovery.json`. This source slice is not deployed or verified in the real client.
+Evidence: `Gameforge/tms-recovery.json`. This source slice is deployed (`Gameforge/deployments/`) but not verified in the real client.
 
 Ordinary-map chat now has both Map and World routing: near, local/remote whisper, party, guild,
 tactics, corps, map/show, operator alias and World announcements. World selects current recipients
@@ -381,7 +381,7 @@ block lists, bans and spoof rejection; local whisper echoes the recipient name a
 rules. Near chat includes native meeting-room and Broa exceptions. Operator display and alias delivery
 use `TOPERATORTABLE`, loaded at World startup. Validation: 1,537 Map + 188 World tests, including 69 new
 cases versus the deployed baseline; the operator loader also matches two live SQL IDs read-only.
-Evidence: `Gameforge/chat-routing.json`. This source slice is not deployed. Real-client/locale checks
+Evidence: `Gameforge/chat-routing.json`. This source slice is deployed (`Gameforge/deployments/`). Real-client/locale checks
 and chat restrictions on the separately unimplemented BoW/BR match servers remain pending.
 
 The current priority is a complete playable Gameforge baseline before custom gameplay changes. The

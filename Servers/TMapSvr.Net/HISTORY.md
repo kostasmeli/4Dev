@@ -150,22 +150,22 @@ the shadow copy cannot change its local EXP or hunt progress. Existing local bon
 cap/overflow protections remain. Monster `wKind` groups variants into their hunt objectives for local
 and routed kills, with the monster's kill position. All 19 new cases and 1,568 Map + 204 World tests
 pass; a separate read-only live SQL test verifies 3,707 kinds, including 920 variant mappings.
-See `Gameforge/monster-reward-relay.json`. Source is not deployed; real-client/topology and persistence
+See `Gameforge/monster-reward-relay.json`. Source is deployed (`Gameforge/deployments/`); real-client/topology and persistence
 verification remain pending.
 
 TMS private-conversation reopening now checks a pending original message and the prompted peer's current
 main/key. Duplicate invitation IDs retain the original set/merge behaviour. Missing/disconnected peers
 return the localized no-receiver notice; leaving/logging out cancels pending work. Loading/secondary
 sessions cannot originate or approve it, and roster count overflow is refused atomically. All 28 new
-cases pass; Map passes 1,550 tests and World 203. See `Gameforge/tms-recovery.json`. This source is not
-deployed; real-client verification remains pending.
+cases pass; Map passes 1,550 tests and World 203. See `Gameforge/tms-recovery.json`. This source is
+deployed (`Gameforge/deployments/`); real-client verification remains pending.
 
 Ordinary-map chat now routes near, whisper, party, guild, tactics, corps, map/show and operator messages
 through Map/World, including existing World event announcements. Recipients, keys and membership are
 server-derived. Faction/aid rules, meeting-room/Broa exceptions, protected lists and bans are retained;
 whisper echo identifies the recipient. Map passes 1,537 tests and World 188, with 69 new cases versus
-the deployed baseline. The operator loader also passes a live read-only SQL check. Source is not
-deployed; real-client/locale checks and separate BoW/BR match-server chat rules remain pending.
+the deployed baseline. The operator loader also passes a live read-only SQL check. Source is
+deployed (`Gameforge/deployments/`); real-client/locale checks and separate BoW/BR match-server chat rules remain pending.
 See `Gameforge/chat-routing.json`.
 
 The current [deployment record](../../Gameforge/deployments/2026-10-28-baseline.json) contains image IDs,
