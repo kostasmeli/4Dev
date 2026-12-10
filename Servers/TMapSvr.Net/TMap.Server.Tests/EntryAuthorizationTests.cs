@@ -38,7 +38,7 @@ public sealed class EntryAuthorizationTests
     public async Task MissingOrFailedDatabaseDeniesEntry()
     {
         var channel = new FakeClientChannel();
-        var service = new MapService(new(), new(), new FakeWorldSink(), null, new(), NullLogger<MapService>.Instance);
+        var service = new MapService(new(), new(), new FakeWorldSink(), null, new(), NullLogger<MapService>.Instance, NullLogger.Instance);
         await service.DispatchClientAsync(new ClientSession(channel), MapTestHarness.ConnectReq(20, 10, 30));
         Assert.True(channel.Closed);
         var h = new MapTestHarness(entryStore: new EntryStore { Available = false });

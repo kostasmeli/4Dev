@@ -19,7 +19,7 @@ internal static class ExchangeRecoveryCheck
         options.Db.GlobalConnectionString = new SqlConnectionStringBuilder(connection) { InitialCatalog = "TGlobal_gsp" }.ConnectionString;
         var db = new GameDatabase(connection, options.Db.GlobalConnectionString); var state = new MapState(); var t = new TemplateStore();
         foreach (ushort id in new ushort[] { 200, 201 }) t.Items[id] = new(id, 0, new float[4], IsSell: 1);
-        var service = new MapService(options, state, new World(), db, t, NullLogger<MapService>.Instance);
+        var service = new MapService(options, state, new World(), db, t, NullLogger<MapService>.Instance, NullLogger.Instance);
         using var lease = service.OpenSaveQueue();
         if (args[0] == "--full-exchange-recover") { await service.RecoverPendingSavesAsync(); return; }
         var clients = new List<Client>();

@@ -160,6 +160,20 @@ public class AuditTests
         Assert.Equal($"{Goods}x5#4242", e.Properties["Item"]);
     }
 
+    [Fact]
+    public async Task ItemDestroy_SpanningStacks_ReportsTheConsumedCountWithoutAUid()
+    {
+        var t = Store();
+        var ch = Hero(1, "Dropper");
+        ch.FindInven(Back)!.Items.Add(Goodie(t, 0, 5));
+        ch.FindInven(Back)!.Items.Add(Goodie(t, 1, 5));
+        var (h, s, _) = await Enter(t, ch);
+
+        await h.Service.DispatchClientAsync(s, MapTestHarness.MoveItemReq(Back, 0, Drop, 0, 8));   // not the whole slot: consumed across both
+
+        Assert.Equal($"{Goods}x8#0", h.Audit.Single(AuditEvents.ItemDestroyed).Properties["Item"]);
+    }
+
     private static async Task<(MapTestHarness H, ClientSession S, Monster Mon)> Corpse(Character ch, TemplateStore t)
     {
         var (h, s, _) = await Enter(t, ch);
@@ -203,9 +217,11 @@ public class AuditTests
     {
         var (svc, audit) = Bare();
 
-        svc.CompleteForTest(MailOp(Saved(777)), new PostOperationResult(0, 55, 0, "", "", ""));
+        var op = MailOp(Saved(777));
+        svc.CompleteForTest(op, new PostOperationResult(0, 55, 0, "", "", ""));
 
         var e = audit.Single(AuditEvents.MailSent);
+        Assert.Equal(op.OperationId, e.Properties["Operation"]);
         Assert.Equal("Target", e.Properties["Target"]); Assert.Equal(55u, e.Properties["Post"]);
         Assert.Equal(1_002_003L, e.Properties["Money"]); Assert.Equal($"{Goods}x2#777", e.Properties["Item"]);
     }

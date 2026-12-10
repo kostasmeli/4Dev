@@ -40,7 +40,7 @@ internal static class OperatorPostRecoveryCheck
         t.BattleZones[9] = new(9, "Garden", 900, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         t.Territories.Add(new(LocalType.SkyGarden, 9, 0, 0, "", 0, 0, "", 0));
         var state = new MapState();
-        var service = new MapService(opt, state, new World(), db, t, NullLogger<MapService>.Instance)
+        var service = new MapService(opt, state, new World(), db, t, NullLogger<MapService>.Instance, NullLogger.Instance)
             { OperatorPostStore = new FaultStore(db, mode) };
         using var queue = service.OpenSaveQueue(); await service.VerifyOperatorPostStorageAsync();
         if (mode != "recover")

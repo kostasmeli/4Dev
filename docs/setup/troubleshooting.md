@@ -37,11 +37,13 @@ copper, map, partner or target). The event ids are in `AuditEvents.cs` of each p
 
 | Server | Events |
 |---|---|
-| Map | `DealCompleted` (9001), `AuctionRegistered` / `AuctionBid` / `AuctionBought` / `AuctionSettled` (9010-9013), `StoreBought` / `StoreSold` (9020-9021), `ItemDestroyed` (9030, an item dropped out of the bags), `ItemPickedUp` (9031, corpse loot), `MailSent` / `MailTaken` (9040-9041) |
-| Control | `Announcement`, `Kick`, `Move`, `Ban`, `ChatBan` (9101-9105), each with the operator's id |
+| Map | `DealCompleted` (9001), `AuctionRegistered` / `AuctionBid` / `AuctionBought` / `AuctionSettled` (9010-9013), `StoreBought` / `StoreSold` / `StoreTraded` (9020-9022, the last is a player-store purchase), `QuestItemTaken` (9023, a routing-quest pickup from an NPC), `ItemDestroyed` (9030, an item dropped out of the bags), `ItemPickedUp` (9031, corpse loot), `MailSent` / `MailTaken` (9040-9041) |
+| Control | `Announcement`, `Kick` (a kick requested and relayed), `Move`, `Ban`, `ChatBan` (9101-9105), each with the operator's id |
 
-An auction event is written when the journaled operation completes, so a Map restart that replays an unfinished
-operation can write it a second time.
+Auction and mail events may repeat after a restart replays an unfinished operation: they carry an `Operation` id,
+so dedupe by it. Deal, player-store, auction and mail events are written once the exchange is durable. Shop buy and
+sell, item destroy and corpse pickup follow the immediate client answer and are not durable: a crash before the
+next character save can roll the action back although its event was written.
 
 Mute or change them with the existing Serilog configuration, per server, in `appsettings.json` or as an
 environment variable in `docker-compose.yml`:

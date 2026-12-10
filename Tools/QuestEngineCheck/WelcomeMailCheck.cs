@@ -22,7 +22,7 @@ internal static class WelcomeMailCheck
         var db = new GameDatabase(connection, opt.Db.GlobalConnectionString); var state = new MapState(); var t = new TemplateStore();
         foreach (ushort id in new ushort[] { 200, 201 }) t.Items[id] = new(id, 0, new float[4], Stack: 30);
         using var logs = LoggerFactory.Create(b => b.AddSimpleConsole().SetMinimumLevel(LogLevel.Debug));
-        var service = new MapService(opt, state, new World(), db, t, logs.CreateLogger<MapService>())
+        var service = new MapService(opt, state, new World(), db, t, logs.CreateLogger<MapService>(), NullLogger.Instance)
             { WelcomeMailStore = db, OperatorPostStore = db };
         await service.VerifyWelcomeMailStorageAsync();
         if (args[0] == "--full-welcome-recover") { await service.RecoverWelcomeMailAsync(); return; }

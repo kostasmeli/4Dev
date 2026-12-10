@@ -46,7 +46,7 @@ internal sealed class MapTestHarness
         _templates = templates ?? new TemplateStore();
         Options = new MapServerOptions { ServerId = 1, Channels = new byte[] { 1 } };
         Service = new MapService(Options, State, World, gameDb: null,
-            _templates, NullLogger<MapService>.Instance, entryStore ?? new TestEntryStore(), Audit);
+            _templates, NullLogger<MapService>.Instance, Audit, entryStore ?? new TestEntryStore());
     }
 
     private readonly TemplateStore _templates;

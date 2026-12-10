@@ -47,9 +47,12 @@ public sealed partial class MapService
         {
             // C++ (CSHandler.cpp:1885): a full-stack drop deletes THIS item; a partial (or over-count) drop
             // routes through UseItem(wItemID, count) — consuming `count` of the template across all bags.
+            int destroyed = srcItem.Count;
+            long destroyedUid = srcItem.DlId;
             if (count != srcItem.Count)
             {
-                UseItemByTemplate(s, ch, srcItem.TemplateId, count);
+                destroyed = UseItemByTemplate(s, ch, srcItem.TemplateId, count);
+                destroyedUid = 0;                                                            // may span several stacks
             }
             else
             {
@@ -58,9 +61,9 @@ public sealed partial class MapService
             }
             PlayerCheckQuest(s, ch, srcItem.TemplateId, QttGetItem, 0, 0);
             SendCS_MOVEITEM_ACK(s, MoveItemResult.Success);
-            _audit.LogInformation(AuditEvents.ItemDestroyed,
+            if (AuditOn) _audit.LogInformation(AuditEvents.ItemDestroyed,
                 "Item destroyed on map {Map}: {CharId} ({CharName}) dropped {Item}",
-                ch.MapId, ch.CharId, ch.Name, AuditEvents.Describe(srcItem.TemplateId, count, srcItem.DlId));
+                ch.MapId, ch.CharId, ch.Name, AuditEvents.Describe(srcItem.TemplateId, (byte)destroyed, destroyedUid));
             return;
         }
 
@@ -224,22 +227,24 @@ public sealed partial class MapService
     /// <paramref name="count"/> copies of a template across all inventories in id order (then slot order),
     /// emitting <c>CS_DELITEM_ACK</c> per emptied stack and <c>CS_UPDATEITEM_ACK</c> for the final partial one,
     /// stopping once <paramref name="count"/> is exhausted.</summary>
-    private void UseItemByTemplate(ClientSession s, Character ch, ushort templateId, int count)
+    private int UseItemByTemplate(ClientSession s, Character ch, ushort templateId, int count)
     {
+        int wanted = count;
         foreach (var inv in ch.Invens.OrderBy(i => i.InvenId))
             foreach (var it in inv.Items.Where(x => x.TemplateId == templateId).OrderBy(x => x.ItemSlot).ToList())
             {
-                if (count <= 0) return;
+                if (count <= 0) return wanted;
                 if (it.Count > count)
                 {
                     it.Count -= (byte)count;
                     SendCS_UPDATEITEM_ACK(s, inv.InvenId, it);
-                    return;
+                    return wanted;
                 }
                 count -= it.Count;
                 inv.Items.Remove(it);
                 SendCS_DELITEM_ACK(s, inv.InvenId, it);
             }
+        return wanted - count;                                                              // how many it really consumed
     }
 
     /// <summary>C++ <c>SendCS_HPMP_ACK</c> to the actor only (the <c>bLevel</c> arg is not on the wire).</summary>

@@ -14,7 +14,7 @@ internal static class GorEggPickupCheck
     {
         string connection=Environment.GetEnvironmentVariable("QUEST_TEST_DB") ?? throw new InvalidOperationException("QUEST_TEST_DB required");
         var t=await new GameDatabase(connection).LoadTemplatesAsync();using var proof=JsonDocument.Parse(await File.ReadAllTextAsync(planPath));
-        var state=new MapState();var channel=new Channel();var map=new MapService(new MapServerOptions{Channels=new byte[]{1}},state,new World(),null,t,NullLogger<MapService>.Instance);
+        var state=new MapState();var channel=new Channel();var map=new MapService(new MapServerOptions{Channels=new byte[]{1}},state,new World(),null,t,NullLogger<MapService>.Instance, NullLogger.Instance);
         map.InitNpcs();map.InitQuests();map.ApplyItemIdSeed(4_100_000_000L);
         var ch=new Character{CharId=1,Class=0,Country=4,AidCountry=3,Level=13,Hp=100,MaxHp=100};ch.Invens.Add(new(){InvenId=255});
         ch.Quests[7906]=new QuestProgress{Template=t.Quests[7906],TriggerCount=1};

@@ -421,7 +421,7 @@ public sealed partial class MapService
         ushort templateId = item.TemplateId;
         byte count = item.Count;
         PushTItem(s, new[] { item });
-        _audit.LogInformation(AuditEvents.ItemPickedUp,
+        if (AuditOn) _audit.LogInformation(AuditEvents.ItemPickedUp,
             "Item picked up on map {Map}: {CharId} ({CharName}) took {Item} from a corpse",
             ch.MapId, ch.CharId, ch.Name, AuditEvents.Describe(item));
         CheckQuest(s, questTarget, ch.PosX, ch.PosY, ch.PosZ, templateId, QttGetItem, TtGetItem, count);

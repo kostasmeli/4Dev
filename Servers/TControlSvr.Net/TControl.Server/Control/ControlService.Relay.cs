@@ -31,7 +31,7 @@ public sealed partial class ControlService
                 sent++;
             }
         }
-        if (sent > 0)
+        if (sent > 0 && AuditOn)
             _audit.LogInformation(AuditEvents.Announcement, "GM action {Action}: operator {Operator} announced to group {Group}: {Message}",
                 nameof(AuditEvents.Announcement), mgr.StrId, nId, announce);
     }
@@ -47,8 +47,8 @@ public sealed partial class ControlService
             map.Conn!.Send(new PacketWriter(Msg.CT_USERKICKOUT_ACK).WriteString(user).ToArray());
             sent++;
         }
-        if (sent > 0)
-            _audit.LogInformation(AuditEvents.Kick, "GM action {Action}: operator {Operator} kicked account {Target}",
+        if (sent > 0 && AuditOn)
+            _audit.LogInformation(AuditEvents.Kick, "GM action {Action}: operator {Operator} requested kick of account {Target}",
                 nameof(AuditEvents.Kick), mgr.StrId, user);
     }
 
@@ -70,7 +70,7 @@ public sealed partial class ControlService
             svc.Conn!.Send(new PacketWriter(Msg.CT_USERMOVE_ACK)
                 .WriteString(user).WriteByte(channel).WriteUInt16(mapId)
                 .WriteFloat(px).WriteFloat(py).WriteFloat(pz).ToArray());
-            _audit.LogInformation(AuditEvents.Move, "GM action {Action}: operator {Operator} moved {Target} to map {Map} channel {Channel} of world {World}",
+            if (AuditOn) _audit.LogInformation(AuditEvents.Move, "GM action {Action}: operator {Operator} moved {Target} to map {Map} channel {Channel} of world {World}",
                 nameof(AuditEvents.Move), mgr.StrId, user, mapId, channel, world);
         }
     }
@@ -90,7 +90,7 @@ public sealed partial class ControlService
             if (svc is null) continue;
             // C++ SendCT_USERPOSITION_ACK(strUser=strTargetName, strTarget=strMoveUser) -> << target << user.
             svc.Conn!.Send(new PacketWriter(Msg.CT_USERPOSITION_ACK).WriteString(target).WriteString(user).ToArray());
-            _audit.LogInformation(AuditEvents.Move, "GM action {Action}: operator {Operator} moved {Target} to player {Destination} of world {World}",
+            if (AuditOn) _audit.LogInformation(AuditEvents.Move, "GM action {Action}: operator {Operator} moved {Target} to player {Destination} of world {World}",
                 nameof(AuditEvents.Move), mgr.StrId, user, target, world);
         }
     }
@@ -164,7 +164,7 @@ public sealed partial class ControlService
             catch (Exception ex) { _log.LogWarning(ex, "TUserProtectedAdd failed."); }
         }
         mgr.Send(new PacketWriter(Msg.CT_USERPROTECTED_ACK).WriteByte((byte)ret).ToArray());
-        if (_db is not null && ret == 0)                                   // a non-zero result is a failure (Happy: MSG_FAIL)
+        if (_db is not null && ret == 0 && AuditOn)                                   // a non-zero result is a failure (Happy: MSG_FAIL)
             _audit.LogInformation(AuditEvents.Ban,
                 "GM action {Action}: operator {Operator} banned account {Target} for {Days} days (permanent {Permanent}): {Reason}",
                 nameof(AuditEvents.Ban), mgr.StrId, userId, duration, permanent != 0, reason);
@@ -228,7 +228,7 @@ public sealed partial class ControlService
         if (!_state.Bans.TryGetValue(banSeq, out var ban)) _state.ChatBanSuccess = false;
         else if (!_state.ChatBanSuccess) _state.Bans.Remove(banSeq);
         else
-            _audit.LogInformation(AuditEvents.ChatBan, "GM action {Action}: operator {Operator} chat-banned {Target} for {Minutes} minutes: {Reason}",
+            if (AuditOn) _audit.LogInformation(AuditEvents.ChatBan, "GM action {Action}: operator {Operator} chat-banned {Target} for {Minutes} minutes: {Reason}",
                 nameof(AuditEvents.ChatBan), ban.OpName, ban.BanName, ban.Min, ban.Reason);
 
         if (_state.FindManager(managerId) is { } mgr)

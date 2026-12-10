@@ -42,7 +42,7 @@ internal static class GorPactLifecycleCheck
         templates.LevelExp[89]=0; templates.LevelExp[90]=1_000_000;
         async Task<(MapService Map,ClientSession S,Character Ch)> Enter()
         {
-            var state=new MapState(); var map=new MapService(new MapServerOptions(),state,new World(),null,templates,NullLogger<MapService>.Instance);
+            var state=new MapState(); var map=new MapService(new MapServerOptions(),state,new World(),null,templates,NullLogger<MapService>.Instance, NullLogger.Instance);
             map.InitQuests();map.AddNpc(new(){Id=26200,Country=3,MapId=0});map.AddNpc(new(){Id=26436,Country=3,MapId=0});
             var ch=new Character {CharId=1,Level=90,Country=1,Hp=100,MaxHp=100};
             var s=new ClientSession(new Channel()){CharId=1,UserId=1,Key=11,IsMain=true,State=EnterState.InGame,Channel=1,Char=ch};

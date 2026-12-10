@@ -19,6 +19,8 @@ public static class AuditEvents
     public static readonly EventId AuctionSettled = new(9013, nameof(AuctionSettled));
     public static readonly EventId StoreBought = new(9020, nameof(StoreBought));
     public static readonly EventId StoreSold = new(9021, nameof(StoreSold));
+    public static readonly EventId StoreTraded = new(9022, nameof(StoreTraded));
+    public static readonly EventId QuestItemTaken = new(9023, nameof(QuestItemTaken));
     public static readonly EventId ItemDestroyed = new(9030, nameof(ItemDestroyed));
     public static readonly EventId ItemPickedUp = new(9031, nameof(ItemPickedUp));
     public static readonly EventId MailSent = new(9040, nameof(MailSent));

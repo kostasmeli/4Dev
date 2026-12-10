@@ -182,8 +182,9 @@ public sealed partial class MapService
         using var responsesA = a.DeferResponses(); using var responsesB = b.DeferResponses();
         // The offers are cleared by the commit: describe them first, log only once both sides are durable.
         // (the staged snapshot is a copy without the item's uid; ValidDeal just proved the live item is the same stack)
-        string[] itemsA = a.Deal.SendItems.Select(d => AuditEvents.Describe(ca.FindInven(d.Inven)!.FindItem(d.Snapshot.ItemSlot)!)).ToArray();
-        string[] itemsB = b.Deal.SendItems.Select(d => AuditEvents.Describe(cb.FindInven(d.Inven)!.FindItem(d.Snapshot.ItemSlot)!)).ToArray();
+        bool audit = AuditOn;
+        string[] itemsA = audit ? a.Deal.SendItems.Select(d => AuditEvents.Describe(ca.FindInven(d.Inven)!.FindItem(d.Snapshot.ItemSlot)!)).ToArray() : [];
+        string[] itemsB = audit ? b.Deal.SendItems.Select(d => AuditEvents.Describe(cb.FindInven(d.Inven)!.FindItem(d.Snapshot.ItemSlot)!)).ToArray() : [];
         long moneyA = a.Deal.SendMoney, moneyB = b.Deal.SendMoney;
         try
         {
@@ -198,7 +199,7 @@ public sealed partial class MapService
             QuarantinePersistence(a); QuarantinePersistence(b);
             throw;
         }
-        _audit.LogInformation(AuditEvents.DealCompleted,
+        if (audit) _audit.LogInformation(AuditEvents.DealCompleted,
             "Deal completed on map {Map}: {CharA} ({CharAName}) gave {MoneyA} copper and {ItemsA}; {CharB} ({CharBName}) gave {MoneyB} copper and {ItemsB}",
             ca.MapId, ca.CharId, ca.Name, moneyA, itemsA, cb.CharId, cb.Name, moneyB, itemsB);
     }

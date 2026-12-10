@@ -90,6 +90,7 @@ public sealed class PostPersistenceTests
         public readonly Character Ch, BobCh;
         public readonly TemplateStore Templates = new();
         public readonly FakePostStore Mail = new();
+        public readonly CapturingLogger Audit = new();
         private readonly IDisposable _lease;
 
         public Fixture(bool loaded = true, bool apply = false)
@@ -99,7 +100,7 @@ public sealed class PostPersistenceTests
             Templates.Items[Sword] = new(Sword, 0, new float[4], Type: 1, IsSell: 5);
             var state = new MapState();
             Ops = new(Mail);
-            Service = new(options, state, new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), Templates, NullLogger<MapService>.Instance)
+            Service = new(options, state, new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), Templates, NullLogger<MapService>.Instance, Audit)
                 { SaveQueueStore = Queue, PostOperationStore = Ops, PostStore = Mail, UnixNow = () => 1_000_000 };
             _lease = Service.OpenSaveQueue()!;
             Service.ApplyItemIdSeed(1000000);
@@ -245,7 +246,7 @@ public sealed class PostPersistenceTests
         var options = new MapServerOptions();
         options.Db.GameConnectionString = "Server=127.0.0.1,1;Database=4DevQuestTest_unreachable;User Id=fixture;Password=unused;Encrypt=False;Connect Timeout=1;ConnectRetryCount=0;Pooling=False";
         var ops = new Operations(new FakePostStore());
-        var fresh = new MapService(options, new MapState(), new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), new TemplateStore(), NullLogger<MapService>.Instance)
+        var fresh = new MapService(options, new MapState(), new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), new TemplateStore(), NullLogger<MapService>.Instance, NullLogger.Instance)
             { SaveQueueStore = new MemorySaveQueueStore(state), PostOperationStore = ops };
         using var lease = fresh.OpenSaveQueue();
         await Assert.ThrowsAsync<IOException>(() => fresh.RecoverPendingSavesAsync());
@@ -283,6 +284,30 @@ public sealed class PostPersistenceTests
         Assert.Equal(5700, Total(entry.Character!));
         Assert.Equal(2, entry.Character!.Items!.Count);                         // the old item plus the one taken from the letter
         Assert.Equal(0, f.Result(Msg.CS_POSTGETITEM_ACK));
+    }
+
+    [Fact]
+    public async Task TakeIsAuditedOnlyAfterTheRecordIsAppended()
+    {
+        using var f = new Fixture();
+        f.OpenLetter(77, 1, cooper: 700, withItem: true);
+        f.Queue.BeforeAppend = () => Assert.Empty(f.Audit.Entries);            // nothing logged while the record is still being appended
+        await f.Request(Msg.CS_POSTGETITEM_REQ, 77);
+
+        var e = f.Audit.Single(AuditEvents.MailTaken).Properties;
+        Assert.Equal(f.Entry().Post!.OperationId, e["Operation"]); Assert.Equal(700L, e["Money"]);
+        Assert.Equal(new[] { $"{Sword}x1#900" }, (string[])e["Items"]!);
+    }
+
+    [Fact]
+    public async Task TakeWithAFailedAppendIsNotAudited()
+    {
+        using var f = new Fixture(); f.Queue.FailAppend = true;
+        f.OpenLetter(77, 1, cooper: 700, withItem: true);
+
+        await f.Request(Msg.CS_POSTGETITEM_REQ, 77);
+
+        Assert.Empty(f.Audit.Entries);
     }
 
     [Fact]

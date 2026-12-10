@@ -79,11 +79,10 @@ internal sealed class ControlHarness : IAsyncDisposable
     public ControlHarness(IOperatorAuthenticator? auth = null, IFileDeploy? files = null, ControlServerOptions? options = null,
         bool useDatabaseAuthenticator = false, IServiceController? controller = null)
     {
-        Service = new ControlService(new ControlState(), null, NullLogger<ControlService>.Instance, controller ?? Controller,
+        Service = new ControlService(new ControlState(), null, NullLogger<ControlService>.Instance, Audit, controller ?? Controller,
             new TestPlatformMonitor(), files ?? Files,
             useDatabaseAuthenticator ? null : auth ?? new TestAuthenticator(), options,
-            stopCompletion: result => _batch.Writer.TryWrite(() => { Service!.CompleteStop(result); return Task.CompletedTask; }),
-            audit: Audit);
+            stopCompletion: result => _batch.Writer.TryWrite(() => { Service!.CompleteStop(result); return Task.CompletedTask; }));
         _batchTask = Task.Run(async () =>
         {
             await foreach (var action in _batch.Reader.ReadAllAsync(_cts.Token)) await action();

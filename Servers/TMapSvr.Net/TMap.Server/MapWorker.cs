@@ -102,7 +102,7 @@ public sealed class MapWorker : BackgroundService
         var state = new MapState();
         var worldLink = new WorldLink(_opt.WorldIp, _opt.WorldPort, _loggerFactory.CreateLogger<WorldLink>(), _opt.WorldTls);
         var service = new MapService(_opt, state, worldLink, gameDb, templates, _loggerFactory.CreateLogger<MapService>(),
-            audit: _loggerFactory.CreateLogger(AuditEvents.Category));
+            _loggerFactory.CreateLogger(AuditEvents.Category));
         if (gameDb is not null)
         {
             var mail = _mail ?? throw new InvalidOperationException("Configured SQL mail requires Wolverine.");

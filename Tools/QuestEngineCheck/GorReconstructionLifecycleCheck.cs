@@ -21,7 +21,7 @@ internal static class GorReconstructionLifecycleCheck
         var expected=new Dictionary<ushort,ushort>{{32398,3504},{32399,3502},{32400,3512},{32401,3510},{32402,3521},{32403,3519}};
         t.MonsterSpawns.RemoveAll(s=>!expected.ContainsKey(s.Spawn.Id));
         Require(t.MonsterSpawns.Count==6,"Six live populations did not load");
-        var state=new MapState();var map=new MapService(new MapServerOptions{Channels=new byte[]{1}},state,new World(),null,t,NullLogger<MapService>.Instance);
+        var state=new MapState();var map=new MapService(new MapServerOptions{Channels=new byte[]{1}},state,new World(),null,t,NullLogger<MapService>.Instance, NullLogger.Instance);
         map.InitMonsterSpawns();map.RunMonsterRegen(60000);
         foreach(var pair in expected)
         {
@@ -68,7 +68,7 @@ internal static class GorReconstructionLifecycleCheck
         var store=new GameDatabase(connection);
         async Task<Actor> Enter(uint id)
         {
-            var state=new MapState();var map=new MapService(new MapServerOptions(),state,new World(),null,templates,NullLogger<MapService>.Instance);
+            var state=new MapState();var map=new MapService(new MapServerOptions(),state,new World(),null,templates,NullLogger<MapService>.Instance, NullLogger.Instance);
             map.InitQuests();map.ApplyItemIdSeed(2_000_000_000L+id*1000);
             foreach(ushort npc in new ushort[]{26424,26425,26427,26428,26081,26474}) map.AddNpc(new(){Id=npc,Country=npc==26081?(byte)2:(byte)3,MapId=0});
             var ch=new Character{CharId=id,Level=95,Country=2,Hp=100,MaxHp=100};
