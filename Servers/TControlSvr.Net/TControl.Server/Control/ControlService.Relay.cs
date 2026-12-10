@@ -21,12 +21,19 @@ public sealed partial class ControlService
         uint nId = r.ReadUInt32();
         string announce = r.ReadString();
 
+        int sent = 0;
         foreach (var group in _state.Connected.Where(s => nId == 0 || s.Group.GroupId == nId).GroupBy(s => s.Group.GroupId))
         {
             var relays = group.Where(s => s.IsRelay).ToList();
             foreach (var target in relays.Count > 0 ? relays : group.Where(s => s.IsMap))
+            {
                 target.Conn!.Send(BuildAnnouncement(announce));
+                sent++;
+            }
         }
+        if (sent > 0)
+            _audit.LogInformation(AuditEvents.Announcement, "GM action {Action}: operator {Operator} announced to group {Group}: {Message}",
+                nameof(AuditEvents.Announcement), mgr.StrId, nId, announce);
     }
 
     /// <summary>C++ OnCT_USERKICKOUT_REQ — kick a user from every connected map server.</summary>
@@ -34,8 +41,15 @@ public sealed partial class ControlService
     {
         if (!CheckAuthority(mgr, ManagerClass.GmLevel2)) return;
         string user = r.ReadString();
+        int sent = 0;
         foreach (var map in _state.ConnectedOfType(Proto.SVRGRP_MAPSVR))
+        {
             map.Conn!.Send(new PacketWriter(Msg.CT_USERKICKOUT_ACK).WriteString(user).ToArray());
+            sent++;
+        }
+        if (sent > 0)
+            _audit.LogInformation(AuditEvents.Kick, "GM action {Action}: operator {Operator} kicked account {Target}",
+                nameof(AuditEvents.Kick), mgr.StrId, user);
     }
 
     /// <summary>C++ OnCT_USERMOVE_REQ — teleport listed users; relay to the group's world server.</summary>
@@ -52,9 +66,12 @@ public sealed partial class ControlService
         for (int i = 0; i < count; i++)
         {
             string user = r.ReadString();
-            svc?.Conn!.Send(new PacketWriter(Msg.CT_USERMOVE_ACK)
+            if (svc is null) continue;
+            svc.Conn!.Send(new PacketWriter(Msg.CT_USERMOVE_ACK)
                 .WriteString(user).WriteByte(channel).WriteUInt16(mapId)
                 .WriteFloat(px).WriteFloat(py).WriteFloat(pz).ToArray());
+            _audit.LogInformation(AuditEvents.Move, "GM action {Action}: operator {Operator} moved {Target} to map {Map} channel {Channel} of world {World}",
+                nameof(AuditEvents.Move), mgr.StrId, user, mapId, channel, world);
         }
     }
 
@@ -70,8 +87,11 @@ public sealed partial class ControlService
         for (int i = 0; i < count; i++)
         {
             string user = r.ReadString();
+            if (svc is null) continue;
             // C++ SendCT_USERPOSITION_ACK(strUser=strTargetName, strTarget=strMoveUser) -> << target << user.
-            svc?.Conn!.Send(new PacketWriter(Msg.CT_USERPOSITION_ACK).WriteString(target).WriteString(user).ToArray());
+            svc.Conn!.Send(new PacketWriter(Msg.CT_USERPOSITION_ACK).WriteString(target).WriteString(user).ToArray());
+            _audit.LogInformation(AuditEvents.Move, "GM action {Action}: operator {Operator} moved {Target} to player {Destination} of world {World}",
+                nameof(AuditEvents.Move), mgr.StrId, user, target, world);
         }
     }
 
@@ -144,6 +164,10 @@ public sealed partial class ControlService
             catch (Exception ex) { _log.LogWarning(ex, "TUserProtectedAdd failed."); }
         }
         mgr.Send(new PacketWriter(Msg.CT_USERPROTECTED_ACK).WriteByte((byte)ret).ToArray());
+        if (_db is not null && ret == 0)                                   // a non-zero result is a failure (Happy: MSG_FAIL)
+            _audit.LogInformation(AuditEvents.Ban,
+                "GM action {Action}: operator {Operator} banned account {Target} for {Days} days (permanent {Permanent}): {Reason}",
+                nameof(AuditEvents.Ban), mgr.StrId, userId, duration, permanent != 0, reason);
     }
 
     /// <summary>C++ OnCT_CHARMSG_REQ — system message to a char (relay-preferred, world fallback per group).</summary>
@@ -201,8 +225,11 @@ public sealed partial class ControlService
         if (ret != 0) _state.ChatBanSuccess = true;
         if (_state.ChatBanSendCount != 0) return;
 
-        if (!_state.Bans.TryGetValue(banSeq, out _)) _state.ChatBanSuccess = false;
+        if (!_state.Bans.TryGetValue(banSeq, out var ban)) _state.ChatBanSuccess = false;
         else if (!_state.ChatBanSuccess) _state.Bans.Remove(banSeq);
+        else
+            _audit.LogInformation(AuditEvents.ChatBan, "GM action {Action}: operator {Operator} chat-banned {Target} for {Minutes} minutes: {Reason}",
+                nameof(AuditEvents.ChatBan), ban.OpName, ban.BanName, ban.Min, ban.Reason);
 
         if (_state.FindManager(managerId) is { } mgr)
             mgr.Send(new PacketWriter(Msg.CT_CHATBAN_ACK).WriteByte(_state.ChatBanSuccess ? (byte)1 : (byte)0).ToArray());

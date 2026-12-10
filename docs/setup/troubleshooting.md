@@ -28,6 +28,30 @@ Most problems come from Docker not running, a failed migration, or missing LFS f
 | VS installer run from a script appears to do nothing | Installer needs elevation; window was closed | Run it elevated: `Start-Process ... -Verb RunAs -Wait` and check exit code 0 |
 | Control log: `Server NNNNN requires configured PeerTls; connection denied` | Extra servers in the backup's topology tables | Expected locally; Control still registers with World and Map |
 
+## Audit log
+
+Map and Control write operator audit events to the normal Serilog console output under the logger category
+`Audit` (`docker compose logs mapsvr | grep Audit`). One Information event is written after a successful action,
+never for a refused one, with named properties (character id and name, item as `templateIdxcount#uid`, money in
+copper, map, partner or target). The event ids are in `AuditEvents.cs` of each project.
+
+| Server | Events |
+|---|---|
+| Map | `DealCompleted` (9001), `AuctionRegistered` / `AuctionBid` / `AuctionBought` / `AuctionSettled` (9010-9013), `StoreBought` / `StoreSold` (9020-9021), `ItemDestroyed` (9030, an item dropped out of the bags), `ItemPickedUp` (9031, corpse loot), `MailSent` / `MailTaken` (9040-9041) |
+| Control | `Announcement`, `Kick`, `Move`, `Ban`, `ChatBan` (9101-9105), each with the operator's id |
+
+An auction event is written when the journaled operation completes, so a Map restart that replays an unfinished
+operation can write it a second time.
+
+Mute or change them with the existing Serilog configuration, per server, in `appsettings.json` or as an
+environment variable in `docker-compose.yml`:
+
+```json
+"Serilog": { "MinimumLevel": { "Override": { "Audit": "Warning" } } }
+```
+
+`Serilog__MinimumLevel__Override__Audit=Warning` is the same setting as an environment variable.
+
 ## Crash dumps
 
 Every .NET server (login, world, map, patch, control) writes a dump when the runtime crashes on an unhandled

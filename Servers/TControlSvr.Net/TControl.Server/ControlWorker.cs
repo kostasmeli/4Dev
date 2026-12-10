@@ -84,7 +84,8 @@ public sealed class ControlWorker : BackgroundService
         var batch = Channel.CreateUnbounded<BatchItem>(new UnboundedChannelOptions { SingleReader = true });
         var service = new ControlService(state, db, _loggerFactory.CreateLogger<ControlService>(), _svcCtl, _platform, _fileDeploy,
             _authenticator, _opt, token,
-            result => batch.Writer.TryWrite(new BatchItem(BatchKind.StopCompleted, StopResult: result)));
+            result => batch.Writer.TryWrite(new BatchItem(BatchKind.StopCompleted, StopResult: result)),
+            _loggerFactory.CreateLogger(AuditEvents.Category));
         var batchTask = RunBatchAsync(batch.Reader, service, token);
         var timerTask = RunTimerAsync(batch.Writer, token);
         var connectors = state.Services.Values

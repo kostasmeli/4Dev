@@ -158,6 +158,10 @@ public sealed partial class MapService
         if (questId == 0 && npc.Type == TnpcPvPoint) UsePvPoint(s, ch, buyPrice, PvpeBuyItem, PvpUseable);
         else if (questId == 0) ch.UseMoney(buyPrice, commit: true); // actual deduction (C++ UseMoney(...,TRUE))
         SendCS_ITEMBUY_ACK(s, ch, ItemBuyResult.Success, itemId);
+        _audit.LogInformation(AuditEvents.StoreBought,
+            "Store buy on map {Map}: {CharId} ({CharName}) bought {Item} from NPC {Npc} for {Gold} copper and {PvPoints} PvP points",
+            ch.MapId, ch.CharId, ch.Name, AuditEvents.Describe(itemId, count, 0), npcId,
+            questId == 0 && npc.Type != TnpcPvPoint ? buyPrice : 0, questId == 0 && npc.Type == TnpcPvPoint ? buyPrice : 0);
         CheckQuest(s, 0, ch.PosX, ch.PosY, ch.PosZ, itemId, QttGetItem, TtGetItem, count); // advance/trigger get-item quests
     }
 
@@ -209,6 +213,9 @@ public sealed partial class MapService
         else { it.Count -= count; SendCS_UPDATEITEM_ACK(s, invenId, it); }
 
         SendCS_ITEMSELL_ACK(s, ch, ItemSellResult.Success);
+        _audit.LogInformation(AuditEvents.StoreSold,
+            "Store sell on map {Map}: {CharId} ({CharName}) sold {Item} for {Gold} copper",
+            ch.MapId, ch.CharId, ch.Name, AuditEvents.Describe(wItemId, count, it.DlId), sellPrice);
         PlayerCheckQuest(s, ch, wItemId, QttGetItem, 0, 0); // refresh any get-item objective (count re-read from bags)
     }
 

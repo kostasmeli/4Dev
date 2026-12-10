@@ -72,6 +72,7 @@ internal sealed class ControlHarness : IAsyncDisposable
     private readonly List<Task> _connections = new();
     private readonly Task _batchTask;
     public ControlService Service { get; }
+    public CapturingLogger Audit { get; } = new();
     public TestServiceController Controller { get; } = new();
     public TestFileDeploy Files { get; } = new();
 
@@ -81,7 +82,8 @@ internal sealed class ControlHarness : IAsyncDisposable
         Service = new ControlService(new ControlState(), null, NullLogger<ControlService>.Instance, controller ?? Controller,
             new TestPlatformMonitor(), files ?? Files,
             useDatabaseAuthenticator ? null : auth ?? new TestAuthenticator(), options,
-            stopCompletion: result => _batch.Writer.TryWrite(() => { Service!.CompleteStop(result); return Task.CompletedTask; }));
+            stopCompletion: result => _batch.Writer.TryWrite(() => { Service!.CompleteStop(result); return Task.CompletedTask; }),
+            audit: Audit);
         _batchTask = Task.Run(async () =>
         {
             await foreach (var action in _batch.Reader.ReadAllAsync(_cts.Token)) await action();

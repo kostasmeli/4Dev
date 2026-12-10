@@ -97,7 +97,7 @@ public class HappyCompatibilityTests
         Assert.Throws<IOException>(() => relay.Client.Receive(TimeSpan.FromMilliseconds(150)));
     }
 
-    private sealed class Peer(WireTestClient client, PacketConnection connection, Task loop) : IAsyncDisposable
+    internal sealed class Peer(WireTestClient client, PacketConnection connection, Task loop) : IAsyncDisposable
     {
         public WireTestClient Client => client;
         public PacketReader Read(ushort id) => new(client.ReceiveUntil(id, ControlHarness.Timeout));

@@ -281,6 +281,10 @@ public sealed partial class MapService
             result = PostSuccess;
         }
         SendPostResult(s, Msg.CS_POSTGETITEM_ACK, result);
+        if (result == PostSuccess)
+            _audit.LogInformation(AuditEvents.MailTaken,
+                "Mail taken on map {Map}: {CharId} ({CharName}) took {Money} copper and {Items} from mail {Post}",
+                ch.MapId, ch.CharId, ch.Name, money, items.Select(AuditEvents.Describe).ToArray(), post.PostId);
     }
 
     /// <summary>C++ <c>OnCS_POSTRETURN_REQ</c>: settle an unread bill — pay it (<c>bType</c> 1) or send it back.</summary>
@@ -364,6 +368,11 @@ public sealed partial class MapService
             var mail = op.Mail!;
             if (mail.Type == PostBillsType && FindByName(mail.Sender) is { IsMain: true }) RegisterBill(mail.SendId, result.PostId, mail.Time + PostDuration);
             NotifyPostRecv(result.PostId, mail.Sender, mail.Target, mail.Title, mail.Type, mail.Time);
+            if (op.Kind == PostOperationKind.Send)
+                _audit.LogInformation(AuditEvents.MailSent,
+                    "Mail sent: {CharId} ({CharName}) sent mail {Post} to {Target} with {Money} copper and {Item}",
+                    op.CharId, op.CharName, result.PostId, mail.Target, mail.Gold * 1_000_000L + mail.Silver * 1_000L + mail.Cooper,
+                    op.Attachment is { } a ? AuditEvents.Describe(a.TemplateId, a.Count, a.DlId) : "no item");
         }
         else if (op.Kind == PostOperationKind.Pay)
             FinishBill(op.CharName, op.PostId, op.BillType,

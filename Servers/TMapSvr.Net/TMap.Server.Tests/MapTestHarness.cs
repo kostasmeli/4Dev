@@ -16,6 +16,7 @@ internal sealed class MapTestHarness
     public MapState State { get; } = new();
     public FakeWorldSink World { get; } = new();
     public MapServerOptions Options { get; }
+    public CapturingLogger Audit { get; } = new();
 
     /// <summary>The generic monster melee — 2447 of the 3536 live monsters carry it as wSkill1.</summary>
     public const ushort MonsterMelee = 700;
@@ -45,7 +46,7 @@ internal sealed class MapTestHarness
         _templates = templates ?? new TemplateStore();
         Options = new MapServerOptions { ServerId = 1, Channels = new byte[] { 1 } };
         Service = new MapService(Options, State, World, gameDb: null,
-            _templates, NullLogger<MapService>.Instance, entryStore ?? new TestEntryStore());
+            _templates, NullLogger<MapService>.Instance, entryStore ?? new TestEntryStore(), Audit);
     }
 
     private readonly TemplateStore _templates;

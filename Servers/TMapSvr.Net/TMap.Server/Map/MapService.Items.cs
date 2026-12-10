@@ -58,6 +58,9 @@ public sealed partial class MapService
             }
             PlayerCheckQuest(s, ch, srcItem.TemplateId, QttGetItem, 0, 0);
             SendCS_MOVEITEM_ACK(s, MoveItemResult.Success);
+            _audit.LogInformation(AuditEvents.ItemDestroyed,
+                "Item destroyed on map {Map}: {CharId} ({CharName}) dropped {Item}",
+                ch.MapId, ch.CharId, ch.Name, AuditEvents.Describe(srcItem.TemplateId, count, srcItem.DlId));
             return;
         }
 

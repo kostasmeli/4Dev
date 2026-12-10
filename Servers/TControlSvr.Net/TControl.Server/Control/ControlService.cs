@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using TControl.Data;
 using TControl.Protocol;
 using TControl.Server.Net;
@@ -21,6 +22,7 @@ public sealed partial class ControlService
     private readonly ControlState _state;
     private readonly ControlDatabase? _db;
     private readonly ILogger<ControlService> _log;
+    private readonly ILogger _audit;
     private readonly IServiceController _svcCtl;
     private readonly IPlatformMonitor _platform;
     private readonly IFileDeploy _fileDeploy;
@@ -34,11 +36,12 @@ public sealed partial class ControlService
         ControlState state, ControlDatabase? db, ILogger<ControlService> log,
         IServiceController svcCtl, IPlatformMonitor platform, IFileDeploy fileDeploy,
         IOperatorAuthenticator? authenticator = null, ControlServerOptions? options = null,
-        CancellationToken stoppingToken = default, Action<ProcessStopResult>? stopCompletion = null)
+        CancellationToken stoppingToken = default, Action<ProcessStopResult>? stopCompletion = null, ILogger? audit = null)
     {
         _state = state;
         _db = db;
         _log = log;
+        _audit = audit ?? NullLogger.Instance;
         _svcCtl = svcCtl;
         _platform = platform;
         _fileDeploy = fileDeploy;
