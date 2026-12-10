@@ -15,18 +15,23 @@ IF OBJECT_ID(N'dbo.TCastleStatExpSettlement', N'U') IS NULL
 GO
 CREATE OR ALTER PROCEDURE dbo.TSaveCastleStatExp
     @SettlementId uniqueidentifier, @dwGuildID int, @bSkillPoint tinyint, @bLevel tinyint, @dwExp int,
-    @bApplied bit OUTPUT
+    @bApplied bit OUTPUT, @bOutSkillPoint tinyint OUTPUT, @bOutLevel tinyint OUTPUT, @dwOutExp int OUTPUT
 AS
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 BEGIN TRANSACTION;
 IF EXISTS (SELECT 1 FROM dbo.TCastleStatExpSettlement WITH (UPDLOCK, HOLDLOCK) WHERE SettlementId = @SettlementId)
+BEGIN
+    -- Already paid (a replay, or a commit whose answer the World never saw): hand back what is stored so the World's memory matches.
     SET @bApplied = 0;
+    SELECT @bOutSkillPoint = bSkillPoint, @bOutLevel = bLevel, @dwOutExp = dwExp FROM dbo.TGUILDSTATSTABLE WHERE dwGuildID = @dwGuildID;
+    SELECT @bOutSkillPoint = ISNULL(@bOutSkillPoint, 0), @bOutLevel = ISNULL(@bOutLevel, 0), @dwOutExp = ISNULL(@dwOutExp, 0);
+END
 ELSE
 BEGIN
     INSERT dbo.TCastleStatExpSettlement(SettlementId, GuildId) VALUES (@SettlementId, @dwGuildID);
     EXEC dbo.TSaveGuildStats @dwGuildID, @bSkillPoint, @bLevel, @dwExp;
-    SET @bApplied = 1;
+    SELECT @bApplied = 1, @bOutSkillPoint = @bSkillPoint, @bOutLevel = @bLevel, @dwOutExp = @dwExp;
 END;
 COMMIT;
 GO

@@ -534,5 +534,6 @@ every start. Operator procedure:
 
 `073_castle_stat_exp_settlement.sql` (issue #92, functional defect fix) creates `TCastleStatExpSettlement` (one row per castle settlement id the
 World paid the guild stat exp for) and `TSaveCastleStatExp`, which inserts the marker and calls `TSaveGuildStats` in one transaction and
-returns `@bApplied` (0 = already paid, nothing changed). Idempotent (`IF OBJECT_ID`, `CREATE OR ALTER`). Apply it before rebuilding `worldsvr`.
+returns `@bApplied` (0 = already paid, nothing changed) plus the guild's stored skill point/level/exp (`@bOut*`), which the World takes over after an
+ambiguous commit. Idempotent (`IF OBJECT_ID`, `CREATE OR ALTER`). Apply it before rebuilding `worldsvr`.
 Live check: `dotnet run --project Tools/QuestEngineCheck -- --castle-statexp-rollback Database/migrations/073_castle_stat_exp_settlement.sql`.

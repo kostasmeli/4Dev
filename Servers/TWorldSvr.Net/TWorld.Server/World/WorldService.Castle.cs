@@ -45,31 +45,52 @@ public sealed partial class WorldService
             _log.LogError("MW_CASTLEOCCUPY_ACK for castle {Castle} has no settlement id ({Left} bytes): the map is an older build. Deploy mapsvr and worldsvr together. The result was dropped.", castleId, rest.Length);
             return;
         }
-        var settlement = new Guid(rest);                // the map's settlement id (#73): a resent result must not pay twice
+        var result = new CastleOccupyResult(type, castleId, guildId, country, loseGuildId, new Guid(rest));   // the map's settlement id (#73)
+        await ApplyCastleOccupyAsync(result);
+    }
 
+    /// <summary>A castle result whose guild stat exp could not be saved yet; retried every tick (<see cref="RetryCastleOccupiesAsync"/>).</summary>
+    private readonly record struct CastleOccupyResult(byte Type, ushort CastleId, uint GuildId, byte Country, uint LoseGuildId, Guid Settlement);
+    private readonly Dictionary<Guid, CastleOccupyResult> _castleOccupyRetries = new();
+
+    /// <summary>The timer's share: results the SQL write failed for are paid and broadcast as soon as SQL answers again.</summary>
+    private async Task RetryCastleOccupiesAsync()
+    {
+        foreach (var result in _castleOccupyRetries.Values.ToList()) await ApplyCastleOccupyAsync(result);
+    }
+
+    /// <summary>Pays the guild stat exp once (SQL first, memory after) and broadcasts the result. When SQL fails nothing changes
+    /// and nothing is sent: the result is kept and retried by the timer, so the castle shows up on the maps as soon as SQL is back.</summary>
+    private async Task ApplyCastleOccupyAsync(CastleOccupyResult result)
+    {
+        var (type, castleId, guildId, country, loseGuildId, settlement) = result;
         var guild = _state.FindGuild(guildId);
         if (guild is not null)
         {
-            // Pay first and change nothing in memory until SQL committed. A failed write is not echoed, so the map keeps
-            // the result and resends it when the world link comes back (MapService.ResendOccupyResults).
             if (!_appliedCastleSettlements.Contains(settlement))
             {
                 var (point, level, exp) = RollStatExp(guild, Proto.CastleOccupyStatExp);
-                bool paid = true;
                 if (CastleStatExpStore is { } store)
                 {
-                    try { paid = await store.ApplyCastleStatExpAsync(settlement, guild.Id, point, level, exp); }
+                    try
+                    {
+                        // Whatever SQL holds afterwards is the truth: when the id was already paid (a restart, or a commit whose
+                        // answer was lost) the stored stats include the payment and memory takes them over.
+                        (_, point, level, exp) = await store.ApplyCastleStatExpAsync(settlement, guild.Id, point, level, exp);
+                    }
                     catch (Exception ex)
                     {
-                        _log.LogError(ex, "Castle {Castle} settlement {Settlement}: the guild {Guild} stat exp was not saved. Not echoed; the map resends it on the next world connect.", castleId, settlement, guildId);
+                        if (_castleOccupyRetries.TryAdd(settlement, result))
+                            _log.LogError(ex, "Castle {Castle} settlement {Settlement}: the guild {Guild} stat exp was not saved. Nothing was changed or broadcast; retrying every second.", castleId, settlement, guildId);
                         return;
                     }
                 }
-                if (paid) (guild.StatPoint, guild.StatLevel, guild.StatExp) = (point, level, exp);   // already paid in SQL: memory was loaded after it
+                (guild.StatPoint, guild.StatLevel, guild.StatExp) = (point, level, exp);
                 _appliedCastleSettlements.Add(settlement);
             }
             ResetCastleApply(guild, castleId);
         }
+        _castleOccupyRetries.Remove(settlement);
         if (_state.FindGuild(loseGuildId) is { } lose) ResetCastleApply(lose, castleId);
 
         var w = new PacketWriter(Msg.MW_CASTLEOCCUPY_REQ);

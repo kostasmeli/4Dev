@@ -150,6 +150,7 @@ public sealed partial class WorldService
 
         // Guild auto-extinction: disband guilds whose 7-day disband grace has elapsed (C++ CheckTGuildExtinction).
         await CheckGuildExtinctionAsync();
+        await RetryCastleOccupiesAsync();
 
         // Event subsystem ticks: lucky-event quarter schedule + timed-expiry queue (C++ CheckEventQuarter /
         // CheckEventExpired).
