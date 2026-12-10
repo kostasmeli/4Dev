@@ -36,7 +36,6 @@ CTachyonHUGEMAP::CTachyonHUGEMAP()
 	m_fSpecMax = 0.7f;
 
 	m_bDrawShadow = TRUE;
-	m_bUseSHADER = FALSE;
 	m_bResetVB = FALSE;
 	m_bSHADOW = 0x60;
 
@@ -573,7 +572,6 @@ void CTachyonHUGEMAP::Render( CD3DDevice *pDevice)
 		0.0f, 1.0f, 0.0f, 0.0f,
 		0.0f, 0.0f, 1.0f, 0.0f,
 		0.0f, 0.0f, 0.0f, 1.0f);
-	static FLOAT vCONST[16];
 
 	int nLength = m_nUnitLength / m_nCellCount + 1;
 	int nCount = 9 * nLength * nLength;
@@ -633,23 +631,10 @@ void CTachyonHUGEMAP::Render( CD3DDevice *pDevice)
 	vWorld._31 = 0.0f;
 	vWorld._32 = 0.0f;
 
-	if( m_bUseSHADER && pDevice->m_bEnableSHADER )
-	{
-		D3DXMatrixTranspose( (LPD3DXMATRIX) vCONST, &vWorld);
-		pDevice->m_pDevice->SetVertexShaderConstantF(
-			pDevice->m_vConstantVS[VC_WORLD],
-			vCONST, 3);
+	pDevice->m_pDevice->SetTransform( D3DTS_WORLD, &vWorld);
+	pDevice->m_pDevice->SetFVF(T3DFVF_LVERTEX);
 
-		pDevice->m_pDevice->SetVertexDeclaration(pDevice->m_pDECL[VS_LVERTEX]);
-		pDevice->m_pDevice->SetVertexShader(pDevice->m_pVertexShader[VS_LVERTEX]);
-	}
-	else
-	{
-		pDevice->m_pDevice->SetTransform( D3DTS_WORLD, &vWorld);
-		pDevice->m_pDevice->SetFVF(T3DFVF_LVERTEX);
-
-		pDevice->m_pDevice->SetVertexDeclaration(pDevice->m_pDECL[VS_LVERTEX]);
-	}
+	pDevice->m_pDevice->SetVertexDeclaration(pDevice->m_pDECL[VS_LVERTEX]);
 
 	pDevice->m_pDevice->SetStreamSource( 0, m_pPOSVB, 0, sizeof(D3DXVECTOR3));
 	pDevice->m_pDevice->SetStreamSource( 2, m_pUVVB, 0, sizeof(D3DXVECTOR2));
@@ -671,42 +656,7 @@ void CTachyonHUGEMAP::Render( CD3DDevice *pDevice)
 		vWorld._31 = m_vDETAILS[i] * fDetailU;
 		vWorld._32 = m_vDETAILS[i] * fDetailV;
 
-		if( m_bUseSHADER && pDevice->m_bEnableSHADER )
-		{
-			PSTYPE nPS = pTexture ? PS_DETAILMAP : PS_MAP;
-
-			pDevice->m_pDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, pTexture ? D3DTADDRESS_WRAP : D3DTADDRESS_CLAMP);
-			pDevice->m_pDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, pTexture ? D3DTADDRESS_WRAP : D3DTADDRESS_CLAMP);
-
-			if(pTexture)
-			{
-				D3DXMatrixTranspose( (LPD3DXMATRIX) vCONST, &vWorld);
-				pDevice->m_pDevice->SetVertexShaderConstantF(
-					pDevice->m_vConstantVS[VC_TEXTRAN0],
-					vCONST, 2);
-			}
-
-			vWorld._11 = 1.0f;
-			vWorld._22 = 1.0f;
-			vWorld._31 = 0.0f;
-			vWorld._32 = 0.0f;
-
-			if(!pTexture)
-			{
-				D3DXMatrixTranspose( (LPD3DXMATRIX) vCONST, &vWorld);
-				pDevice->m_pDevice->SetVertexShaderConstantF(
-					pDevice->m_vConstantVS[VC_TEXTRAN0],
-					vCONST, 2);
-			}
-
-			pDevice->m_pDevice->SetVertexShaderConstantF(
-				pDevice->m_vConstantVS[VC_TEXTRAN1],
-				(FLOAT *) &vWorld, 2);
-
-			pDevice->m_pDevice->SetTexture( 0, pTexture ? pTexture : m_pTILETEX);
-			pDevice->m_pDevice->SetPixelShader(pDevice->m_pPixelShader[nPS]);
-		}
-		else if(pTexture)
+		if(pTexture)
 		{
 			pDevice->m_pDevice->SetTextureStageState( 1, D3DTSS_COLOROP, D3DTOP_MODULATE);
 			pDevice->m_pDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE);
@@ -840,8 +790,6 @@ void CTachyonHUGEMAP::Render( CD3DDevice *pDevice)
 
 	pDevice->m_pDevice->SetRenderState( D3DRS_DEPTHBIAS, *((LPDWORD) &fDepthBias));
 	pDevice->m_pDevice->SetRenderState( D3DRS_ZWRITEENABLE, TRUE);
-	pDevice->m_pDevice->SetVertexShader(NULL);
-	pDevice->m_pDevice->SetPixelShader(NULL);
 }
 
 void CTachyonHUGEMAP::ResetVB( CD3DDevice *pDevice,

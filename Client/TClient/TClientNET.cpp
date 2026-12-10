@@ -456,127 +456,16 @@ void CTClientNET::ResetLight()
 	{ 0.0f, 0.0f, 0.0f, 0.0f },
 	0.0f };
 	m_pDevice->m_pDevice->SetMaterial(&mtrl);
-
-	if (!m_pDevice->m_bEnableSHADER)
-		return;
-
-	static int vLightCount[4] = { TLIGHT_COUNT, 0, 1, 0 };
-	FLOAT vCONST[16];
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_MTRLAMBIENT],
-		(FLOAT *)TTEMP(D3DXVECTOR4(
-			mtrl.Ambient.r,
-			mtrl.Ambient.g,
-			mtrl.Ambient.b,
-			mtrl.Ambient.a)), 1);
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_MTRLDIFFUSE],
-		(FLOAT *)TTEMP(D3DXVECTOR4(
-			mtrl.Diffuse.r,
-			mtrl.Diffuse.g,
-			mtrl.Diffuse.b,
-			mtrl.Diffuse.a)), 1);
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_AMBIENT],
-		(FLOAT *)TTEMP(D3DXVECTOR4(
-			1.0f,
-			1.0f,
-			1.0f,
-			1.0f)), 1);
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_CAMPOS],
-		(FLOAT *)TTEMP(D3DXVECTOR4(
-			m_vCamera.m_vPosition.x,
-			m_vCamera.m_vPosition.y,
-			m_vCamera.m_vPosition.z,
-			0.0f)), 1);
-
-	D3DXMatrixTranspose((LPD3DXMATRIX)vCONST, TTEMP((m_vCamera.m_matView * m_vCamera.m_matProjection)));
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_PROJ],
-		vCONST, 4);
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantI(
-		m_pDevice->m_vConstantVS[VC_LIGHTCOUNT],
-		vLightCount, 1);
-
-	for (int i = 0; i<TLIGHT_COUNT; i++)
-	{
-		memcpy(&vCONST[i * 4], TTEMP(D3DXVECTOR4(
-			m_pLIGHT[i].m_Light.Ambient.r,
-			m_pLIGHT[i].m_Light.Ambient.g,
-			m_pLIGHT[i].m_Light.Ambient.b,
-			m_pLIGHT[i].m_Light.Ambient.a)),
-			4 * sizeof(FLOAT));
-	}
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_LIGHTAMBIENT],
-		vCONST, TLIGHT_COUNT);
-
-	for (int i = 0; i<TLIGHT_COUNT; i++)
-	{
-		memcpy(&vCONST[i * 4], TTEMP(D3DXVECTOR4(
-			m_pLIGHT[i].m_Light.Diffuse.r,
-			m_pLIGHT[i].m_Light.Diffuse.g,
-			m_pLIGHT[i].m_Light.Diffuse.b,
-			m_pLIGHT[i].m_Light.Diffuse.a)),
-			4 * sizeof(FLOAT));
-	}
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_LIGHTDIFFUSE],
-		vCONST, TLIGHT_COUNT);
-
-	for (int i = 0; i<TLIGHT_COUNT; i++)
-	{
-		memcpy(&vCONST[i * 4], TTEMP(D3DXVECTOR4(
-			m_pLIGHT[i].m_Light.Direction.x,
-			m_pLIGHT[i].m_Light.Direction.y,
-			m_pLIGHT[i].m_Light.Direction.z,
-			1.0f)),
-			4 * sizeof(FLOAT));
-	}
-
-	m_pDevice->m_pDevice->SetVertexShaderConstantF(
-		m_pDevice->m_vConstantVS[VC_LIGHTDIR],
-		vCONST, TLIGHT_COUNT);
 }
 
 void CTClientNET::ResetDEFFOG()
 {
 	m_pDevice->m_pDevice->SetRenderState(D3DRS_FOGENABLE, FALSE);
-
-	if (m_pDevice->m_bEnableSHADER)
-	{
-		m_pDevice->m_pDevice->SetVertexShaderConstantF(
-			m_pDevice->m_vConstantVS[VC_AMBIENT],
-			(FLOAT *)TTEMP(D3DXVECTOR4(
-				0.0f,
-				0.0f,
-				0.0f,
-				1.0f)), 1);
-	}
 }
 
 void CTClientNET::ResetFOG()
 {
 	m_pDevice->m_pDevice->SetRenderState(D3DRS_FOGENABLE, FALSE);
-
-	if (m_pDevice->m_bEnableSHADER)
-	{
-		m_pDevice->m_pDevice->SetVertexShaderConstantF(
-			m_pDevice->m_vConstantVS[VC_AMBIENT],
-			(FLOAT *)TTEMP(D3DXVECTOR4(
-				0.0f,
-				0.0f,
-				0.0f,
-				1.0f)), 1);
-	}
 
 	return;
 }

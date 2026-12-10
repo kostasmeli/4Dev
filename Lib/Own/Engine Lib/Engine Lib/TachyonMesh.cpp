@@ -13,7 +13,6 @@ DWORD CTachyonMesh::m_dwMaxVB = 0;
 FLOAT CTachyonMesh::m_fLevelFactor = 1.0f;
 BYTE CTachyonMesh::m_bSoftwareVP = FALSE;
 BYTE CTachyonMesh::m_bCurSWVP = 0xFF;	// 0xFF = unknown; forces first ApplySWVP to sync
-BYTE CTachyonMesh::m_bGPUSkin = FALSE;
 BYTE CTachyonMesh::m_gZEnable = TRUE;
 BYTE CTachyonMesh::m_gZWriteable = TRUE;
 
@@ -711,12 +710,12 @@ void CTachyonMesh::Render( LPTRENDERDEVICE pDevice,
 
 				pDevice->SetStreamSource( 0, pVB, 0, m_dwNodeCount ? sizeof(WMESHVERTEX) : sizeof(MESHVERTEX));
 				pDevice->SetIndices(pIB);
-				ApplySWVP(pDevice, (m_dwNodeCount && !m_bGPUSkin) ? TRUE : m_bSoftwareVP);
+				ApplySWVP(pDevice, m_dwNodeCount ? TRUE : m_bSoftwareVP);
 
 				m_dwCurrentVB = GLOBALVB_ID( m_bGroupID, m_bFileID, m_bMESHType, m_bVBID);
 			}
 
-			pDevice->SetRenderState( D3DRS_INDEXEDVERTEXBLENDENABLE, (m_dwNodeCount && !m_bGPUSkin) ? TRUE : FALSE);
+			pDevice->SetRenderState( D3DRS_INDEXEDVERTEXBLENDENABLE, m_dwNodeCount ? TRUE : FALSE);
 			pDevice->DrawIndexedPrimitive(
 				D3DPT_TRIANGLELIST,
 				m_dwVBIndex, 0,
@@ -733,9 +732,9 @@ void CTachyonMesh::Render( LPTRENDERDEVICE pDevice,
 		{
 			pDevice->SetStreamSource( 0, m_pVB, 0, m_dwNodeCount ? sizeof(WMESHVERTEX) : sizeof(MESHVERTEX));
 			pDevice->SetIndices(m_pIB[dwIndex][nLevel]);
-			ApplySWVP(pDevice, (m_dwNodeCount && !m_bGPUSkin) ? TRUE : m_bSoftwareVP);
+			ApplySWVP(pDevice, m_dwNodeCount ? TRUE : m_bSoftwareVP);
 
-			pDevice->SetRenderState( D3DRS_INDEXEDVERTEXBLENDENABLE, (m_dwNodeCount && !m_bGPUSkin) ? TRUE : FALSE);
+			pDevice->SetRenderState( D3DRS_INDEXEDVERTEXBLENDENABLE, m_dwNodeCount ? TRUE : FALSE);
 			pDevice->DrawIndexedPrimitive(
 				D3DPT_TRIANGLELIST,
 				0, 0,

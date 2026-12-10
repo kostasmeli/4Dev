@@ -138,7 +138,6 @@ public:
 	void InitRSCS();
 	void InitNAV();
 	void InitUI( BOOL bResetOnlyPosition = FALSE);
-	void InitCommonConst();
 	void InitTexture();
 
 	void ReleaseChart();

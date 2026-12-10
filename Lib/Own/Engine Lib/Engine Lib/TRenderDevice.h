@@ -123,16 +123,8 @@ public:
 	virtual HRESULT CreateVertexDeclaration( const D3DVERTEXELEMENT9 *pVertexElements, IDirect3DVertexDeclaration9 **ppDecl) = 0;
 	virtual HRESULT SetVertexDeclaration( IDirect3DVertexDeclaration9 *pDecl) = 0;
 	virtual HRESULT SetFVF( DWORD FVF) = 0;
-	virtual HRESULT CreateVertexShader( const DWORD *pFunction, IDirect3DVertexShader9 **ppShader) = 0;
-	virtual HRESULT SetVertexShader( IDirect3DVertexShader9 *pShader) = 0;
-	virtual HRESULT SetVertexShaderConstantF( UINT StartRegister, const float *pConstantData, UINT Vector4fCount) = 0;
-	virtual HRESULT SetVertexShaderConstantI( UINT StartRegister, const int *pConstantData, UINT Vector4iCount) = 0;
-	virtual HRESULT SetVertexShaderConstantB( UINT StartRegister, const BOOL *pConstantData, UINT BoolCount) = 0;
 	virtual HRESULT SetStreamSource( UINT StreamNumber, LPTVERTEXBUFFER pStreamData, UINT OffsetInBytes, UINT Stride) = 0;
 	virtual HRESULT SetIndices( LPTINDEXBUFFER pIndexData) = 0;
-	virtual HRESULT CreatePixelShader( const DWORD *pFunction, IDirect3DPixelShader9 **ppShader) = 0;
-	virtual HRESULT SetPixelShader( IDirect3DPixelShader9 *pShader) = 0;
-	virtual HRESULT SetPixelShaderConstantF( UINT StartRegister, const float *pConstantData, UINT Vector4fCount) = 0;
 
 	// The D3DX helpers used by the engine (see the inline functions below).
 	virtual HRESULT CreateTextureD3DX( UINT Width, UINT Height, UINT MipLevels, DWORD Usage, D3DFORMAT Format, D3DPOOL Pool, LPTTEXTURE *ppTexture) = 0;

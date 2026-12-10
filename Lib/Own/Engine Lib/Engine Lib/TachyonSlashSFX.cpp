@@ -255,8 +255,6 @@ void CTachyonSlashSFX::BeginSFXScene( CD3DDevice *pDevice)
 	pDevice->m_pDevice->SetRenderState( D3DRS_VERTEXBLEND, D3DVBF_3WEIGHTS);
 
 	pDevice->m_pDevice->SetStreamSource( 0, m_vVB.GetVB(), 0, sizeof(WLVERTEX));
-	pDevice->m_pDevice->SetVertexShader(NULL);
-	pDevice->m_pDevice->SetPixelShader(NULL);
 }
 
 void CTachyonSlashSFX::EndSFXScene( CD3DDevice *pDevice)

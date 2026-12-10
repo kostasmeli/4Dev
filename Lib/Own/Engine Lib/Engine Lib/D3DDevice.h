@@ -34,8 +34,6 @@ typedef enum PSTYPE
 	PS_MULTIPLYADD,
 	PS_LERP,
 	PS_SHADER,
-	PS_DETAILMAP,
-	PS_MAP,
 	PS_COUNT
 } *LPPSTYPE;
 
@@ -48,34 +46,6 @@ typedef enum VSTYPE
 	VS_COUNT
 } *LPVSTYPE;
 
-
-typedef enum PSCONSTANT
-{
-	PC_COMMON = 0,
-	PC_ARG,
-	PC_TFACTOR,
-	PC_COUNT
-} *LPPSCONSTANT;
-
-
-typedef enum VSCONSTANT
-{
-	VC_COMMON = 0,
-	VC_WORLD,
-	VC_PROJ,
-	VC_TEXTRAN0,
-	VC_TEXTRAN1,
-	VC_MTRLAMBIENT,
-	VC_MTRLDIFFUSE,
-	VC_AMBIENT,
-	VC_CAMPOS,
-	VC_LIGHTCOUNT,
-	VC_LIGHTAMBIENT,
-	VC_LIGHTDIFFUSE,
-	VC_LIGHTDIR,
-	VC_SKINNING,
-	VC_COUNT
-} *LPVSCONSTANT;
 
 typedef enum TEXTURE_DETAIL_LEVEL
 {
@@ -94,7 +64,6 @@ typedef struct tagGAMEOPTION
 	DWORD m_dwScreenY;
 
 	BYTE m_bWindowedMode;
-	BYTE m_bUseSHADER;
 	BYTE m_bAniso;					// anisotropic texture filtering on world surfaces
 
 	TEXTURE_DETAIL_LEVEL m_nTextureDetail;
@@ -108,7 +77,6 @@ typedef struct tagGAMEOPTION
 		m_dwScreenY = 768;
 
 		m_bWindowedMode = TRUE;
-		m_bUseSHADER = TRUE;
 		m_bAniso = TRUE;
 
 		m_nTextureDetail = TEXTURE_DETAIL_COUNT;
@@ -146,10 +114,6 @@ public:
 	BOOL ResetHost();
 	BOOL Reset();
 
-	void BeginGLOWScene();
-	void EndGLOWScene(
-		CD3DCamera *pCAMERA,
-		FLOAT fGlowRange);
 	void ReleaseDevice();
 
 public:
@@ -183,25 +147,7 @@ public:
 
 	LPTRENDERDEVICE m_pDevice;
 
-	LPDIRECT3DVERTEXSHADER9 m_pVertexShader[VS_COUNT];
-	LPDIRECT3DPIXELSHADER9 m_pPixelShader[PS_COUNT];
 	LPDIRECT3DVERTEXDECLARATION9 m_pDECL[VS_COUNT];
-
-	// GPU skinning (ported from 4retro): bones uploaded to a float texture and read
-	// in a vs_3_0 shader via vertex-texture-fetch, so skinning runs in hardware
-	// instead of the legacy software-VP constant-palette path. m_bGPUSkinReady is
-	// TRUE only when all three were created successfully.
-	static const int BONES_RING = 64;	// cycle bones textures per object to avoid per-frame lock stalls
-	LPDIRECT3DVERTEXSHADER9 m_pSkinnedVS;
-	LPDIRECT3DVERTEXDECLARATION9 m_pSkinnedDECL;
-	LPTTEXTURE m_pBonesTexture[BONES_RING];
-	DWORD m_dwBonesIndex;
-	BYTE m_bGPUSkinReady;
-
-	BYTE m_bEnableSHADER;
-
-	WORD m_vConstantVS[VC_COUNT];
-	WORD m_vConstantPS[PC_COUNT];
 
 	D3DPRESENT_PARAMETERS m_vPRESENT;
 	GAMEOPTION m_option;
@@ -211,20 +157,14 @@ public:
 	ULONGLONG m_lSYSMEM;
 
 	LPTVERTEXBUFFER m_pBACKVB;
-	LPTTEXTURE m_pGRAYTEX;
-	LPTTEXTURE m_pGLOWTEX;
 	LPTTEXTURE m_pBACKTEX;
 	LPTTEXTURE m_pBACKTEX2;
-	LPTSURFACE m_pGRAYBUF;
-	LPTSURFACE m_pGLOWBUF;
 	LPTSURFACE m_pBACKBUF;
 	LPTSURFACE m_pBACKBUF2;
 	LPTSURFACE m_pRTARGET;
 	LPTSURFACE m_pZBUF;
 
 protected:
-	LPTVERTEXBUFFER m_pEraserVB;
-	LPTINDEXBUFFER m_pEraserIB;
 
 	CTWindow* m_pMainWnd;
 

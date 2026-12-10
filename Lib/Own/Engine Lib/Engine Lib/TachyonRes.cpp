@@ -474,7 +474,8 @@ CTachyonMAP *CTachyonRes::LockMAP( DWORD dwID)
 				file.Read( &((CTachyonHUGEMAP *) pResult)->m_nShadowPixel, sizeof(int));
 				file.Read( &((CTachyonHUGEMAP *) pResult)->m_vLIGHT, sizeof(D3DXVECTOR3));
 
-				file.Read( &((CTachyonHUGEMAP *) pResult)->m_bUseSHADER, sizeof(BYTE));
+				BYTE bLegacyShader = FALSE;	// the former D3D9 shader flag, still stored in the map data
+				file.Read( &bLegacyShader, sizeof(BYTE));
 				file.Read( &((CTachyonHUGEMAP *) pResult)->m_fIntensity, sizeof(FLOAT));
 				file.Read( &((CTachyonHUGEMAP *) pResult)->m_fSpecRange, sizeof(FLOAT));
 				file.Read( &((CTachyonHUGEMAP *) pResult)->m_fSpecMax, sizeof(FLOAT));

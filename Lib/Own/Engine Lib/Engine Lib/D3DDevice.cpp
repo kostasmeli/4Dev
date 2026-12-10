@@ -3,11 +3,6 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
-#include "D3DSphere.h"
-
-// Compiled vs_3_0 GPU-skinning vertex shader (reads the bone palette from a float
-// texture via vertex-texture-fetch). Ported from 4retro: const BYTE g_wmesh_skinned_vertex[].
-#include "wmesh_skinned_vertex.h"
 
 // The render layer's current device (TRenderDevice.h), whichever backend made it.
 CTRenderDevice *CTRenderDevice::m_pCURRENT = NULL;
@@ -48,42 +43,20 @@ DWORD CD3DDevice::ScaleAmbient( DWORD dwAmbient)
 
 CD3DDevice::CD3DDevice()
 {
-	ZeroMemory( m_vConstantVS, VC_COUNT * sizeof(WORD));
-	ZeroMemory( m_vConstantPS, PC_COUNT * sizeof(WORD));
 	ZeroMemory( &m_vPRESENT, sizeof(m_vPRESENT));
 
 	for( int i=0; i<VS_COUNT; i++)
-	{
-		m_pVertexShader[i] = NULL;
 		m_pDECL[i] = NULL;
-	}
 
-	for(auto i=0; i<PS_COUNT; i++)
-		m_pPixelShader[i] = NULL;
-
-	m_pSkinnedVS = NULL;
-	m_pSkinnedDECL = NULL;
-	for( int i=0; i<BONES_RING; i++) m_pBonesTexture[i] = NULL;
-	m_dwBonesIndex = 0;
-	m_bGPUSkinReady = FALSE;
-
-	m_pGRAYTEX = NULL;
-	m_pGLOWTEX = NULL;
 	m_pBACKTEX = NULL;
 	m_pBACKTEX2 = NULL;
-	m_pGRAYBUF = NULL;
-	m_pGLOWBUF = NULL;
 	m_pBACKBUF = NULL;
 	m_pBACKBUF2 = NULL;
 	m_pRTARGET = NULL;
 	m_pBACKVB = NULL;
 	m_pZBUF = NULL;
 
-	m_bEnableSHADER = TRUE;
 	m_bRESET = FALSE;
-
-	m_pEraserVB = NULL;
-	m_pEraserIB = NULL;
 
 	m_pMainWnd = NULL;
 	m_pDevice = NULL;
@@ -196,79 +169,10 @@ void CD3DDevice::InitBACK( D3DDISPLAYMODE *pMODE)
 	m_pBACKVB->Lock( 0, 0, &pDATA, 0);
 	memcpy( pDATA, vMESH, 4 * sizeof(PVERTEX));
 	m_pBACKVB->Unlock();
-
-	if(!m_bEnableSHADER)
-		return;
-
-	m_pDevice->CreateVertexBuffer(
-		SPHERE_VERTEXCOUNT * sizeof(D3DXVECTOR3),
-		0, D3DFVF_XYZ,
-		D3DPOOL_MANAGED,
-		&m_pEraserVB, NULL);
-
-	m_pDevice->CreateIndexBuffer(
-		SPHERE_INDEXCOUNT * 2,
-		0, D3DFMT_INDEX16,
-		D3DPOOL_MANAGED,
-		&m_pEraserIB, NULL);
-
-	D3DXCreateTexture(
-		m_pDevice,
-		pMODE->Width,
-		pMODE->Height, 0,
-		D3DUSAGE_RENDERTARGET|
-		D3DUSAGE_AUTOGENMIPMAP,
-		pMODE->Format,
-		D3DPOOL_DEFAULT,
-		&m_pGLOWTEX);
-
-	D3DXCreateTexture(
-		m_pDevice,
-		pMODE->Width,
-		pMODE->Height, 1,
-		D3DUSAGE_RENDERTARGET,
-		pMODE->Format,
-		D3DPOOL_DEFAULT,
-		&m_pGRAYTEX);
-
-	m_pGRAYTEX->GetSurfaceLevel( 0, &m_pGRAYBUF);
-	m_pGLOWTEX->GetSurfaceLevel( 0, &m_pGLOWBUF);
-
-	m_pEraserIB->Lock( 0, SPHERE_INDEXCOUNT * 2, &pDATA, 0);
-	memcpy( pDATA, g_arrayEraserIndex, SPHERE_INDEXCOUNT * 2);
-	m_pEraserIB->Unlock();
-
-	m_pEraserVB->Lock( 0, SPHERE_VERTEXCOUNT * sizeof(D3DXVECTOR3), &pDATA, 0);
-	memcpy( pDATA, g_arrayEraserVertex, SPHERE_VERTEXCOUNT * sizeof(D3DXVECTOR3));
-	m_pEraserVB->Unlock();
 }
 
 void CD3DDevice::ReleaseBACK()
 {
-	if(m_pEraserVB)
-	{
-		m_pEraserVB->Release();
-		m_pEraserVB = NULL;
-	}
-
-	if(m_pEraserIB)
-	{
-		m_pEraserIB->Release();
-		m_pEraserIB = NULL;
-	}
-
-	if(m_pGRAYBUF)
-	{
-		m_pGRAYBUF->Release();
-		m_pGRAYBUF = NULL;
-	}
-
-	if(m_pGLOWBUF)
-	{
-		m_pGLOWBUF->Release();
-		m_pGLOWBUF = NULL;
-	}
-
 	if(m_pBACKBUF)
 	{
 		m_pBACKBUF->Release();
@@ -291,18 +195,6 @@ void CD3DDevice::ReleaseBACK()
 	{
 		m_pZBUF->Release();
 		m_pZBUF = NULL;
-	}
-
-	if(m_pGRAYTEX)
-	{
-		m_pGRAYTEX->Release();
-		m_pGRAYTEX = NULL;
-	}
-
-	if(m_pGLOWTEX)
-	{
-		m_pGLOWTEX->Release();
-		m_pGLOWTEX = NULL;
 	}
 
 	if(m_pBACKTEX)
@@ -388,16 +280,11 @@ BOOL CD3DDevice::InitDevices( CTWindow *pWnd)
 		d3ddm.Format);
 
 	m_vPRESENT.EnableAutoDepthStencil = TRUE;
-	m_bEnableSHADER = FALSE;
-
 	GetDefaultCaps(&m_vCAPS);
 
 	if (m_vCAPS.Caps3 & D3DCAPS3_ALPHA_FULLSCREEN_FLIP_OR_DISCARD && m_vCAPS.DevCaps & D3DDEVCAPS_EXECUTEVIDEOMEMORY)
 		m_vPRESENT.SwapEffect = D3DSWAPEFFECT_DISCARD;
 
-	// bgfx draws with the fixed-function emulation of the render layer: the
-	// engine's D3D9 shaders stay off.
-	m_option.m_bUseSHADER = FALSE;
 	m_pDevice = CreateRenderDeviceBGFX( TSAFE_HWND(pWnd), &m_vPRESENT, &m_vCAPS);
 	if(!m_pDevice)
 		return FALSE;
@@ -413,11 +300,6 @@ BOOL CD3DDevice::InitDevices( CTWindow *pWnd)
 			m_option.m_nTextureDetail = TEXTURE_DETAIL_MED;
 		else
 			m_option.m_nTextureDetail = TEXTURE_DETAIL_HI;
-
-	if( (m_vCAPS.VertexShaderVersion & 0x0000FFFF) < 0x0300 ||
-		(m_vCAPS.PixelShaderVersion & 0x0000FFFF) < 0x0300 ||
-		(m_lVIDEOMEM != 0 && m_lVIDEOMEM < 256) )
-		m_option.m_bUseSHADER = FALSE;
 
 	D3DVERTEXELEMENT9 vWMESHDECL[] = {
 		{ 0, 0, D3DDECLTYPE_FLOAT3, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITION, 0},
@@ -450,38 +332,6 @@ BOOL CD3DDevice::InitDevices( CTWindow *pWnd)
 		m_pDevice->CreateVertexDeclaration(
 			pDECL[i],
 			&m_pDECL[i]);
-	}
-
-	// ----- GPU skinning resources: bones texture + skinned vertex shader + UBYTE4 decl -----
-	// (Vertex declaration is byte-identical to the WMESHVERTEX FVF; blend indices read as
-	//  raw UBYTE4 to match the shader. Pairs with the fixed-function pixel pipeline.)
-	m_bGPUSkinReady = FALSE;
-	m_pSkinnedVS = NULL;
-	m_pSkinnedDECL = NULL;
-	m_dwBonesIndex = 0;
-	for( int i=0; i<BONES_RING; i++) m_pBonesTexture[i] = NULL;
-	{
-		D3DVERTEXELEMENT9 vSKINDECL[] = {
-			{ 0,  0, D3DDECLTYPE_FLOAT3, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITION, 0},
-			{ 0, 12, D3DDECLTYPE_FLOAT3, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_BLENDWEIGHT, 0},
-			{ 0, 24, D3DDECLTYPE_UBYTE4, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_BLENDINDICES, 0},
-			{ 0, 28, D3DDECLTYPE_FLOAT3, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_NORMAL, 0},
-			{ 0, 40, D3DDECLTYPE_FLOAT2, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_TEXCOORD, 0},
-			D3DDECL_END()};
-
-		HRESULT hrVS  = m_pDevice->CreateVertexShader((const DWORD*) g_wmesh_skinned_vertex, &m_pSkinnedVS);
-		HRESULT hrDCL = m_pDevice->CreateVertexDeclaration(vSKINDECL, &m_pSkinnedDECL);
-
-		BOOL bTEX = TRUE;
-		for( int i=0; i<BONES_RING; i++)
-			if( FAILED(m_pDevice->CreateTexture(256 * 4, 1, 1, 0, D3DFMT_A32B32G32R32F, D3DPOOL_MANAGED, &m_pBonesTexture[i], NULL)) || !m_pBonesTexture[i] )
-				bTEX = FALSE;
-
-		// Hardware vertex-texture-fetch is not available to bgfx.
-		HRESULT hrCAP = E_FAIL;
-
-		m_bGPUSkinReady = (SUCCEEDED(hrVS) && SUCCEEDED(hrDCL) && bTEX && SUCCEEDED(hrCAP) &&
-			m_pSkinnedVS && m_pSkinnedDECL) ? TRUE : FALSE;
 	}
 
 	m_pMainWnd = pWnd;
@@ -581,12 +431,6 @@ void CD3DDevice::ReleaseDevice()
 
 	for( int i=0; i<VS_COUNT; i++)
 	{
-		if(m_pVertexShader[i])
-		{
-			m_pVertexShader[i]->Release();
-			m_pVertexShader[i] = NULL;
-		}
-
 		if(m_pDECL[i])
 		{
 			m_pDECL[i]->Release();
@@ -594,27 +438,12 @@ void CD3DDevice::ReleaseDevice()
 		}
 	}
 
-	for(auto i=0; i<PS_COUNT; i++)
-		if(m_pPixelShader[i])
-		{
-			m_pPixelShader[i]->Release();
-			m_pPixelShader[i] = NULL;
-		}
-
-	m_bGPUSkinReady = FALSE;
-	if(m_pSkinnedVS)     { m_pSkinnedVS->Release();     m_pSkinnedVS = NULL; }
-	if(m_pSkinnedDECL)   { m_pSkinnedDECL->Release();   m_pSkinnedDECL = NULL; }
-	for( int i=0; i<BONES_RING; i++)
-		if(m_pBonesTexture[i]) { m_pBonesTexture[i]->Release(); m_pBonesTexture[i] = NULL; }
-
 	if(m_pDevice)
 	{
 		m_pDevice->Release();
 		m_pDevice = NULL;
 	}
 
-	ZeroMemory( m_vConstantVS, VC_COUNT * sizeof(WORD));
-	ZeroMemory( m_vConstantPS, PC_COUNT * sizeof(WORD));
 	ZeroMemory( &m_vPRESENT, sizeof(m_vPRESENT));
 	ZeroMemory( &m_vCAPS, sizeof(D3DCAPS9));
 }
@@ -644,159 +473,6 @@ LPTTEXTURE CD3DDevice::LoadTexture( LPBYTE pResData,
 		&pResult);
 
 	return pResult;
-}
-
-void CD3DDevice::BeginGLOWScene()
-{
-	if(!m_bEnableSHADER)
-		return;
-
-	m_pDevice->SetRenderTarget( 0, m_pBACKBUF);
-	m_pDevice->Clear(
-		0, NULL,
-		D3DCLEAR_TARGET|D3DCLEAR_ZBUFFER,
-		D3DCOLOR_ARGB( 0, 0, 0, 0),
-		1.0f, 0);
-}
-
-void CD3DDevice::EndGLOWScene( CD3DCamera *pCAMERA,
-							   FLOAT fGlowRange)
-{
-	CD3DCamera vCAMERA;
-	D3DXMATRIX vWorld;
-	FLOAT fMIP = 2.0f;
-
-	if(!m_bEnableSHADER)
-		return;
-
-	m_pDevice->SetRenderTarget( 0, m_pRTARGET);
-	D3DXMatrixIdentity(&vWorld);
-
-	vCAMERA.InitOrthoCamera(
-		m_pDevice,
-		-1.0f,
-		1.0f,
-		1.0f,
-		1.0f);
-
-	vCAMERA.SetPosition(
-		D3DXVECTOR3( 0.0f, 0.5f, 0.0f),
-		D3DXVECTOR3( 0.0f, 0.0f, 0.0f),
-		D3DXVECTOR3( 0.0f, 0.0f, 1.0f),
-		FALSE);
-	vCAMERA.Activate(TRUE);
-
-	m_pDevice->SetTextureStageState( 0, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
-	m_pDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
-	m_pDevice->SetTextureStageState( 0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-	m_pDevice->SetTextureStageState( 0, D3DTSS_COLORARG2, D3DTA_TFACTOR);
-
-	m_pDevice->SetTextureStageState( 0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
-	m_pDevice->SetTextureStageState( 1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
-	m_pDevice->SetTextureStageState( 1, D3DTSS_COLOROP, D3DTOP_DISABLE);
-
-	m_pDevice->SetSamplerState( 0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
-	m_pDevice->SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
-	m_pDevice->SetSamplerState( 0, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
-
-	m_pDevice->SetSamplerState( 0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-	m_pDevice->SetSamplerState( 0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-
-	m_pDevice->SetRenderState( D3DRS_ALPHABLENDENABLE, FALSE);
-	m_pDevice->SetRenderState( D3DRS_ALPHATESTENABLE, FALSE);
-	m_pDevice->SetRenderState( D3DRS_FOGENABLE, FALSE);
-
-	m_pDevice->SetRenderState( D3DRS_ZWRITEENABLE, FALSE);
-	m_pDevice->SetRenderState( D3DRS_ZENABLE, FALSE);
-
-	m_pDevice->SetStreamSource( 0, m_pBACKVB, 0, sizeof(PVERTEX));
-	m_pDevice->SetTexture( 0, m_pBACKTEX);
-
-	m_pDevice->SetTransform( D3DTS_WORLD, &vWorld);
-	m_pDevice->SetFVF(T3DFVF_PVERTEX);
-
-	m_pDevice->DrawPrimitive( D3DPT_TRIANGLESTRIP, 0, 2);
-	m_pDevice->SetRenderTarget( 0, m_pBACKBUF);
-	pCAMERA->Activate(TRUE);
-
-	m_pDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
-	m_pDevice->SetRenderState( D3DRS_TEXTUREFACTOR, 0xFF000000);
-	m_pDevice->SetRenderState( D3DRS_CULLMODE, D3DCULL_CW);
-	m_pDevice->SetRenderState( D3DRS_ZENABLE, TRUE);
-
-	D3DXMatrixScaling(
-		&vWorld,
-		fGlowRange,
-		fGlowRange,
-		fGlowRange);
-
-	vWorld._41 = pCAMERA->m_vTarget.x;
-	vWorld._42 = pCAMERA->m_vTarget.y;
-	vWorld._43 = pCAMERA->m_vTarget.z;
-
-	m_pDevice->SetStreamSource( 0, m_pEraserVB, 0, sizeof(D3DXVECTOR3));
-	m_pDevice->SetIndices(m_pEraserIB);
-
-	m_pDevice->SetTransform( D3DTS_WORLD, &vWorld);
-	m_pDevice->SetFVF(D3DFVF_XYZ);
-
-	m_pDevice->DrawIndexedPrimitive(
-		D3DPT_TRIANGLELIST, 0, 0,
-		SPHERE_VERTEXCOUNT, 0,
-		SPHERE_INDEXCOUNT / 3);
-
-	m_pDevice->SetRenderTarget( 0, m_pGLOWBUF);
-	D3DXMatrixIdentity(&vWorld);
-	vCAMERA.Activate(TRUE);
-
-	m_pDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_DOTPRODUCT3);
-	m_pDevice->SetRenderState( D3DRS_TEXTUREFACTOR, 0xFFFFFFFF);
-	m_pDevice->SetRenderState( D3DRS_CULLMODE, D3DCULL_CCW);
-	m_pDevice->SetRenderState( D3DRS_ZENABLE, FALSE);
-
-	m_pDevice->SetStreamSource( 0, m_pBACKVB, 0, sizeof(PVERTEX));
-	m_pDevice->SetTransform( D3DTS_WORLD, &vWorld);
-	m_pDevice->SetTexture( 0, m_pBACKTEX);
-	m_pDevice->SetFVF(T3DFVF_PVERTEX);
-	m_pDevice->DrawPrimitive( D3DPT_TRIANGLESTRIP, 0, 2);
-
-	m_pDevice->SetRenderTarget( 0, m_pGRAYBUF);
-	m_pDevice->Clear(
-		0, NULL,
-		D3DCLEAR_TARGET,
-		D3DCOLOR_ARGB( 0, 0, 0, 0),
-		1.0f, 0);
-	m_pGLOWTEX->GenerateMipSubLevels();
-
-	m_pDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
-	m_pDevice->SetRenderState( D3DRS_BLENDOPALPHA, D3DBLENDOP_MAX);
-	m_pDevice->SetRenderState( D3DRS_BLENDFACTOR, 0xFF505050);
-	m_pDevice->SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE);
-
-	m_pDevice->SetRenderState( D3DRS_DESTBLEND, D3DBLEND_BLENDFACTOR);
-	m_pDevice->SetRenderState( D3DRS_SRCBLEND, D3DBLEND_BLENDFACTOR);
-	m_pDevice->SetTexture( 0, m_pGLOWTEX);
-
-	for( DWORD i=0; i<5; i++)
-	{
-		m_pDevice->SetSamplerState( 0, D3DSAMP_MIPMAPLODBIAS, *((LPDWORD) &fMIP));
-		m_pDevice->DrawPrimitive( D3DPT_TRIANGLESTRIP, 0, 2);
-
-		fMIP += 1.0f;
-	}
-	fMIP = 1.0f;
-
-	m_pDevice->SetSamplerState( 0, D3DSAMP_MIPMAPLODBIAS, *((LPDWORD) &fMIP));
-	m_pDevice->SetRenderState( D3DRS_BLENDOPALPHA, D3DBLENDOP_ADD);
-	m_pDevice->SetRenderState( D3DRS_DESTBLEND, D3DBLEND_ONE);
-	m_pDevice->SetRenderState( D3DRS_SRCBLEND, D3DBLEND_ONE);
-
-	m_pDevice->SetRenderTarget( 0, m_pRTARGET);
-	m_pDevice->SetTexture( 0, m_pGRAYTEX);
-	m_pDevice->DrawPrimitive( D3DPT_TRIANGLESTRIP, 0, 2);
-
-	m_pDevice->SetRenderState( D3DRS_FOGENABLE, TRUE);
-	pCAMERA->Activate(TRUE);
 }
 
 void CD3DDevice::InitAnisoCaps()

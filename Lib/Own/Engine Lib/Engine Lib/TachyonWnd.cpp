@@ -132,7 +132,6 @@ BOOL CTachyonWnd::InitDevices()
 	mtrl.Diffuse.b = mtrl.Ambient.b = 1.0f;
 	mtrl.Diffuse.a = mtrl.Ambient.a = 1.0f;
 	m_Device.m_pDevice->SetMaterial(&mtrl);
-	m_Device.m_pDevice->SetVertexShader(NULL);
 
 	m_Font.CreateFont(
 		14, 0, 0, 0, 0,
