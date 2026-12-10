@@ -43,12 +43,40 @@ internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
         Calls++; Territory = id; Type = type; Entered.TrySetResult();
         await Release.Task.WaitAsync(TimeSpan.FromSeconds(5));
         if (result < 0) throw new IOException("Injected SQL failure");
+        if (FailNextSaves > 0) { FailNextSaves--; throw new IOException("Injected transient SQL failure"); }
         return result;
     }
-    public Task<int> SaveMissionOccupyAsync(ushort id, byte type, uint ch, byte country, CancellationToken ct = default) => Save(id, type);
-    public Task<int> SaveSkyGardenOccupyAsync(byte country, ushort id, byte type, CancellationToken ct = default) => Save(id, type);
-    public async Task<(int Ret, byte Country, uint Guild)> SaveLocalOccupyAsync(ushort id, byte type, uint guild, uint ch, CancellationToken ct = default)
-        => (await Save(id, type), Country, Guild);
+    /// <summary>The next saves throw (a lost connection) and then work again.</summary>
+    public int FailNextSaves;
+    /// <summary>The next territory result commits and then throws (its answer was lost).</summary>
+    public bool LoseNextAnswer;
+    /// <summary>Migration 076's table, with the occupation proc's transaction: a failing save (a negative result) settles nothing; a successful
+    /// one records the war id and takes the war's snapshot with it.</summary>
+    public readonly HashSet<Guid> Settled = new();
+    private readonly Dictionary<Guid, int> SettledRet = new();
+    /// <summary>When each territory's latest war was settled (the real clock).</summary>
+    public readonly Dictionary<ushort, long> SettledAt = new();
+    public Task<Dictionary<ushort, long>> LoadLastSettledTerritoryWarsAsync() => Task.FromResult(new Dictionary<ushort, long>(SettledAt));
+    public readonly List<(ushort Territory, byte Type, uint Guild, uint Char, byte Country)> TerritoryResults = new();
+    private async Task<int> SaveWar(ushort id, byte type, Guid warId, uint guild = 0, uint ch = 0, byte country = 0)
+    {
+        if (warId != Guid.Empty && SettledRet.TryGetValue(warId, out int recorded)) return recorded;   // the transaction's own check: the recorded result, no proc
+        int result = await Save(id, type);
+        TerritoryResults.Add((id, type, guild, ch, country));
+        if (warId != Guid.Empty)
+        {
+            Settled.Add(warId);
+            SettledRet[warId] = result;
+            SettledAt[id] = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            foreach (var w in Wars.Values.Where(w => w.WarId == warId).ToList()) Wars.Remove(w.Castle);
+            if (LoseNextAnswer) { LoseNextAnswer = false; throw new IOException("The connection dropped after the commit."); }
+        }
+        return result;
+    }
+    public Task<int> SaveMissionOccupyAsync(ushort id, byte type, uint ch, byte country, Guid warId = default, CancellationToken ct = default) => SaveWar(id, type, warId, 0, ch, country);
+    public Task<int> SaveSkyGardenOccupyAsync(byte country, ushort id, byte type, Guid warId = default, CancellationToken ct = default) => SaveWar(id, type, warId, 0, 0, country);
+    public async Task<(int Ret, byte Country, uint Guild)> SaveLocalOccupyAsync(ushort id, byte type, uint guild, uint ch, Guid warId = default, CancellationToken ct = default)
+        => (await SaveWar(id, type, warId, guild, ch), Country, Guild);
 
     public Task VerifyCastleSettlementSchemaAsync() => Task.CompletedTask;
 
@@ -61,7 +89,7 @@ internal sealed class HeldTerritoryStore(int result) : ITerritoryOccupationStore
     {
         WarWrites++;
         if (FailWarWrites) throw new IOException("Injected snapshot failure");
-        if (!Journal.ContainsKey(war.WarId)) Wars[war.Castle] = war;
+        if (!Journal.ContainsKey(war.WarId) && !Settled.Contains(war.WarId)) Wars[war.Castle] = war;
         return Task.CompletedTask;
     }
     public Task<List<CastleWarRow>> LoadCastleWarsAsync() => Task.FromResult(Wars.Values.OrderBy(w => w.Castle).ToList());

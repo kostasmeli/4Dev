@@ -67,7 +67,7 @@ public sealed partial class MapService
     // ================================ the war ================================
 
     /// <summary>The fort part of <c>OnMW_LOCALENABLE_REQ</c> for a valid fort that changed status (MapService.Territory.cs).</summary>
-    private void FortPhase(Territory t, byte status)
+    private void FortPhase(Territory t, byte status, uint second)
     {
         var z = t.Zone;
         switch (status)
@@ -77,16 +77,9 @@ public sealed partial class MapService
                 foreach (var id in new[] { z.BossSpawnId, z.LGateKeeperSpawnId, z.RGateKeeperSpawnId }) DelMonSpawn(id, DefaultChannel);
                 break;
             case BsBattle:
-                t.CanBattle = true;
-                t.Occupied = false;                      // the C++ bug fixed (see the class remarks)
-                t.Records.Clear();
-                t.GateOpened = false;
-                ChangeSwitchModule(DefaultChannel, z.MapId, z.LSwitchId, SwcClose);
-                ChangeSwitchModule(DefaultChannel, z.MapId, z.RSwitchId, SwcClose);
-                AddWarSpawn(z.LGateKeeperSpawnId, suspend: true);
-                AddWarSpawn(z.RGateKeeperSpawnId, suspend: true);
-                foreach (var id in ZoneSpawnIds(t))
-                    foreach (var sp in _spawns.Where(p => p.Def.Spawn.Id == id && p.Channel == DefaultChannel)) sp.Suspended = true;
+                if (WindowAlreadySettled(t, _localWindowStart)) { SetEndedState(t, true); break; }   // a restart after the capture: no second war
+                BeginFortWar(t, []);
+                BeginTerritoryWar(t, second);
                 break;
             case BsPeace:
                 if (!t.Occupied) LocalOccupy(t, OccupyDefend, 0, 0);
@@ -98,6 +91,25 @@ public sealed partial class MapService
                 foreach (var id in ZoneSpawnIds(t)) ReleaseWarSpawn(id);
                 break;
         }
+    }
+
+    /// <summary>The war phase of <see cref="FortPhase"/>: gates closed, the gatekeepers out (but those whose gate is in
+    /// <paramref name="openedGates"/>: their keeper fell before a restart, the gate stays open), the fort's monsters suspended. Also how a
+    /// resumed war is rebuilt (MapService.TerritoryResume.cs).</summary>
+    private void BeginFortWar(Territory t, IReadOnlyList<uint> openedGates)
+    {
+        var z = t.Zone;
+        t.CanBattle = true;
+        t.Occupied = false;                      // the C++ bug fixed (see the class remarks)
+        t.Records.Clear();
+        t.GateOpened = false;
+        ChangeSwitchModule(DefaultChannel, z.MapId, z.LSwitchId, SwcClose);
+        ChangeSwitchModule(DefaultChannel, z.MapId, z.RSwitchId, SwcClose);
+        foreach (var (spawn, gate) in new[] { (z.LGateKeeperSpawnId, z.LSwitchId), (z.RGateKeeperSpawnId, z.RSwitchId) })
+            if (gate != 0 && openedGates.Contains(gate)) ChangeSwitchModule(DefaultChannel, z.MapId, gate, SwcOpen);
+            else AddWarSpawn(spawn, suspend: true);
+        foreach (var id in ZoneSpawnIds(t))
+            foreach (var sp in _spawns.Where(p => p.Def.Spawn.Id == id && p.Channel == DefaultChannel)) sp.Suspended = true;
     }
 
     /// <summary>The fort part of C++ <c>CTMonster::OnBattleZoneEvent</c> (TMonster.cpp:2041): a gate opened by its keeper brings
@@ -124,17 +136,18 @@ public sealed partial class MapService
 
     /// <summary>C++ <c>SendDM_LOCALOCCUPY_REQ</c> → <c>TSaveLocalOccupy</c> → <c>OnDM_LOCALOCCUPY_ACK</c>. DB-free, the proc's
     /// choice is made here.</summary>
-    private void LocalOccupy(Territory t, byte type, uint guildId, uint charId)
+    private void LocalOccupy(Territory t, byte type, uint guildId, uint charId, bool resumed = false)
     {
+        Guid warId = EndTerritoryWar(t, new TerritoryWarEnd(type, guildId, charId, 0), resumed);
         if (TerritoryOccupationStore is not { } db)
         {
             var (country, guild) = LocalOccupyOwner(t, type, guildId, charId);
             OnLocalOccupied(t, 0, type, country, guild);
             return;
         }
-        QueueTerritoryWrite(t, async () =>
+        QueueTerritoryResult(t, warId, async () =>
         {
-            var result = await SaveTerritoryResultAsync(() => db.SaveLocalOccupyAsync(t.Id, type, guildId, charId));
+            var result = await SaveTerritoryResultAsync(() => db.SaveLocalOccupyAsync(t.Id, type, guildId, charId, warId));
             OnLocalOccupied(t, result.Ret, type, result.Country, result.Guild);
         });
     }
@@ -222,7 +235,8 @@ public sealed partial class MapService
         if (t.Guild != guild) { t.Hero = ""; t.HeroTime = 0; }
         uint prev = t.Guild;
         t.Country = country; t.Guild = guild; t.GuildName = guildName;
-        t.NextDefend += 86400;
+        // A resumed war's next war may have been moved past it by the world's connect already (as for a castle): then it has its day.
+        if (!(_resumedFortNextDefend.Remove(t.Id, out long atRestore) && t.NextDefend != atRestore)) t.NextDefend += 86400;
         t.LastOccType = type;
         int day = (int)LocalNow().DayOfWeek + 1;                              // CTime::GetDayOfWeek: 1 = Sunday
         t.OccupyGuild[day - 1] = guild;

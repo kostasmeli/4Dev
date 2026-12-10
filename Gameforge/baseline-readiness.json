@@ -553,7 +553,20 @@
         "Tools/QuestEngineCheck/CastleWarCheck.cs",
         "Gameforge/territory-wars.json"
       ],
-      "detail": "A castle war a Map restart interrupts resumes with the same war id, score, kill points, records, sides, opened gates and time left; a war saved as over is settled from its saved recipients; an expired one ends on the first tick. Balls, towers and tower guards restart fresh by design. While a war runs the Map ignores the world's scoreboard recompute for its sides (deliberate deviation from the C++). Covered by CastleTests (Map unit tests on a held store) and the rolled-back --castle-war-rollback SQL check. Not deployed, not verified with a real client; forts, missions and the Sky Garden have no restart recovery."
+      "detail": "A castle war a Map restart interrupts resumes with the same war id, score, kill points, records, sides, opened gates and time left; a war saved as over is settled from its saved recipients; an expired one ends on the first tick. Balls, towers and tower guards restart fresh by design. While a war runs the Map ignores the world's scoreboard recompute for its sides (deliberate deviation from the C++). Covered by CastleTests (Map unit tests on a held store) and the rolled-back --castle-war-rollback SQL check. Not deployed, not verified with a real client; forts, missions and the Sky Garden: see the next entry."
+    },
+    {
+      "area": "Fort, mission and Sky Garden war resume after a Map restart (issue #106)",
+      "status": "implemented_tested_pending_client",
+      "evidence": [
+        "Database/migrations/076_territory_war_settled.sql",
+        "Servers/TMapSvr.Net/TMap.Server/Map/MapService.TerritoryResume.cs",
+        "Servers/TMapSvr.Net/TMap.Data/CastleWarStore.cs",
+        "Servers/TMapSvr.Net/TMap.Server.Tests/TerritoryWarResumeTests.cs",
+        "Tools/QuestEngineCheck/CastleWarCheck.cs",
+        "Gameforge/territory-wars.json"
+      ],
+      "detail": "A fort, mission or Sky Garden war a Map restart interrupts resumes like a castle war, in the same TCastleWar table: same war id (minted at the world's Battle status), the fort's opened gates, boss health and guild damage, records and kills, the Sky Garden's points and opened gates, the end time the world gave; the occupation proc, the war's id in TTerritoryWarSettled and the snapshot's deletion commit in one transaction; a war saved as over is settled from its saved end; a war whose time ran out during the downtime is settled as a peace on the first tick, or by the world's Normal status. Deliberate deviations and limits (also in the Map PORT_STATUS): no end journal for these types (the World-side news and points after a result are lost if the Map dies between the SQL result and the echo), a hello without a window start cannot block a second war inside the same window after a restart (the block reads TTerritoryWarSettled), killed ordinary monsters of the area come back, the world's connect hello (status 8) no longer resets a running Sky Garden war. Covered by TerritoryWarResumeTests (Map unit tests on a held store) and the rolled-back --castle-war-rollback SQL check. Not deployed, not verified with a real client."
     },
     {
       "area": "SQL recovery of accepted war/server reward letters",

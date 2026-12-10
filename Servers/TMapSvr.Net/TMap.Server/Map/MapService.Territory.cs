@@ -200,7 +200,9 @@ public sealed partial class MapService
         uint castleStart = r.ReadUInt32();
         var now = LocalNow();
         uint clt = (uint)now.TimeOfDay.TotalSeconds;
+        if (localStart != 0) _localWindowStart = localStart;
         long unix = UnixNow();
+        _windowBlocked = _warBegun = false;
         foreach (var t in _occupations)
         {
             if (localStart != 0)
@@ -213,18 +215,21 @@ public sealed partial class MapService
                 castle.NextDefend = csw > start ? unix + (WeekOne - csw) + start : unix + (start - csw);
                 if (LocalDayOf(t.NextDefend) == LocalDayOf(castle.NextDefend)) t.NextDefend += 86400;
             }
+            ForgetSettledBeforeStart(t, status);
             if (!t.Valid) { t.Status = status; continue; }
-            if (t.Status == status) continue;
+            if (t.Status == status) { RefreshWarEnd(t, status, second); continue; }
+            if (t.WarId != Guid.Empty && t.Status == BsBattle && status == BsNormal) FortPhase(t, BsPeace, 0);   // a war the world no longer shows is settled first
             t.Status = status;
-            FortPhase(t, status);                                               // its gates, spawns and result (MapService.Fort.cs)
+            FortPhase(t, status, second);                                       // its gates, spawns and result (MapService.Fort.cs)
         }
         byte msg = status switch
         {
             BsNormal => _localPhase == BsNormal ? SmBattleStartAlarm : _localPhase == BsPeace ? SmBattleNormal : (byte)0,
-            BsBattle => _localPhase == BsBattle ? SmBattleEndAlarm : _localPhase == BsNormal ? SmBattleStart : (byte)0,
+            BsBattle => _localPhase == BsBattle ? (second != 0 ? SmBattleEndAlarm : (byte)0) : _localPhase == BsNormal ? SmBattleStart : (byte)0,
             BsPeace => _localPhase == BsBattle ? SmBattlePeace : (byte)0,
             _ => 0,
         };
+        if (msg == SmBattleStart && _windowBlocked && !_warBegun) msg = 0;             // the war was already fought in this window: nothing starts
         if (msg == SmBattlePeace) LocalReward();                                // the forts' reward items (MapService.Fort.cs)
         NotifyLocalInfo(msg, 0, second);
         _localPhase = status;
@@ -262,24 +267,29 @@ public sealed partial class MapService
         byte status = r.ReadByte();
         uint start = r.ReadUInt32(), second = r.ReadUInt32();
         if (_missionStart == 0) _missionStart = start;
+        if (start != 0) _missionWindowStart = start;
         long midnight = UnixNow() - (long)LocalNow().TimeOfDay.TotalSeconds;
+        _windowBlocked = _warBegun = false;
         foreach (var m in _missions)
         {
+            ForgetSettledBeforeStart(m, status);
             if (m.NextDefend == 0 || (_missionPhase != BsNormal && status == BsNormal)) m.NextDefend = midnight + start;
             if (m.Status == BsPeace && status != BsNormal) continue;
-            if (m.Status == status) continue;
+            if (m.Status == status) { RefreshWarEnd(m, status, second); continue; }
+            if (m.Valid && m.WarId != Guid.Empty && m.Status == BsBattle && status == BsNormal) MissionPhase(m, BsPeace, 0);   // settled first
             m.Status = status;
             if (!m.Valid) continue;
-            MissionPhase(m, status);                                            // its spawns and capture (MapService.Mission.cs)
+            MissionPhase(m, status, second);                                    // its spawns and capture (MapService.Mission.cs)
             if (status is BsNormal or BsPeace) m.Occupied = false;
         }
         byte msg = status switch
         {
             BsNormal => _missionPhase == BsNormal ? SmMissionStartAlarm : (byte)0,
-            BsBattle => _missionPhase == BsBattle ? SmMissionEndAlarm : _missionPhase == BsNormal ? SmMissionStart : (byte)0,
+            BsBattle => _missionPhase == BsBattle ? (second != 0 ? SmMissionEndAlarm : (byte)0) : _missionPhase == BsNormal ? SmMissionStart : (byte)0,
             BsPeace => _missionPhase == BsBattle ? SmMissionPeace : (byte)0,
             _ => 0,
         };
+        if (msg == SmMissionStart && _windowBlocked && !_warBegun) msg = 0;
         NotifyLocalInfo(msg, (byte)(_missionStart / 3600), second);
         _missionPhase = status;
         _missionStart = start;
@@ -293,34 +303,40 @@ public sealed partial class MapService
         uint second = r.ReadUInt32();
         r.ReadByte();                                                   // bSkyGardenDay
         uint start = r.ReadUInt32();
+        if (start != 0) _skyWindowStart = start;
         var now = LocalNow();
         uint clt = (uint)now.TimeOfDay.TotalSeconds;
         long midnight = UnixNow() - clt;
+        _windowBlocked = _warBegun = false;
         foreach (var g in _skyGardens)
         {
+            ForgetSettledBeforeStart(g, status);
             g.Day = (byte)((int)now.DayOfWeek + 1);
             g.NextDefend = clt < start ? midnight + start : midnight + start + 86400;
             bool reopen = g.Status == BsPeace && status == BsNormal;
             if (g.Status == BsPeace && status != BsNormal) continue;
-            if (g.Status == status) continue;
+            if (g.WarId != Guid.Empty && status == BsSkyGardenStart) continue;       // the world's hello after a reconnect says nothing about the war
+            if (g.Status == status) { RefreshWarEnd(g, status, second); continue; }
+            if (g.Valid && g.WarId != Guid.Empty && g.Status == BsBattle && status == BsNormal) SkyGardenPhase(g, BsPeace, false, 0);   // settled first
             g.Status = status;
             if (!g.Valid) continue;
             switch (status)
             {
                 case BsNormal: g.CanBattle = reopen; break;
-                case BsBattle: g.CanBattle = true; g.LeftOwner = g.MiddleOwner = g.RightOwner = CampDefend; break;
+                case BsBattle: break;                                          // a war that really starts resets the points (SkyGardenPhase)
                 case BsPeace: g.CanBattle = false; break;
             }
-            SkyGardenPhase(g, status, reopen);                                  // its gates, spawns and result (MapService.SkyGarden.cs)
+            SkyGardenPhase(g, status, reopen, second);                          // its gates, spawns and result (MapService.SkyGarden.cs)
         }
         byte msg = status switch
         {
             BsNormal => _skyPhase == BsPeace ? SmSkyGardenNormal : SmSkyGardenStartAlarm,
-            BsBattle => _skyPhase == BsBattle ? SmSkyGardenEndAlarm : _skyPhase == BsNormal ? SmSkyGardenStart : (byte)0,
+            BsBattle => _skyPhase == BsBattle ? (second != 0 ? SmSkyGardenEndAlarm : (byte)0) : _skyPhase == BsNormal ? SmSkyGardenStart : (byte)0,
             BsPeace => _skyPhase == BsBattle ? SmSkyGardenPeace : (byte)0,
             BsSkyGardenStart => SmSkyGardenNormal,
             _ => 0,
         };
+        if (msg == SmSkyGardenStart && _windowBlocked && !_warBegun) msg = 0;
         NotifyLocalInfo(msg, 0, second);
         _skyPhase = status;
     }
@@ -580,4 +596,8 @@ public sealed class Territory
     public byte RightOwner { get; set; }
     /// <summary>A castle's war (MapService.Castle.cs).</summary>
     public CastleWar? War { get; set; }
+    /// <summary>A fort's, mission's or sky garden's running war (issue #106, MapService.TerritoryResume.cs): its id, also the id of its
+    /// result in <c>TTerritoryWarSettled</c>, empty when none runs; and its absolute end in Unix seconds (0 when the world did not say).</summary>
+    public Guid WarId { get; set; }
+    public long WarEndUnix { get; set; }
 }
