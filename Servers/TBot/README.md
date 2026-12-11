@@ -204,13 +204,20 @@ and the gift log are put back and the map restarted again — so don't run it wh
 ## Scenario: channel (a real channel change, issue #16)
 
 `--Bot:Scenario=channel` (one bot: `--Bot:Account`, `--Bot:Password`, `--Bot:GameConnectionString`; the account needs a character that is
-not in the game) changes channel 1 → 2 → 1 → 3 against the live map servers (ports 5816, 5819, 5820) the way the client does: `CS_CHGCHANNEL_REQ`,
-the second connection on `CS_ADDCONNECT_ACK` with its own `CS_CONNECT_REQ`, `CS_CONREADY_REQ` on `CS_CONNECT_ACK`, and the old socket dropped on
-`CS_SHUTDOWN_ACK` (`Bot.ChangeChannel`). A test item is put in the character's backpack (slot 10) and moved one slot on every server; the new
-server can only move it if it read the old server's save back from SQL, so each move proves the save-before-reload. After each change
-`TCharacterSaveFence` (for the character) and `TCharacterSaveQueue` must be empty, and after logout the item must be in the database once, in its
-last slot. The test item is removed afterwards. Needs the character's backpack to have free slots 10-14 and the world and all three map servers
-running. 12 checks.
+not in the game) changes channel 1 → 2 → 1 → 3 against the live map servers the way the client does (`Bot.ChangeChannel`, TClient
+CSHandler.cpp): `CS_CHGCHANNEL_REQ`; the channel is taken from `CS_BEGINTELEPORT_ACK` and must be the requested one before anything is
+connected; on `CS_ADDCONNECT_ACK` a connection to each server not yet connected, each with its own `CS_CONNECT_REQ`; on `CS_CONNECT_ACK`
+`CS_CONREADY_REQ` on the connection of each server id it lists (the new server must be listed); on `CS_SHUTDOWN_ACK` a `CS_DISCONNECT_REQ`,
+after which the old server must close the connection (the bot does not close it). Each server's port comes from `Bot:ChannelPorts`
+(`appsettings.json`: 1 → 5816, 2 → 5819, 3 → 5820, what docker compose publishes). A test item is put in the character's backpack (slot 10)
+and moved one slot on every server; the new server can only move it if it read the old server's save back from SQL, so each move proves the
+save-before-reload. After each change the character's rows in `TCharacterSaveFence` and the `TCharacterSaveQueue` records they fence must
+drain, and after logout the item must be in the database once, in its last slot. The test item is removed afterwards. Needs the character's
+backpack to have free slots 10-14 and the world and all three map servers running. 12 checks.
+
+Port byte order: the server sends the port in `CS_ADDCONNECT_ACK` in host order, as the C++ relay does, and the real client keeps the raw value
+in `sin_port` and applies `htons` when it sends `CS_CONNECT_REQ`. The bot connects with the value as it is; this is not checked against the real
+client.
 
 ## Scenario: stress (hundreds of bots)
 

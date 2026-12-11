@@ -124,7 +124,12 @@ public static partial class Scenarios
     public static async Task<int> RunAsync(BotConfig cfg, CancellationToken ct)
     {
         if (cfg.Scenario is not ("channel" or "features" or "castle" or "guild" or "social" or "corps" or "auction" or "minigame" or "drops" or "events" or "balance" or "heroes" or "arena" or "tournament" or "battlequeue" or "itemleftovers" or "cashshop" or "gm")) { Console.Error.WriteLine($"unknown scenario '{cfg.Scenario}'"); return 2; }
-        if (cfg.Scenario == "channel" && cfg.GameConnectionString.Length > 0) return await RunChannelAsync(cfg);  // ChannelScenario.cs
+        if (cfg.Scenario == "channel")                                                                    // ChannelScenario.cs: one bot
+        {
+            if (cfg.GameConnectionString.Length > 0) return await RunChannelAsync(cfg);
+            Console.Error.WriteLine("the channel scenario needs --Bot:GameConnectionString");
+            return 2;
+        }
         if (cfg.Account2.Length == 0 || cfg.GameConnectionString.Length == 0)
         {
             Console.Error.WriteLine($"the {cfg.Scenario} scenario needs --Bot:Account2 and --Bot:GameConnectionString");
