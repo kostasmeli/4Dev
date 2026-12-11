@@ -663,7 +663,7 @@ public sealed partial class MapService
         SendMW_CONNECT_ACK();
         ResendOccupyResults();
         _log.LogInformation("Announced to world: server {Server}, channels [{Channels}].",
-            _opt.ServerId, string.Join(",", _opt.Channels));
+            _opt.ServerId, string.Join(",", HostedChannels));
         return ValueTask.CompletedTask;
     }
 

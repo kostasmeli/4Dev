@@ -1374,6 +1374,8 @@ public static class Proto
     public const byte SessionServer = 2;         // SESSION_SERVER
 
     public const byte SvrGrpMapSvr = 4;          // SVRGRP_MAPSVR (CTProtocol.h)
+    public const byte BowServerId = 30;          // BOW_SERVER_ID (NetCode.h)
+    public const byte BrServerId = 50;           // BR_SERVER_ID
 
     public const int MaxName = 50;               // MAX_NAME
     public const int MaxHotkeyPos = 12;          // MAX_HOTKEY_POS

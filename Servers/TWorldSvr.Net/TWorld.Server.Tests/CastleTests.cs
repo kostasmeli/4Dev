@@ -77,7 +77,7 @@ public class CastleTests
     internal static void Connect(TcpTestClient client)
     {
         var c = new PacketWriter(Msg.MW_CONNECT_ACK);
-        c.WriteUInt16(WId); c.WriteByte(1); c.WriteByte(0);
+        c.WriteUInt16(WId); c.WriteByte(1); c.WriteByte(1);   // the default channel, as every real map announces it
         client.Send(c);
     }
 

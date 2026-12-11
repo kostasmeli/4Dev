@@ -234,6 +234,9 @@ public sealed class TemplateStore
     /// <summary>C++ <c>m_mapTSPAWNPOS</c> — named spawn points by <c>wID</c> (TSPAWNPOSCHART).</summary>
     public Dictionary<ushort, SpawnPosRow> SpawnPositions { get; } = new();
 
+    /// <summary>Which map server owns which map unit per channel (<c>TSVRCHART</c> x <c>TCHANNELCHART</c>); empty DB-free.</summary>
+    public ChannelTopology Topology { get; set; } = new(Array.Empty<ChannelUnitRow>());
+
     /// <summary>C++ <c>m_mapTPortal</c> — portals by <c>wPortalID</c>, each with its destinations (TPORTALCHART +
     /// TDESTINATIONCHART).</summary>
     public Dictionary<ushort, PortalRow> Portals { get; } = new();

@@ -33,8 +33,8 @@ public sealed partial class MapService
     {
         var w = new PacketWriter(Msg.MW_CONNECT_ACK);
         w.WriteUInt16(Proto.MakeServerId(_opt.ServerId, SvrType.Map)); // MAKEWORD(serverId, SVRGRP_MAPSVR)
-        w.WriteByte((byte)_opt.Channels.Length);
-        foreach (var ch in _opt.Channels) w.WriteByte(ch);
+        w.WriteByte((byte)HostedChannels.Count);
+        foreach (var ch in HostedChannels) w.WriteByte(ch);
         _world.Send(w);
     }
 
@@ -333,11 +333,15 @@ public sealed partial class MapService
     {
         uint charId = r.ReadUInt32();
         uint key = r.ReadUInt32();
-        // channel, mapId, pos follow; single-server → this map is always the main cell.
+        byte channel = r.ReadByte();
+        ushort mapId = r.ReadUInt16();
+        float x = r.ReadFloat(); r.ReadFloat(); float z = r.ReadFloat();
         var s = _state.FindByChar(charId);
         if (s is null) return;
 
-        s.IsMain = true;
+        // C++ SSHandler.cpp:1326: only the server owning the cell answers, and answering does not make it main - the world's
+        // MW_CONRESULT_REQ does, after the old main released the character.
+        if (!IsMainCell(channel, mapId, x, z)) return;
         var w = new PacketWriter(Msg.MW_CHECKMAIN_ACK);
         w.WriteUInt32(charId);
         w.WriteUInt32(key);

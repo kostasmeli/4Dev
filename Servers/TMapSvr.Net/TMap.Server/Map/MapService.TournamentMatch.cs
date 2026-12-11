@@ -162,7 +162,7 @@ public sealed partial class MapService
     private IEnumerable<TournamentMatch> ActiveMatches()
     {
         for (int id = MapIdTournament; id < MapIdTournament + TournamentMapCount; id++)
-            if (IsActiveTournamentMap((ushort)id) && OwnsMap((ushort)id)) yield return MatchOf((ushort)id);
+            if (IsActiveTournamentMap((ushort)id) && OwnsDefaultChannel((ushort)id)) yield return MatchOf((ushort)id);
     }
 
     private void SendTournamentResultToWorld(byte step, bool won, uint winner, uint loser, uint blueHide = 0, uint redHide = 0)

@@ -888,6 +888,7 @@ public static class Proto
     public const uint CastleOccupyStatExp = 2000;  // CASTLEOCCUPY_STATEXP — guild stat-exp for taking a castle
     public const uint GuildStatExpPerLevel = 2400; // CALCULATE_NEXTGEXP(level) = level * 2400
 
+    public const byte DefaultChannel = 1; // DEFAULT_CHANNEL
     public const byte BowServerId = 30;  // BOW_SERVER_ID
     public const byte BrServerId = 50;   // BR_SERVER_ID
     public const ushort BowMapId = 3000; // BOW_MAP_ID

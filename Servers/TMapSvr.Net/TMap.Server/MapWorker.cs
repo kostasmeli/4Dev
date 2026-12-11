@@ -40,9 +40,6 @@ public sealed class MapWorker : BackgroundService
         if (_opt.ControlPort is < 0 or > 65535 || _opt.ControlPort == _opt.Port)
             throw new InvalidOperationException("ControlPort must be 0 (disabled) or a separate TCP port.");
         using var controlTls = _opt.ControlPort == 0 ? null : new Security.TlsPeerAuthenticator(_opt.ControlTls);
-        // Must run before anything reads Channels: the config binder appends array elements to the
-        // property's default, so the bound list can carry duplicates. See MapServerOptions.Normalize.
-        _opt.Normalize();
 
         _log.LogInformation("TMapSvr.Net starting (group {Group}, server {Server}, port {Port}).",
             _opt.GroupId, _opt.ServerId, _opt.Port);

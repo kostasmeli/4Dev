@@ -92,6 +92,7 @@ public sealed partial class MapService
         _settledBeforeStart = await db.LoadLastSettledTerritoryWarsAsync();    // a restart inside a war window that had its result (MapService.TerritoryResume.cs)
         foreach (var row in await db.LoadCastleWarsAsync())
         {
+            if (!OwnsTerritory(row.Castle)) continue;                              // the server holding the default channel resumes it alone
             try
             {
                 if (_territories.TryGetValue(row.Castle, out var t) && t.Valid && t.Type != LocalType.Castle) RestoreTerritoryWar(t, row);   // MapService.TerritoryResume.cs

@@ -21,7 +21,8 @@ internal sealed class FakeAuctionStore : IAuctionStore
     public uint NextId = 500;
     public (uint Id, string Name, long Price) Bidder = (0, "", 0);
 
-    public Task<List<AuctionRow>> LoadAuctionsAsync() => Task.FromResult(Rows.ToList());
+    public int Loads;
+    public Task<List<AuctionRow>> LoadAuctionsAsync() { Loads++; return Task.FromResult(Rows.ToList()); }
     public Task<AuctionLists> LoadAuctionListsAsync(uint charId) => Task.FromResult(new AuctionLists(new(), new(), new()));
 
     public Task SaveAuctionInterestAsync(uint charId, IReadOnlyList<uint> ids)

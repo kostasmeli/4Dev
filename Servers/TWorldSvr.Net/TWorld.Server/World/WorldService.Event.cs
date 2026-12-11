@@ -104,7 +104,7 @@ public sealed partial class WorldService
     /// <summary>Deliver a lucky-item system post via the first connected map (C++ SendPost(WPT_LOTITEM)).</summary>
     private void SendPostLotItem(uint recvId, string recver, string title, string message, ushort itemId, byte itemNum, ushort useTime)
     {
-        var map = _state.Servers.Values.FirstOrDefault();
+        var map = _state.FindJobMapSvr();
         if (map is null) return;
         var w = new PacketWriter(Msg.MW_WORLDPOSTSEND_REQ);
         w.WriteByte(4 /* WPT_LOTITEM */); w.WriteUInt32(recvId); w.WriteString(recver);

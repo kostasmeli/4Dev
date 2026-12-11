@@ -734,7 +734,7 @@ public sealed partial class WorldService
             }
         }
         byte post = kick == 1 ? WptTacticsKick : kick >= 2 ? WptTacticsEnd : (byte)0;
-        if (post != 0 && g.FindMember(g.Chief) is { } chief && _state.Servers.Values.FirstOrDefault() is { } any)
+        if (post != 0 && g.FindMember(g.Chief) is { } chief && _state.FindJobMapSvr() is { } any)
         {
             // C++ SendPost(type, value, sender id/name, receiver id/name, money) → MW_WORLDPOSTSEND_REQ on the first map.
             var w = new PacketWriter(Msg.MW_WORLDPOSTSEND_REQ);

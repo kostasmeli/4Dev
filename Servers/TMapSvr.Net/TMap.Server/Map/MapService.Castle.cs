@@ -365,6 +365,7 @@ public sealed partial class MapService
         foreach (var rec in await db.OpenCastleSettlementsAsync())
         {
             var s = rec.Settlement;
+            if (!OwnsTerritory(s.Castle)) continue;                               // another channel server settles it: only one may (MapService.Channels.cs)
             try
             {
                 try { await ReplayCastleSettlementAsync(db, rec); }

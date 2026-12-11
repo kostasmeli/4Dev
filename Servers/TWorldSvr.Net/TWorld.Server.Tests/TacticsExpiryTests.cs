@@ -11,7 +11,7 @@ public class TacticsExpiryTests
     private static void Connect(TcpTestClient client, byte serverId)
     {
         var c = new PacketWriter(Msg.MW_CONNECT_ACK);
-        c.WriteUInt16((ushort)((4 << 8) | serverId)); c.WriteByte(1); c.WriteByte(0);
+        c.WriteUInt16((ushort)((4 << 8) | serverId)); c.WriteByte(1); c.WriteByte(1);   // the default channel
         client.Send(c);
     }
 

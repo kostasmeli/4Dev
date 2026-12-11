@@ -47,7 +47,10 @@ public sealed class Character
     public uint MP { get; set; }
 
     public bool Logout { get; set; }
-    public bool Save { get; set; }
+    /// <summary>C++ <c>m_bSave</c>: the main server may save this character. ENTERSVR_ACK sets it from the map; a main hand-off clears it
+    /// until the new main has loaded the character. True from the start here (the C++ starts false): every real map answers
+    /// CHECKMAIN only after its ENTERSVR_ACK, so the only way to see it false is a hand-off in progress.</summary>
+    public bool Save { get; set; } = true;
 
     // Appearance/region — not carried by MW_CHARDATA_ACK in this build, so 0 until a later phase
     // populates them; included so the party/guild senders match the C++ field layout.

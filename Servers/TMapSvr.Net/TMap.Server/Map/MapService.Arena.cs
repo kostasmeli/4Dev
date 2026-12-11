@@ -47,6 +47,7 @@ public sealed partial class MapService
     }
 
     private readonly SortedDictionary<ushort, Arena> _arenas = new();
+    internal int ArenaCount => _arenas.Count;
 
     /// <summary>C++ the <c>CTBLArena</c> load (TMapSvr.cpp:3640): an arena whose inside is on a map this server holds.</summary>
     private void InitArenas()
@@ -54,7 +55,7 @@ public sealed partial class MapService
         _arenas.Clear();
         foreach (var row in _templates.Arenas)
             if ((!row.QuestMatch || row.Type is 3 or 5)
-                && _templates.SpawnPositions.TryGetValue(row.InPos, out var inPos) && OwnsMap(inPos.MapId)
+                && _templates.SpawnPositions.TryGetValue(row.InPos, out var inPos) && OwnsDefaultChannel(inPos.MapId)
                 && _templates.SpawnPositions.TryGetValue(row.OutPos, out var outPos))
                 _arenas[row.Id] = new Arena { Row = row, In = inPos, Out = outPos };
     }

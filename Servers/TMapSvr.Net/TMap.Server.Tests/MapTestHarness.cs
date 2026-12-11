@@ -44,12 +44,22 @@ internal sealed class MapTestHarness
     public MapTestHarness(TemplateStore? templates = null, IMapEntryStore? entryStore = null)
     {
         _templates = templates ?? new TemplateStore();
-        Options = new MapServerOptions { ServerId = 1, Channels = new byte[] { 1 } };
+        Options = new MapServerOptions { ServerId = 1 };
         Service = new MapService(Options, State, World, gameDb: null,
             _templates, NullLogger<MapService>.Instance, Audit, entryStore ?? new TestEntryStore());
     }
 
     private readonly TemplateStore _templates;
+
+    /// <summary>The topology: every (server, map, channel) cell covers the 16 x 16 units from the origin, enough for the positions
+    /// the fixtures use.</summary>
+    public void SetTopology(IEnumerable<(byte Server, ushort Map, byte Channel)> cells)
+        => _templates.Topology = new ChannelTopology(cells.SelectMany(c => Enumerable.Range(0, 256)
+            .Select(u => new ChannelUnitRow(c.Server, c.Map, (ushort)(u % 16 | u / 16 << 8), c.Channel))));
+
+    /// <summary>This server (id 1) owning <paramref name="channels"/> of <paramref name="maps"/>.</summary>
+    public void HostChannels(ushort[] maps, params byte[] channels)
+        => SetTopology(maps.SelectMany(m => channels.Select(c => ((byte)1, m, c))));
 
     /// <summary>Drive the paid cast before its impact, as the real client does. Older combat-only fixtures
     /// use skill 0 for a synthetic basic attack; give that fixture an explicit learned damage template.

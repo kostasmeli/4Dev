@@ -33,10 +33,9 @@ public sealed partial class MapService
     /// <c>GT_SELECTSWITCH</c> random pick is a template-clone nuance (deferred). No-op DB-free (empty charts).</summary>
     public void InitSwitches()
     {
-        var channels = _opt.Channels is { Length: > 0 } ? _opt.Channels : new byte[] { 1 };
-        foreach (var channel in channels)
+        foreach (var channel in HostedChannels)
         {
-            foreach (var def in _templates.Switches)
+            foreach (var def in _templates.Switches.Where(d => HostsMapChannel(d.MapId, channel)))
                 _state.AddSwitch(new MapSwitch
                 {
                     SwitchId = def.SwitchId, MapId = def.MapId, Channel = channel,
@@ -45,7 +44,7 @@ public sealed partial class MapService
                     Opened = def.Start != 0, StartTime = 0,
                 });
 
-            foreach (var def in _templates.Gates)
+            foreach (var def in _templates.Gates.Where(d => HostsMapChannel(d.MapId, channel)))
             {
                 var sw = _state.FindSwitch(channel, def.MapId, def.SwitchId);
                 if (sw is null) continue;   // C++ skips a gate row whose switch is missing (TMapSvr.cpp:2539)

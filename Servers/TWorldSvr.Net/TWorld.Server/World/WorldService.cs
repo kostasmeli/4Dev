@@ -458,6 +458,10 @@ public sealed partial class WorldService
         var main = _state.FindMapSvr(ch.MainId);
         if (main is null) { session.Send(BuildInvalidChar(charId, key, false)); return; }
 
+        // C++ SSHandler.cpp:1133: a main change is in progress (the new main has not loaded the character yet, m_bSave is false)
+        // and another CHECKMAIN arrives - a repeated or forged connection. Dropping the character is the only safe answer.
+        if (!ch.Save) { CloseChar(ch); return; }
+
         if (main == session)
         {
             // Close any connections this teleport/connect cycle made redundant, grant the connection, then

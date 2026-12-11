@@ -30,6 +30,7 @@ public sealed partial class MapService
     private const byte TContryN = 3;   // TCONTRY_N — the neutral country a quest-spawned monster takes
 
     private readonly List<SpawnPoint> _spawns = new();
+    internal IEnumerable<byte> SpawnChannels => _spawns.Select(p => p.Channel);
 
     // Dynamic spawn templates minted by the quest Regen subtype (C++ RegenDynamicMonster + m_mapExtraSpawnID),
     // keyed by a recycled id drawn from a reserved range above the chart spawn ids.
@@ -109,11 +110,10 @@ public sealed partial class MapService
     public void InitMonsterSpawns()
     {
         _spawns.Clear();
-        var channels = _opt.Channels is { Length: > 0 } ? _opt.Channels : new byte[] { 1 };
         foreach (var def in _templates.MonsterSpawns)
         {
             if (def.Spawn.Event != SeDefault) continue;
-            foreach (var ch in channels)
+            foreach (var ch in HostedChannels.Where(c => HostsMapChannel(def.Spawn.MapId, c)))
             {
                 var slots = new SpawnSlot[def.Spawn.Count];
                 for (byte i = 0; i < def.Spawn.Count; i++)
