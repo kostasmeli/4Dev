@@ -273,6 +273,7 @@ public sealed partial class MapService
         SendCS_CHARSTATINFO_ACK(s, ch);
         SendCS_PETLIST_ACK(s, ch);   // C++ sends it after CS_CHARSTATINFO_ACK (SSHandler.cpp:2171)
         SendCS_COMPANIONLIST_ACK(s, ch);
+        SendCS_POSTINFO_ACK(s, ch);   // C++ after the companion list (SSHandler.cpp:2173): the unread-mail notice
         SendCS_PROTECTEDLIST_ACK(s, ch);   // C++ after the companion list (SSHandler.cpp:2174)
         RestoreSavedRecalls(s, ch);  // C++ OnDM_LOADCHAR_ACK: the summons saved at logout, before…
         SummonTamedAtLogin(s, ch);   // C++ InitCharInfo ends with the sorcerer's tamed monster
@@ -287,6 +288,7 @@ public sealed partial class MapService
         ch.MoneyChecked = c => GetTitle(s, c, GoldTitle, c.Gold, start: true);
         await RefreshGuildSkills(s, notify: false);
         await LoadProtected(ch);
+        await LoadPostCounts(ch);
         await LoadAuctionLists(ch);
     }
 

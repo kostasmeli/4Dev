@@ -305,6 +305,12 @@ public sealed partial class MapService
     /// modelled, so only the start-act half applies.</summary>
     private static bool IsTutorial(Character ch) => ch.StartAct == 2;
 
+    /// <summary>C++ <c>TUTORIAL_MAPID</c> (NetCode.h:138).</summary>
+    private const ushort TutorialMapId = 2010;
+
+    /// <summary>C++ <c>CTPlayer::IsTutorial</c> (TPlayer.cpp:5860): the tutorial run itself (start act 1 on the tutorial map).</summary>
+    private static bool InTutorialMap(Character ch) => ch.StartAct == 1 && ch.MapId == TutorialMapId;
+
     private void GemUpgrade(ClientSession s, byte tInv, Item item, ushort gemProb, ushort scrollId)
     {
         byte roll = (byte)(Rand() % 100 + 1);
