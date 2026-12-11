@@ -25,10 +25,10 @@ public static partial class Scenarios
         var moneyB = await db.RowAsync(Money, (int)idB);
         await WaitReservedPosts(db, idA, idB);
         int lastPost = Convert.ToInt32((await db.RowAsync("SELECT ISNULL(MAX(dwPostID), 0) FROM TPOSTTABLE"))![0]);
-        var started = DateTime.UtcNow;
+        _mailMaxDl = Convert.ToInt64((await db.RowAsync("SELECT ISNULL(MAX(dlID), 0) FROM TITEMTABLE"))![0]);
+        if (await MailFixturesBlocked(db, idA, idB, MailItems[0])) return 2;
         try
         {
-            await ClearMailFixtures(db, idA, idB, lastPost, started);
             await db.ExecAsync("UPDATE TCHARTABLE SET dwGold=0, dwSilver=20, dwCooper=0 WHERE dwCharID IN (@p0, @p1)", (int)idA, (int)idB);
             var (dl, item, slot) = MailItems[0];
             await db.ExecAsync(@"INSERT INTO TITEMTABLE (dlID, bStorageType, dwStorageID, bOwnerType, dwOwnerID, bItemID, wItemID, bLevel,
@@ -42,7 +42,7 @@ public static partial class Scenarios
         finally
         {
             await Task.Delay(2500);                                              // the logout saves land first
-            await ClearMailFixtures(db, idA, idB, lastPost, started);
+            await ClearMailFixtures(db, idA, idB, lastPost);
             foreach (var (id, row) in new[] { (idA, moneyA), (idB, moneyB) })
                 if (row is not null)
                     await db.ExecAsync("UPDATE TCHARTABLE SET dwGold=@p1, dwSilver=@p2, dwCooper=@p3 WHERE dwCharID=@p0", (int)id, row[0], row[1], row[2]);
@@ -66,7 +66,7 @@ public static partial class Scenarios
             uint idFrom = aSends ? idA : idB, idTo = aSends ? idB : idA;
             string nameFrom = aSends ? nameA : nameB, nameTo = aSends ? nameB : nameA;
             string title = $"TbotTake {round}";
-            var slot = await db.RowAsync("SELECT bItemID FROM TITEMTABLE WHERE bOwnerType=0 AND dwOwnerID=@p0 AND wItemID=@p1 AND bStorageType=0 AND dwStorageID=255", (int)idFrom, (int)MailItems[0].Item);
+            var slot = await db.RowAsync("SELECT bItemID FROM TITEMTABLE WHERE bOwnerType=0 AND dwOwnerID=@p0 AND wItemID=@p1 AND bStorageType=0 AND dwStorageID=255 AND " + MailItemRow, (int)idFrom, (int)MailItems[0].Item);
             if (slot is null) { Check($"mailtake {round}: the sender has the item in its bag", false, "no row"); return; }
 
             from.Discard(CS_MONEY_ACK); from.Discard(CS_DELITEM_ACK); to.Discard(CS_POSTRECV_ACK);
@@ -93,8 +93,8 @@ public static partial class Scenarios
             var del = to.TryWait(CS_POSTDEL_ACK);
             drained &= await Drained(db, idFrom) && await Drained(db, idTo);
 
-            int items = await Count(db, "SELECT COUNT(*) FROM TITEMTABLE WHERE wItemID=@p0 AND bOwnerType=0 AND dwOwnerID IN (@p1, @p2)", (int)MailItems[0].Item, (int)idA, (int)idB);
-            int inReceiver = await Count(db, "SELECT COUNT(*) FROM TITEMTABLE WHERE wItemID=@p0 AND bOwnerType=0 AND dwOwnerID=@p1 AND bStorageType=0 AND dwStorageID=255", (int)MailItems[0].Item, (int)idTo);
+            int items = await Count(db, "SELECT COUNT(*) FROM TITEMTABLE WHERE wItemID=@p0 AND bOwnerType=0 AND dwOwnerID IN (@p1, @p2) AND " + MailItemRow, (int)MailItems[0].Item, (int)idA, (int)idB);
+            int inReceiver = await Count(db, "SELECT COUNT(*) FROM TITEMTABLE WHERE wItemID=@p0 AND bOwnerType=0 AND dwOwnerID=@p1 AND bStorageType=0 AND dwStorageID=255 AND " + MailItemRow, (int)MailItems[0].Item, (int)idTo);
             int inMails = await Count(db, "SELECT COUNT(*) FROM TITEMTABLE WHERE bStorageType=2 AND dwStorageID > @p0 AND dwOwnerID IN (@p1, @p2)", lastPost, (int)idA, (int)idB);
             int mails = await Count(db, "SELECT COUNT(*) FROM TPOSTTABLE WHERE dwPostID > @p0 AND dwCharID IN (@p1, @p2)", lastPost, (int)idA, (int)idB);
             long gotA = await CooperOf(db, idA), gotB = await CooperOf(db, idB);

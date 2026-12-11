@@ -100,6 +100,7 @@ its mailbox. Items and money must move once (checked in the database after logou
 `TCharacterSaveQueue` rows must drain. The test gives A 1000 cash (`TCASHTESTTABLE`); everything it creates is removed and the money put back. 42 checks.
 The .NET map sends no `CS_POSTINFO_ACK` at login (the C++ map does), so the scenario only reports that.
 
+Fixtures are item rows with fixed ids in backpack slots 10 (A and B) and 11 (A); the scenario refuses to start (exit 2) if one of those slots or ids is taken, and removes only those rows and the rows the server made from them (item ids above the highest one before the run), never the characters' own items. Wolverine's handled envelopes are purged after their retention time, so the run counts its own `DeliverServerMail` and `MailDelivered` envelopes by id (ids not there before the run) instead of comparing totals; the delete of each mail is sent only after the receiver's take is saved, because the map drops a delete without an answer while a mail operation of that character is unapplied.
 A new character also gets a reserved letter (`TRESERVEDPOST`, a scam notice with an item) that the world delivers on a later minute tick; the
 scenario waits until none is pending for either bot, so it cannot land in the middle of a run.
 

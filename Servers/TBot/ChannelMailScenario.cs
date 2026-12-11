@@ -44,11 +44,11 @@ public static partial class Scenarios
         await WaitReservedPosts(db, idA, idB);
         int lastPost = Convert.ToInt32((await db.RowAsync("SELECT ISNULL(MAX(dwPostID), 0) FROM TPOSTTABLE"))![0]);
         int lastCabinet = Convert.ToInt32((await db.RowAsync("SELECT ISNULL(MAX(dwID), 0) FROM TGLOBAL_GSP.dbo.TCASHITEMCABINETTABLE"))![0]);
-        var started = DateTime.UtcNow;
+        _mailMaxDl = Convert.ToInt64((await db.RowAsync("SELECT ISNULL(MAX(dlID), 0) FROM TITEMTABLE"))![0]);
+        if (await MailFixturesBlocked(db, idA, idB, MailItems)) return 2;
         var wolverine = await WolverineCounts(db);
         try
         {
-            await ClearMailFixtures(db, idA, idB, lastPost, started);
             await db.ExecAsync("UPDATE TCHARTABLE SET dwGold=0, dwSilver=0, dwCooper=@p1 WHERE dwCharID IN (@p0, @p2)", (int)idA, (int)MailStartCooper, (int)idB);
             await db.ExecAsync("INSERT INTO TGLOBAL_GSP.dbo.TCASHTESTTABLE (dwUserID, dwCash, dwBonus) VALUES (@p0, 1000, 0)", userA);
             foreach (var (dl, item, slot) in MailItems)
@@ -58,12 +58,12 @@ public static partial class Scenarios
                     bGem, wMoggItemID)
                     VALUES (@p0, 0, 255, 0, @p1, @p2, @p3, 0, 1, 0, 0, 0, 0, '1900-01-01', 0, 0,0,0,0,0,0, 0,0,0,0,0,0, 0,0,0,0,0,0, 0, 0)",
                     dl, (int)(item == 102 ? idB : idA), (int)slot, (int)item);
-            await ChannelMailLife(cfg, db, idA, idB, userB, shopItem, price, lastPost, started, wolverine);
+            await ChannelMailLife(cfg, db, idA, idB, userB, shopItem, price, lastPost, wolverine);
         }
         finally
         {
             await Task.Delay(2500);                                              // the logout saves land first
-            await ClearMailFixtures(db, idA, idB, lastPost, started);
+            await ClearMailFixtures(db, idA, idB, lastPost);
             await db.ExecAsync("DELETE FROM TGLOBAL_GSP.dbo.TCASHTESTTABLE WHERE dwUserID IN (@p0, @p1)", userA, userB);
             await db.ExecAsync("DELETE FROM TGLOBAL_GSP.dbo.TCASHITEMCABINETTABLE WHERE dwID > @p0 AND dwUserID IN (@p1, @p2)", lastCabinet, userA, userB);
             foreach (var (id, row) in new[] { (idA, moneyA), (idB, moneyB) })
@@ -74,17 +74,37 @@ public static partial class Scenarios
         return PrintResults();
     }
 
-    /// <summary>The run's letters and their items, the three items wherever they went, and the operator receipts written since <paramref name="started"/>.</summary>
-    private static Task ClearMailFixtures(GameDb db, uint idA, uint idB, int lastPost, DateTime started)
-        => db.ExecAsync(@"DELETE FROM TITEMTABLE WHERE bStorageType=2 AND bOwnerType=0 AND dwOwnerID IN (@p0, @p1) AND dwStorageID > @p2;
+    /// <summary>The highest item id before the run: every item row the run makes (or the server makes from the fixtures) is above it.</summary>
+    private static long _mailMaxDl;
+
+    /// <summary>SQL for "an item row of this run": a fixture, or one the server created since the run started. Other rows of the same item ids are the characters' own.</summary>
+    private static string MailItemRow => $"(dlID > {_mailMaxDl} OR dlID IN ({MailItems[0].Dl}, {MailItems[1].Dl}, {MailItems[2].Dl}))";
+
+    /// <summary>True (and says why) when a fixture's dlID or a bag slot it needs is already taken: nothing is deleted to make room.</summary>
+    private static async Task<bool> MailFixturesBlocked(GameDb db, uint idA, uint idB, params (long Dl, ushort Item, byte Slot)[] fixtures)
+    {
+        foreach (var (dl, item, slot) in fixtures)
+        {
+            uint owner = item == 102 ? idB : idA;
+            if (await Count(db, "SELECT COUNT(*) FROM TITEMTABLE WHERE dlID=@p0 OR (bOwnerType=0 AND dwOwnerID=@p1 AND bStorageType=0 AND dwStorageID=255 AND bItemID=@p2)", dl, (int)owner, (int)slot) == 0) continue;
+            Report("channelmail", $"backpack slot {slot} of character {owner} (or item id {dl}) is not free; not touching it");
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>The run's letters and their items, the fixture items and what the server made of them (rows above <see cref="_mailMaxDl"/>), and the operator receipts for this run's letters.</summary>
+    private static Task ClearMailFixtures(GameDb db, uint idA, uint idB, int lastPost)
+        => db.ExecAsync($@"DELETE FROM TITEMTABLE WHERE bStorageType=2 AND bOwnerType=0 AND dwOwnerID IN (@p0, @p1) AND dwStorageID > @p2;
             DELETE FROM TPOSTTABLE WHERE dwCharID IN (@p0, @p1) AND dwPostID > @p2;
-            DELETE FROM TOperatorPostOperation WHERE CharId IN (@p0, @p1) AND CompletedAt >= @p6;
-            DELETE FROM TITEMTABLE WHERE dlID IN (@p3, @p4, @p5) OR (bOwnerType=0 AND dwOwnerID IN (@p0, @p1) AND bStorageType=0 AND dwStorageID=255 AND wItemID IN (101, 102, 103))",
-            (int)idA, (int)idB, lastPost, MailItems[0].Dl, MailItems[1].Dl, MailItems[2].Dl, started);
+            DELETE FROM TOperatorPostOperation WHERE CharId IN (@p0, @p1) AND PostId > @p2;
+            DELETE FROM TITEMTABLE WHERE {MailItemRow} AND wItemID IN (101, 102, 103) AND bOwnerType=0 AND dwOwnerID IN (@p0, @p1)",
+            (int)idA, (int)idB, lastPost);
 
     /// <summary>What the Wolverine tables hold: the two transport queues (and their scheduled halves), dead letters, nodes, handled envelopes.</summary>
-    private readonly record struct WolverineState(int Queued, int Dead, int Nodes, int Delivery, int Delivered);
+    private readonly record struct WolverineState(int Queued, int Dead, int Nodes, HashSet<Guid> Delivery, HashSet<Guid> Delivered);
 
+    /// <summary>The handled envelopes are kept for a retention time and then purged, so a count can fall during a run; the run's own envelopes are the ids that were not there before.</summary>
     private static async Task<WolverineState> WolverineCounts(GameDb db)
     {
         var r = await db.RowAsync(@"SELECT
@@ -92,9 +112,10 @@ public static partial class Scenarios
               + (SELECT COUNT(*) FROM fourdev_mail_transport.wolverine_queue_mail_notifications) + (SELECT COUNT(*) FROM fourdev_mail_transport.wolverine_queue_mail_notifications_scheduled),
             (SELECT COUNT(*) FROM fourdev_mail.wolverine_dead_letters),
             (SELECT COUNT(*) FROM fourdev_mail.wolverine_nodes),
-            (SELECT COUNT(*) FROM fourdev_mail.wolverine_incoming_envelopes WHERE message_type LIKE '%DeliverServerMail'),
-            (SELECT COUNT(*) FROM fourdev_mail.wolverine_incoming_envelopes WHERE message_type LIKE '%MailDelivered')");
-        return new(Convert.ToInt32(r![0]), Convert.ToInt32(r[1]), Convert.ToInt32(r[2]), Convert.ToInt32(r[3]), Convert.ToInt32(r[4]));
+            ISNULL((SELECT STRING_AGG(CONVERT(varchar(36), id), ',') FROM fourdev_mail.wolverine_incoming_envelopes WHERE message_type LIKE '%DeliverServerMail'), ''),
+            ISNULL((SELECT STRING_AGG(CONVERT(varchar(36), id), ',') FROM fourdev_mail.wolverine_incoming_envelopes WHERE message_type LIKE '%MailDelivered'), '')");
+        HashSet<Guid> Ids(object o) => o.ToString()!.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(Guid.Parse).ToHashSet();
+        return new(Convert.ToInt32(r![0]), Convert.ToInt32(r[1]), Convert.ToInt32(r[2]), Ids(r[3]), Ids(r[4]));
     }
 
     /// <summary>A new character gets a reserved letter (<c>TRESERVEDPOST</c>, the scam notice with an item) that the world delivers on a later
@@ -133,7 +154,7 @@ public static partial class Scenarios
         w.WriteByte(InvenBackpack); w.WriteByte(slot);
     });
 
-    private static async Task ChannelMailLife(BotConfig cfg, GameDb db, uint idA, uint idB, int userB, ushort shopItem, uint price, int lastPost, DateTime started, WolverineState before)
+    private static async Task ChannelMailLife(BotConfig cfg, GameDb db, uint idA, uint idB, int userB, ushort shopItem, uint price, int lastPost, WolverineState before)
     {
         using var a = MailBot(cfg, cfg.Account, 1, "[A]");
         var b = MailBot(cfg, cfg.Account2, 2, "[B]");
@@ -225,20 +246,21 @@ public static partial class Scenarios
         Check("channelmail: after logout both characters' TCharacterSaveFence and TCharacterSaveQueue rows are drained",
             await Drained(db, idA) && await Drained(db, idB), $"A {await Pending(db, idA)}, B {await Pending(db, idB)}");
         var after = await WolverineCounts(db);
-        Report("channelmail", $"Wolverine before {before}, after {after}");
-        Check("channelmail: no dead letters and nothing left on the transport queues", after.Dead == before.Dead && after.Queued == 0, $"{before} -> {after}");
+        int newDelivery = after.Delivery.Count(id => !before.Delivery.Contains(id)), newDelivered = after.Delivered.Count(id => !before.Delivered.Contains(id));
+        Report("channelmail", $"Wolverine: dead letters {before.Dead} -> {after.Dead}, queued {after.Queued}, new handled envelopes: {newDelivery} DeliverServerMail, {newDelivered} MailDelivered");
+        Check("channelmail: no dead letters and nothing left on the transport queues", after.Dead == before.Dead && after.Queued == 0, $"dead {before.Dead} -> {after.Dead}, queued {after.Queued}");
         Check("channelmail: Wolverine's node table lists the World and three Maps", after.Nodes >= 4, $"{after.Nodes} node(s)");
         Check("channelmail: each of the two server letters was handled once as a delivery and once as a notification",
-            after.Delivery - before.Delivery == 2 && after.Delivered - before.Delivered == 2, $"{before} -> {after}");
+            newDelivery == 2 && newDelivered == 2, $"{newDelivery} and {newDelivered} new envelopes");
         Check("channelmail: the two server letters have two operator receipts, both for B and both delivered (Result 0, a letter id above this run's start)",
-            await Count(db, "SELECT COUNT(*) FROM TOperatorPostOperation WHERE CharId=@p0 AND Result=0 AND PostId > @p1 AND CompletedAt >= @p2", (int)idB, lastPost, started) == 2
-            && await Count(db, "SELECT COUNT(DISTINCT PostId) FROM TOperatorPostOperation WHERE CharId=@p0 AND CompletedAt >= @p1", (int)idB, started) == 2
-            && await Count(db, "SELECT COUNT(*) FROM TOperatorPostOperation WHERE CharId<>@p0 AND CompletedAt >= @p1", (int)idB, started) == 0,
+            await Count(db, "SELECT COUNT(*) FROM TOperatorPostOperation WHERE CharId=@p0 AND Result=0 AND PostId > @p1", (int)idB, lastPost) == 2
+            && await Count(db, "SELECT COUNT(DISTINCT PostId) FROM TOperatorPostOperation WHERE CharId=@p0 AND PostId > @p1", (int)idB, lastPost) == 2
+            && await Count(db, "SELECT COUNT(*) FROM TOperatorPostOperation WHERE CharId=@p0 AND PostId > @p1", (int)idA, lastPost) == 0,
             "receipts");
         Check("channelmail: the three items are each in one backpack, once, and none is left in a mail",
-            await Count(db, "SELECT COUNT(*) FROM TITEMTABLE WHERE bOwnerType=0 AND dwOwnerID=@p0 AND wItemID IN (101, 103) AND bStorageType=0 AND dwStorageID=255", (int)idB) == 2
-            && await Count(db, "SELECT COUNT(*) FROM TITEMTABLE WHERE bOwnerType=0 AND dwOwnerID=@p0 AND wItemID=102 AND bStorageType=0 AND dwStorageID=255", (int)idA) == 1
-            && await Count(db, "SELECT COUNT(*) FROM TITEMTABLE WHERE wItemID IN (101, 102, 103) AND bOwnerType=0 AND dwOwnerID IN (@p0, @p1)", (int)idA, (int)idB) == 3
+            await Count(db, "SELECT COUNT(*) FROM TITEMTABLE WHERE bOwnerType=0 AND dwOwnerID=@p0 AND wItemID IN (101, 103) AND bStorageType=0 AND dwStorageID=255 AND " + MailItemRow, (int)idB) == 2
+            && await Count(db, "SELECT COUNT(*) FROM TITEMTABLE WHERE bOwnerType=0 AND dwOwnerID=@p0 AND wItemID=102 AND bStorageType=0 AND dwStorageID=255 AND " + MailItemRow, (int)idA) == 1
+            && await Count(db, "SELECT COUNT(*) FROM TITEMTABLE WHERE wItemID IN (101, 102, 103) AND bOwnerType=0 AND dwOwnerID IN (@p0, @p1) AND " + MailItemRow, (int)idA, (int)idB) == 3
             && await Count(db, "SELECT COUNT(*) FROM TITEMTABLE WHERE bStorageType=2 AND dwStorageID > @p0 AND dwOwnerID IN (@p1, @p2)", lastPost, (int)idA, (int)idB) == 0,
             await ItemsText(db, idA, idB));
         // 5 and 6 copper moved once each, and two postages each way, plus the offline one: A -300-5, +6, -300-7; B -300-6, +5, +7.
@@ -263,7 +285,7 @@ public static partial class Scenarios
         var rows = new List<string>();
         for (int k = 0; ; k++)
         {
-            var r = await db.RowAsync(@"SELECT dwOwnerID, bStorageType, dwStorageID, bItemID, wItemID FROM TITEMTABLE WHERE wItemID IN (101, 102, 103) AND bOwnerType=0 AND dwOwnerID IN (@p0, @p1)
+            var r = await db.RowAsync(@"SELECT dwOwnerID, bStorageType, dwStorageID, bItemID, wItemID FROM TITEMTABLE WHERE wItemID IN (101, 102, 103) AND bOwnerType=0 AND dwOwnerID IN (@p0, @p1) AND " + MailItemRow + @"
                 ORDER BY dlID OFFSET @p2 ROWS FETCH NEXT 1 ROWS ONLY", (int)idA, (int)idB, k);
             if (r is null) return rows.Count == 0 ? "no item rows" : string.Join("; ", rows);
             rows.Add($"item {r[4]} owner {r[0]} storage {r[1]}/{r[2]} slot {r[3]}");
@@ -354,6 +376,8 @@ public static partial class Scenarios
         Check($"channelmail: {what}: a second take gets nothing (POST_NOITEM, or POST_INTERNAL while the first take is still being saved; no item, no money)", again is not null && Read(again, r => r.ReadByte()) is PostNoItemResult or PostInternalResult
             && to.TryWait(CS_ADDITEM_ACK, timeoutMs: 500) is null && to.TryWait(CS_MONEY_ACK, timeoutMs: 500) is null, Describe(again));
 
+        // The map drops a delete without an answer while the character's last mail operation is unapplied (MapService.Post.cs:234).
+        Check($"channelmail: {what}: the receiver's take is saved before the delete is sent", await Drained(db, idTo), $"pending {await Pending(db, idTo)}");
         to.Send(Req(CS_POSTDEL_REQ, w => w.WriteUInt32(postId)));
         var del = to.TryWait(CS_POSTDEL_ACK);
         Check($"channelmail: {what}: the mail is deleted", del is not null && Read(del, r => r.ReadUInt32()) == postId, Describe(del));
