@@ -7,6 +7,8 @@
 
 CTClientNICEventSink::CTClientNICEventSink()
 :	m_pMainWnd( NULL ),
+m_hServiceMgr( NULL ),
+m_hService( NULL ),
 m_nStatus( -1 ),
 m_bInit( false )
 {
@@ -27,8 +29,11 @@ BOOL CTClientNICEventSink::InitTEVENT( CTClientWnd* pWnd, CString& strIP, int nT
 
 void CTClientNICEventSink::Close()
 {
-	CloseServiceHandle( m_hService );
-	CloseServiceHandle( m_hServiceMgr );
+	// ReleaseTEVENT runs at shutdown even when InitTEVENT never opened them.
+	if( m_hService ) CloseServiceHandle( m_hService );
+	if( m_hServiceMgr ) CloseServiceHandle( m_hServiceMgr );
+	m_hService = NULL;
+	m_hServiceMgr = NULL;
 }
 
 void CTClientNICEventSink::ReleaseTEVENT()

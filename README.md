@@ -102,8 +102,8 @@ nine-slot quest reward previews and the additional original string IDs.
 Validation reads 56,546 chart records, checks 11,424 resource dependency nodes without unresolved links,
 and verifies all 117 deployed file hashes and their backups. Repeating the import produces no changes.
 Deployment metadata, added IDs and source hashes are in the [manifest](Gameforge/client-import/manifest.json).
-Client launch/playthrough remains unverified: Windows refused automated launch because its existing
-manifest requires administrator rights. That client-only import initially left 39 item, 134 monster,
+Client launch/playthrough remains unverified: Windows refused automated launch because the
+manifest then required administrator rights (now `asInvoker`, issue #4). That client-only import initially left 39 item, 134 monster,
 2,484 quest, 12 NPC and 48 skill IDs without server rows. The broader server audit below includes
 additional gaps that predated that client import.
 

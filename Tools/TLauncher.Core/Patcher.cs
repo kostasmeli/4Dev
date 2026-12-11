@@ -1,10 +1,9 @@
-using System.ComponentModel;
 using System.Diagnostics;
 using System.IO.Compression;
 
 namespace TLauncher;
 
-public enum LaunchStatus { Started, StartedElevated, ElevationDeclined, NotFound, Failed }
+public enum LaunchStatus { Started, NotFound, Failed }
 
 /// <summary>Result of a client-launch attempt. <see cref="Process"/> is null unless a process started.</summary>
 public sealed record LaunchResult(LaunchStatus Status, int Pid, string Message, Process? Process);
@@ -71,10 +70,7 @@ public static class Patcher
     }
 
     /// <summary>
-    /// Launches the client as <c>exe &lt;loginIp&gt; &lt;loginPort&gt;</c>. <c>TClient.exe</c>'s manifest is
-    /// <c>requireAdministrator</c>, so a plain (non-elevated) start fails with ERROR_ELEVATION_REQUIRED (740);
-    /// this retries elevated via <c>ShellExecute</c>/<c>runas</c> (a UAC prompt). Running the launcher itself
-    /// elevated skips the prompt (the child inherits the token, as the C++ launcher does).
+    /// Launches the client as <c>exe &lt;loginIp&gt; &lt;loginPort&gt;</c>, as the current user (its manifest is <c>asInvoker</c>).
     /// </summary>
     public static LaunchResult Launch(string exePath, string gameDir, string ip, int port)
     {
@@ -88,21 +84,6 @@ public static class Patcher
         {
             var p = Process.Start(psi)!;
             return new LaunchResult(LaunchStatus.Started, p.Id, $"Started {Path.GetFileName(exePath)} (PID {p.Id}).", p);
-        }
-        catch (Win32Exception w) when (OperatingSystem.IsWindows() && w.NativeErrorCode == 740) // ERROR_ELEVATION_REQUIRED (Windows only)
-        {
-            var elevated = new ProcessStartInfo(exePath) { WorkingDirectory = gameDir, UseShellExecute = true, Verb = "runas" };
-            elevated.ArgumentList.Add(ip);
-            elevated.ArgumentList.Add(port.ToString());
-            try
-            {
-                var p = Process.Start(elevated)!;
-                return new LaunchResult(LaunchStatus.StartedElevated, p.Id, $"Started {Path.GetFileName(exePath)} elevated (PID {p.Id}).", p);
-            }
-            catch (Win32Exception c) when (c.NativeErrorCode == 1223) // ERROR_CANCELLED
-            {
-                return new LaunchResult(LaunchStatus.ElevationDeclined, 0, "The UAC elevation prompt was declined.", null);
-            }
         }
         catch (Exception ex)
         {

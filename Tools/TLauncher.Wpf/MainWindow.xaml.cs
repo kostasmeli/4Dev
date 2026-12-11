@@ -94,7 +94,7 @@ public partial class MainWindow : Window
             var r = Patcher.Launch(exePath, _settings.GameDir, m.LoginIp, m.LoginPort);
             Log(r.Message);
 
-            if (r.Status is LaunchStatus.Started or LaunchStatus.StartedElevated)
+            if (r.Status is LaunchStatus.Started)
             {
                 Status("Client launched.");
                 await Task.Delay(600);
