@@ -39,8 +39,10 @@ cd Game
 .\TClient.exe 127.0.0.1 4816
 ```
 
-The client asks for administrator rights. Without the address and port it opens and closes
-immediately.
+The client runs as the normal user (manifest `asInvoker`, no UAC prompt). It needs no registry
+writes, services or drivers; it writes only inside its own folder (`config.ini`, crash dumps next to
+`TClient.exe`), so keep `Game\` in a user-writable location, not under Program Files. Without the
+address and port it opens and closes immediately.
 
 ## config.ini
 

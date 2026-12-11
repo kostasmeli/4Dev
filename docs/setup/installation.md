@@ -141,7 +141,7 @@ The game client runs on **Windows** and on **Linux**. Pick your section.
    .\TClient.exe 127.0.0.1 4816
    ```
 
-   Windows asks for **administrator** permission. Accept it.
+   No administrator permission is needed.
 
 3. **Log in** with the test account: **`test`** / **`test123`** 🎉
 

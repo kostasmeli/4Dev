@@ -312,7 +312,7 @@ if(WIN32)
         /OPT:NOICF
         /MAP
         /MAPINFO:EXPORTS
-        "/MANIFESTUAC:level='requireAdministrator' uiAccess='false'"
+        "/MANIFESTUAC:level='asInvoker' uiAccess='false'"
     )
 endif()
 # A TARGET post-build command must be declared in the directory that creates the target.

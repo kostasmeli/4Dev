@@ -37,10 +37,8 @@ run inside the game folder and it needs no arguments. CLI flags override the fil
 
 ## Notes
 
-- **`TClient.exe` requires administrator elevation** (its manifest is `requireAdministrator`). The C++
-  launcher runs elevated so its `CreateProcess` child inherits the token. This tool runs non-elevated, so
-  it relaunches the client via `ShellExecute`/`runas` (a UAC prompt appears). Run the console **as
-  administrator** to launch without a prompt. This is a UAC requirement, **not** the anti-cheat.
+- **No elevation.** `TClient.exe`'s manifest is `asInvoker`, so the client starts as the current user with
+  no UAC prompt.
 - **No `CTModuleProtector`.** The launcher's native module-tamper watchdog (keyed to `TClientMP.mpc`) is
   dropped — it is a launcher-side watchdog, not a gate the client needs to run on a private server.
 - **Scope.** This is the headless front end. The GUI front end is `Tools/TLauncher.Wpf`, over the same

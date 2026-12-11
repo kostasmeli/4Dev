@@ -61,8 +61,7 @@ Console.WriteLine(result.Message);
 switch (result.Status)
 {
     case LaunchStatus.NotFound: return 3;
-    case LaunchStatus.Failed:
-    case LaunchStatus.ElevationDeclined: return 4;
+    case LaunchStatus.Failed: return 4;
 }
 
 if (launchTimeout > 0 && result.Process is { } proc)
