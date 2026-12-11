@@ -857,8 +857,8 @@
       "Wars, auctions, arenas and tournaments exist only on channel 1; a player on channel 2 or 3 cannot use them (C++ behaviour: IsMainCell(DEFAULT_CHANNEL))",
       "A character with a queued save on one server cannot enter another server until that queue drains (CN_INTERNAL); a Map that dies with queued saves holds its characters until it restarts and drains them",
       "The release holds the Map batch thread while the save queue drains, and a blocked head record fails every release behind it",
-  "World updates sent during the hand-off window are lost for the new main (as in the C++ bDBLoad path); buffs not in the character row are not re-sent after the reload",
-  "The SQL read-back after a main change has never run against a real database (the in-memory variant is what the cluster test covers)"
-    ]
+  "World updates sent during the hand-off window are lost for the new main (as in the C++ bDBLoad path); buffs not in the character row are not re-sent after the reload"
+    ],
+    "tbot_evidence": "2026-12-11, live stack (loginsvr, worldsvr, mapsvr 1/2/3, SQL Server): `--Bot:Scenario=channel` (Servers/TBot/ChannelScenario.cs, Bot.ChangeChannel) changed 1 -> 2 -> 1 -> 3 following the TClient CSHandler.cpp sequence as read from the source: CS_CHGCHANNEL_REQ, channel taken from CS_BEGINTELEPORT_ACK, a connection per server on CS_ADDCONNECT_ACK with its own CS_CONNECT_REQ, CS_CONREADY_REQ on the connection of each server id in CS_CONNECT_ACK (the new server had to be listed), CS_DISCONNECT_REQ on CS_SHUTDOWN_ACK and the old server closing that connection. A backpack item the character holds moved one slot on every server, which only works if the new server read the previous server's save back from SQL; the character's TCharacterSaveFence and TCharacterSaveQueue rows drained after each change and the item was saved once, in its last slot, after logout. 12/12 checks. A headless bot, not the real TClient: the loading screen, the real client's session handling and the CS_ADDCONNECT_ACK port byte order (the bot connects with the value as sent) are not covered"
   }
 }

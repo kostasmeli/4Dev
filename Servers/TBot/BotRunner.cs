@@ -47,7 +47,7 @@ public sealed class BotRunner
 
     // ---- login server -------------------------------------------------------------------------------
 
-    internal sealed record LoginResultData(uint UserId, uint CharId, uint Key, string WorldHost, ushort WorldPort);
+    internal sealed record LoginResultData(uint UserId, uint CharId, uint Key, string WorldHost, ushort WorldPort, byte ServerId);
 
     internal LoginResultData RunLogin()
     {
@@ -147,7 +147,7 @@ public sealed class BotRunner
 
         string worldHost = UIntToIp(mapIp);
         Log($"start ok → game server {worldHost}:{port} (serverId={serverId})");
-        return new LoginResultData(userId, firstCharId, key, worldHost, port);
+        return new LoginResultData(userId, firstCharId, key, worldHost, port, serverId);
     }
 
     private uint CreateCharacter(BotConnection conn)

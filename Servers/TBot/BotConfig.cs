@@ -29,6 +29,10 @@ public sealed class BotConfig
     public byte GroupId { get; set; } = 1;
     public byte Channel { get; set; }
 
+    /// <summary>The map server port each channel runs on (the compose file's published ports), for the channel scenario
+    /// (<c>--Bot:ChannelPorts:2=5819</c>).</summary>
+    public Dictionary<byte, ushort> ChannelPorts { get; set; } = new();
+
     /// <summary>Diagnostic only: when non-zero, sent as the CS_LOGIN_REQ version instead of TVERSION.</summary>
     public ushort OverrideVersion { get; set; }
 
