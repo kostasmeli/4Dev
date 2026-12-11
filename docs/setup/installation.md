@@ -141,7 +141,8 @@ The game client runs on **Windows** and on **Linux**. Pick your section.
    .\TClient.exe 127.0.0.1 4816
    ```
 
-   No administrator permission is needed.
+   No administrator permission is needed. Keep `Game\` in a folder you can write to (not Program Files): the
+   client saves `config.ini`, logs and crash dumps there, and in a read-only folder settings silently stop saving.
 
 3. **Log in** with the test account: **`test`** / **`test123`** 🎉
 
