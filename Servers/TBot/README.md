@@ -87,6 +87,19 @@ database. Then everything is removed, the bots' PvP points are restored, and the
 bought guards go with the map). The first part also checks the founder's 10 guild skills, the second the guild falling a
 level when a member joins below its level's minimum. 59 checks in all.
 
+## Scenario: channelmail (mail between map servers, issue #16)
+
+`--Bot:Scenario=channelmail` (two bots: `--Bot:Account`, `--Bot:Account2`, `--Bot:Password`, `--Bot:GameConnectionString`, `--Bot:ChannelPorts`;
+use dedicated accounts such as `tbotml1`/`tbotml2` that already have a character) puts A on channel 1 (server 1) and B on channel 2 (server 2).
+A sends B a package mail with a backpack item and money (`CS_POSTSEND_REQ`); B is told once (`CS_POSTRECV_ACK`, the packet behind the client's
+new-mail notice), lists and opens it, takes the item and money (`CS_POSTGETITEM_REQ`), a second take gets nothing, and the mail is deleted. Then B
+sends A one the other way. A sends B a cash-shop present, whose letter is a server letter on the Wolverine queues (`DeliverServerMail` on any
+node, then `MailDelivered` to the World): B is told once, and the queues, dead letters, handled envelopes and `TOperatorPostOperation` receipts
+are checked. B logs out; A sends B a mail with an item and a second present while it is offline, and B logs in on channel 3 and finds both in
+its mailbox. Items and money must move once (checked in the database after logout) and both characters' `TCharacterSaveFence` and
+`TCharacterSaveQueue` rows must drain. The test gives A 1000 cash (`TCASHTESTTABLE`); everything it creates is removed and the money put back. 42 checks.
+The .NET map sends no `CS_POSTINFO_ACK` at login (the C++ map does), so the scenario only reports that.
+
 ## Scenario: social (friends, messenger, block list, soulmates)
 
 `--Bot:Scenario=social` (same arguments) needs no restart. A asks B to be friends; A makes a friend group, puts B in it,
