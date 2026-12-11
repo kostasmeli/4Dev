@@ -234,7 +234,7 @@ if (cmd == "icons")
     var cvis = Enumerable.Range(0, BitConverter.ToUInt16(cv, 0)).GroupBy(i => BitConverter.ToUInt16(cv, 2 + 64 * i)).ToDictionary(g => g.Key, g => cv[(2 + 64 * g.First())..(2 + 64 * g.First() + 63)]);
     var pak = new HashSet<int>();
     { var b = File.ReadAllBytes(Path.Combine(classic, "Data", "Img", "Custom", "Classic.pak")); int n = BitConverter.ToUInt16(b, 0), p = 2; for (int i = 0; i < n; i++) { pak.Add(BitConverter.ToUInt16(b, p)); p += 6 + BitConverter.ToInt32(b, p + 2); } }
-    var custom = Directory.GetFiles(Path.Combine(game, "Data", "Img", "Custom"), "*.png").Select(Path.GetFileNameWithoutExtension).Where(s => int.TryParse(s, out _)).Select(int.Parse).ToHashSet();
+    var custom = Directory.GetFiles(Path.Combine(game, "Data", "Img", "Custom"), "*.png").Select(Path.GetFileNameWithoutExtension).Where(s => int.TryParse(s, out _)).Select(s => int.Parse(s!)).ToHashSet();
 
     var items = ci.Where(c => c.Type == 12 && ported.Contains(c.UseValue) && !oi.ContainsKey(c.Id)).ToList();
     Console.WriteLine($"mount items to add: {items.Count}  (kinds: {string.Join(",", items.Select(i => i.Kind).Distinct())}); ours already has for these mounts: {oi.Values.Count(o => o.Type == 12 && ported.Contains(o.UseValue))}");

@@ -13,7 +13,7 @@ internal static class MarkaSpawnCheck
     public static async Task RunAsync(string evidencePath, bool before)
     {
         var connection = Environment.GetEnvironmentVariable("QUEST_TEST_DB") ?? throw new InvalidOperationException("QUEST_TEST_DB required");
-        var templates = await new GameDatabase(connection).LoadTemplatesAsync();
+        var templates = await new GameDatabase(connection).LoadTemplatesAsync(CheckGroup.Id);
         using var evidence = JsonDocument.Parse(await File.ReadAllTextAsync(evidencePath));
         var expected = evidence.RootElement.GetProperty(before ? "spawn_before" : "spawn_after");
         var spawn = templates.MonsterSpawns.Single(s => s.Spawn.Id == 5024);
@@ -24,7 +24,7 @@ internal static class MarkaSpawnCheck
         // Test the real loader and real spawn pipeline, isolating just this population in memory.
         templates.MonsterSpawns.RemoveAll(s => s.Spawn.Id != 5024);
         var state = new MapState(); var sink = new Sink();
-        var service = new MapService(new MapServerOptions { Channels = new byte[] { 1 } }, state, sink, null, templates, NullLogger<MapService>.Instance, NullLogger.Instance);
+        var service = new MapService(new MapServerOptions(), state, sink, null, templates, NullLogger<MapService>.Instance, NullLogger.Instance);
         service.SpawnRng = new Random(1); service.LootRng = new Random(1);
         var node = evidence.RootElement.GetProperty("original_navigation").GetProperty("node");
         var ch = new Character { CharId = 1, Name = "MarkaFixture", Level = 8, Country = 4, Class = 3, Hp = 1000, MaxHp = 1000,

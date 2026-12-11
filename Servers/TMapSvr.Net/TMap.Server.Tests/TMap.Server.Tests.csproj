@@ -17,6 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TMap.Protocol\TMap.Protocol.csproj" />
     <ProjectReference Include="..\TMap.Server\TMap.Server.csproj" />
+    <ProjectReference Include="..\..\TWorldSvr.Net\TWorld.Server\TWorld.Server.csproj" />
   </ItemGroup>
 
 </Project>

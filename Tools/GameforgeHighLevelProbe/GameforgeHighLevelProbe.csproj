@@ -8,6 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="../../Servers/TMapSvr.Net/TMap.Server/TMap.Server.csproj" />
     <Compile Include="../../Servers/TMapSvr.Net/TMap.Server.Tests/MapTestHarness.cs" Link="MapTestHarness.cs" />
+    <Compile Include="../../Servers/TMapSvr.Net/TMap.Server.Tests/CapturingLogger.cs" Link="CapturingLogger.cs" />
     <Compile Include="../../Servers/TMapSvr.Net/TMap.Server.Tests/Fakes.cs" Link="Fakes.cs" />
   </ItemGroup>
 </Project>

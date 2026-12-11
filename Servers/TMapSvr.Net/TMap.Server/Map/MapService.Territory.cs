@@ -84,7 +84,7 @@ public sealed partial class MapService
                 Type = row.Type, Id = row.Id, Zone = zone, Country = row.Country, Guild = row.Guild, GuildName = row.GuildName,
                 TimeOccupied = row.Occupied, NextDefend = row.NextDefend, Hero = row.Hero, HeroTime = row.HeroTime,
                 CanBattle = row.Type != LocalType.Castle,
-                Valid = row.Type != LocalType.Occupation || spawnIds.Contains(zone.BossSpawnId),
+                Valid = OwnsDefaultChannel(zone.MapId) && (row.Type != LocalType.Occupation || spawnIds.Contains(zone.BossSpawnId)),
             };
             if (row.Type == LocalType.SkyGarden) t.LeftOwner = t.MiddleOwner = t.RightOwner = CampDefend;
             _territories[t.Id] = t;

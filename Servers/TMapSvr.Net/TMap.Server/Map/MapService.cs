@@ -61,6 +61,7 @@ public sealed partial class MapService
         CashStore = gameDb;
         SecurityCodeStore = gameDb;
         CloakStore = gameDb;
+        RouteStore = gameDb;
         _templates = templates;
         _log = log;
         _audit = audit;
@@ -111,7 +112,7 @@ public sealed partial class MapService
         }
 
         // Tell the world the char left this map (best-effort). The C++ closes via MW_CLOSECHAR / MW_TERMINATE.
-        if (session.CharId != 0 && _worldReady)
+        if (session.CharId != 0 && _worldReady && session.CloseAll)
             SendMW_CLOSECHAR_ACK(session.CharId, session.Key);
 
         if (session.Char is { } entrant) TournamentExitMap(session, entrant);   // C++ ExitMAP first: the real character back (MapService.TournamentMatch.cs)
@@ -121,10 +122,13 @@ public sealed partial class MapService
         if (session.Char is { } looter) ReleaseLootLock(looter);   // C++ SSHandler.cpp:19205 / TMapSvr.cpp:1544
         if (session.Char is { } dueller) { LeaveDuel(dueller, loses: false); ClearDuel(dueller); }   // CTPlayer release
         if (session.Char is { } leaving) { ClearRecalls(session, leaving); ClearCompanionObjs(leaving); }
-        if (session.CharId != 0) EraseBill(session.CharId, 0);   // C++ SM_POSTBILLERASE_REQ(id, 0)
+        // A session the registry no longer holds (closed by the world while the character went to another server, or already replaced by a
+        // new connection of it) must not wipe the character-keyed state of the one that is.
+        bool current = ReferenceEquals(_state.FindByChar(session.CharId), session);
+        if (session.CharId != 0 && current) EraseBill(session.CharId, 0);   // C++ SM_POSTBILLERASE_REQ(id, 0)
         _state.Remove(session);
         ReleaseMeetingRoom(session, disconnect: true);
-        _meetingInvitations.Remove(session.CharId);
+        if (current) _meetingInvitations.Remove(session.CharId);
         if (!_state.ByChar.Values.Any(s => s.UserId == session.UserId)) _securityCodes.Remove(session.UserId);
 
         // C++ CTMap::LeaveMAP(player) takes the player off its cell first, then runs LeavePlayer over the 3×3:
@@ -144,6 +148,7 @@ public sealed partial class MapService
         try
         {
             if (session.IsControl) { DispatchControl(session, r); return; }                     // the admin tool's link (MapService.Gm.cs)
+            if (r.Id == Msg.CS_DISCONNECT_REQ) { OnCS_DISCONNECT_REQ(session, r); return; }    // in every state: the answer to CS_SHUTDOWN_ACK of a session still loading
             if (r.Id != Msg.CS_CONNECT_REQ && session.State is EnterState.Connected or EnterState.Entering) return;
             if (session.TeleportPending && r.Id is not (Msg.CS_CONREADY_REQ or Msg.CS_PINGMEASUREMENT_REQ
                 or Msg.CS_DISCONNECT_REQ or Msg.CS_COUNTDOWN_REQ)) return;
@@ -425,7 +430,6 @@ public sealed partial class MapService
                 case Msg.CS_DEMOUNTGODBALL_REQ: OnCS_DEMOUNTGODBALL_REQ(session, r); break;
                 case Msg.CS_PINGMEASUREMENT_REQ: OnCS_PINGMEASUREMENT_REQ(session, r); break;
                 case Msg.CS_COUNTDOWN_REQ: OnCS_COUNTDOWN_REQ(session, r); break;
-                case Msg.CS_DISCONNECT_REQ: OnCS_DISCONNECT_REQ(session, r); break;
                 case Msg.CS_TERMINATE_REQ: OnCS_TERMINATE_REQ(session, r); break;
                 case Msg.CS_CHGCHANNEL_REQ: OnCS_CHGCHANNEL_REQ(session, r); break;
                 default:
@@ -604,6 +608,10 @@ public sealed partial class MapService
                 case Msg.MW_CHARSTATINFO_REQ: OnMW_CHARSTATINFO_REQ(r); break;
                 case Msg.MW_CHARSTATINFOANS_REQ: OnMW_CHARSTATINFOANS_REQ(r); break;
                 case Msg.MW_ROUTE_REQ: OnMW_ROUTE_REQ(r); break;
+                case Msg.MW_ROUTELIST_REQ: await OnMW_ROUTELIST_REQ(r); break;                            // MapService.Handoff.cs
+                case Msg.MW_MAPSVRLIST_REQ: OnMW_MAPSVRLIST_REQ(r); break;
+                case Msg.MW_ADDCONNECT_REQ: OnMW_ADDCONNECT_REQ(r); break;
+                case Msg.MW_RELEASEMAIN_REQ: await OnMW_RELEASEMAIN_REQ(r); break;
                 case Msg.MW_ENTERCHAR_REQ: await OnMW_ENTERCHAR_REQ(r); break;
                 case Msg.MW_MONTHRANKLIST_REQ: OnMW_MONTHRANKLIST_REQ(r); break;
                 case Msg.MW_MONTHRANKUPDATE_REQ: OnMW_MONTHRANKUPDATE_REQ(r); break;
@@ -638,6 +646,8 @@ public sealed partial class MapService
                 case Msg.MW_PARTYMOVE_REQ: OnMW_PARTYMOVE_REQ(r); break;
                 case Msg.MW_TERMINATE_REQ: OnMW_TERMINATE_REQ(r); break;
                 case Msg.MW_CLOSECHAR_REQ: OnMW_CLOSECHAR_REQ(r); break;
+                case Msg.MW_DELCHAR_REQ: OnMW_DELCHAR_REQ(r); break;
+                case Msg.MW_INVALIDCHAR_REQ: OnMW_INVALIDCHAR_REQ(r); break;
                 case Msg.SM_TIMER_REQ: break; // world-driven tick; local timer already ticks
                 case Msg.SM_DELSESSION_REQ: break;
                 case Msg.SM_QUITSERVICE_REQ: break;
@@ -660,10 +670,12 @@ public sealed partial class MapService
     public ValueTask OnWorldConnectedAsync()
     {
         _worldReady = true;
+        if (HostedChannels.Count == 0)
+            _log.LogError("Server {Server} owns no map unit in TSVRCHART x TCHANNELCHART: it hosts no channel and no character can enter it.", _opt.ServerId);
         SendMW_CONNECT_ACK();
         ResendOccupyResults();
         _log.LogInformation("Announced to world: server {Server}, channels [{Channels}].",
-            _opt.ServerId, string.Join(",", _opt.Channels));
+            _opt.ServerId, string.Join(",", HostedChannels));
         return ValueTask.CompletedTask;
     }
 

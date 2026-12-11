@@ -25,8 +25,8 @@ namespace TMap.Server.Map;
 /// straight to the portal's spawn point — the C++ behaves the same.</para>
 ///
 /// <para>Meeting-room reservations and release are in MapService.MeetingRooms.cs.
-/// <c>TT_LEAVEMAP</c> quest triggers run before taking the destination. Not ported: the second-server
-/// variant of the chain (<c>ROUTELIST</c>/<c>ADDCONNECT</c>/<c>RELEASEMAIN</c>).</para>
+/// <c>TT_LEAVEMAP</c> quest triggers run before taking the destination. When the destination cell belongs to
+/// another channel's server the chain continues with <c>ROUTELIST</c>/<c>ADDCONNECT</c>/<c>RELEASEMAIN</c> (MapService.Handoff.cs).</para>
 /// </summary>
 public sealed partial class MapService
 {
@@ -199,8 +199,8 @@ public sealed partial class MapService
         _log.LogInformation("Teleport char {Char} left map: HP {Hp}/{MaxHp}, destination {Map}.", charId, ch.Hp, MaxHpFor(ch), mapId);
 
         if (!s.IsMain) return;
-        // TGetServerID: the server owning that map unit. This deployment runs one map server, which owns them all.
-        byte serverId = HostsChannel(channel) && OwnsMap(mapId) ? _opt.ServerId : InvalidServerId;
+        // TGetServerID: the server owning the destination cell, this one or another channel server (MapService.Channels.cs).
+        byte serverId = ServerFor(mapId, x, z, channel);
         var w = new PacketWriter(Msg.MW_TELEPORT_ACK);
         w.WriteUInt32(charId); w.WriteUInt32(key); w.WriteByte(serverId);
         _world.Send(w);
@@ -226,19 +226,15 @@ public sealed partial class MapService
     private void OnMW_CONLIST_REQ(PacketReader r)
     {
         uint charId = r.ReadUInt32(), key = r.ReadUInt32();
-        byte channel = r.ReadByte(); ushort mapId = r.ReadUInt16();    // position follows
+        byte channel = r.ReadByte(); ushort mapId = r.ReadUInt16();
+        float x = r.ReadFloat(); r.ReadFloat(); float z = r.ReadFloat();
 
         var w = new PacketWriter(Msg.MW_CONLIST_ACK);
         w.WriteUInt32(charId); w.WriteUInt32(key);
-        if (HostsChannel(channel) && OwnsMap(mapId)) { w.WriteByte(1); w.WriteByte(_opt.ServerId); }
+        if (IsMainCell(channel, mapId, x, z)) { w.WriteByte(1); w.WriteByte(_opt.ServerId); }
         else w.WriteByte(0);
         _world.Send(w);
     }
-
-    /// <summary>Whether this server hosts <paramref name="mapId"/>. It hosts every map it has data for; with no
-    /// charts loaded (DB-free) it hosts them all.</summary>
-    private bool OwnsMap(ushort mapId)
-        => _templates.SpawnPositions.Count == 0 || _templates.SpawnPositions.Values.Any(p => p.MapId == mapId);
 
     /// <summary>C++ <c>ExitMAP(pPlayer, TRUE, wGoMapID)</c> (TMapSvr.cpp:7333), the parts that exist here: any
     /// trade is ended, the player leaves its cells (<c>CTCell::LeavePlayer</c> — others see it leave the map, it

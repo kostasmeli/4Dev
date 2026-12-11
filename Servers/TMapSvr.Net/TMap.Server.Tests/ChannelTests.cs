@@ -12,7 +12,7 @@ public class ChannelTests
     private static async Task<(MapTestHarness h, ClientSession s, FakeClientChannel c)> Setup(ushort map = 0, bool worldConnected = true)
     {
         var h = new MapTestHarness();
-        h.Options.Channels = new byte[] { 1, 2, 3 };
+        h.HostChannels(new ushort[] { 0, 7 }, 1, 2, 3);
         if (worldConnected) await h.Service.OnWorldConnectedAsync();
         var hero = new Character { CharId = 1, Name = "Hero", Hp = 73, MaxHp = 100, Mp = 80, MaxMp = 100 };
         var (s, c) = await h.EnterAsync(1, 10, 123, x: 100, y: 4, z: 100, mapId: map, preSeeded: hero);

@@ -1,5 +1,49 @@
 # TMapSvr → TMapSvr.Net — Port Status
 
+2026-12-11 channel servers (issue #16 phase 1; MapService.Channels.cs, MapService.Handoff.cs; migrations 077 and 078): several Map servers run side by side, one per channel
+(TSVRCHART bServerID 1/2/3 = bChannel 1/2/3, each a full copy of the 98 maps; 30 = BoW and 50 = BR are phase 3 and have no container). **Topology:** `ChannelTopology`
+(TMap.Data) is the C++ `CTBLSvrTopoAll` join (TSVRCHART x TCHANNELCHART) held in `TemplateStore.Topology`; `ServerFor(map, x, z, channel)` is `TGetServerID` (unit =
+`MAKEWORD(x / 1024, z / 1024)`, first row wins), the channels a server hosts (`HostedChannels`, announced in `MW_CONNECT_ACK`) are the rows with its id, and `Map:Channels` is
+gone (the id picks the channels; DB-free it is the default channel). Spawns, switches and gates are built only for the (map, channel) cells the server owns; a position in a unit
+no row owns has no server (TPR_NODESTINATION, as C++). **Channel change:** `OnCS_CHGCHANNEL_REQ` refuses (CHC_NOCHANNEL) a channel with no owner at the position and the battle
+servers (30/50), meeting rooms and arenas; otherwise it is the ordinary world teleport to the same map and position, and `MW_STARTTELEPORT_REQ` answers `MW_TELEPORT_ACK` with
+`ServerFor` (this server or another; 0xFF = none). Deviation from the C++ plan: the C++'s local acknowledgement-only branch (`IsMainCell` of the new channel on the same server) is
+not ported, because every channel here has its own grid (commit 949d26c); a server hosting two channels still switches through the world. **Handshake:** `MW_CHECKMAIN_REQ` is
+answered only for a cell this server owns and no longer sets `IsMain` (only `MW_CONRESULT_REQ` does); `MW_ROUTELIST_REQ` answers `MW_ROUTE_ACK` with the `TRoute` address
+(`IMapRouteStore`, `GameDatabase.RouteAsync`; `inet_addr` order, host-order port; a server not in TSERVER denies the character with CN_INTERNAL); `MW_ADDCONNECT_REQ` is relayed byte for byte
+as `CS_ADDCONNECT_ACK` (count, `s_addr`, `sin_port`, server id; Client CSHandler.cpp:202); `MW_MAPSVRLIST_REQ` answers with no neighbours; `MW_CLOSECHAR_REQ` now ends only that
+connection (`CS_SHUTDOWN_ACK`, no `MW_CLOSECHAR_ACK`, C++ `m_bCloseAll = FALSE`). **Main change** (owner decision: save and reload, the C++ `bDBLoad = 1` path, not the in-memory
+transfer): `MW_RELEASEMAIN_REQ` clears `IsMain` first, appends the kept operations, flushes the item changes, queues the full snapshot and waits for the save queue to be empty
+(`RecoverPendingSavesAsync`), and only then sends `MW_RELEASEMAIN_ACK(bDBLoad = 1)`; a failure closes the session and sends no acknowledgement. `MW_ENTERSVR_REQ(bDBLoad)` on a
+connection the world already joined (`MW_ENTERCHAR_REQ`) discards the character, reads it from SQL again, keeps the fields only the world knows (`CopyWorldFields`) and prepares the
+main state without client packets (`PrepareMainStateAsync`: gold-title check, guild skills, protected list, auction lists, saved summons). **Save fence** (migration 077): every
+queue append writes `TCharacterSaveFence` rows (snapshot, both exchange sides, direct-item upserts AND deletes (`SaveQueueEntry.DeleteOwners`, the owner of each pending delete),
+mail/auction operation owner) in the same SQL batch. The fence is checked on the AUTHORITATIVE load only: `MW_ENTERSVR_REQ` with bDBLoad, the load that makes this server main (a first
+login's, or the read-back of a main change); a fenced character is denied with CN_INTERNAL, never loaded from the stale row. The load a secondary connection makes when it opens
+(`CS_CONNECT_REQ`) is deliberately not fenced: it is discarded by the read-back, and the old main is still main then and may have a direct item write or a periodic save in flight, so
+refusing there would turn a normal channel change into a failure. **Topology failure:** only a server without a database takes the single-server defaults; with a database an empty or unreadable topology means the server owns nothing
+(`VerifyTopology` and a failed chart load stop its start, `LoadTemplatesAsync` no longer swallows) and the topology query is filtered by the configured group. **World close
+notifications** (C++ `CloseChar`): the World now sends `MW_INVALIDCHAR_REQ` to the server a main change was moving the character to and `MW_DELCHAR_REQ` to every dead and live
+connection; the Map handles both (`OnMW_INVALIDCHAR_REQ`, `OnMW_DELCHAR_REQ`: leave the map, save only when told, close without echoing `MW_CLOSECHAR_ACK`), so a failed release or a
+refused CHECKMAIN leaves no session behind. `CS_DISCONNECT_REQ` is taken in every state (the client answers `CS_SHUTDOWN_ACK` with it while the old session is still loading) and
+`MW_CLOSECHAR_REQ` removes the session from the registry at once (C++ `m_bExit`), so a return to the old channel or a relog never meets CN_ALREADYEXIST. **Second review:** `MW_INVALIDCHAR_REQ` leaves `CloseAll` set (C++), so the map reports the close and the world's `CloseChar` runs (most world senders of INVALIDCHAR do not close the
+character themselves); the authoritative load (`MW_ENTERSVR_REQ` bDBLoad) always reads SQL again after the fence check, first login included (the CONNECT-time copy can predate a save that
+was queued then or drained since), re-applying the connect's meeting-room rule to the fresh position; a session the registry no longer holds does not erase the bills or meeting invitation
+of the character's current session; the DELCHAR logout flag has no reader on the Map side (the world releases the login lock in `CloseChar`) and is only logged; compose gives
+`mapsvr2`/`mapsvr3` `pull_policy: never` (they use the image `mapsvr` builds). **Known behaviour of the main
+change (same as the C++ bDBLoad path):** the release holds the whole map's batch thread while the save queue drains (`RecoverPendingSavesAsync`), and a blocked head record of the queue
+fails every release behind it (the characters stay on the old server, no ACK); World updates sent to the character during the hand-off window (guild, party, chat ban) are applied to the
+old main's object and are lost for the new main, which reads SQL and keeps only the world fields copied from the connection it was joined with; buffs and cooldowns that are not in the
+character row (the maintained skills are saved, active zone effects, summons' buffs, an open store or deal, a pending party recall, monster hate) are not re-sent after the reload. **Once-per-world jobs** belong to the server holding the default channel (`OwnsDefaultChannel`, as C++ `FindTMap(DEFAULT_CHANNEL)`):
+territories are `Valid` only there (so every war handler, fort/castle/mission/sky garden resume and settlement is inert elsewhere; the war news still reaches every server's players),
+`ReplayCastleSettlementsAsync` and `RestoreCastleWarsAsync` skip territories of another server, auctions load, end and are served only there (the client auction handlers need
+`IsMainCell(DEFAULT_CHANNEL, ...)` as C++ CSHandler.cpp:15529-17349), arenas and tournament matches exist only there, and the World sends its once-per-world posts
+(`MW_WORLDPOSTSEND_REQ`) to that server (`FindJobMapSvr`). Audited and left per server on purpose: the 30-minute character saves, the item-id counter (`TInitGenItemID` is per server id), the save queue
+(owner key `group-server`), bill returns (a server returns the bills it issued), corpses, regen, AI, quest timers, the help message and meeting rooms. Not verified: the Wolverine
+mail queues with three nodes (each node competes for `mail-delivery`, handlers are receipt-guarded), the mail/post notification route to the receiver's server, and the real client
+(see `Gameforge/baseline-readiness.json` `channel_servers`). Tests: `ChannelServerTests` (topology, announcement, channel change, ownership), `ChannelHandoffTests` (release before
+acknowledgement, failed save, fence refusal, byte layouts, main exclusivity); `QuestEngineCheck --save-fence-rollback`.
+
 2026-12-10 fort, mission and sky garden war resume (issue #106; migration 076; MapService.TerritoryResume.cs): these wars resume after a Map restart on the
 castle design, in the same `TCastleWar` table (its `Castle` column is the territory id of any type; the applied table is not renamed, nor are `CastleWarRow` /
 `RestoreCastleWarsAsync` / `FlushCastleWarsAsync` / `SnapshotCastleWars`, which now cover every territory type). Findings first. **Fort:** in-progress state is the

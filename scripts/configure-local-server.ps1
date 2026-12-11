@@ -133,7 +133,8 @@ try {
     $controlPeer = @{ Sha256 = $controlPin; Role = 'Control'; ServerId = 0 }
     Write-LocalConfig 'world' @{ World = @{ PeerTls = @{
         CertificatePath = '/run/certs/identity.pfx'; CertificatePassword = $settings.PEER_CERT_PASSWORD
-        Peers = @(@{ Sha256 = $mapPin; Role = 'Map'; ServerId = 1025 }, $controlPeer)
+        # One map identity serves the three channel servers (MAKEWORD(id, SVRGRP_MAPSVR 4): 1025, 1026, 1027).
+        Peers = @(1..3 | ForEach-Object { @{ Sha256 = $mapPin; Role = 'Map'; ServerId = 1024 + $_ } }) + @($controlPeer)
     } } }
     Write-LocalConfig 'map' @{ Map = @{
         WorldTls = (Client-Tls 'worldsvr' $worldPin); ControlPort = 5817

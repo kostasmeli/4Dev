@@ -13,8 +13,11 @@ public sealed record CharacterSaveSnapshot(CharSaveData Character, List<QuestSav
 public sealed record DirectItemSave(uint CharId, ItemSaveData Item);
 public sealed record SaveQueueEntry(int Version, CharacterSaveSnapshot? Character,
     List<DirectItemSave>? Upserts, List<long>? Deletes, List<OperatorPostIntent>? OperatorPosts = null,
-    List<CharacterSaveSnapshot>? Exchange = null, PostOperation? Post = null)
+    List<CharacterSaveSnapshot>? Exchange = null, PostOperation? Post = null, List<uint>? DeleteOwners = null)
 {
+    /// <summary>The character each item in <see cref="Deletes"/> belongs to, in the same order, so the fence covers a delete too.</summary>
+    public SaveQueueEntry WithDeleteOwners(IEnumerable<uint> owners) => this with { DeleteOwners = owners.ToList() };
+
     public static SaveQueueEntry Full(CharacterSaveSnapshot snapshot, List<DirectItemSave>? upserts = null, List<long>? deletes = null) => new(
         snapshot.QuestPostRequests is not null || snapshot.QuestPostReceipts is not null || upserts is not null ? 2 : 1, snapshot, upserts, deletes);
     public static SaveQueueEntry Direct(List<DirectItemSave> upserts, List<long> deletes) => new(1, null, upserts, deletes);
@@ -27,6 +30,15 @@ public sealed record SaveQueueEntry(int Version, CharacterSaveSnapshot? Characte
     /// <summary>One operation that changes no character (an auction cancelled or ended: the item and money travel by
     /// letter), applied with its receipt and nothing else (issue #13).</summary>
     public static SaveQueueEntry Operation(PostOperation post) => new(6, null, null, null, Post: post);
+
+    /// <summary>Every character whose stored row this record will change: the SQL fence (migration 077) keeps another Map server from
+    /// reading any of them until the record is applied.</summary>
+    public IReadOnlyCollection<uint> FencedCharacters() => new[] { Character?.Character.CharId }
+        .Concat((Exchange ?? []).Select(s => (uint?)s.Character.CharId))
+        .Concat((Upserts ?? []).Select(u => (uint?)u.CharId))
+        .Concat((DeleteOwners ?? []).Select(c => (uint?)c))
+        .Append(Post?.CharId)
+        .OfType<uint>().Distinct().ToArray();
 }
 
 /// <summary>Immutable snapshots committed to SQL before acknowledging gameplay. The failed head
@@ -40,6 +52,8 @@ public sealed class SqlSaveQueue : IDisposable
     private long _boundary;
     public long Boundary { get { lock (_gate) return _boundary; } }
     public int PendingCount => _store.Count;
+    /// <summary>Another server's queue still holds an unapplied record of the character (migration 077).</summary>
+    public bool IsFencedByOther(uint charId) => _store.IsFencedByOther(charId);
     public SqlSaveQueue(ICharacterSaveQueueStore store, string identity)
     {
         _store = store;
@@ -53,6 +67,8 @@ public sealed class SqlSaveQueue : IDisposable
     }
     private static void Validate(SaveQueueEntry entry)
     {
+        if (entry.DeleteOwners is { } owners && owners.Count != (entry.Deletes?.Count ?? 0))
+            throw new InvalidDataException("Item delete owners do not match the deletes.");
         if (entry.Post is not null && entry.Version is not (5 or 6)) throw new InvalidDataException("Mail operation requires SQL save version 5 or 6.");
         if (entry.Version == 6)
         {
@@ -138,7 +154,7 @@ public sealed class SqlSaveQueue : IDisposable
         var checksum = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(payload)));
         lock (_gate)
         {
-            long sequence = _store.Append(Guid.NewGuid(), checksum, payload);
+            long sequence = _store.Append(Guid.NewGuid(), checksum, payload, entry.FencedCharacters());
             _boundary = Math.Max(_boundary, sequence);
             return sequence;
         }

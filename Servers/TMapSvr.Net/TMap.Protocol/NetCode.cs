@@ -41,6 +41,7 @@ public static class Msg
     public const ushort CS_CONNECT_ACK = CS_MAP + 0x0002;   // sent only on error (TCONNECT_RESULT)
     public const ushort CS_INVALIDCHAR_ACK = CS_MAP + 0x0003;
     public const ushort CS_ADDCONNECT_ACK = CS_MAP + 0x0004;
+    public const ushort CS_SHUTDOWN_ACK = CS_MAP + 0x013B;  // the world closed this one connection of the character
     public const ushort CS_CHARINFO_ACK = CS_MAP + 0x0005;  // full char + spawn
     public const ushort CS_ENTER_ACK = CS_MAP + 0x0006;     // a nearby PLAYER entered view
     public const ushort CS_LEAVE_ACK = CS_MAP + 0x0007;     // a nearby PLAYER left view
@@ -1374,6 +1375,8 @@ public static class Proto
     public const byte SessionServer = 2;         // SESSION_SERVER
 
     public const byte SvrGrpMapSvr = 4;          // SVRGRP_MAPSVR (CTProtocol.h)
+    public const byte BowServerId = 30;          // BOW_SERVER_ID (NetCode.h)
+    public const byte BrServerId = 50;           // BR_SERVER_ID
 
     public const int MaxName = 50;               // MAX_NAME
     public const int MaxHotkeyPos = 12;          // MAX_HOTKEY_POS

@@ -458,6 +458,10 @@ public sealed partial class WorldService
         var main = _state.FindMapSvr(ch.MainId);
         if (main is null) { session.Send(BuildInvalidChar(charId, key, false)); return; }
 
+        // C++ SSHandler.cpp:1133: a main change is in progress (the new main has not loaded the character yet, m_bSave is false)
+        // and another CHECKMAIN arrives - a repeated or forged connection. Dropping the character is the only safe answer.
+        if (!ch.Save) { CloseChar(ch); return; }
+
         if (main == session)
         {
             // Close any connections this teleport/connect cycle made redundant, grant the connection, then
@@ -1048,6 +1052,7 @@ public sealed partial class WorldService
         WarCountryLeave(ch);
         CancelTmsPrompts(ch);
         if (ch.TmsIds.Count > 0) TmsLeaveAll(ch);
+        NotifyMapsOfClose(ch);
         _state.Characters.Remove(ch.CharId);
         if (!string.IsNullOrEmpty(ch.Name)) _state.CharactersByName.Remove(ch.Name);
         _log.LogInformation("Char {Char} closed.", ch.CharId);
@@ -1055,6 +1060,22 @@ public sealed partial class WorldService
         // Release the account's login lock so a return-to-character-select reconnect isn't rejected as a
         // duplicate login (TLogin's TCURRENTUSER check). The C++ TLogout did this; the .NET port omitted it.
         if (_globalDb is not null) _ = ReleaseLoginLockAsync(ch.UserId);
+    }
+
+    /// <summary>C++ <c>CloseChar</c> (TWorldSvr.cpp:3003-3085): the maps are told the character is gone. The server a main change was moving it to
+    /// gets <c>MW_INVALIDCHAR_REQ</c> (its half-joined session must not stay), every dead and live connection <c>MW_DELCHAR_REQ</c> (logout and
+    /// save flags only for the main). Without it a failed main change or a refused CHECKMAIN left sessions behind that answered the next login
+    /// with CN_ALREADYEXIST.</summary>
+    private void NotifyMapsOfClose(Character ch)
+    {
+        if (ch.ChgMainId != 0 && _state.FindMapSvr(ch.ChgMainId) is { } changing)
+            changing.Send(BuildInvalidChar(ch.CharId, ch.Key, true));
+        var servers = new List<byte>(ch.DeadCons);
+        servers.AddRange(ch.Connections.Keys);
+        foreach (byte sid in servers.Distinct())
+            if (_state.FindMapSvr(sid) is { } map)
+                SendDelChar(map, ch.CharId, ch.Key, sid == ch.MainId && ch.Logout, sid == ch.MainId && ch.Save);
+        ch.DeadCons.Clear();
     }
 
     private async Task ReleaseLoginLockAsync(uint userId)

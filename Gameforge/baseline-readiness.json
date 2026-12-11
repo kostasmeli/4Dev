@@ -834,5 +834,30 @@
       "probe_failures": 0
     },
     "remaining": "Apply to the live database, restart Map, and test every route in the real client (landing height and position, price, country visibility). Routes 4700 (NPC 2.25 above terrain) and 20178 (1.50) are the most likely to need the NPC-height landing alternative (y: 4700 67.25, 20178 52.50; others in Gameforge/regional-portals/verification.md). Teleport requests are not country-checked by Map (only the NPC list is), as for every existing portal."
+  },
+  "channel_servers": {
+    "evidence": "Servers/TMapSvr.Net/PORT_STATUS.md (2026-12-11 channel servers)",
+    "migrations": [
+      "Database/migrations/077_character_save_fence.sql",
+      "Database/migrations/078_channel_servers.sql"
+    ],
+    "implemented": true,
+    "tested": true,
+    "deployed": false,
+    "real_client_verified": false,
+    "missing_evidence": [
+      "CS_ADDCONNECT_ACK in the real client: the port is sent in host order and the address as inet_addr, exactly as the C++ DM_ROUTE_ACK -> CS_ADDCONNECT_ACK relay does; the client's second connection to another server has never been observed",
+      "The main-session switch in the real client: the client keeps its old session until CS_SHUTDOWN_ACK, then plays on the new one; the loading screen, CS_CONREADY_REQ and the character's state after the reload are unverified",
+      "The channel list UI (TCHANNEL rows 1-3 offered by the login, CS_CHGCHANNEL_REQ from the client) and a change 1 -> 2 -> 3 -> 1 across three live containers",
+      "Three Map containers against one World and one SQL Server: the Wolverine mail queues with three nodes, the mail notification route to a character on another server, the Control server (monitors server 1 only)",
+      "The old main's CLOSECHAR handling when the client does not hang up after CS_SHUTDOWN_ACK"
+    ],
+    "known_limits": [
+      "Wars, auctions, arenas and tournaments exist only on channel 1; a player on channel 2 or 3 cannot use them (C++ behaviour: IsMainCell(DEFAULT_CHANNEL))",
+      "A character with a queued save on one server cannot enter another server until that queue drains (CN_INTERNAL); a Map that dies with queued saves holds its characters until it restarts and drains them",
+      "The release holds the Map batch thread while the save queue drains, and a blocked head record fails every release behind it",
+  "World updates sent during the hand-off window are lost for the new main (as in the C++ bDBLoad path); buffs not in the character row are not re-sent after the reload",
+  "The SQL read-back after a main change has never run against a real database (the in-memory variant is what the cluster test covers)"
+    ]
   }
 }

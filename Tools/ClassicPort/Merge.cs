@@ -177,7 +177,7 @@ public class Merge
         log.WriteLine("checking every record through the new indexes...");
         var after = Snapshot();
         int diff = before!.Count(kv => !after.TryGetValue(kv.Key, out var a) || !a.AsSpan().SequenceEqual(kv.Value));
-        log.WriteLine($"  records before {before.Count}, after {after.Count}, changed/missing {diff}");
+        log.WriteLine($"  records before {before!.Count}, after {after.Count}, changed/missing {diff}");
         if (diff != 0) throw new InvalidDataException("merge changed record bytes — restore Game/ from git");
 
         ApplyRenumber(mountMap, monMap, itemMap);

@@ -13,14 +13,14 @@ internal static class GorPortalLifecycleCheck
     public static async Task RunAsync(string planPath)
     {
         string connection=Environment.GetEnvironmentVariable("QUEST_TEST_DB") ?? throw new InvalidOperationException("QUEST_TEST_DB required");
-        var templates=await new GameDatabase(connection).LoadTemplatesAsync();using var document=JsonDocument.Parse(await File.ReadAllTextAsync(planPath));
+        var templates=await new GameDatabase(connection).LoadTemplatesAsync(CheckGroup.Id);using var document=JsonDocument.Parse(await File.ReadAllTextAsync(planPath));
         var passed=new List<string>();
         static void Require(bool ok,string message){if(!ok)throw new InvalidOperationException(message);}
         foreach(var route in document.RootElement.GetProperty("routes").EnumerateArray())
         {
             ushort npcId=route.GetProperty("npc_id").GetUInt16(),portal=route.GetProperty("portal_id").GetUInt16();
             var expected=route.GetProperty("expected");ushort mapId=expected.GetProperty("map_id").GetUInt16();float x=expected.GetProperty("x").GetSingle(),y=expected.GetProperty("y").GetSingle(),z=expected.GetProperty("z").GetSingle();
-            var state=new MapState();var world=new Sink();var client=new Sink();var service=new MapService(new MapServerOptions{Channels=new byte[]{1}},state,world,null,templates,NullLogger<MapService>.Instance, NullLogger.Instance);service.InitNpcs();
+            var state=new MapState();var world=new Sink();var client=new Sink();var service=new MapService(new MapServerOptions(),state,world,null,templates,NullLogger<MapService>.Instance, NullLogger.Instance);service.InitNpcs();
             var npc=state.FindNpc(npcId) ?? throw new InvalidOperationException("Source NPC missing");
             var ch=new Character{CharId=1,Country=4,Hp=73,MaxHp=100,MapId=npc.MapId,PosX=npc.PosX,PosY=npc.PosY,PosZ=npc.PosZ};
             var session=new ClientSession(client){CharId=1,UserId=1,Key=11,IsMain=true,Channel=1,State=EnterState.InGame,Char=ch};state.Register(session);

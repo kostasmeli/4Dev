@@ -130,7 +130,7 @@ public sealed class OtherSelfTests
             case "secondary viewer": viewer.IsMain = false; break;
             case "loading viewer": viewer.State = EnterState.Entering; break;
             case "teleporting viewer":
-                h.Options.Channels = new byte[] { 1, 2 };
+                h.HostChannels(new ushort[] { 0 }, 1, 2);
                 await h.Service.OnWorldConnectedAsync();
                 await h.Service.DispatchClientAsync(viewer, new PacketWriter(Msg.CS_CHGCHANNEL_REQ).WriteByte(2).ToArray());
                 Assert.True(viewer.TeleportPending);

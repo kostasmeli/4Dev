@@ -11,6 +11,7 @@ public sealed partial class MapService
     private const uint MeetingDurationMs = 3_600_000;
     private readonly Dictionary<(byte Channel, ushort Source, ushort Destination), MeetingRoom> _meetingRooms = new();
     private readonly Dictionary<uint, (string Host, long Expires)> _meetingInvitations = new();
+    internal Dictionary<uint, (string Host, long Expires)> MeetingInvitations => _meetingInvitations;
     private sealed record MeetingRoom(uint Owner, byte Channel, ushort MapId, uint Started);
 
     private static bool IsSmallMeetingRoom(ushort mapId) => mapId > MeetingLobby && mapId <= MeetingLast;

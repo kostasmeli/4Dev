@@ -22,7 +22,7 @@ if (string.IsNullOrEmpty(configured))
     connection.TrustServerCertificate = true;
     connection.Encrypt = false;
 }
-var templates = await new GameDatabase(connection.ConnectionString).LoadTemplatesAsync();
+var templates = await new GameDatabase(connection.ConnectionString).LoadTemplatesAsync(byte.Parse(Environment.GetEnvironmentVariable("Map__GroupId") ?? new TMap.Server.MapServerOptions().GroupId.ToString()));
 using var document = JsonDocument.Parse(File.ReadAllBytes(args[1]));
 var additions = document.RootElement.GetProperty("additions");
 var results = new List<object>();

@@ -13,11 +13,11 @@ internal static class MorayDefenseCheck
     public static async Task RunAsync(string proposalPath, bool before)
     {
         var connection = Environment.GetEnvironmentVariable("QUEST_TEST_DB") ?? throw new InvalidOperationException("QUEST_TEST_DB required");
-        var templates = await new GameDatabase(connection).LoadTemplatesAsync();
+        var templates = await new GameDatabase(connection).LoadTemplatesAsync(CheckGroup.Id);
         using var proof = JsonDocument.Parse(await File.ReadAllTextAsync(proposalPath));
         var expected = proof.RootElement.GetProperty(before ? "attribute_before" : "attribute_after");
         var state = new MapState();
-        var service = new MapService(new MapServerOptions { Channels = new byte[] { 1 } }, state, new Sink(), null, templates, NullLogger<MapService>.Instance, NullLogger.Instance);
+        var service = new MapService(new MapServerOptions(), state, new Sink(), null, templates, NullLogger<MapService>.Instance, NullLogger.Instance);
         service.SpawnRng = new Random(1); service.InitMonsterSpawns(); service.RunMonsterRegen(60000);
         var mon = state.FindMonster(Monster.MakeId(32404, 1, 0)) ?? throw new InvalidOperationException("Training Moray did not spawn from SQL");
         static void Require(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); }

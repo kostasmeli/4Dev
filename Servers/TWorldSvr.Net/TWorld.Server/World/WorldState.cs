@@ -165,6 +165,13 @@ public sealed class WorldState
     public Character? FindChar(uint charId, uint key)
         => Characters.TryGetValue(charId, out var c) && c.Key == key ? c : null;
 
+    /// <summary>The ordinary map server that runs the once-per-world jobs (C++ takes the first one): the lowest-numbered
+    /// that holds the default channel. Never a battle server, and never the server of another channel, which is not
+    /// where the wars, the auctions and the operator posts are kept (Map <c>OwnsDefaultChannel</c>).</summary>
+    public ServerSession? FindJobMapSvr()
+        => Servers.Values.Where(s => s.ServerId is not (Proto.BowServerId or Proto.BrServerId) && s.Channels.Contains(Proto.DefaultChannel))
+            .OrderBy(s => s.ServerId).FirstOrDefault();
+
     /// <summary>Find a connected map server by its LOBYTE server id (mirrors C++ <c>FindMapSvr</c>).</summary>
     public ServerSession? FindMapSvr(byte serverId)
     {

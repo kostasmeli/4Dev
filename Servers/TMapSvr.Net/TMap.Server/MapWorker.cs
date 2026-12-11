@@ -40,9 +40,6 @@ public sealed class MapWorker : BackgroundService
         if (_opt.ControlPort is < 0 or > 65535 || _opt.ControlPort == _opt.Port)
             throw new InvalidOperationException("ControlPort must be 0 (disabled) or a separate TCP port.");
         using var controlTls = _opt.ControlPort == 0 ? null : new Security.TlsPeerAuthenticator(_opt.ControlTls);
-        // Must run before anything reads Channels: the config binder appends array elements to the
-        // property's default, so the bound list can carry duplicates. See MapServerOptions.Normalize.
-        _opt.Normalize();
 
         _log.LogInformation("TMapSvr.Net starting (group {Group}, server {Server}, port {Port}).",
             _opt.GroupId, _opt.ServerId, _opt.Port);
@@ -74,7 +71,7 @@ public sealed class MapWorker : BackgroundService
         {
             try
             {
-                templates = await gameDb.LoadTemplatesAsync(stoppingToken);
+                templates = await gameDb.LoadTemplatesAsync(_opt.GroupId, stoppingToken);
                 _log.LogInformation(
                     "Loaded {Items} item templates, {Magics} magic templates, {Formulas} formulas, {Classes} classes, {Races} races.",
                     templates.Items.Count, templates.Magics.Count, templates.Formulas.Count,
@@ -95,7 +92,9 @@ public sealed class MapWorker : BackgroundService
             }
             catch (Exception ex)
             {
-                _log.LogWarning(ex, "Template chart load failed; item RefineMax/magic values fall back to raw stored values.");
+                // A server with a database never runs on half-loaded charts: without the topology it would own the wars and auctions too.
+                _log.LogError(ex, "Template chart load failed; the Map cannot start without its charts and topology.");
+                throw;
             }
         }
 
@@ -111,6 +110,7 @@ public sealed class MapWorker : BackgroundService
             service.LegacyOperatorPostForward = mail.ForwardLegacyIntentAsync;
             service.WelcomeMailStore = gameDb;
         }
+        service.VerifyTopology();   // a server with a database must own a channel (empty topology = failed start, never a second default-channel host)
         using var saveQueue = service.OpenSaveQueue();
         await service.VerifyOperatorPostStorageAsync(); // migration 045 is required before any new reward can be accepted
         await service.VerifyPostOperationStorageAsync(); // migration 070: player mail operations are journaled with a receipt

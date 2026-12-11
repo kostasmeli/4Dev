@@ -232,7 +232,7 @@ public class EndToEndCharEnterTests
         ack.WriteUInt16(0);  // mapId (in-game zone; 0 is valid)
         ack.WriteFloat(100f); ack.WriteFloat(0f); ack.WriteFloat(200f);
         ack.WriteByte(0);    // logout
-        ack.WriteByte(0);    // save
+        ack.WriteByte(1);    // save (a real map always sends 1)
         ack.WriteByte(0);    // result (0 = OK)
         ack.WriteUInt16(0);  // titleId
         ack.WriteUInt32(0);  // rankPoint

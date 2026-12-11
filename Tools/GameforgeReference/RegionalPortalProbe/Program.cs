@@ -14,7 +14,7 @@ if (File.Exists(args[3])) throw new IOException("Choose a new output file to pre
 string secret = File.ReadLines(Path.Combine(args[0], ".env")).Single(x => x.StartsWith("SA_PASSWORD="));
 var cs = new SqlConnectionStringBuilder { DataSource = "127.0.0.1,11433", InitialCatalog = args[1], UserID = "sa",
     Password = secret["SA_PASSWORD=".Length..].Trim().Trim('\'', '"'), TrustServerCertificate = true, Encrypt = false };
-var templates = await new GameDatabase(cs.ConnectionString).LoadTemplatesAsync();
+var templates = await new GameDatabase(cs.ConnectionString).LoadTemplatesAsync(byte.Parse(Environment.GetEnvironmentVariable("Map__GroupId") ?? new TMap.Server.MapServerOptions().GroupId.ToString()));
 var plan = JsonDocument.Parse(File.ReadAllText(args[2])).RootElement;
 var log = new List<object>();
 var failures = new List<string>();

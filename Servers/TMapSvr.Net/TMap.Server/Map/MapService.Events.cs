@@ -100,12 +100,11 @@ public sealed partial class MapService
     /// monsters (and removes a regen event's spawns), any other trigger is fired on them.</summary>
     private void MonSpawnEvent(IEnumerable<ushort> spawnIds, byte action, bool remove)
     {
-        var channels = _opt.Channels is { Length: > 0 } ? _opt.Channels : new byte[] { 1 };
         long nowMs = _tickSeconds * 1000L;
         foreach (ushort spawnId in spawnIds.ToList())
         {
-            if (SpawnById(spawnId) is null) continue;
-            foreach (byte channel in channels)
+            if (SpawnById(spawnId) is not { } def) continue;
+            foreach (byte channel in HostedChannels.Where(c => HostsMapChannel(def.Spawn.MapId, c)))
             {
                 if (action == AtAiComplete) { AddTimelimitedMon(spawnId, channel, 0 /* RT_ETERNAL */, nowMs, TcontryN); continue; }
                 foreach (var sp in _spawns.Where(p => p.Def.Spawn.Id == spawnId && p.Channel == channel).ToList())

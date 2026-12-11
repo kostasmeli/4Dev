@@ -192,7 +192,14 @@ public sealed partial class GameDatabase
     private const string NpcItemChartSql = @"SELECT wNpcID, dwItemID FROM TNPCITEMCHART ORDER BY wNpcID";
     // Teleport data (CTBLSpawnPos / CTBLPortalChart / CTBLDestinationChartAll, DBAccess.h:2480/2987/3053).
     private const string SpawnPosChartSql = @"SELECT wID, wMapID, fPosX, fPosY, fPosZ, bType FROM TSPAWNPOSCHART";
-    private const string PortalChartSql = @"SELECT wPortalID, bCountry, wLocalID, wSpawnID, bCondition FROM TPORTALCHART";
+    // The C++ CTBLSvrTopoAll join; ordered so "the first row wins" is deterministic.
+    private const string ChannelTopologySql =
+        @"SELECT S.bServerID, S.wMapID, S.wUnitID, C.bLogChannel FROM TSVRCHART S WITH (NOLOCK)
+          INNER JOIN TCHANNELCHART C WITH (NOLOCK) ON S.bGroup = C.bGroupID AND S.wMapID = C.wMapID
+              AND S.wUnitID = C.wUnitID AND S.bChannel = C.bPhyChannel
+          WHERE S.bGroup = @group
+          ORDER BY S.bServerID, S.wMapID, S.wUnitID";
+    private const string PortalChartSql =@"SELECT wPortalID, bCountry, wLocalID, wSpawnID, bCondition FROM TPORTALCHART";
     private const string DestinationChartSql =
         @"SELECT wPortalID, wDestID, dwPrice, bEnable, bCondition1, dwConditionID1, bCondition2, dwConditionID2,
                  bCondition3, dwConditionID3 FROM TDESTINATIONCHART WITH (NOLOCK) ORDER BY wPortalID";
@@ -307,7 +314,7 @@ SELECT wID, wMapID, fPosX, fPosY, fPosZ FROM TGODTOWERCHART ORDER BY wID";
     /// <c>CTBLItemMagicChart</c> → <c>m_mapTItemMagic</c>) once at startup. Drives the client-facing
     /// derived item values: template <c>RefineMax</c> and the computed <c>GetMagicValue</c>.
     /// </summary>
-    public async Task<TemplateStore> LoadTemplatesAsync(CancellationToken ct = default)
+    public async Task<TemplateStore> LoadTemplatesAsync(byte groupId, CancellationToken ct = default)
     {
         var store = new TemplateStore();
         await using var c = await OpenAsync(ct);
@@ -875,6 +882,16 @@ SELECT wID, wMapID, fPosX, fPosY, fPosZ FROM TGODTOWERCHART ORDER BY wID";
                 store.SpawnPositions[id] = new SpawnPosRow(id, r.GetUShortSafe(1), r.GetFloatSafe(2), r.GetFloatSafe(3),
                     r.GetFloatSafe(4), r.GetByteSafe(5));
             }
+
+        var topology = new List<ChannelUnitRow>();
+        await using (var cmd = new SqlCommand(ChannelTopologySql, c))
+        {
+            cmd.Parameters.Add(new SqlParameter("@group", SqlDbType.TinyInt) { Value = groupId });
+        await using (var r = await cmd.ExecuteReaderAsync(ct))
+            while (await r.ReadAsync(ct))
+                topology.Add(new ChannelUnitRow(r.GetByteSafe(0), r.GetUShortSafe(1), r.GetUShortSafe(2), r.GetByteSafe(3)));
+        }
+        store.Topology = new ChannelTopology(topology);
 
         await using (var cmd = new SqlCommand(PortalChartSql, c))
         await using (var r = await cmd.ExecuteReaderAsync(ct))

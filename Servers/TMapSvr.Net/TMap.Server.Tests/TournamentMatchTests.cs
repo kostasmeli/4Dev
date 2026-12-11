@@ -48,7 +48,7 @@ public class TournamentMatchTests
         return w.ToArray();
     }
 
-    private static async Task<Setup> Open(bool bobOnMap = true)
+    private static async Task<Setup> Open(bool bobOnMap = true, byte server = 0)
     {
         var t = new TemplateStore { Rate1st = 1.0f };
         t.Classes[2] = new StatSeed(1, 1, 1, 1, 1, 1);
@@ -63,7 +63,9 @@ public class TournamentMatchTests
         t.TnmtItems[2] = new() { (Proto.InvenDefault, new FullItemRow(0, 0, 4, Sword, 0, 1, 0, 100, 100, 0, 0, 0, new byte[6], new ushort[6], new uint[6], 0, 0, 0)) };
         t.SpawnPositions[Home] = new SpawnPosRow(Home, 0, 50, 0, 50, 0);
         t.SpawnPositions[101] = new SpawnPosRow(101, Map, 10, 0, 10, 0);                      // this map server holds map 501
+        if (server != 0) t.Topology = MapTestHarness.OneServer(server, Map);                   // a channel server: server 1 holds channel 1, the others do not
         var h = new MapTestHarness(t);
+        if (server != 0) h.Options.ServerId = server;
         var db = new FakeHeroStore();
         h.Service.HeroStore = db;
         h.Service.CombatRng = new Random(1);
@@ -184,4 +186,17 @@ public class TournamentMatchTests
         await x.H.Service.DispatchClientAsync(x.A.S, new PacketWriter(Msg.CS_ITEMSELL_REQ).WriteByte(0xFF).WriteByte(4).WriteByte(1).WriteUInt16(0).ToArray());
         Assert.True(x.A.C.Has(Msg.CS_ITEMSELL_ACK));
     }
+
+    [Fact]
+    public async Task TheMatchesBelongToTheServerOfTheDefaultChannelAlone()
+    {
+        var owner = await Open(bobOnMap: false, server: 1);
+        await owner.H.Service.DispatchWorldAsync(Enable(StepQFinal));
+        Assert.Equal((StepQFinal, true, 1u, 2u), Result(owner.H));                              // channel 1's server settles the match (Bob is missing)
+        var other = await Open(bobOnMap: false, server: 2);
+        await other.H.Service.DispatchWorldAsync(Enable(StepQFinal));
+        for (int i = 0; i < 12; i++) await other.H.Service.OnTimerAsync();
+        Assert.False(other.H.World.Has(Msg.MW_TOURNAMENTRESULT_ACK));                          // another channel's server reports nothing to the world
+    }
+
 }
