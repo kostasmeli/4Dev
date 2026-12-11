@@ -100,6 +100,17 @@ its mailbox. Items and money must move once (checked in the database after logou
 `TCharacterSaveQueue` rows must drain. The test gives A 1000 cash (`TCASHTESTTABLE`); everything it creates is removed and the money put back. 42 checks.
 The .NET map sends no `CS_POSTINFO_ACK` at login (the C++ map does), so the scenario only reports that.
 
+A new character also gets a reserved letter (`TRESERVEDPOST`, a scam notice with an item) that the world delivers on a later minute tick; the
+scenario waits until none is pending for either bot, so it cannot land in the middle of a run.
+
+## Scenario: mailtake (taking a mail's contents again and again)
+
+`--Bot:Scenario=mailtake` (same arguments as `channelmail`; `--Bot:MailTakeRounds`, default 50) passes one item and 5 copper back and forth between A
+(channel 1) and B (channel 2). The receiver opens each mail and sends three `CS_POSTGETITEM_REQ` back to back without waiting. Exactly one must
+succeed (the others are refused with POST_INTERNAL while the first take's save record is unapplied, or POST_NOITEM/POST_NOTFOUND), with one money
+and one item notice. After the save fence and queue drain, SQL must hold the item once in the receiver's bag, none in a mail, and the money as
+the sends and the single take add up to; then the mail is deleted and none may be left.
+
 ## Scenario: social (friends, messenger, block list, soulmates)
 
 `--Bot:Scenario=social` (same arguments) needs no restart. A asks B to be friends; A makes a friend group, puts B in it,

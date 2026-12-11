@@ -41,6 +41,7 @@ public static partial class Scenarios
         const string Money = "SELECT dwGold, dwSilver, dwCooper FROM TCHARTABLE WHERE dwCharID=@p0";
         var moneyA = await db.RowAsync(Money, (int)idA);
         var moneyB = await db.RowAsync(Money, (int)idB);
+        await WaitReservedPosts(db, idA, idB);
         int lastPost = Convert.ToInt32((await db.RowAsync("SELECT ISNULL(MAX(dwPostID), 0) FROM TPOSTTABLE"))![0]);
         int lastCabinet = Convert.ToInt32((await db.RowAsync("SELECT ISNULL(MAX(dwID), 0) FROM TGLOBAL_GSP.dbo.TCASHITEMCABINETTABLE"))![0]);
         var started = DateTime.UtcNow;
@@ -94,6 +95,15 @@ public static partial class Scenarios
             (SELECT COUNT(*) FROM fourdev_mail.wolverine_incoming_envelopes WHERE message_type LIKE '%DeliverServerMail'),
             (SELECT COUNT(*) FROM fourdev_mail.wolverine_incoming_envelopes WHERE message_type LIKE '%MailDelivered')");
         return new(Convert.ToInt32(r![0]), Convert.ToInt32(r[1]), Convert.ToInt32(r[2]), Convert.ToInt32(r[3]), Convert.ToInt32(r[4]));
+    }
+
+    /// <summary>A new character gets a reserved letter (<c>TRESERVEDPOST</c>, the scam notice with an item) that the world delivers on a later
+    /// minute tick, so it can land in the middle of a run. The run starts once none is waiting for either bot.</summary>
+    private static async Task WaitReservedPosts(GameDb db, uint idA, uint idB)
+    {
+        for (var end = DateTime.UtcNow.AddSeconds(90); DateTime.UtcNow < end; await Task.Delay(2000))
+            if (await Count(db, "SELECT COUNT(*) FROM TRESERVEDPOST WHERE bSend=0 AND dwRecverID IN (@p0, @p1)", (int)idA, (int)idB) == 0) return;
+        Report("channelmail", "a reserved letter is still waiting for a bot; the run may see it arrive");
     }
 
     private static async Task<bool> Drained(GameDb db, uint id)
