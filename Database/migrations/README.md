@@ -584,3 +584,11 @@ of ANOTHER owner fences it, so a character moving to another channel server is n
 characters as XML. Live check: `dotnet run --project Tools/QuestEngineCheck -- --save-fence-rollback Database/migrations/077_character_save_fence.sql` (one transaction, rolled
 back; it applies the migration twice inside it and runs the shipped append and fence queries). Operator note: a fence row can only outlive its record if the record is deleted by
 hand without cascade, which the FK prevents; to release a character whose old server is gone for good, drain or delete that server's `TCharacterSaveQueue` rows (see 043).
+
+### 078 Channel servers
+
+`078_channel_servers.sql` (issue #16, phase 1) makes `TGlobal_gsp` match the three map containers. `TSERVER` already lists the Map servers 2 and 3 in the inherited database
+(TMAP2_GSP 5819, TMAP3_GSP 5820, machine 1; the rows are added with those values only when missing, an existing row is not touched), which is what `TRoute` hands to the world and the
+login. `TCHANNEL` 50 (Battle Royale) is set to status 0: TLoginSvr offers every `TCHANNEL` row whose status is not 0, and there is no server 50 before phase 3. The BoW server (30) has no
+`TCHANNEL` row. `TIPADDR` is untouched (`configure-local-server.ps1` sets its address). Idempotent; restart `loginsvr patchsvr controlsvr` after applying (topology tables). Live check
+(rolled back): the file's batch run twice inside an outer transaction on the live `TGlobal_gsp`, then `TCHANNEL`/`TSERVER` read and the transaction rolled back.

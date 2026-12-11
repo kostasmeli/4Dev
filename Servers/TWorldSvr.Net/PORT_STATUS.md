@@ -1,5 +1,12 @@
 # TWorldSvr → TWorldSvr.Net — Port Status
 
+2026-12-11 channel servers (issue #16 phase 1): the World already ran the second-server chain (CONLIST/ROUTELIST/ROUTE_ACK/ADDCONNECT/CHECKMAIN/RELEASEMAIN/ENTERSVR/MAPSVRLIST, WorldService.Movement.cs); the
+Map side of it is new (Servers/TMapSvr.Net/PORT_STATUS.md). Two World changes: (a) `OnMW_CHECKMAIN_ACK` now has the C++ `!m_bSave` guard (SSHandler.cpp:1133): a CHECKMAIN while the main is being replaced (`Save`
+cleared by the hand-off until the new main's `MW_ENTERSVR_ACK` sets it) closes the character; `Character.Save` starts true here (the C++ starts false) because every real map answers CHECKMAIN after its ENTERSVR_ACK;
+(b) the once-per-world posts that took `Servers.Values.FirstOrDefault()` (`SendPostLotItem`, the tactics kick/end letter) go to `WorldState.FindJobMapSvr()`: the lowest-numbered ordinary map server that announced
+the default channel, never BoW/BR or another channel's server, which is the server that runs the wars, the auctions and the arenas. Broadcasts to every map (`BroadcastServers`, rank, tournament, nation) are unchanged: each
+server acts on its own players. Note for operators: the map identity pinned in `World:PeerTls:Peers` needs one entry per server id (1025, 1026, 1027); `scripts/configure-local-server.ps1` writes them. Tests: `ChannelServerTests`.
+
 Faithful C#/.NET 10 port of the C++/ATL `TWorldSvr`. Byte-exact wire/DB compat with this repo's
 client + SQL baselines. Container boots on **:3816**.
 

@@ -1,5 +1,34 @@
 # TMapSvr → TMapSvr.Net — Port Status
 
+2026-12-11 channel servers (issue #16 phase 1; MapService.Channels.cs, MapService.Handoff.cs; migrations 077 and 078): several Map servers run side by side, one per channel
+(TSVRCHART bServerID 1/2/3 = bChannel 1/2/3, each a full copy of the 98 maps; 30 = BoW and 50 = BR are phase 3 and have no container). **Topology:** `ChannelTopology`
+(TMap.Data) is the C++ `CTBLSvrTopoAll` join (TSVRCHART x TCHANNELCHART) held in `TemplateStore.Topology`; `ServerFor(map, x, z, channel)` is `TGetServerID` (unit =
+`MAKEWORD(x / 1024, z / 1024)`, first row wins), the channels a server hosts (`HostedChannels`, announced in `MW_CONNECT_ACK`) are the rows with its id, and `Map:Channels` is
+gone (the id picks the channels; DB-free it is the default channel). Spawns, switches and gates are built only for the (map, channel) cells the server owns; a position in a unit
+no row owns has no server (TPR_NODESTINATION, as C++). **Channel change:** `OnCS_CHGCHANNEL_REQ` refuses (CHC_NOCHANNEL) a channel with no owner at the position and the battle
+servers (30/50), meeting rooms and arenas; otherwise it is the ordinary world teleport to the same map and position, and `MW_STARTTELEPORT_REQ` answers `MW_TELEPORT_ACK` with
+`ServerFor` (this server or another; 0xFF = none). Deviation from the C++ plan: the C++'s local acknowledgement-only branch (`IsMainCell` of the new channel on the same server) is
+not ported, because every channel here has its own grid (commit 949d26c); a server hosting two channels still switches through the world. **Handshake:** `MW_CHECKMAIN_REQ` is
+answered only for a cell this server owns and no longer sets `IsMain` (only `MW_CONRESULT_REQ` does); `MW_ROUTELIST_REQ` answers `MW_ROUTE_ACK` with the `TRoute` address
+(`IMapRouteStore`, `GameDatabase.RouteAsync`; `inet_addr` order, host-order port; a server not in TSERVER denies the character with CN_INTERNAL); `MW_ADDCONNECT_REQ` is relayed byte for byte
+as `CS_ADDCONNECT_ACK` (count, `s_addr`, `sin_port`, server id; Client CSHandler.cpp:202); `MW_MAPSVRLIST_REQ` answers with no neighbours; `MW_CLOSECHAR_REQ` now ends only that
+connection (`CS_SHUTDOWN_ACK`, no `MW_CLOSECHAR_ACK`, C++ `m_bCloseAll = FALSE`). **Main change** (owner decision: save and reload, the C++ `bDBLoad = 1` path, not the in-memory
+transfer): `MW_RELEASEMAIN_REQ` clears `IsMain` first, appends the kept operations, flushes the item changes, queues the full snapshot and waits for the save queue to be empty
+(`RecoverPendingSavesAsync`), and only then sends `MW_RELEASEMAIN_ACK(bDBLoad = 1)`; a failure closes the session and sends no acknowledgement. `MW_ENTERSVR_REQ(bDBLoad)` on a
+connection the world already joined (`MW_ENTERCHAR_REQ`) discards the character, reads it from SQL again, keeps the fields only the world knows (`CopyWorldFields`) and prepares the
+main state without client packets (`PrepareMainStateAsync`: gold-title check, guild skills, protected list, auction lists, saved summons). **Save fence** (migration 077): every
+queue append writes `TCharacterSaveFence` rows (snapshot, both exchange sides, direct-item owners, mail/auction operation owner) in the same SQL batch; a server refuses to load
+(`EnsureCharAsync`, so connect and the read-back alike) a character fenced by another owner's queue with CN_INTERNAL. Direct item deletes carry no character id and are not fenced
+(their snapshot or the same entry's upserts are). **Once-per-world jobs** belong to the server holding the default channel (`OwnsDefaultChannel`, as C++ `FindTMap(DEFAULT_CHANNEL)`):
+territories are `Valid` only there (so every war handler, fort/castle/mission/sky garden resume and settlement is inert elsewhere; the war news still reaches every server's players),
+`ReplayCastleSettlementsAsync` and `RestoreCastleWarsAsync` skip territories of another server, auctions load, end and are served only there (the client auction handlers need
+`IsMainCell(DEFAULT_CHANNEL, ...)` as C++ CSHandler.cpp:15529-17349), arenas and tournament matches exist only there, and the World sends its once-per-world posts
+(`MW_WORLDPOSTSEND_REQ`) to that server (`FindJobMapSvr`). Audited and left per server on purpose: the 30-minute character saves, the item-id counter (`TInitGenItemID` is per server id), the save queue
+(owner key `group-server`), bill returns (a server returns the bills it issued), corpses, regen, AI, quest timers, the help message and meeting rooms. Not verified: the Wolverine
+mail queues with three nodes (each node competes for `mail-delivery`, handlers are receipt-guarded), the mail/post notification route to the receiver's server, and the real client
+(see `Gameforge/baseline-readiness.json` `channel_servers`). Tests: `ChannelServerTests` (topology, announcement, channel change, ownership), `ChannelHandoffTests` (release before
+acknowledgement, failed save, fence refusal, byte layouts, main exclusivity); `QuestEngineCheck --save-fence-rollback`.
+
 2026-12-10 fort, mission and sky garden war resume (issue #106; migration 076; MapService.TerritoryResume.cs): these wars resume after a Map restart on the
 castle design, in the same `TCastleWar` table (its `Castle` column is the territory id of any type; the applied table is not renamed, nor are `CastleWarRow` /
 `RestoreCastleWarsAsync` / `FlushCastleWarsAsync` / `SnapshotCastleWars`, which now cover every territory type). Findings first. **Fort:** in-progress state is the

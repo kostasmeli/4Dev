@@ -298,5 +298,26 @@
       "C:\\Users\\tomas\\source\\repos\\4Dev\\.runtime\\gor-parity-20261031\\verification.json",
       "C:\\Users\\tomas\\source\\repos\\4Dev\\.runtime\\gor-parity-20261031\\verification-wakeup.json"
     ]
+  },
+  "channel_servers": {
+    "area": "Channel servers: one map server per channel (issue #16, phase 1)",
+    "implemented": true,
+    "deployed": false,
+    "real_client_verified": false,
+    "evidence": [
+      "Servers/TMapSvr.Net/PORT_STATUS.md (2026-12-11)",
+      "Database/migrations/077_character_save_fence.sql",
+      "Database/migrations/078_channel_servers.sql"
+    ],
+    "design": "TSVRCHART x TCHANNELCHART topology; channel change = world teleport resolved by TGetServerID; main change = save-and-reload (MW_RELEASEMAIN_ACK bDBLoad=1) behind a per-queue SQL fence; wars, auctions, arenas, tournaments and once-per-world mail run on the server holding channel 1",
+    "validation": {
+      "map_server_cases_passed": 2161,
+      "world_server_cases_passed": 238,
+      "data_check": "QuestEngineCheck --save-fence-rollback (rolled back, live TGame_gsp)"
+    },
+    "not_ported": [
+      "BoW (server 30) and BR (server 50) as separate runtimes (phase 3); their TCHANNEL row is switched off",
+      "Control server monitoring of maps 2 and 3 (its ControlPort is not published for them)"
+    ]
   }
 }

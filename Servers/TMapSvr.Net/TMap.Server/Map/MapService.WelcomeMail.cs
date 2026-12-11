@@ -73,7 +73,7 @@ public sealed partial class MapService
 
     public async Task RecoverWelcomeMailAsync()
     {
-        if (WelcomeMailStore is not { } store) return;
+        if (WelcomeMailStore is not { } store || !HostsChannel(DefaultChannel)) return;   // the pending records are the whole world's: one server settles them
         while (true)
         {
             var pending = await store.PendingWelcomeMailAsync();

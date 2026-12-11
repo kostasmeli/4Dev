@@ -25,8 +25,8 @@ namespace TMap.Server.Map;
 /// straight to the portal's spawn point — the C++ behaves the same.</para>
 ///
 /// <para>Meeting-room reservations and release are in MapService.MeetingRooms.cs.
-/// <c>TT_LEAVEMAP</c> quest triggers run before taking the destination. Not ported: the second-server
-/// variant of the chain (<c>ROUTELIST</c>/<c>ADDCONNECT</c>/<c>RELEASEMAIN</c>).</para>
+/// <c>TT_LEAVEMAP</c> quest triggers run before taking the destination. When the destination cell belongs to
+/// another channel's server the chain continues with <c>ROUTELIST</c>/<c>ADDCONNECT</c>/<c>RELEASEMAIN</c> (MapService.Handoff.cs).</para>
 /// </summary>
 public sealed partial class MapService
 {

@@ -665,6 +665,8 @@ public sealed partial class MapService
     public ValueTask OnWorldConnectedAsync()
     {
         _worldReady = true;
+        if (HostedChannels.Count == 0)
+            _log.LogError("Server {Server} owns no map unit in TSVRCHART x TCHANNELCHART: it hosts no channel and no character can enter it.", _opt.ServerId);
         SendMW_CONNECT_ACK();
         ResendOccupyResults();
         _log.LogInformation("Announced to world: server {Server}, channels [{Channels}].",
