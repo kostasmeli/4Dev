@@ -144,8 +144,8 @@ try {
     Write-LocalConfig 'control' @{ Control = @{ Servers = @(
         @{ Host = 'worldsvr'; Port = 3816; Group = 1; Type = 3; ServerId = 1; Name = 'TWORLD_GSP'; PeerTls = (Client-Tls 'worldsvr' $worldPin) },
         @{ Host = 'mapsvr'; Port = 5817; Group = 1; Type = 4; ServerId = 1; Name = 'TMAP_GSP'; PeerTls = (Client-Tls 'mapsvr' $mapPins[0]) },
-        @{ Host = 'mapsvr2'; Port = 5817; Group = 1; Type = 4; ServerId = 2; Name = 'TMAP_GSP'; PeerTls = (Client-Tls 'mapsvr2' $mapPins[1]) },
-        @{ Host = 'mapsvr3'; Port = 5817; Group = 1; Type = 4; ServerId = 3; Name = 'TMAP_GSP'; PeerTls = (Client-Tls 'mapsvr3' $mapPins[2]) }
+        @{ Host = 'mapsvr2'; Port = 5817; Group = 1; Type = 4; ServerId = 2; Name = 'TMAP2_GSP'; PeerTls = (Client-Tls 'mapsvr2' $mapPins[1]) },
+        @{ Host = 'mapsvr3'; Port = 5817; Group = 1; Type = 4; ServerId = 3; Name = 'TMAP3_GSP'; PeerTls = (Client-Tls 'mapsvr3' $mapPins[2]) }
     ) } }
     Write-LocalConfig 'login' @{ Login = @{ TwoFactor = @{ Smtp = @{
         Host = 'mailpit'; Port = 1025; Encryption = 'SslOnConnect'; From = 'login@4dev.local'; UserName = ''; Password = ''

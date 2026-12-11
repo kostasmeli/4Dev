@@ -2,8 +2,8 @@
   "schema": 1,
   "verified_utc": "2026-12-11T06:43:00Z",
   "source_base_commit": "a04187f",
-  "deployed_from_dirty_worktree": false,
-  "follow_up_commit": "fix/16-map-identities (this record's PR): per-server map TLS identities and Control entries for mapsvr2/3; config and compose only, no image change",
+  "deployed_from_dirty_worktree": true,
+  "follow_up_commit": "Images were built from clean a04187f. The per-server map TLS identities and Control entries (config and compose only, no image change) were applied uncommitted at 06:40-06:42Z to recover the failed start, then committed as a95134b; Control was recreated again from the clean follow-up commit with the TMAP2_GSP/TMAP3_GSP names.",
   "scope": "One Map server per channel (#16 phase 1, PR #115): servers 1/2/3 host channels 1/2/3, save-and-reload main change, save fence, once-per-world jobs on the channel-1 server only. Owner-approved layout; functional infrastructure, no publisher balance change.",
   "database": [
     {
