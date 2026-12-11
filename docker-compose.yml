@@ -3,6 +3,37 @@ name: araz
 # One-PC development installation. Run scripts/configure-local-server.ps1 first.
 # .env and .runtime contain private credentials/certificates. SQL volumes survive rebuilds.
 # Control monitors Docker peers; Compose manages their processes.
+# One map server per channel (issue #16): server 1 = channel 1, 2 = 2, 3 = 3, as TSVRCHART lists them. Each is its own container with its
+# own save queue; the server id picks its channels from the database (no channel setting). The client port is the one TSERVER lists
+# (5816, 5819, 5820), published on the same number so the address TRoute hands out is the one that answers.
+x-mapsvr-base: &mapsvr-base
+  image: araz-mapsvr
+  depends_on:
+    mssql-importer:
+      condition: service_completed_successfully
+    worldsvr:
+      condition: service_started
+  environment: &mapsvr-env
+    # Crash dump on an unhandled exception: Heap = all memory except mapped images, enough for dotnet-dump and far smaller than Full.
+    DOTNET_DbgEnableMiniDump: "1"
+    DOTNET_DbgMiniDumpType: "2"
+    DOTNET_DbgMiniDumpName: /dumps/mapsvr-%p-%t.dmp
+    DOTNET_ENVIRONMENT: LocalDocker
+    Map__Port: "5816"
+    Map__WorldIp: worldsvr
+    Map__WorldPort: "3816"
+    Map__GroupId: "1"
+    Map__ServerId: "1"
+    Map__Db__GameConnectionString: "Server=mssql,1433;Database=TGame_gsp;User ID=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+    Map__Db__GlobalConnectionString: "Server=mssql,1433;Database=TGlobal_gsp;User ID=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+  volumes:
+    - ./.runtime/dumps:/dumps
+    - ./.runtime/config/map/appsettings.LocalDocker.json:/app/appsettings.LocalDocker.json:ro
+    - ./.runtime/certs/mapsvr/identity.pfx:/run/certs/identity.pfx:ro
+  ports:
+    - "127.0.0.1:5816:5816"
+  restart: unless-stopped
+
 services:
   mssql:
     image: mcr.microsoft.com/mssql/server:2022-latest
@@ -110,41 +141,24 @@ services:
   # One map server per channel (issue #16): server 1 = channel 1, 2 = 2, 3 = 3, as TSVRCHART lists them. Each is its own container with its
   # own save queue; the server id picks its channels from the database (no channel setting). The client port is the one TSERVER lists
   # (5816, 5819, 5820), published on the same number so the address TRoute hands out is the one that answers.
-  mapsvr: &mapsvr
+  mapsvr:
+    <<: *mapsvr-base
     build:
       context: ./Servers
       dockerfile: TMapSvr.Net/Dockerfile
-    image: araz-mapsvr
     container_name: araz-mapsvr
+
+  # mapsvr2 and mapsvr3 use the image mapsvr builds (one build, three containers); they start after it.
+  mapsvr2:
+    <<: *mapsvr-base
+    container_name: araz-mapsvr2
     depends_on:
       mssql-importer:
         condition: service_completed_successfully
       worldsvr:
         condition: service_started
-    environment: &mapsvr-env
-      # Crash dump on an unhandled exception: Heap = all memory except mapped images, enough for dotnet-dump and far smaller than Full.
-      DOTNET_DbgEnableMiniDump: "1"
-      DOTNET_DbgMiniDumpType: "2"
-      DOTNET_DbgMiniDumpName: /dumps/mapsvr-%p-%t.dmp
-      DOTNET_ENVIRONMENT: LocalDocker
-      Map__Port: "5816"
-      Map__WorldIp: worldsvr
-      Map__WorldPort: "3816"
-      Map__GroupId: "1"
-      Map__ServerId: "1"
-      Map__Db__GameConnectionString: "Server=mssql,1433;Database=TGame_gsp;User ID=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
-      Map__Db__GlobalConnectionString: "Server=mssql,1433;Database=TGlobal_gsp;User ID=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
-    volumes:
-      - ./.runtime/dumps:/dumps
-      - ./.runtime/config/map/appsettings.LocalDocker.json:/app/appsettings.LocalDocker.json:ro
-      - ./.runtime/certs/mapsvr/identity.pfx:/run/certs/identity.pfx:ro
-    ports:
-      - "127.0.0.1:5816:5816"
-    restart: unless-stopped
-
-  mapsvr2:
-    <<: *mapsvr
-    container_name: araz-mapsvr2
+      mapsvr:
+        condition: service_started
     environment:
       <<: *mapsvr-env
       Map__Port: "5819"
@@ -153,8 +167,15 @@ services:
       - "127.0.0.1:5819:5819"
 
   mapsvr3:
-    <<: *mapsvr
+    <<: *mapsvr-base
     container_name: araz-mapsvr3
+    depends_on:
+      mssql-importer:
+        condition: service_completed_successfully
+      worldsvr:
+        condition: service_started
+      mapsvr:
+        condition: service_started
     environment:
       <<: *mapsvr-env
       Map__Port: "5820"
