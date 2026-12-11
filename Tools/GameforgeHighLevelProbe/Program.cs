@@ -13,7 +13,7 @@ if (args.Length != 4 || !Regex.IsMatch(args[0], @"^TGame_(?:gsp|ContentStage_[0-
 var connection = new SqlConnectionStringBuilder(Environment.GetEnvironmentVariable("Map__Db__GameConnectionString")
     ?? throw new ArgumentException("Run in the local server container with its configured SQL connection."))
     { InitialCatalog = args[0], ConnectTimeout = 5 };
-var templates = await new GameDatabase(connection.ConnectionString).LoadTemplatesAsync();
+var templates = await new GameDatabase(connection.ConnectionString).LoadTemplatesAsync(1);
 using var expDocument = JsonDocument.Parse(File.ReadAllBytes(args[1]));
 using var regionDocument = JsonDocument.Parse(File.ReadAllBytes(args[2]));
 var monsterRestores = new List<object>();

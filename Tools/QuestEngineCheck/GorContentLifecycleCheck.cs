@@ -14,7 +14,7 @@ internal static class GorContentLifecycleCheck
     public static async Task ReadOnlyAsync(string path)
     {
         var connection=Environment.GetEnvironmentVariable("QUEST_TEST_DB") ?? throw new InvalidOperationException("QUEST_TEST_DB required");
-        var t=await new GameDatabase(connection).LoadTemplatesAsync();using var plan=JsonDocument.Parse(await File.ReadAllTextAsync(path));
+        var t=await new GameDatabase(connection).LoadTemplatesAsync(1);using var plan=JsonDocument.Parse(await File.ReadAllTextAsync(path));
         var after=plan.RootElement.GetProperty("after");
         foreach(var h in after.GetProperty("headers").EnumerateArray())
         {

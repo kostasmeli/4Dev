@@ -13,7 +13,7 @@ internal static class GorNavigationJourneyCheck
     public static async Task RunAsync(string planPath)
     {
         var connection=Environment.GetEnvironmentVariable("QUEST_TEST_DB") ?? throw new InvalidOperationException("QUEST_TEST_DB required");
-        var templates=await new GameDatabase(connection).LoadTemplatesAsync();using var document=JsonDocument.Parse(await File.ReadAllTextAsync(planPath));
+        var templates=await new GameDatabase(connection).LoadTemplatesAsync(1);using var document=JsonDocument.Parse(await File.ReadAllTextAsync(planPath));
         var kinds=new HashSet<ushort>{793,796,797,798,800};templates.MonsterSpawns.RemoveAll(s=>!s.Types.Any(m=>kinds.Contains(m.MonId)));
         var passed=new List<object>();long seed=4_200_000_000;
         static void Require(bool ok,string message){if(!ok)throw new InvalidOperationException(message);}

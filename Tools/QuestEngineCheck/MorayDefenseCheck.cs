@@ -13,7 +13,7 @@ internal static class MorayDefenseCheck
     public static async Task RunAsync(string proposalPath, bool before)
     {
         var connection = Environment.GetEnvironmentVariable("QUEST_TEST_DB") ?? throw new InvalidOperationException("QUEST_TEST_DB required");
-        var templates = await new GameDatabase(connection).LoadTemplatesAsync();
+        var templates = await new GameDatabase(connection).LoadTemplatesAsync(1);
         using var proof = JsonDocument.Parse(await File.ReadAllTextAsync(proposalPath));
         var expected = proof.RootElement.GetProperty(before ? "attribute_before" : "attribute_after");
         var state = new MapState();

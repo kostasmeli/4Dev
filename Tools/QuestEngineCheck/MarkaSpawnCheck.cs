@@ -13,7 +13,7 @@ internal static class MarkaSpawnCheck
     public static async Task RunAsync(string evidencePath, bool before)
     {
         var connection = Environment.GetEnvironmentVariable("QUEST_TEST_DB") ?? throw new InvalidOperationException("QUEST_TEST_DB required");
-        var templates = await new GameDatabase(connection).LoadTemplatesAsync();
+        var templates = await new GameDatabase(connection).LoadTemplatesAsync(1);
         using var evidence = JsonDocument.Parse(await File.ReadAllTextAsync(evidencePath));
         var expected = evidence.RootElement.GetProperty(before ? "spawn_before" : "spawn_after");
         var spawn = templates.MonsterSpawns.Single(s => s.Spawn.Id == 5024);
