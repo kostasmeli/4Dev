@@ -843,13 +843,14 @@
     ],
     "implemented": true,
     "tested": true,
-    "deployed": false,
+    "deployed": true,
+    "deployment_record": "Gameforge/deployments/2026-12-11-channel-servers.json",
     "real_client_verified": false,
     "missing_evidence": [
       "CS_ADDCONNECT_ACK in the real client: the port is sent in host order and the address as inet_addr, exactly as the C++ DM_ROUTE_ACK -> CS_ADDCONNECT_ACK relay does; the client's second connection to another server has never been observed",
       "The main-session switch in the real client: the client keeps its old session until CS_SHUTDOWN_ACK, then plays on the new one; the loading screen, CS_CONREADY_REQ and the character's state after the reload are unverified",
       "The channel list UI (TCHANNEL rows 1-3 offered by the login, CS_CHGCHANNEL_REQ from the client) and a change 1 -> 2 -> 3 -> 1 across three live containers",
-      "Three Map containers against one World and one SQL Server: the Wolverine mail queues with three nodes, the mail notification route to a character on another server, the Control server (monitors server 1 only)",
+      "Three Map containers against one World and one SQL Server: the Wolverine mail queues with three nodes, the mail notification route to a character on another server",
       "The old main's CLOSECHAR handling when the client does not hang up after CS_SHUTDOWN_ACK"
     ],
     "known_limits": [
