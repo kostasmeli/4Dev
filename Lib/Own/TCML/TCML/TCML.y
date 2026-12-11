@@ -5,7 +5,10 @@
 
 #include <string.h>
 
-extern int TCMLerror(char* s);
+/* The error token enumerator is already named TCMLerror, so the error function needs another name. */
+#undef yyerror
+#define yyerror TCMLsyntaxerror
+extern int TCMLsyntaxerror(char* s);
 extern int TCMLlex();
 
 extern int tcml_attr;
@@ -632,7 +635,7 @@ TCMLwrap()
  * idl_global->err() operations
  */
 int
-TCMLerror(char *s)
+TCMLsyntaxerror(char *s)
 {
     fprintf(stderr, "Syntax error: %s\n", s);
 	return 0;

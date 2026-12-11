@@ -16,9 +16,18 @@ libraries in `Lib/Own/`, and the runtime folder with all assets is `Game/`.
 
 `build.ps1` finds Visual Studio through `vswhere`, enters its developer shell, then runs CMake and
 Ninja. Requirements are in [Getting started](../setup/getting-started.md#prerequisites). A full
-build is 647 steps. The x86 build is free of compiler and linker warnings; the x64 build prints three
-C4244/C4267 warnings from the generated lexer and parser (`Lib/Own/TCML/TCML/TCML.l.cpp`, `TCML.cpp`,
-written by flex/bison and not regenerated). Fix a new warning at its cause; do not suppress it.
+build is 647 steps. Both presets are free of compiler and linker warnings. Fix a new warning at its cause; do not
+suppress it.
+
+The TCML lexer and parser (`Lib/Own/TCML/TCML/TCML.l.cpp`, `TCML.cpp`, `TCML.cpp.h`) are generated and
+committed; the build does not run flex or bison. Regenerate them after editing `TCML.l` or `TCML.y` with
+[win_flex_bison 2.5.26](https://github.com/lexxmark/winflexbison/releases/tag/v2.5.26) (flex 2.6.4,
+bison 3.8.2), from inside `Lib/Own/TCML/TCML`:
+
+```powershell
+win_flex -PTCML -o TCML.l.cpp TCML.l
+win_bison "-Dapi.prefix={TCML}" --header=TCML.cpp.h -o TCML.cpp TCML.y
+```
 
 Rider can open `Client/` as a CMake project for editing and debugging, but still needs the Visual
 Studio C++ toolchain installed; Rider does not ship a compiler.

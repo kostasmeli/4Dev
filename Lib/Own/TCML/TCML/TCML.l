@@ -21,15 +21,6 @@ void reset_lex()
 	memset( tcml_buf, 0, MAX_TCML_SYMBOL);
 	memset( tcml_identifier, 0, MAX_TCML_SYMBOL);
 }
-
-void clean_lex_buf()
-{
-	if(yy_current_buffer)
-	{
-		free(yy_current_buffer->yy_ch_buf);
-		free(yy_current_buffer);
-	}	
-}
 %}
 
 %x			IN_COMMENT
@@ -44,6 +35,7 @@ identifier	{letter}(_|{letter}|{digit})*
 
 
 %option noyywrap
+%option nounistd never-interactive
 
 %%
 "\n"				{
@@ -155,3 +147,8 @@ identifier	{letter}(_|{letter}|{digit})*
 {integer}			{TCMLlval.integer_value = atoi(TCMLtext); return INT_NUM;}
 {identifier}		{strcpy_s(TCMLlval.string_value, yytext); return IDENTIFIER;}
 %%
+
+void clean_lex_buf()
+{
+	yylex_destroy();
+}
