@@ -308,7 +308,7 @@ public sealed partial class MapService
     /// of one of the player's lists at this auctioneer — the ones gone are dropped from it.</summary>
     private void OnCS_AUCTIONMYLIST_REQ(ClientSession s, PacketReader r, ushort ackId, Func<Character, List<uint>> listOf, bool anyCountry)
     {
-        if (!AuctionEnabled || !s.IsMain || s.Char is not { } ch || IsTutorial(ch) || !IsMainCell(DefaultChannel, ch.MapId, ch.PosX, ch.PosZ)) return;
+        if (!AuctionEnabled || !s.IsMain || s.Char is not { } ch || IsTutorial(ch) || !OnDefaultChannelCell(ch)) return;
         ushort npcId = r.ReadUInt16(), page = r.ReadUInt16();
         byte perPage = r.ReadByte(), align = r.ReadByte();
         bool npcOk = anyCountry ? _state.FindNpc(npcId) is not null : AuctionNpc(ch, npcId) is not null;
@@ -339,7 +339,7 @@ public sealed partial class MapService
     /// <summary>C++ <c>OnCS_AUCTIONFIND_REQ</c> (CSHandler.cpp:16221): by categories (each with an item, 0 = any), or all.</summary>
     private void OnCS_AUCTIONFIND_REQ(ClientSession s, PacketReader r)
     {
-        if (!AuctionEnabled || !s.IsMain || s.Char is not { } ch || IsTutorial(ch) || !IsMainCell(DefaultChannel, ch.MapId, ch.PosX, ch.PosZ)) return;
+        if (!AuctionEnabled || !s.IsMain || s.Char is not { } ch || IsTutorial(ch) || !OnDefaultChannelCell(ch)) return;
         ushort npcId = r.ReadUInt16();
         byte minWear = r.ReadByte(), maxWear = r.ReadByte(), minPower = r.ReadByte(), maxPower = r.ReadByte(), option = r.ReadByte();
         ushort page = r.ReadUInt16();
@@ -370,7 +370,7 @@ public sealed partial class MapService
     /// <summary>C++ <c>OnCS_AUCTIONINTEREST_REQ</c> (CSHandler.cpp:15637): watch (1) or stop watching (0) a lot.</summary>
     private void OnCS_AUCTIONINTEREST_REQ(ClientSession s, PacketReader r)
     {
-        if (!AuctionEnabled || !s.IsMain || s.Char is not { } ch || IsTutorial(ch) || !IsMainCell(DefaultChannel, ch.MapId, ch.PosX, ch.PosZ)) return;
+        if (!AuctionEnabled || !s.IsMain || s.Char is not { } ch || IsTutorial(ch) || !OnDefaultChannelCell(ch)) return;
         byte type = r.ReadByte();
         uint id = r.ReadUInt32();
         ushort npcId = r.ReadUInt16();
@@ -391,7 +391,7 @@ public sealed partial class MapService
     /// the item back); the answer follows the applied result (<see cref="CompleteAuctionOperation"/>).</summary>
     private async Task OnCS_AUCTIONREG_REQ(ClientSession s, PacketReader r)
     {
-        if (!AuctionEnabled || !s.IsMain || s.Char is not { } ch || IsTutorial(ch) || !IsMainCell(DefaultChannel, ch.MapId, ch.PosX, ch.PosZ)) return;
+        if (!AuctionEnabled || !s.IsMain || s.Char is not { } ch || IsTutorial(ch) || !OnDefaultChannelCell(ch)) return;
         ushort npcId = r.ReadUInt16(), hours = r.ReadUInt16();
         byte inven = r.ReadByte(), slot = r.ReadByte();
         long direct = r.ReadInt64(), start = r.ReadInt64();
@@ -434,7 +434,7 @@ public sealed partial class MapService
     /// which needs no character snapshot.</summary>
     private void OnCS_AUCTIONREGCANCEL_REQ(ClientSession s, PacketReader r)
     {
-        if (!AuctionEnabled || !s.IsMain || s.Char is not { } ch || IsTutorial(ch) || !IsMainCell(DefaultChannel, ch.MapId, ch.PosX, ch.PosZ)) return;
+        if (!AuctionEnabled || !s.IsMain || s.Char is not { } ch || IsTutorial(ch) || !OnDefaultChannelCell(ch)) return;
         ushort npcId = r.ReadUInt16();
         uint id = r.ReadUInt32();
         if (_state.FindNpc(npcId) is null) { SendByteAck(s, Msg.CS_AUCTIONREGCANCEL_ACK, ArNpcNotFound); return; }
@@ -462,7 +462,7 @@ public sealed partial class MapService
     /// bid and the outbid refund letter are one journaled operation; a refused bid is refunded by letter in it.</summary>
     private async Task OnCS_AUCTIONBID_REQ(ClientSession s, PacketReader r)
     {
-        if (!AuctionEnabled || !s.IsMain || s.Char is not { } ch || IsTutorial(ch) || !IsMainCell(DefaultChannel, ch.MapId, ch.PosX, ch.PosZ)) return;
+        if (!AuctionEnabled || !s.IsMain || s.Char is not { } ch || IsTutorial(ch) || !OnDefaultChannelCell(ch)) return;
         ushort npcId = r.ReadUInt16();
         uint id = r.ReadUInt32();
         long bid = r.ReadInt64();
@@ -498,7 +498,7 @@ public sealed partial class MapService
     /// row, also for the whole lot) and the dropped bidder's refund are one journaled operation.</summary>
     private async Task OnCS_AUCTIONBUYDIRECT_REQ(ClientSession s, PacketReader r)
     {
-        if (!AuctionEnabled || !s.IsMain || s.Char is not { } ch || IsTutorial(ch) || !IsMainCell(DefaultChannel, ch.MapId, ch.PosX, ch.PosZ)) return;
+        if (!AuctionEnabled || !s.IsMain || s.Char is not { } ch || IsTutorial(ch) || !OnDefaultChannelCell(ch)) return;
         ushort npcId = r.ReadUInt16();
         uint id = r.ReadUInt32();
         byte count = r.ReadByte();

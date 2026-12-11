@@ -145,6 +145,7 @@ public sealed partial class MapService
         try
         {
             if (session.IsControl) { DispatchControl(session, r); return; }                     // the admin tool's link (MapService.Gm.cs)
+            if (r.Id == Msg.CS_DISCONNECT_REQ) { OnCS_DISCONNECT_REQ(session, r); return; }    // in every state: the answer to CS_SHUTDOWN_ACK of a session still loading
             if (r.Id != Msg.CS_CONNECT_REQ && session.State is EnterState.Connected or EnterState.Entering) return;
             if (session.TeleportPending && r.Id is not (Msg.CS_CONREADY_REQ or Msg.CS_PINGMEASUREMENT_REQ
                 or Msg.CS_DISCONNECT_REQ or Msg.CS_COUNTDOWN_REQ)) return;
@@ -426,7 +427,6 @@ public sealed partial class MapService
                 case Msg.CS_DEMOUNTGODBALL_REQ: OnCS_DEMOUNTGODBALL_REQ(session, r); break;
                 case Msg.CS_PINGMEASUREMENT_REQ: OnCS_PINGMEASUREMENT_REQ(session, r); break;
                 case Msg.CS_COUNTDOWN_REQ: OnCS_COUNTDOWN_REQ(session, r); break;
-                case Msg.CS_DISCONNECT_REQ: OnCS_DISCONNECT_REQ(session, r); break;
                 case Msg.CS_TERMINATE_REQ: OnCS_TERMINATE_REQ(session, r); break;
                 case Msg.CS_CHGCHANNEL_REQ: OnCS_CHGCHANNEL_REQ(session, r); break;
                 default:
@@ -643,6 +643,8 @@ public sealed partial class MapService
                 case Msg.MW_PARTYMOVE_REQ: OnMW_PARTYMOVE_REQ(r); break;
                 case Msg.MW_TERMINATE_REQ: OnMW_TERMINATE_REQ(r); break;
                 case Msg.MW_CLOSECHAR_REQ: OnMW_CLOSECHAR_REQ(r); break;
+                case Msg.MW_DELCHAR_REQ: OnMW_DELCHAR_REQ(r); break;
+                case Msg.MW_INVALIDCHAR_REQ: OnMW_INVALIDCHAR_REQ(r); break;
                 case Msg.SM_TIMER_REQ: break; // world-driven tick; local timer already ticks
                 case Msg.SM_DELSESSION_REQ: break;
                 case Msg.SM_QUITSERVICE_REQ: break;

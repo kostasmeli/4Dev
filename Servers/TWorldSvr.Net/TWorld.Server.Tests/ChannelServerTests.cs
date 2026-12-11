@@ -55,4 +55,39 @@ public class ChannelServerTests
 
         Assert.False(host.State.Characters.ContainsKey(charId));
     }
+
+    [Fact]
+    public async Task ClosingACharacterTellsEveryMapItWasOn_AndTheOneItWasMovingTo()
+    {
+        const uint charId = 9, key = 0xCAFE;
+        await using var host = new WorldTestHost();
+        using var one = await host.ConnectAsync(); using var two = await host.ConnectAsync();
+        Connect(one, 1, 1); Connect(two, 2, 2);
+        var add = new PacketWriter(Msg.MW_ADDCHAR_ACK);
+        add.WriteUInt32(charId); add.WriteUInt32(key); add.WriteUInt32(0x0100007F); add.WriteUInt16(5816); add.WriteUInt32(charId + 1000);
+        one.Send(add);
+        Assert.Equal(Msg.MW_ENTERSVR_REQ, one.Receive(TimeSpan.FromSeconds(5)).Id);
+        await host.SettleAsync();
+        var ch = host.State.Characters[charId];
+        ch.Connections[2] = new CharConnection { ServerId = 2, Valid = true };             // a second connection (a main change in progress to server 2) ...
+        ch.DeadCons.Add(1);                                                                 // ... and a dead one the world still owes a close
+        ch.ChgMainId = 2;
+        ch.Logout = true;
+
+        var closed = new PacketWriter(Msg.MW_CLOSECHAR_ACK);
+        closed.WriteUInt32(charId); closed.WriteUInt32(key);
+        two.Send(closed);                                                                   // the map says the character left
+        await host.SettleAsync();
+
+        var invalid = two.Receive(TimeSpan.FromSeconds(5));                                 // C++ CloseChar: MW_INVALIDCHAR_REQ to the server it was changing to ...
+        Assert.Equal(Msg.MW_INVALIDCHAR_REQ, invalid.Id);
+        Assert.Equal((charId, key, (byte)1), (invalid.ReadUInt32(), invalid.ReadUInt32(), invalid.ReadByte()));
+        var delTwo = two.Receive(TimeSpan.FromSeconds(5));                                  // ... MW_DELCHAR_REQ to each connection (not the main: no logout/save flags)
+        Assert.Equal(Msg.MW_DELCHAR_REQ, delTwo.Id);
+        Assert.Equal((charId, key, (byte)0, (byte)0), (delTwo.ReadUInt32(), delTwo.ReadUInt32(), delTwo.ReadByte(), delTwo.ReadByte()));
+        var delOne = one.Receive(TimeSpan.FromSeconds(5));                                  // the dead connection and the live one are server 1, the main: logout and save
+        Assert.Equal(Msg.MW_DELCHAR_REQ, delOne.Id);
+        Assert.Equal((charId, key, (byte)1, (byte)1), (delOne.ReadUInt32(), delOne.ReadUInt32(), delOne.ReadByte(), delOne.ReadByte()));
+        Assert.False(host.State.Characters.ContainsKey(charId));
+    }
 }

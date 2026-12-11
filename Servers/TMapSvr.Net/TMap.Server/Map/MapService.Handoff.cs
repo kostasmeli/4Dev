@@ -94,13 +94,13 @@ public sealed partial class MapService
         uint charId = r.ReadUInt32(), key = r.ReadUInt32();
         byte channel = r.ReadByte();
         ushort mapId = r.ReadUInt16();
-        r.ReadFloat(); float y = r.ReadFloat(); r.ReadFloat();
+        float x = r.ReadFloat(), y = r.ReadFloat(), z = r.ReadFloat();
         if (FindPlayer(charId, key) is not { Char: { } ch } s) return;
 
         if (channel != s.Channel || mapId != ch.MapId) { s.Conn.Close(); return; }
         if (!s.IsMain) return;
 
-        ch.PosY = y;
+        ch.PosX = x; ch.PosY = y; ch.PosZ = z;                   // C++ takes the world's position (SSHandler.cpp:6861-6875)
         s.IsMain = false;
         try
         {

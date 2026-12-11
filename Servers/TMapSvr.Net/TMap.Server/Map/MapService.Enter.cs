@@ -145,6 +145,12 @@ public sealed partial class MapService
             s.EntryValidated = true;
         }
 
+        // The fence (migration 077) guards the AUTHORITATIVE load: the world's bDBLoad, the one that makes this server the main (a first login's,
+        // or the read-back of a main change). The load a secondary connection makes when it opens (CS_CONNECT_REQ) is discarded by the
+        // read-back, and the old main is still main then - it may well have a direct item write or a periodic save in flight - so refusing there
+        // would only turn a normal channel change into a failure. A character fenced at this point is denied, not loaded from the stale row.
+        if (dbLoad != 0 && _gameDb is not null && !await TryCheckFenceAsync(s)) return;
+
         if (dbLoad != 0 && s.WorldFieldsApplied && s.Char is { } secondary)
         {
             // A main change (C++ bDBLoad): the character is read back from SQL, where the old main left its last word, not taken from
@@ -404,8 +410,33 @@ public sealed partial class MapService
         // tell the client to hang up; the character itself goes on in the world.
         s.CloseAll = false;
         if (s.Grid is not null && s.Char is { } ch) ExitMap(s, ch);
-        var w = new PacketWriter(Msg.CS_SHUTDOWN_ACK);
-        s.Send(w);
+        _state.Remove(s);                                           // C++ m_bExit: gone from the registry now, so the character can come back (or log in again) at once
+        s.Send(new PacketWriter(Msg.CS_SHUTDOWN_ACK));
+    }
+
+    /// <summary>C++ <c>OnMW_DELCHAR_REQ</c> (SSHandler.cpp:1212): the world dropped the character (<c>CloseChar</c>): leave the map, and save it
+    /// only when the world says so and this is its main. The world already forgot it, so the close is not reported back.</summary>
+    private void OnMW_DELCHAR_REQ(PacketReader r)
+    {
+        uint charId = r.ReadUInt32(), key = r.ReadUInt32();
+        bool logout = r.ReadByte() != 0, save = r.ReadByte() != 0;
+        if (FindPlayer(charId, key) is not { } s) return;
+        if (s.Grid is not null && s.Char is { } ch) ExitMap(s, ch);
+        if (!save) s.IsMain = false;                                // no save for a character the world says must not be saved
+        s.CloseAll = false;
+        _log.LogInformation("World dropped char {Char} (logout {Logout}, save {Save}).", charId, logout, save);
+        s.Conn.Close();
+    }
+
+    /// <summary>C++ <c>OnMW_INVALIDCHAR_REQ</c> (SSHandler.cpp:1249): the world refused the connection (a repeated or forged CHECKMAIN, a failed
+    /// main change): tell the client and close it.</summary>
+    private void OnMW_INVALIDCHAR_REQ(PacketReader r)
+    {
+        uint charId = r.ReadUInt32(), key = r.ReadUInt32();
+        if (FindPlayer(charId, key) is not { } s) return;
+        s.Send(new PacketWriter(Msg.CS_INVALIDCHAR_ACK));
+        s.CloseAll = false;
+        s.Conn.Close();
     }
 
     private void OnMW_TERMINATE_REQ(PacketReader r)
@@ -590,6 +621,23 @@ public sealed partial class MapService
 
     // ---- character resolution ----
 
+    private async Task<bool> TryCheckFenceAsync(ClientSession s)
+    {
+        try
+        {
+            await RecoverPendingSavesAsync();                       // this server's own queue first, as before any load
+            if (!IsFencedByOther(s.CharId)) return true;
+            _log.LogWarning("Char {Char} has a save queued on another Map server; entry denied until it is applied.", s.CharId);
+        }
+        catch (Exception ex) { _log.LogWarning(ex, "Fence check for char {Char} failed; entry denied.", s.CharId); }
+        s.EntryValidated = false;
+        s.IsMain = false;
+        _state.Remove(s);
+        SendCS_CONNECT_ACK(s, ConnectResult.Internal, null);
+        s.Conn.Close();
+        return false;
+    }
+
     private async Task<bool> TryEnsureCharAsync(ClientSession s)
     {
         try { await EnsureCharAsync(s); return true; }
@@ -626,9 +674,6 @@ public sealed partial class MapService
             {
                 AppendKeptOperations(s.CharId);   // a kept operation (a cash item to mail back) must be journaled before the bag is loaded; a failure denies entry
                 await RecoverPendingSavesAsync(); // previous logout must finish before a new load
-                // Another server (another channel) still has a save of this character queued: its row is stale. Deny, do not load.
-                if (SaveQueue.IsFencedByOther(s.CharId))
-                    throw new IOException($"Character {s.CharId} has a save queued on another Map server; entry denied until it is applied.");
                 var row = await _gameDb.LoadCharAsync(s.CharId);
                 if (row is CharLoadRow c)
                 {

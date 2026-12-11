@@ -311,8 +311,8 @@
     ],
     "design": "TSVRCHART x TCHANNELCHART topology; channel change = world teleport resolved by TGetServerID; main change = save-and-reload (MW_RELEASEMAIN_ACK bDBLoad=1) behind a per-queue SQL fence; wars, auctions, arenas, tournaments and once-per-world mail run on the server holding channel 1",
     "validation": {
-      "map_server_cases_passed": 2161,
-      "world_server_cases_passed": 238,
+      "map_server_cases_passed": 2169,
+      "world_server_cases_passed": 239,
       "data_check": "QuestEngineCheck --save-fence-rollback (rolled back, live TGame_gsp)"
     },
     "not_ported": [

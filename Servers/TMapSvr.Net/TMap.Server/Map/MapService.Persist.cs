@@ -252,7 +252,7 @@ public sealed partial class MapService
         var deletes = _pendingItemDeletes.Keys.ToList();
         if (_gameDb is not null)
         {
-            SaveQueue.Append(SaveQueueEntry.Direct(upserts.Select(x => new DirectItemSave(x.charId, x.data)).ToList(), deletes));
+            SaveQueue.Append(SaveQueueEntry.Direct(upserts.Select(x => new DirectItemSave(x.charId, x.data)).ToList(), deletes).WithDeleteOwners(_pendingItemDeletes.Values));
             _ = EnqueueDbWrite(() => Task.CompletedTask);
         }
         _pendingItemUpserts.Clear();
@@ -308,7 +308,7 @@ public sealed partial class MapService
     /// appended again before any snapshot of that character (the rewrite is withheld while it cannot be appended) and on every periodic tick.</summary>
     private readonly Dictionary<uint, List<PostOperation>> _unappendedOps = new();
 
-    private void AppendOrKeepOperation(PostOperation op)
+    internal void AppendOrKeepOperation(PostOperation op)
     {
         try { SaveQueue.Append(SaveQueueEntry.Operation(op)); }
         catch (Exception ex)
@@ -344,7 +344,8 @@ public sealed partial class MapService
         var snapshot = CaptureCharacterSave(ch);
         var upserts = combinedItems ? _pendingItemUpserts.Values.Select(x => new DirectItemSave(x.charId, x.data)).ToList() : null;
         var deletes = combinedItems ? _pendingItemDeletes.Keys.ToList() : null;
-        SaveQueue.Append(post is null ? SaveQueueEntry.Full(snapshot, upserts, deletes) : SaveQueueEntry.CharacterPost(snapshot, post, upserts!, deletes!));
+        var entry = post is null ? SaveQueueEntry.Full(snapshot, upserts, deletes) : SaveQueueEntry.CharacterPost(snapshot, post, upserts!, deletes!);
+        SaveQueue.Append(combinedItems ? entry.WithDeleteOwners(_pendingItemDeletes.Values) : entry);
         if (post is not null) _appendedOperation = post.OperationId;
         if (combinedItems) { _pendingItemUpserts.Clear(); _pendingItemDeletes.Clear(); }
         if (postSnapshot) _unpublishedQuestPost = null;
@@ -383,7 +384,7 @@ public sealed partial class MapService
         AppendKeptOperations(a.CharId, b.CharId);
         var snapshots = new List<CharacterSaveSnapshot> { CaptureCharacterSave(a), CaptureCharacterSave(b) };
         SaveQueue.Append(SaveQueueEntry.PlayerExchange(snapshots,
-            _pendingItemUpserts.Values.Select(x => new DirectItemSave(x.charId, x.data)).ToList(), _pendingItemDeletes.Keys.ToList()));
+            _pendingItemUpserts.Values.Select(x => new DirectItemSave(x.charId, x.data)).ToList(), _pendingItemDeletes.Keys.ToList()).WithDeleteOwners(_pendingItemDeletes.Values));
         _pendingItemUpserts.Clear(); _pendingItemDeletes.Clear();
         CompleteCharacterCheckpoint(a, snapshots[0]); CompleteCharacterCheckpoint(b, snapshots[1]);
         if (ReferenceEquals(_unpublishedQuestPost, a) || ReferenceEquals(_unpublishedQuestPost, b)) _unpublishedQuestPost = null;

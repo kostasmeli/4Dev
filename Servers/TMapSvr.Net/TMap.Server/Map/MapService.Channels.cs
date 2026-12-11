@@ -17,14 +17,26 @@ public sealed partial class MapService
 
     private ChannelTopology Topology => _templates.Topology;
 
+    /// <summary>Only a server without a database (the tests, a bare run) takes the single-server defaults. With a database an empty
+    /// topology means the chart did not load: the server then owns nothing, so a failed read can never turn a channel server into a second
+    /// host of the wars, the auctions and the once-per-world jobs. <see cref="VerifyTopology"/> stops such a start.</summary>
+    private bool UsesFallback => Topology.IsEmpty && _gameDb is null;
+
+    /// <summary>Start-up check: a server with a database must own at least one channel in TSVRCHART x TCHANNELCHART.</summary>
+    public void VerifyTopology()
+    {
+        if (_gameDb is not null && HostedChannels.Count == 0)
+            throw new InvalidOperationException($"Map server {_opt.ServerId} owns no map unit in TSVRCHART x TCHANNELCHART (empty or unreadable topology); it cannot start without owning a channel.");
+    }
+
     /// <summary>The channels this server hosts, announced in <c>MW_CONNECT_ACK</c>.</summary>
-    private IReadOnlyList<byte> HostedChannels => Topology.IsEmpty ? DefaultChannels : Topology.ChannelsOf(_opt.ServerId);
+    private IReadOnlyList<byte> HostedChannels => UsesFallback ? DefaultChannels : Topology.ChannelsOf(_opt.ServerId);
 
     private bool HostsChannel(byte channel) => HostedChannels.Contains(channel);
 
     /// <summary>Whether this server runs <paramref name="mapId"/> in <paramref name="channel"/>.</summary>
     private bool HostsMapChannel(ushort mapId, byte channel)
-        => Topology.IsEmpty ? channel == DefaultChannel : Topology.Hosts(_opt.ServerId, mapId, channel);
+        => UsesFallback ? channel == DefaultChannel : Topology.Hosts(_opt.ServerId, mapId, channel);
 
     /// <summary>Whether this server runs <paramref name="mapId"/> in the default channel. The wars, the auctions, the
     /// arenas and every other once-per-world job belong to that server alone (C++ <c>FindTMap(DEFAULT_CHANNEL, ...)</c>,
@@ -39,7 +51,7 @@ public sealed partial class MapService
     /// <summary>C++ <c>TGetServerID</c>: the server owning the cell at (x, z) of <paramref name="mapId"/> in
     /// <paramref name="channel"/>, or <see cref="InvalidServerId"/>.</summary>
     private byte ServerFor(ushort mapId, float x, float z, byte channel)
-        => Topology.IsEmpty
+        => UsesFallback
             ? channel == DefaultChannel && OwnsMap(mapId) ? _opt.ServerId : InvalidServerId
             : Topology.ServerFor(mapId, x, z, channel) ?? InvalidServerId;
 
@@ -49,9 +61,14 @@ public sealed partial class MapService
     /// <summary>Whether this server hosts <paramref name="mapId"/> in any channel. With no topology and no charts loaded
     /// (DB-free) it hosts every map.</summary>
     private bool OwnsMap(ushort mapId)
-        => Topology.IsEmpty
+        => UsesFallback
             ? _templates.SpawnPositions.Count == 0 || _templates.SpawnPositions.Values.Any(p => p.MapId == mapId)
             : Topology.HostsMap(_opt.ServerId, mapId);
+
+    /// <summary>C++ <c>IsMainCell(DEFAULT_CHANNEL, map, x, z)</c> for the client handlers that only the default-channel server serves (the auction house):
+    /// the player stands on a default-channel cell of this server. Without a database every map of the single server is such a cell.</summary>
+    private bool OnDefaultChannelCell(Character ch)
+        => UsesFallback || IsMainCell(DefaultChannel, ch.MapId, ch.PosX, ch.PosZ);
 
     /// <summary>CSHandler.cpp OnCS_CHGCHANNEL_REQ. The channel's grid lives on the server that owns the cell, so a change
     /// is the ordinary world-coordinated teleport to the same map and position in the new channel: the world asks

@@ -855,7 +855,9 @@
     "known_limits": [
       "Wars, auctions, arenas and tournaments exist only on channel 1; a player on channel 2 or 3 cannot use them (C++ behaviour: IsMainCell(DEFAULT_CHANNEL))",
       "A character with a queued save on one server cannot enter another server until that queue drains (CN_INTERNAL); a Map that dies with queued saves holds its characters until it restarts and drains them",
-      "Direct item deletes are not fenced (they carry no character id)"
+      "The release holds the Map batch thread while the save queue drains, and a blocked head record fails every release behind it",
+  "World updates sent during the hand-off window are lost for the new main (as in the C++ bDBLoad path); buffs not in the character row are not re-sent after the reload",
+  "The SQL read-back after a main change has never run against a real database (the in-memory variant is what the cluster test covers)"
     ]
   }
 }

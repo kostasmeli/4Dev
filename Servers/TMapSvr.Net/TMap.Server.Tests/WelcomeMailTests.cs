@@ -167,4 +167,22 @@ public sealed class WelcomeMailTests
         await x.H.EnterAsync(1, 9, 11, preSeeded: Character());
         Assert.Equal(new byte[] { 30, 5 }, Assert.Single(x.Sent).Items.Select(i => i.Count));
     }
+
+    [Fact]
+    public async Task OnlyTheDefaultChannelServerRecoversTheWorldsPendingWelcomeMail()
+    {
+        var x = Setup(); x.Db.FailAck = true;
+        await x.H.EnterAsync(1, 9, 11, preSeeded: Character()); x.Db.FailAck = false;       // the letter stays pending in SQL
+        int sent = x.Sent.Count;
+
+        x.H.Options.ServerId = 2;
+        x.H.SetTopology(new[] { ((byte)2, (ushort)0, (byte)2) });                            // channel 2's server
+        await x.H.Service.RecoverWelcomeMailAsync();
+        Assert.Equal(sent, x.Sent.Count);                                                  // not its record to settle
+
+        x.H.Options.ServerId = 1;
+        x.H.SetTopology(new[] { ((byte)1, (ushort)0, (byte)1) });
+        await x.H.Service.RecoverWelcomeMailAsync();
+        Assert.Equal(sent + 1, x.Sent.Count);
+    }
 }

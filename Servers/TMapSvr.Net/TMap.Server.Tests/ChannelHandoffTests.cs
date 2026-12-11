@@ -18,6 +18,10 @@ internal sealed class ChannelNode : IDisposable
     public readonly MapState State = new();
     public readonly FakeWorldSink World = new();
     public readonly MemorySaveQueueState Queue = new();
+    public readonly MemorySaveQueueStore Store;
+    /// <summary>What the node applied, in order: "snapshot", "mail", and "ack" for each acknowledgement the world was sent (so ordering is visible).</summary>
+    public readonly List<string> Events = new();
+    public readonly List<SaveQueueEntry> Applied = new();
     public readonly CapturingLogger Log = new();
     public readonly Dictionary<byte, MapRoute> Routes = new();
     private readonly IDisposable _lease;
@@ -26,6 +30,16 @@ internal sealed class ChannelNode : IDisposable
     {
         public Task<bool> ValidateAsync(MapEntry entry) => Task.FromResult(true);
         public Task<bool> EnterAsync(MapEntry entry) => Task.FromResult(true);
+    }
+
+    private sealed class RecordingOps(ChannelNode node) : IPostOperationStore
+    {
+        public Task VerifyPostOperationSchemaAsync() => Task.CompletedTask;
+        public Task<PostOperationResult> ApplyPostOperationAsync(PostOperation operation)
+        {
+            node.Events.Add("mail:" + node.World.Has(Msg.MW_RELEASEMAIN_ACK));
+            return Task.FromResult(new PostOperationResult(0, 55, 0, "", "", ""));
+        }
     }
 
     private sealed class FakeRoutes(Dictionary<byte, MapRoute> routes) : IMapRouteStore
@@ -52,8 +66,10 @@ internal sealed class ChannelNode : IDisposable
                 .Select(u => new ChannelUnitRow((byte)server, 0, (ushort)(u % 16 | u / 16 << 8), (byte)server)))),
         };
         Queue.Owner = $"1-{serverId}";
+        Store = new MemorySaveQueueStore(Queue, board);
         Service = new(options, State, World, new GameDatabase(Unreachable), templates, new Typed<MapService>(Log), NullLogger.Instance, new AllowAll())
-            { SaveQueueStore = new MemorySaveQueueStore(Queue, board), RouteStore = new FakeRoutes(Routes) };
+            { SaveQueueStore = Store, RouteStore = new FakeRoutes(Routes), PostOperationStore = new RecordingOps(this),
+              SnapshotWriter = e => { Applied.Add(e); Events.Add("snapshot:" + World.Has(Msg.MW_RELEASEMAIN_ACK)); return Task.CompletedTask; } };
         _lease = Service.OpenSaveQueue()!;
         Service.ApplyItemIdSeed(1_000_000);
     }
@@ -88,23 +104,33 @@ public class ChannelHandoffTests
     private static byte[] Payload(byte[] packet) => packet.AsSpan(PacketHeader.Size).ToArray();
 
     [Fact]
-    public async Task TheOldMainSavesEverythingBeforeItReleases()
+    public async Task TheOldMainSavesEverythingBeforeItReleases_PendingItemsAndAKeptOperationIncluded()
     {
         var board = new MemoryFenceBoard();
         using var a = new ChannelNode(1, board);
         var (s, client, _) = a.Enter(Char, Key);
-        bool ackSentBeforeTheSave = true;
-        int saves = 0;
-        a.Service.SnapshotWriter = e => { saves++; ackSentBeforeTheSave = a.World.Has(Msg.MW_RELEASEMAIN_ACK); return Task.CompletedTask; };
+        a.Service.EnqueueItemSave(s, 0xFF, new Item { DlId = 77, TemplateId = 200, Count = 3 });     // a pending upsert ...
+        a.Service.EnqueueItemDelete(s, new Item { DlId = 88 });                                       // ... a pending delete ...
+        a.Store.FailAppend = true;                                                                    // ... and an operation the queue could not take
+        var op = new PostOperation(Guid.NewGuid(), PostOperationKind.SendBack, Char, 0, "Sender", 0,
+            new(1, 2, "Target", "Sender", "Title", "Body", 0, 0, 0, 0, 1000),
+            new ItemSaveData(900001, Proto.StoragePost, 0, 0, 200, 0, 1, 0, 0, 0, 0, 0, 0, new byte[6], new ushort[6], new uint[6], 0, 0)).Seal();
+        a.Service.AppendOrKeepOperation(op);
+        a.Store.FailAppend = false;
+        Assert.Empty(a.Queue.Rows);
 
-        await a.Service.DispatchWorldAsync(Position(Msg.MW_RELEASEMAIN_REQ, Char, Key, 1));
+        await a.Service.DispatchWorldAsync(Position(Msg.MW_RELEASEMAIN_REQ, Char, Key, 1, w => { }));
 
         Assert.False(s.IsMain);
-        Assert.Equal(1, saves);                                                           // the character's snapshot, applied
-        Assert.False(ackSentBeforeTheSave);                                               // ... before the world heard anything
+        Assert.NotEmpty(a.Events);
+        Assert.All(a.Events, e => Assert.EndsWith(":False", e));                                      // everything applied while the world had heard nothing
+        Assert.Contains(a.Applied, e => e.Post is { Kind: PostOperationKind.SendBack } p && p.OperationId == op.OperationId);   // the kept operation
+        Assert.Contains(a.Applied, e => e.Upserts?.Any(u => u.Item.DlId == 77) == true);             // the item write
+        Assert.Contains(a.Applied, e => e.Deletes?.Contains(88) == true);                            // the item delete
+        Assert.Contains(a.Applied, e => e.Character is { } c && c.Character.CharId == Char);         // the snapshot
         var ack = new PacketReader(Assert.Single(a.World.WithId(Msg.MW_RELEASEMAIN_ACK)));
-        Assert.Equal((1, Char, Key), ((int)ack.ReadByte(), ack.ReadUInt32(), ack.ReadUInt32()));   // bDBLoad: the new main reads SQL
-        Assert.Empty(a.Queue.Rows);                                                       // nothing left that a stale row could be read behind
+        Assert.Equal((1, Char, Key), ((int)ack.ReadByte(), ack.ReadUInt32(), ack.ReadUInt32()));      // bDBLoad: the new main reads SQL
+        Assert.Empty(a.Queue.Rows);
         Assert.Empty(board.Rows);
         Assert.False(client.Closed);
     }
@@ -127,7 +153,7 @@ public class ChannelHandoffTests
     }
 
     [Fact]
-    public async Task AnotherServerRefusesToLoadACharacterTheFirstOneStillHasQueued()
+    public async Task AnotherServerRefusesTheAuthoritativeLoadOfACharacterTheFirstOneStillHasQueued_ButNotTheSecondaryConnectLoad()
     {
         var board = new MemoryFenceBoard();
         using var a = new ChannelNode(1, board);
@@ -135,20 +161,33 @@ public class ChannelHandoffTests
         a.Enter(Char, Key);
         a.Service.SnapshotWriter = _ => throw new IOException("SQL unavailable");
         await a.Service.DispatchWorldAsync(Position(Msg.MW_RELEASEMAIN_REQ, Char, Key, 1));
-
-        var client = new FakeClientChannel();
-        await b.Service.DispatchClientAsync(new ClientSession(client), MapTestHarness.ConnectReq(Char, Char + 1000, Key, channel: 2));
-
-        var denied = new PacketReader(Assert.Single(client.WithId(Msg.CS_CONNECT_ACK)));
-        Assert.Equal((byte)ConnectResult.Internal, denied.ReadByte());
-        Assert.True(client.Closed);
-        Assert.False(b.World.Has(Msg.MW_ADDCHAR_ACK));
-        Assert.Contains(b.Log.Entries, e => e.Exception?.Message.Contains("queued on another Map server") == true);   // refused by the fence, not by SQL being unreachable
         Assert.True(b.Service.IsFencedByOther(Char));
+
+        // The load a secondary connection makes when it opens is not refused by the fence (it is discarded by the read-back, and the old
+        // main may have a write in flight then); here it fails only because this fixture's SQL does not exist.
+        var opening = new FakeClientChannel();
+        await b.Service.DispatchClientAsync(new ClientSession(opening), MapTestHarness.ConnectReq(Char, Char + 1000, Key, channel: 2));
+        Assert.DoesNotContain(b.Log.Entries, e => e.Exception?.Message.Contains("queued on another Map server") == true);
+
+        // The world's bDBLoad (the load that makes this server main) is refused while the fence stands.
+        var client = new FakeClientChannel();
+        var joined = new ClientSession(client) { CharId = Char, UserId = Char + 1000, Key = Key, Channel = 2, State = EnterState.Entering, Char = new Character { CharId = Char }, EntryValidated = true };
+        b.State.Register(joined);
+        await b.Service.DispatchWorldAsync(MapTestHarness.EnterSvrReq(Char, Key, dbLoad: 1));
+        Assert.Equal((byte)ConnectResult.Internal, new PacketReader(Assert.Single(client.WithId(Msg.CS_CONNECT_ACK))).ReadByte());
+        Assert.True(client.Closed);
+        Assert.False(b.World.Has(Msg.MW_ENTERSVR_ACK));
+        Assert.Null(b.State.FindByChar(Char));
+        Assert.Contains(b.Log.Entries, e => e.Message.Contains("queued on another Map server"));
 
         a.Service.SnapshotWriter = _ => Task.CompletedTask;                              // the old server's write goes through
         await a.Service.RecoverPendingSavesAsync();
         Assert.False(b.Service.IsFencedByOther(Char));
+        var again = new FakeClientChannel();
+        var retry = new ClientSession(again) { CharId = Char, UserId = Char + 1000, Key = Key, Channel = 2, State = EnterState.Entering, Char = new Character { CharId = Char }, EntryValidated = true };
+        b.State.Register(retry);
+        await b.Service.DispatchWorldAsync(MapTestHarness.EnterSvrReq(Char, Key, dbLoad: 1));
+        Assert.True(b.World.Has(Msg.MW_ENTERSVR_ACK));                                   // no fence, no reload (nothing joined it): the character is taken as is
     }
 
     [Fact]
@@ -272,5 +311,51 @@ public class ChannelHandoffTests
         await h.Service.DispatchWorldAsync(MapTestHarness.EnterSvrReq(1, 123, dbLoad: 1));         // the old main released it: read it again
         Assert.NotSame(first, s.Char);
         Assert.Equal((77u, (ushort)9), (s.Char!.GuildId, s.Char.PartyId));
+    }
+
+    [Fact]
+    public void ADirectItemDeleteFencesItsCharacterToo()
+    {
+        var entry = SaveQueueEntry.Direct([], [70, 71]).WithDeleteOwners([7u, 8u]);
+        Assert.Equal([7u, 8u], entry.FencedCharacters().Order());
+        using var queue = new SqlSaveQueue(new MemorySaveQueueStore(), "fixture");
+        Assert.Throws<InvalidDataException>(() => queue.Append(SaveQueueEntry.Direct([], [70, 71]).WithDeleteOwners([7u])));   // owners must match the deletes
+    }
+
+    [Fact]
+    public async Task TheWorldDroppingACharacterClosesItsSessionWithoutReportingItBack_AndSavesOnlyWhenToldTo()
+    {
+        var board = new MemoryFenceBoard();
+        using var a = new ChannelNode(1, board);
+        await a.Service.OnWorldConnectedAsync();
+        var (s, client, _) = a.Enter(Char, Key);
+        a.World.Clear();
+
+        await a.Service.DispatchWorldAsync(new PacketWriter(Msg.MW_DELCHAR_REQ).WriteUInt32(Char).WriteUInt32(Key).WriteByte(1).WriteByte(0).ToArray());   // logout, do not save
+        Assert.True(client.Closed);
+        await a.Service.OnClientDisconnectAsync(s);
+        await a.Service.RecoverPendingSavesAsync();
+        Assert.Empty(a.Applied);                                                          // nothing saved
+        Assert.False(a.World.Has(Msg.MW_CLOSECHAR_ACK));                                  // and the world is not told what it ordered
+
+        var (s2, client2, _) = a.Enter(Char + 1, Key + 1);
+        await a.Service.DispatchWorldAsync(new PacketWriter(Msg.MW_DELCHAR_REQ).WriteUInt32(Char + 1).WriteUInt32(Key + 1).WriteByte(1).WriteByte(1).ToArray());   // save
+        await a.Service.OnClientDisconnectAsync(s2);
+        await a.Service.RecoverPendingSavesAsync();
+        Assert.True(client2.Closed);
+        Assert.Contains(a.Applied, e => e.Character?.Character.CharId == Char + 1);
+        Assert.False(a.World.Has(Msg.MW_CLOSECHAR_ACK));
+    }
+
+    [Fact]
+    public async Task AnInvalidCharFromTheWorldTellsTheClientAndClosesTheSession()
+    {
+        var board = new MemoryFenceBoard();
+        using var a = new ChannelNode(1, board);
+        var (s, client, _) = a.Enter(Char, Key);
+        await a.Service.DispatchWorldAsync(new PacketWriter(Msg.MW_INVALIDCHAR_REQ).WriteUInt32(Char).WriteUInt32(Key).WriteByte(1).ToArray());
+        Assert.True(client.Has(Msg.CS_INVALIDCHAR_ACK));
+        Assert.True(client.Closed);
+        Assert.False(s.CloseAll);
     }
 }

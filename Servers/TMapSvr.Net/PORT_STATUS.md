@@ -17,9 +17,20 @@ transfer): `MW_RELEASEMAIN_REQ` clears `IsMain` first, appends the kept operatio
 (`RecoverPendingSavesAsync`), and only then sends `MW_RELEASEMAIN_ACK(bDBLoad = 1)`; a failure closes the session and sends no acknowledgement. `MW_ENTERSVR_REQ(bDBLoad)` on a
 connection the world already joined (`MW_ENTERCHAR_REQ`) discards the character, reads it from SQL again, keeps the fields only the world knows (`CopyWorldFields`) and prepares the
 main state without client packets (`PrepareMainStateAsync`: gold-title check, guild skills, protected list, auction lists, saved summons). **Save fence** (migration 077): every
-queue append writes `TCharacterSaveFence` rows (snapshot, both exchange sides, direct-item owners, mail/auction operation owner) in the same SQL batch; a server refuses to load
-(`EnsureCharAsync`, so connect and the read-back alike) a character fenced by another owner's queue with CN_INTERNAL. Direct item deletes carry no character id and are not fenced
-(their snapshot or the same entry's upserts are). **Once-per-world jobs** belong to the server holding the default channel (`OwnsDefaultChannel`, as C++ `FindTMap(DEFAULT_CHANNEL)`):
+queue append writes `TCharacterSaveFence` rows (snapshot, both exchange sides, direct-item upserts AND deletes (`SaveQueueEntry.DeleteOwners`, the owner of each pending delete),
+mail/auction operation owner) in the same SQL batch. The fence is checked on the AUTHORITATIVE load only: `MW_ENTERSVR_REQ` with bDBLoad, the load that makes this server main (a first
+login's, or the read-back of a main change); a fenced character is denied with CN_INTERNAL, never loaded from the stale row. The load a secondary connection makes when it opens
+(`CS_CONNECT_REQ`) is deliberately not fenced: it is discarded by the read-back, and the old main is still main then and may have a direct item write or a periodic save in flight, so
+refusing there would turn a normal channel change into a failure. **Topology failure:** only a server without a database takes the single-server defaults; with a database an empty or unreadable topology means the server owns nothing
+(`VerifyTopology` and a failed chart load stop its start, `LoadTemplatesAsync` no longer swallows) and the topology query is filtered by the configured group. **World close
+notifications** (C++ `CloseChar`): the World now sends `MW_INVALIDCHAR_REQ` to the server a main change was moving the character to and `MW_DELCHAR_REQ` to every dead and live
+connection; the Map handles both (`OnMW_INVALIDCHAR_REQ`, `OnMW_DELCHAR_REQ`: leave the map, save only when told, close without echoing `MW_CLOSECHAR_ACK`), so a failed release or a
+refused CHECKMAIN leaves no session behind. `CS_DISCONNECT_REQ` is taken in every state (the client answers `CS_SHUTDOWN_ACK` with it while the old session is still loading) and
+`MW_CLOSECHAR_REQ` removes the session from the registry at once (C++ `m_bExit`), so a return to the old channel or a relog never meets CN_ALREADYEXIST. **Known behaviour of the main
+change (same as the C++ bDBLoad path):** the release holds the whole map's batch thread while the save queue drains (`RecoverPendingSavesAsync`), and a blocked head record of the queue
+fails every release behind it (the characters stay on the old server, no ACK); World updates sent to the character during the hand-off window (guild, party, chat ban) are applied to the
+old main's object and are lost for the new main, which reads SQL and keeps only the world fields copied from the connection it was joined with; buffs and cooldowns that are not in the
+character row (the maintained skills are saved, active zone effects, summons' buffs, an open store or deal, a pending party recall, monster hate) are not re-sent after the reload. **Once-per-world jobs** belong to the server holding the default channel (`OwnsDefaultChannel`, as C++ `FindTMap(DEFAULT_CHANNEL)`):
 territories are `Valid` only there (so every war handler, fort/castle/mission/sky garden resume and settlement is inert elsewhere; the war news still reaches every server's players),
 `ReplayCastleSettlementsAsync` and `RestoreCastleWarsAsync` skip territories of another server, auctions load, end and are served only there (the client auction handlers need
 `IsMainCell(DEFAULT_CHANNEL, ...)` as C++ CSHandler.cpp:15529-17349), arenas and tournament matches exist only there, and the World sends its once-per-world posts

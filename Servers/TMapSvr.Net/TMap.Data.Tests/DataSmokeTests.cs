@@ -55,7 +55,7 @@ public class DataSmokeTests
     {
         if (!Configured()) return;
         var db = new GameDatabase(GameCs!);
-        var store = await db.LoadTemplatesAsync();
+        var store = await db.LoadTemplatesAsync(1);
         Assert.True(store.HasItems, "TITEMCHART should yield at least one item template.");
         // Every loaded item template has a 4-element revision table (fRevision/fMRevision/fAtRate/fMAtRate).
         Assert.All(store.Items.Values, t => Assert.Equal(4, t.Revision.Length));
@@ -66,7 +66,7 @@ public class DataSmokeTests
     public async Task LoadTemplates_MonsterHuntKindsMatchSql_WhenConfigured()
     {
         if (!Configured()) return;
-        var store = await new GameDatabase(GameCs!).LoadTemplatesAsync();
+        var store = await new GameDatabase(GameCs!).LoadTemplatesAsync(1);
         await using var connection = new Microsoft.Data.SqlClient.SqlConnection(GameCs);
         await connection.OpenAsync();
         await using var command = new Microsoft.Data.SqlClient.SqlCommand("SELECT wID,wKind FROM TMONSTERCHART",connection);
@@ -86,7 +86,7 @@ public class DataSmokeTests
     public async Task LoadTemplates_WeaponAmmoFieldsMatchSql_WhenConfigured()
     {
         if (!Configured()) return;
-        var store = await new GameDatabase(GameCs!).LoadTemplatesAsync();
+        var store = await new GameDatabase(GameCs!).LoadTemplatesAsync(1);
         await using var connection = new Microsoft.Data.SqlClient.SqlConnection(GameCs);
         await connection.OpenAsync();
         await using var command = new Microsoft.Data.SqlClient.SqlCommand(
@@ -108,7 +108,7 @@ public class DataSmokeTests
     public async Task LoadTemplates_ActiveRequirementsAndWearFieldsMatchSql_WhenConfigured()
     {
         if (!Configured()) return;
-        var store = await new GameDatabase(GameCs!).LoadTemplatesAsync();
+        var store = await new GameDatabase(GameCs!).LoadTemplatesAsync(1);
         await using var connection = new Microsoft.Data.SqlClient.SqlConnection(GameCs);
         await connection.OpenAsync();
         int skills = 0, magics = 0;
@@ -207,7 +207,7 @@ WHERE x.bDelete = 0 AND y.bDelete = 0", c);
     public async Task LoadTemplates_PopulatesTeleportChartsAndGlobalSkills_WhenConfigured()
     {
         if (!Configured()) return;
-        var store = await new GameDatabase(GameCs!).LoadTemplatesAsync();
+        var store = await new GameDatabase(GameCs!).LoadTemplatesAsync(1);
 
         // 417 -> 427: migration 064 adds 9 spawn points (4700-4704, 6013-6015, 20178), migration 058 adds 4509.
         Assert.Equal(427, store.SpawnPositions.Count);
@@ -224,7 +224,7 @@ WHERE x.bDelete = 0 AND y.bDelete = 0", c);
     public async Task LoadTemplates_PopulatesCraftingCharts_WhenConfigured()
     {
         if (!Configured()) return;
-        var store = await new GameDatabase(GameCs!).LoadTemplatesAsync();
+        var store = await new GameDatabase(GameCs!).LoadTemplatesAsync(1);
 
         Assert.Equal(new byte[] { 33, 20, 14, 8, 4, 0 }, store.GemProbs);
         Assert.Equal(45, store.ItemGradeProb[9]);
@@ -240,7 +240,7 @@ WHERE x.bDelete = 0 AND y.bDelete = 0", c);
     public async Task LoadTemplates_PopulatesAiScripts_WhenConfigured()
     {
         if (!Configured()) return;
-        var store = await new GameDatabase(GameCs!).LoadTemplatesAsync();
+        var store = await new GameDatabase(GameCs!).LoadTemplatesAsync(1);
 
         Assert.Equal(2, store.AiScripts.Count);
         Assert.True(store.AiScripts.ContainsKey(1) && store.AiScripts.ContainsKey(2));
@@ -314,7 +314,7 @@ DELETE FROM TCOMPANIONITEMTABLE WHERE dwCharID=@c; DELETE FROM TLASTCOMPANIONTAB
             await cmd.ExecuteNonQueryAsync();
         }
 
-        var store = await db.LoadTemplatesAsync();
+        var store = await db.LoadTemplatesAsync(1);
         Assert.True(store.Mounts.Count >= 40); // the baseline has 40; later content migrations import additional mounts
         Assert.Equal(44, store.CompanionRunes.Count);
         Assert.Equal(new CompanionBonus(11, 1f, 2f), store.CompanionBonuses[11]);

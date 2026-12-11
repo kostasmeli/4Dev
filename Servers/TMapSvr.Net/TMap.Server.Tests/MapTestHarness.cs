@@ -51,6 +51,12 @@ internal sealed class MapTestHarness
 
     private readonly TemplateStore _templates;
 
+    /// <summary>One server (default 1) owning its own channel in <paramref name="maps"/> (default: map 0), for a fixture that has a database and so
+    /// must give the server a topology.</summary>
+    public static ChannelTopology OneServer(byte server = 1, params ushort[] maps)
+        => new((maps.Length == 0 ? new ushort[] { 0 } : maps).SelectMany(m => Enumerable.Range(0, 256)
+            .Select(u => new ChannelUnitRow(server, m, (ushort)(u % 16 | u / 16 << 8), server))));
+
     /// <summary>The topology: every (server, map, channel) cell covers the 16 x 16 units from the origin, enough for the positions
     /// the fixtures use.</summary>
     public void SetTopology(IEnumerable<(byte Server, ushort Map, byte Channel)> cells)

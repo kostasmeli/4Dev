@@ -176,11 +176,31 @@ public class ChannelClusterTests
         Assert.Equal(2, world.State.Characters[charId].MainId);
         Assert.Equal([(byte)2], world.State.Characters[charId].Connections.Keys.ToArray());
 
-        // The client hangs up the old connection: that is not the character leaving the world.
-        await one.Run(() => one.Service.OnClientDisconnectAsync(oldSession));
+        // The client answers CS_SHUTDOWN_ACK with CS_DISCONNECT_REQ although the old session never finished loading: it must be taken in and
+        // the session gone from the registry (else the next visit to channel 1 or a relog meets CN_ALREADYEXIST).
+        await one.Run(() => one.Service.DispatchClientAsync(oldSession, new PacketWriter(Msg.CS_DISCONNECT_REQ).ToArray()));
+        Assert.True(oldClient.Closed);
+        Assert.Null(one.Service.State.FindByChar(charId));
+        await one.Run(() => one.Service.OnClientDisconnectAsync(oldSession));      // the socket teardown that follows: not the character leaving the world
         await Task.Delay(300);
         Assert.True(world.State.Characters.ContainsKey(charId));
         Assert.True(newSession.IsMain);
+
+        // And back to channel 1 through the same chain, onto a server that had the character before.
+        await two.Run(() => two.Service.DispatchClientAsync(newSession, new PacketWriter(Msg.CS_CHGCHANNEL_REQ).WriteByte(1).ToArray()));
+        await Until(() => newClient.Has(Msg.CS_ADDCONNECT_ACK), "CS_ADDCONNECT_ACK back to server 1");
+        var back = new PacketReader(newClient.Last(Msg.CS_ADDCONNECT_ACK)!);
+        back.ReadByte();
+        uint backIp = back.ReadUInt32(); ushort backPort = back.ReadUInt16();
+        Assert.Equal(((ushort)5816, (byte)1), (backPort, back.ReadByte()));
+        var thirdClient = new FakeClientChannel();
+        var thirdSession = new ClientSession(thirdClient);
+        await one.Run(() => one.Service.DispatchClientAsync(thirdSession, MapTestHarness.ConnectReq(charId, userId, key, channel: 1, ip: backIp, port: backPort)));
+        await Until(() => thirdSession.State == EnterState.Granted && thirdSession.IsMain, "server 1 becoming main again");
+        await Until(() => newClient.Has(Msg.CS_SHUTDOWN_ACK), "the world closing the connection to server 2");
+        Assert.False(thirdClient.Has(Msg.CS_CONNECT_ACK) && new PacketReader(thirdClient.Last(Msg.CS_CONNECT_ACK)!).ReadByte() == (byte)ConnectResult.AlreadyExist);
+        Assert.False(newSession.IsMain);
+        Assert.Equal(1, world.State.Characters[charId].MainId);
         lock (one.Failures) lock (two.Failures) Assert.Empty(one.Failures.Concat(two.Failures));
     }
 }

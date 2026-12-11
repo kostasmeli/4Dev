@@ -38,7 +38,7 @@ internal sealed class AuctionFixture : IDisposable
     public readonly FakeAuctionStore Db = new();
     public readonly FakePostStore Mail = new();
     public readonly FakeAuctionOperations Ops;
-    public readonly TemplateStore Templates = new();
+    public readonly TemplateStore Templates = new() { Topology = MapTestHarness.OneServer() };
     public readonly MapService Service;
     public readonly MapState State = new();
     private readonly IDisposable _lease;
@@ -247,7 +247,7 @@ public sealed class AuctionPersistenceTests
         var options = new MapServerOptions();
         options.Db.GameConnectionString = "Server=127.0.0.1,1;Database=4DevQuestTest_unreachable;User Id=fixture;Password=unused;Encrypt=False;Connect Timeout=1;ConnectRetryCount=0;Pooling=False";
         var db = new FakeAuctionStore(); var mail = new FakePostStore(); var ops = new FakeAuctionOperations(db, mail);
-        var fresh = new MapService(options, new MapState(), new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), new TemplateStore(), NullLogger<MapService>.Instance, NullLogger.Instance)
+        var fresh = new MapService(options, new MapState(), new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), new TemplateStore { Topology = MapTestHarness.OneServer() }, NullLogger<MapService>.Instance, NullLogger.Instance)
             { SaveQueueStore = new MemorySaveQueueStore(state), PostOperationStore = ops, AuctionStore = db };
         using var lease = fresh.OpenSaveQueue();
         await Assert.ThrowsAsync<IOException>(() => fresh.RecoverPendingSavesAsync());                // the snapshot step of the unreachable database
@@ -410,7 +410,7 @@ public sealed class AuctionPersistenceTests
     {
         var options = new MapServerOptions();
         options.Db.GameConnectionString = "Server=127.0.0.1,1;Database=4DevQuestTest_unreachable;User Id=fixture;Password=unused;Encrypt=False;Connect Timeout=1;ConnectRetryCount=0;Pooling=False";
-        var templates = new TemplateStore(); templates.Items[Potion] = PotionTpl; templates.Items[Sword] = SwordTpl;
+        var templates = new TemplateStore { Topology = MapTestHarness.OneServer() }; templates.Items[Potion] = PotionTpl; templates.Items[Sword] = SwordTpl;
         var fresh = new MapService(options, new MapState(), new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), templates, NullLogger<MapService>.Instance, NullLogger.Instance)
             { SaveQueueStore = new MemorySaveQueueStore(state), PostOperationStore = ops, PostStore = mail, AuctionStore = db, SnapshotWriter = _ => Task.CompletedTask };
         lease = fresh.OpenSaveQueue()!;
