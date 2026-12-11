@@ -33,18 +33,21 @@ internal sealed class MemorySaveQueueStore(MemorySaveQueueState? state = null, M
         State.Identity = identity; State.Owned = true; _owned = true;
     }
     public void AssertLease() { if (!_owned || LoseLease) throw new IOException("SQL lease lost"); }
-    public long Boundary { get { AssertLease(); return State.Rows.Count == 0 ? 0 : State.Rows.Keys.Max(); } }
-    public int Count { get { AssertLease(); return State.Rows.Count; } }
+    public long Boundary { get { lock (Board) { AssertLease(); return State.Rows.Count == 0 ? 0 : State.Rows.Keys.Max(); } } }
+    public int Count { get { lock (Board) { AssertLease(); return State.Rows.Count; } } }
     public long Append(Guid id, string checksum, string payload, IReadOnlyCollection<uint> chars)
     {
-        AssertLease(); if (FailAppend) throw new IOException("SQL enqueue unavailable");
-        long seq = ++State.Sequence; State.Rows.Add(seq, new(seq, checksum, payload));
-        foreach (uint charId in chars) Board.Rows.Add((State.Owner, seq, charId));   // the same batch as the queue row
-        return seq;
+        lock (Board)
+        {
+            AssertLease(); if (FailAppend) throw new IOException("SQL enqueue unavailable");
+            long seq = ++State.Sequence; State.Rows.Add(seq, new(seq, checksum, payload));
+            foreach (uint charId in chars) Board.Rows.Add((State.Owner, seq, charId));   // the same batch as the queue row
+            return seq;
+        }
     }
-    public bool IsFencedByOther(uint charId) { AssertLease(); return Board.Rows.Any(f => f.CharId == charId && f.Owner != State.Owner); }
+    public bool IsFencedByOther(uint charId) { lock (Board) { AssertLease(); return Board.Rows.Any(f => f.CharId == charId && f.Owner != State.Owner); } }
     public IReadOnlyList<StoredCharacterSave> Read(long boundary)
-    { AssertLease(); return State.Rows.Values.Where(r => r.Sequence <= boundary).ToArray(); }
-    public void Acknowledge(long sequence) { AssertLease(); State.Rows.Remove(sequence); Board.Rows.RemoveAll(f => f.Owner == State.Owner && f.Sequence == sequence); }   // ON DELETE CASCADE
+    { lock (Board) { AssertLease(); return State.Rows.Values.Where(r => r.Sequence <= boundary).ToArray(); } }
+    public void Acknowledge(long sequence) { lock (Board) { AssertLease(); State.Rows.Remove(sequence); Board.Rows.RemoveAll(f => f.Owner == State.Owner && f.Sequence == sequence); } }   // ON DELETE CASCADE
     public void Dispose() { if (_owned) State.Owned = false; _owned = false; }
 }
