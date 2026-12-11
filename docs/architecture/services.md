@@ -31,7 +31,7 @@ rows with a status other than 0 (channel 50, the Battle Royale, is off until pha
 - **Only channel 1 runs the shared systems:** castle, fort, mission and sky garden wars, the auction house, the arenas and the tournament matches, as in the original (`FindTMap(DEFAULT_CHANNEL)`).
   The world sends once-per-world mail to that server. Players on channels 2 and 3 get the war news but cannot use these.
 - **Adding or removing a channel server** is a `TSVRCHART`/`TCHANNELCHART`/`TSERVER`/`TCHANNEL` change plus a compose service; see `Database/migrations/078_channel_servers.sql`.
-- `scripts/configure-local-server.ps1` authorises the map identity for server ids 1-3 in the World; re-run it once after pulling this change so the World accepts `mapsvr2` and `mapsvr3`.
+- Each map server has its own TLS identity (`.runtime/certs/mapsvr`, `mapsvr2`, `mapsvr3`), and the World pins each certificate to exactly one server id (1025-1027); one certificate cannot serve two ids. `scripts/configure-local-server.ps1` creates them; re-run it once after pulling this change so the World accepts `mapsvr2` and `mapsvr3`.
 
 ## Configuration
 

@@ -166,6 +166,10 @@ services:
       Map__ServerId: "2"
     ports:
       - "127.0.0.1:5819:5819"
+    volumes:   # its own TLS identity: the World pins each certificate to one server id
+      - ./.runtime/dumps:/dumps
+      - ./.runtime/config/map/appsettings.LocalDocker.json:/app/appsettings.LocalDocker.json:ro
+      - ./.runtime/certs/mapsvr2/identity.pfx:/run/certs/identity.pfx:ro
 
   mapsvr3:
     <<: *mapsvr-base
@@ -184,6 +188,10 @@ services:
       Map__ServerId: "3"
     ports:
       - "127.0.0.1:5820:5820"
+    volumes:   # its own TLS identity: the World pins each certificate to one server id
+      - ./.runtime/dumps:/dumps
+      - ./.runtime/config/map/appsettings.LocalDocker.json:/app/appsettings.LocalDocker.json:ro
+      - ./.runtime/certs/mapsvr3/identity.pfx:/run/certs/identity.pfx:ro
 
   patchsvr:
     build: ./Servers/TPatchSvr.Net

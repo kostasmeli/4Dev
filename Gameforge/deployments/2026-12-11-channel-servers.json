@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "verified_utc": "2026-12-11T06:43:00Z",
+  "source_base_commit": "a04187f",
+  "deployed_from_dirty_worktree": false,
+  "follow_up_commit": "fix/16-map-identities (this record's PR): per-server map TLS identities and Control entries for mapsvr2/3; config and compose only, no image change",
+  "scope": "One Map server per channel (#16 phase 1, PR #115): servers 1/2/3 host channels 1/2/3, save-and-reload main change, save fence, once-per-world jobs on the channel-1 server only. Owner-approved layout; functional infrastructure, no publisher balance change.",
+  "database": [
+    {
+      "migration": "077_character_save_fence.sql",
+      "applied_by": "mssql-importer, chained on a successful backup, game servers stopped",
+      "applied_utc": "2026-12-11T06:33:50",
+      "pre_change_backup": "TGame_gsp_pre077_20261211.bak (COPY_ONLY, CHECKSUM) in the mssql container data directory; not committed",
+      "post_check": "_SchemaMigrations records 077; TCharacterSaveFence exists and is empty after start"
+    },
+    {
+      "migration": "078_channel_servers.sql",
+      "applied_by": "mssql-importer, same chained run",
+      "applied_utc": "2026-12-11T06:33:50",
+      "pre_change_backup": "TGlobal_gsp_pre078_20261211.bak (COPY_ONLY, CHECKSUM) in the mssql container data directory; not committed",
+      "post_check": "_SchemaMigrations records 078; TCHANNEL 1-3 status 1, channel 50 (BR) status 0"
+    }
+  ],
+  "services": [
+    {
+      "service": "worldsvr, mapsvr, mapsvr2, mapsvr3",
+      "rebuilt_utc": "2026-12-11T06:36:00",
+      "incident": "The first start failed: the World refused one map certificate pinned to three server ids ('Peer TLS identities must be unique'). Fixed by giving each map server its own identity (follow-up commit), then the four services were recreated at 06:40.",
+      "post_check": "World: 'Map server registered' id=1 channels=[1], id=2 channels=[2], id=3 channels=[3]; each Map listening on its TSERVER port (5816/5819/5820) with the World link connected; no ERR/WRN in World, Map or Login logs"
+    },
+    {
+      "service": "controlsvr",
+      "rebuilt_utc": "2026-12-11T06:42:25",
+      "post_check": "Connected to worldsvr, mapsvr, mapsvr2 and mapsvr3; two remaining WRN for TSERVER rows 30 (BoW) and 50 (BR), which are parked with no container (phase 3)"
+    }
+  ],
+  "not_verified": [
+    "no real-client channel list, channel change, CS_ADDCONNECT_ACK second connection or session switch",
+    "the SQL read-back after a main change has not run with a real character",
+    "Wolverine mail with three Map nodes"
+  ]
+}

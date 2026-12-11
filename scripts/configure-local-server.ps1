@@ -115,13 +115,14 @@ function Get-LocalIdentity([string]$Name, [string[]]$Usage, [bool]$IsCa = $false
     return $cert
 }
 $world = Get-LocalIdentity 'worldsvr' @('1.3.6.1.5.5.7.3.1')
-$map = Get-LocalIdentity 'mapsvr' @('1.3.6.1.5.5.7.3.1', '1.3.6.1.5.5.7.3.2')
+# One identity per channel server: the World pins each certificate to exactly one server id.
+$maps = foreach ($n in 'mapsvr', 'mapsvr2', 'mapsvr3') { Get-LocalIdentity $n @('1.3.6.1.5.5.7.3.1', '1.3.6.1.5.5.7.3.2') }
 $control = Get-LocalIdentity 'controlsvr' @('1.3.6.1.5.5.7.3.2')
 # This local SMTP trust anchor is scoped to the Login container, not the host trust store.
 $mail = Get-LocalIdentity 'mailpit' @('1.3.6.1.5.5.7.3.1') $true
 try {
     $hash = [Security.Cryptography.HashAlgorithmName]::SHA256
-    $worldPin = $world.GetCertHashString($hash); $mapPin = $map.GetCertHashString($hash); $controlPin = $control.GetCertHashString($hash)
+    $worldPin = $world.GetCertHashString($hash); $mapPins = @($maps | ForEach-Object { $_.GetCertHashString($hash) }); $controlPin = $control.GetCertHashString($hash)
     function Write-LocalConfig([string]$Name, $Value) {
         $directory = Join-Path $runtime "config/$Name"
         New-Item -ItemType Directory -Path $directory -Force | Out-Null
@@ -133,8 +134,8 @@ try {
     $controlPeer = @{ Sha256 = $controlPin; Role = 'Control'; ServerId = 0 }
     Write-LocalConfig 'world' @{ World = @{ PeerTls = @{
         CertificatePath = '/run/certs/identity.pfx'; CertificatePassword = $settings.PEER_CERT_PASSWORD
-        # One map identity serves the three channel servers (MAKEWORD(id, SVRGRP_MAPSVR 4): 1025, 1026, 1027).
-        Peers = @(1..3 | ForEach-Object { @{ Sha256 = $mapPin; Role = 'Map'; ServerId = 1024 + $_ } }) + @($controlPeer)
+        # Map server n (MAKEWORD(n, SVRGRP_MAPSVR 4): 1025, 1026, 1027) is only accepted with its own certificate.
+        Peers = @(0..2 | ForEach-Object { @{ Sha256 = $mapPins[$_]; Role = 'Map'; ServerId = 1025 + $_ } }) + @($controlPeer)
     } } }
     Write-LocalConfig 'map' @{ Map = @{
         WorldTls = (Client-Tls 'worldsvr' $worldPin); ControlPort = 5817
@@ -142,7 +143,9 @@ try {
     } }
     Write-LocalConfig 'control' @{ Control = @{ Servers = @(
         @{ Host = 'worldsvr'; Port = 3816; Group = 1; Type = 3; ServerId = 1; Name = 'TWORLD_GSP'; PeerTls = (Client-Tls 'worldsvr' $worldPin) },
-        @{ Host = 'mapsvr'; Port = 5817; Group = 1; Type = 4; ServerId = 1; Name = 'TMAP_GSP'; PeerTls = (Client-Tls 'mapsvr' $mapPin) }
+        @{ Host = 'mapsvr'; Port = 5817; Group = 1; Type = 4; ServerId = 1; Name = 'TMAP_GSP'; PeerTls = (Client-Tls 'mapsvr' $mapPins[0]) },
+        @{ Host = 'mapsvr2'; Port = 5817; Group = 1; Type = 4; ServerId = 2; Name = 'TMAP_GSP'; PeerTls = (Client-Tls 'mapsvr2' $mapPins[1]) },
+        @{ Host = 'mapsvr3'; Port = 5817; Group = 1; Type = 4; ServerId = 3; Name = 'TMAP_GSP'; PeerTls = (Client-Tls 'mapsvr3' $mapPins[2]) }
     ) } }
     Write-LocalConfig 'login' @{ Login = @{ TwoFactor = @{ Smtp = @{
         Host = 'mailpit'; Port = 1025; Encryption = 'SslOnConnect'; From = 'login@4dev.local'; UserName = ''; Password = ''
@@ -153,7 +156,7 @@ USE [TGlobal_gsp];
 UPDATE dbo.TIPADDR SET szIPAddr = '$ClientAddress';
 GO
 "@, $utf8)
-} finally { $world.Dispose(); $map.Dispose(); $control.Dispose(); $mail.Dispose() }
+} finally { $world.Dispose(); $maps | ForEach-Object { $_.Dispose() }; $control.Dispose(); $mail.Dispose() }
 if (-not $IsWindows) { & chmod -R go-rwx $runtime }
 Write-Host 'Local configuration ready in .runtime; secrets remain in ignored files.'
 Write-Host "Client endpoint: ${ClientAddress}:4816. Mailpit: http://127.0.0.1:8025"
