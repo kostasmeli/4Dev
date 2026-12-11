@@ -45,7 +45,7 @@ public static partial class Scenarios
         int lastPost = Convert.ToInt32((await db.RowAsync("SELECT ISNULL(MAX(dwPostID), 0) FROM TPOSTTABLE"))![0]);
         int lastCabinet = Convert.ToInt32((await db.RowAsync("SELECT ISNULL(MAX(dwID), 0) FROM TGLOBAL_GSP.dbo.TCASHITEMCABINETTABLE"))![0]);
         _mailMaxDl = Convert.ToInt64((await db.RowAsync("SELECT ISNULL(MAX(dlID), 0) FROM TITEMTABLE"))![0]);
-        if (await MailFixturesBlocked(db, idA, idB, MailItems)) return 2;
+        if (await MailFixturesBlocked("channelmail", db, idA, idB, MailItems)) return 2;
         var wolverine = await WolverineCounts(db);
         try
         {
@@ -81,13 +81,13 @@ public static partial class Scenarios
     private static string MailItemRow => $"(dlID > {_mailMaxDl} OR dlID IN ({MailItems[0].Dl}, {MailItems[1].Dl}, {MailItems[2].Dl}))";
 
     /// <summary>True (and says why) when a fixture's dlID or a bag slot it needs is already taken: nothing is deleted to make room.</summary>
-    private static async Task<bool> MailFixturesBlocked(GameDb db, uint idA, uint idB, params (long Dl, ushort Item, byte Slot)[] fixtures)
+    private static async Task<bool> MailFixturesBlocked(string scenario, GameDb db, uint idA, uint idB, params (long Dl, ushort Item, byte Slot)[] fixtures)
     {
         foreach (var (dl, item, slot) in fixtures)
         {
             uint owner = item == 102 ? idB : idA;
             if (await Count(db, "SELECT COUNT(*) FROM TITEMTABLE WHERE dlID=@p0 OR (bOwnerType=0 AND dwOwnerID=@p1 AND bStorageType=0 AND dwStorageID=255 AND bItemID=@p2)", dl, (int)owner, (int)slot) == 0) continue;
-            Report("channelmail", $"backpack slot {slot} of character {owner} (or item id {dl}) is not free; not touching it");
+            Report(scenario, $"backpack slot {slot} of character {owner} (or item id {dl}) is not free; not touching it");
             return true;
         }
         return false;

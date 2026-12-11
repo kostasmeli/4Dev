@@ -26,7 +26,7 @@ public static partial class Scenarios
         await WaitReservedPosts(db, idA, idB);
         int lastPost = Convert.ToInt32((await db.RowAsync("SELECT ISNULL(MAX(dwPostID), 0) FROM TPOSTTABLE"))![0]);
         _mailMaxDl = Convert.ToInt64((await db.RowAsync("SELECT ISNULL(MAX(dlID), 0) FROM TITEMTABLE"))![0]);
-        if (await MailFixturesBlocked(db, idA, idB, MailItems[0])) return 2;
+        if (await MailFixturesBlocked("mailtake", db, idA, idB, MailItems[0])) return 2;
         try
         {
             await db.ExecAsync("UPDATE TCHARTABLE SET dwGold=0, dwSilver=20, dwCooper=0 WHERE dwCharID IN (@p0, @p1)", (int)idA, (int)idB);
