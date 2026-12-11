@@ -152,7 +152,7 @@ extern int TCMLdebug;
 #if ! defined TCMLSTYPE && ! defined TCMLSTYPE_IS_DECLARED
 union TCMLSTYPE
 {
-#line 31 "TCML.y"
+#line 33 "TCML.y"
 
 	char string_value[MAX_TCML_SYMBOL];
 	int integer_value;

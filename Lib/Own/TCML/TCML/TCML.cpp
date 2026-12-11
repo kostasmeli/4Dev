@@ -653,18 +653,18 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,    62,    62,    66,    71,    80,    85,    89,    93,    97,
-     101,   105,   109,   113,   117,   121,   125,   129,   133,   137,
-     141,   145,   150,   158,   161,   165,   170,   175,   180,   184,
-     189,   194,   199,   204,   209,   213,   217,   221,   225,   229,
-     233,   237,   241,   245,   249,   253,   258,   263,   268,   273,
-     278,   283,   288,   293,   298,   303,   308,   313,   318,   323,
-     328,   333,   338,   343,   348,   353,   358,   364,   369,   374,
-     379,   384,   389,   394,   399,   404,   409,   414,   419,   424,
-     430,   447,   451,   456,   461,   466,   471,   476,   481,   486,
-     491,   496,   501,   507,   517,   521,   526,   536,   541,   545,
-     550,   554,   559,   569,   573,   578,   584,   588,   593,   598,
-     603,   607,   612
+       0,    64,    64,    68,    73,    82,    87,    91,    95,    99,
+     103,   107,   111,   115,   119,   123,   127,   131,   135,   139,
+     143,   147,   152,   160,   163,   167,   172,   177,   182,   186,
+     191,   196,   201,   206,   211,   215,   219,   223,   227,   231,
+     235,   239,   243,   247,   251,   255,   260,   265,   270,   275,
+     280,   285,   290,   295,   300,   305,   310,   315,   320,   325,
+     330,   335,   340,   345,   350,   355,   360,   366,   371,   376,
+     381,   386,   391,   396,   401,   406,   411,   416,   421,   426,
+     432,   449,   453,   458,   463,   468,   473,   478,   483,   488,
+     493,   498,   503,   509,   519,   523,   528,   538,   543,   547,
+     552,   556,   561,   571,   575,   580,   586,   590,   595,   600,
+     605,   609,   614
 };
 #endif
 
@@ -1387,7 +1387,7 @@ yyreduce:
   switch (yyn)
     {
   case 2: /* value: STRING  */
-#line 63 "TCML.y"
+#line 65 "TCML.y"
                                         {
 						TCML_TRACE("value			->STRING\n");
 					}
@@ -1395,7 +1395,7 @@ yyreduce:
     break;
 
   case 3: /* value: INT_NUM  */
-#line 67 "TCML.y"
+#line 69 "TCML.y"
                                         {
 						TCML_TRACE("value			->INT_NUM\n");
 					}
@@ -1403,7 +1403,7 @@ yyreduce:
     break;
 
   case 4: /* identifier: IDENTIFIER  */
-#line 72 "TCML.y"
+#line 74 "TCML.y"
                                         {
 						TCML_TRACE("identifier		->IDENTIFIER\n");
 						strcpy_s(tcml_identifier, TCMLlval.string_value);
@@ -1414,7 +1414,7 @@ yyreduce:
     break;
 
   case 5: /* font_def_start: BRACKET_OPEN FONT  */
-#line 81 "TCML.y"
+#line 83 "TCML.y"
                                         {
 						add_tcml_logfont();
 					}
@@ -1422,7 +1422,7 @@ yyreduce:
     break;
 
   case 6: /* font_attr: ID  */
-#line 86 "TCML.y"
+#line 88 "TCML.y"
                                         {
 						tcml_attr = ID;	
 					}
@@ -1430,7 +1430,7 @@ yyreduce:
     break;
 
   case 7: /* font_attr: HEIGHT  */
-#line 90 "TCML.y"
+#line 92 "TCML.y"
                                         {
 						tcml_attr = HEIGHT;	
 					}
@@ -1438,7 +1438,7 @@ yyreduce:
     break;
 
   case 8: /* font_attr: WIDTH  */
-#line 94 "TCML.y"
+#line 96 "TCML.y"
                                         {
 						tcml_attr = WIDTH;	
 					}
@@ -1446,7 +1446,7 @@ yyreduce:
     break;
 
   case 9: /* font_attr: FACENAME  */
-#line 98 "TCML.y"
+#line 100 "TCML.y"
                                         {
 						tcml_attr = FACENAME;	
 					}
@@ -1454,7 +1454,7 @@ yyreduce:
     break;
 
   case 10: /* font_attr: ESCAPEMENT  */
-#line 102 "TCML.y"
+#line 104 "TCML.y"
                                         {
 						tcml_attr = ESCAPEMENT;	
 					}
@@ -1462,7 +1462,7 @@ yyreduce:
     break;
 
   case 11: /* font_attr: ORIENTATION  */
-#line 106 "TCML.y"
+#line 108 "TCML.y"
                                         {
 						tcml_attr = ORIENTATION;	
 					}
@@ -1470,7 +1470,7 @@ yyreduce:
     break;
 
   case 12: /* font_attr: WEIGHT  */
-#line 110 "TCML.y"
+#line 112 "TCML.y"
                                         {
 						tcml_attr = WEIGHT;	
 					}
@@ -1478,7 +1478,7 @@ yyreduce:
     break;
 
   case 13: /* font_attr: ITALIC  */
-#line 114 "TCML.y"
+#line 116 "TCML.y"
                                         {
 						tcml_attr = ITALIC;	
 					}
@@ -1486,7 +1486,7 @@ yyreduce:
     break;
 
   case 14: /* font_attr: UNDERLINE  */
-#line 118 "TCML.y"
+#line 120 "TCML.y"
                                         {
 						tcml_attr = UNDERLINE;	
 					}
@@ -1494,7 +1494,7 @@ yyreduce:
     break;
 
   case 15: /* font_attr: STRIKEOUT  */
-#line 122 "TCML.y"
+#line 124 "TCML.y"
                                         {
 						tcml_attr = STRIKEOUT;	
 					}
@@ -1502,7 +1502,7 @@ yyreduce:
     break;
 
   case 16: /* font_attr: CHARSET  */
-#line 126 "TCML.y"
+#line 128 "TCML.y"
                                         {
 						tcml_attr = CHARSET;	
 					}
@@ -1510,7 +1510,7 @@ yyreduce:
     break;
 
   case 17: /* font_attr: OUTPRECISION  */
-#line 130 "TCML.y"
+#line 132 "TCML.y"
                                         {
 						tcml_attr = OUTPRECISION;	
 					}
@@ -1518,7 +1518,7 @@ yyreduce:
     break;
 
   case 18: /* font_attr: CLIPPRECISION  */
-#line 134 "TCML.y"
+#line 136 "TCML.y"
                                         {
 						tcml_attr = CLIPPRECISION;	
 					}
@@ -1526,7 +1526,7 @@ yyreduce:
     break;
 
   case 19: /* font_attr: QUALITY  */
-#line 138 "TCML.y"
+#line 140 "TCML.y"
                                         {
 						tcml_attr = QUALITY;	
 					}
@@ -1534,7 +1534,7 @@ yyreduce:
     break;
 
   case 20: /* font_attr: PITCHANDFAMILY  */
-#line 142 "TCML.y"
+#line 144 "TCML.y"
                                         {
 						tcml_attr = PITCHANDFAMILY;	
 					}
@@ -1542,7 +1542,7 @@ yyreduce:
     break;
 
   case 21: /* font_attr: FACECLR  */
-#line 146 "TCML.y"
+#line 148 "TCML.y"
                                         {
 						tcml_attr = FACECLR;
 					}
@@ -1550,7 +1550,7 @@ yyreduce:
     break;
 
   case 22: /* set_font_attr: font_attr SET value  */
-#line 151 "TCML.y"
+#line 153 "TCML.y"
                                         {
 						if(0!=set_font_attr(tcml_attr))
 						{
@@ -1561,21 +1561,21 @@ yyreduce:
     break;
 
   case 23: /* set_font_attr_list: set_font_attr  */
-#line 159 "TCML.y"
+#line 161 "TCML.y"
                                         {
 					}
 #line 1568 "TCML.cpp"
     break;
 
   case 24: /* set_font_attr_list: set_font_attr_list set_font_attr  */
-#line 162 "TCML.y"
+#line 164 "TCML.y"
                                         {
 					}
 #line 1575 "TCML.cpp"
     break;
 
   case 25: /* font_def: font_def_start set_font_attr_list BRACKET_CLOSE  */
-#line 166 "TCML.y"
+#line 168 "TCML.y"
                                         {
 						
 					}
@@ -1583,7 +1583,7 @@ yyreduce:
     break;
 
   case 26: /* definition: BRACKET_OPEN DEFINE identifier SET value BRACKET_CLOSE  */
-#line 171 "TCML.y"
+#line 173 "TCML.y"
                                         {
 						TCML_TRACE("definition		->BRACKET_OPEN DEFINE IDENTIFIER SET value BRACKET_CLOSE\n");
 						define(tcml_identifier, TCMLlval.integer_value);
@@ -1592,7 +1592,7 @@ yyreduce:
     break;
 
   case 27: /* definition: font_def  */
-#line 176 "TCML.y"
+#line 178 "TCML.y"
                                         {
 
 					}
@@ -1600,7 +1600,7 @@ yyreduce:
     break;
 
   case 28: /* definition_list: definition  */
-#line 181 "TCML.y"
+#line 183 "TCML.y"
                                         {
 						TCML_TRACE("definition_list		->definition\n");
 					}
@@ -1608,7 +1608,7 @@ yyreduce:
     break;
 
   case 29: /* definition_list: definition_list definition  */
-#line 185 "TCML.y"
+#line 187 "TCML.y"
                                         {
 						TCML_TRACE("defintion_list		->definition_list definition\n");
 					}
@@ -1616,7 +1616,7 @@ yyreduce:
     break;
 
   case 30: /* start_header: BRACKET_OPEN HEAD BRACKET_CLOSE  */
-#line 190 "TCML.y"
+#line 192 "TCML.y"
                                         {
 						TCML_TRACE("start_header		->BRACKET_OPEN HEAD BRACKET_CLOSE\n");
 					}
@@ -1624,7 +1624,7 @@ yyreduce:
     break;
 
   case 31: /* end_header: BRACKET_OPEN SLASH HEAD BRACKET_CLOSE  */
-#line 195 "TCML.y"
+#line 197 "TCML.y"
                                         {
 						TCML_TRACE("end_header		->BRACKET_OPEN SLASH HEAD BRACKET_CLOSE\n");
 					}
@@ -1632,7 +1632,7 @@ yyreduce:
     break;
 
   case 32: /* header: start_header definition_list end_header  */
-#line 200 "TCML.y"
+#line 202 "TCML.y"
                                         {
 						TCML_TRACE("header			->start_header definition_list end_header\n");
 					}
@@ -1640,7 +1640,7 @@ yyreduce:
     break;
 
   case 33: /* attr: ID  */
-#line 205 "TCML.y"
+#line 207 "TCML.y"
                                         {
 						TCML_TRACE("attr			->ID\n");
 						tcml_attr = ID;
@@ -1649,7 +1649,7 @@ yyreduce:
     break;
 
   case 34: /* attr: LCLICK  */
-#line 210 "TCML.y"
+#line 212 "TCML.y"
                                         {
 						tcml_attr = LCLICK;
 					}
@@ -1657,7 +1657,7 @@ yyreduce:
     break;
 
   case 35: /* attr: RCLICK  */
-#line 214 "TCML.y"
+#line 216 "TCML.y"
                                         {
 						tcml_attr = RCLICK;
 					}
@@ -1665,7 +1665,7 @@ yyreduce:
     break;
 
   case 36: /* attr: DBLCLICK  */
-#line 218 "TCML.y"
+#line 220 "TCML.y"
                                         {
 						tcml_attr = DBLCLICK;
 					}
@@ -1673,7 +1673,7 @@ yyreduce:
     break;
 
   case 37: /* attr: LINEUP  */
-#line 222 "TCML.y"
+#line 224 "TCML.y"
                                         {
 						tcml_attr = LINEUP;
 					}
@@ -1681,7 +1681,7 @@ yyreduce:
     break;
 
   case 38: /* attr: LINEDOWN  */
-#line 226 "TCML.y"
+#line 228 "TCML.y"
                                         {
 						tcml_attr = LINEDOWN;
 					}
@@ -1689,7 +1689,7 @@ yyreduce:
     break;
 
   case 39: /* attr: VSCROLL  */
-#line 230 "TCML.y"
+#line 232 "TCML.y"
                                         {
 						tcml_attr = VSCROLL;
 					}
@@ -1697,7 +1697,7 @@ yyreduce:
     break;
 
   case 40: /* attr: HSCROLL  */
-#line 234 "TCML.y"
+#line 236 "TCML.y"
                                         {
 						tcml_attr = HSCROLL;
 					}
@@ -1705,7 +1705,7 @@ yyreduce:
     break;
 
   case 41: /* attr: SELCHANGE  */
-#line 238 "TCML.y"
+#line 240 "TCML.y"
                                         {
 						tcml_attr = SELCHANGE;
 					}
@@ -1713,7 +1713,7 @@ yyreduce:
     break;
 
   case 42: /* attr: TABACTIVE  */
-#line 242 "TCML.y"
+#line 244 "TCML.y"
                                         {
 						tcml_attr = TABACTIVE;
 					}
@@ -1721,7 +1721,7 @@ yyreduce:
     break;
 
   case 43: /* attr: ENTER  */
-#line 246 "TCML.y"
+#line 248 "TCML.y"
                                         {
 						tcml_attr = ENTER;
 					}
@@ -1729,7 +1729,7 @@ yyreduce:
     break;
 
   case 44: /* attr: ESC  */
-#line 250 "TCML.y"
+#line 252 "TCML.y"
                                         {
 						tcml_attr = ESC;
 					}
@@ -1737,7 +1737,7 @@ yyreduce:
     break;
 
   case 45: /* attr: TEXT_DEF  */
-#line 254 "TCML.y"
+#line 256 "TCML.y"
                                         {
 						TCML_TRACE("attr			->TEXT_DEF\n");
 						tcml_attr = TEXT_DEF;
@@ -1746,7 +1746,7 @@ yyreduce:
     break;
 
   case 46: /* attr: SOUND  */
-#line 259 "TCML.y"
+#line 261 "TCML.y"
                                         {
 						TCML_TRACE("attr			->SOUND\n");
 						tcml_attr = SOUND;
@@ -1755,7 +1755,7 @@ yyreduce:
     break;
 
   case 47: /* attr: HMARGINE  */
-#line 264 "TCML.y"
+#line 266 "TCML.y"
                                         {
 						TCML_TRACE("attr			->HMARGINE\n");
 						tcml_attr = HMARGINE;
@@ -1764,7 +1764,7 @@ yyreduce:
     break;
 
   case 48: /* attr: VMARGINE  */
-#line 269 "TCML.y"
+#line 271 "TCML.y"
                                         {
 						TCML_TRACE("attr			->VMARGINE\n");
 						tcml_attr = VMARGINE;
@@ -1773,7 +1773,7 @@ yyreduce:
     break;
 
   case 49: /* attr: POSX  */
-#line 274 "TCML.y"
+#line 276 "TCML.y"
                                         {
 						TCML_TRACE("attr			->POSX\n");
 						tcml_attr = POSX;
@@ -1782,7 +1782,7 @@ yyreduce:
     break;
 
   case 50: /* attr: POSY  */
-#line 279 "TCML.y"
+#line 281 "TCML.y"
                                         {
 						TCML_TRACE("attr			->POSY\n");
 						tcml_attr = POSY;
@@ -1791,7 +1791,7 @@ yyreduce:
     break;
 
   case 51: /* attr: WIDTH  */
-#line 284 "TCML.y"
+#line 286 "TCML.y"
                                         {
 						TCML_TRACE("attr			->WIDTH\n");
 						tcml_attr = WIDTH;
@@ -1800,7 +1800,7 @@ yyreduce:
     break;
 
   case 52: /* attr: HEIGHT  */
-#line 289 "TCML.y"
+#line 291 "TCML.y"
                                         {
 						TCML_TRACE("attr			->HEIGHT\n");
 						tcml_attr = HEIGHT;
@@ -1809,7 +1809,7 @@ yyreduce:
     break;
 
   case 53: /* attr: DEFAULT  */
-#line 294 "TCML.y"
+#line 296 "TCML.y"
                                         {
 						TCML_TRACE("attr			->DEFAULT\n");
 						tcml_attr = DEFAULT;
@@ -1818,7 +1818,7 @@ yyreduce:
     break;
 
   case 54: /* attr: DISABLE  */
-#line 299 "TCML.y"
+#line 301 "TCML.y"
                                         {
 						TCML_TRACE("attr			->DISABLE\n");
 						tcml_attr = DISABLE;
@@ -1827,7 +1827,7 @@ yyreduce:
     break;
 
   case 55: /* attr: ENABLE  */
-#line 304 "TCML.y"
+#line 306 "TCML.y"
                                         {
 						TCML_TRACE("attr			->ENABLE\n");
 						tcml_attr = ENABLE;
@@ -1836,7 +1836,7 @@ yyreduce:
     break;
 
   case 56: /* attr: ALIGN  */
-#line 309 "TCML.y"
+#line 311 "TCML.y"
                                         {
 						TCML_TRACE("attr			->ALIGN\n");
 						tcml_attr = ALIGN;
@@ -1845,7 +1845,7 @@ yyreduce:
     break;
 
   case 57: /* attr: BLT  */
-#line 314 "TCML.y"
+#line 316 "TCML.y"
                                         {
 						TCML_TRACE("attr			->BLT\n");
 						tcml_attr = BLT;
@@ -1854,7 +1854,7 @@ yyreduce:
     break;
 
   case 58: /* attr: DOWN  */
-#line 319 "TCML.y"
+#line 321 "TCML.y"
                                         {
 						TCML_TRACE("attr			->DOWN\n");
 						tcml_attr = DOWN;
@@ -1863,7 +1863,7 @@ yyreduce:
     break;
 
   case 59: /* attr: UP  */
-#line 324 "TCML.y"
+#line 326 "TCML.y"
                                         {
 						TCML_TRACE("attr			->UP\n");
 						tcml_attr = UP;
@@ -1872,7 +1872,7 @@ yyreduce:
     break;
 
   case 60: /* attr: HOVER  */
-#line 329 "TCML.y"
+#line 331 "TCML.y"
                                         {
 						TCML_TRACE("attr			->HOVER\n");
 						tcml_attr = HOVER;
@@ -1881,7 +1881,7 @@ yyreduce:
     break;
 
   case 61: /* attr: UPLEFT  */
-#line 334 "TCML.y"
+#line 336 "TCML.y"
                                         {
 						TCML_TRACE("attr			->UPLEFT\n");
 						tcml_attr = UPLEFT;
@@ -1890,7 +1890,7 @@ yyreduce:
     break;
 
   case 62: /* attr: DOWNRIGHT  */
-#line 339 "TCML.y"
+#line 341 "TCML.y"
                                         {
 						TCML_TRACE("attr			->DOWNRIGHT\n");
 						tcml_attr = DOWNRIGHT;
@@ -1899,7 +1899,7 @@ yyreduce:
     break;
 
   case 63: /* attr: BAR  */
-#line 344 "TCML.y"
+#line 346 "TCML.y"
                                         {
 						TCML_TRACE("attr			->BAR\n");
 						tcml_attr = BAR;
@@ -1908,7 +1908,7 @@ yyreduce:
     break;
 
   case 64: /* attr: CARET  */
-#line 349 "TCML.y"
+#line 351 "TCML.y"
                                         {
 						TCML_TRACE("attr			->CARET\n");
 						tcml_attr = CARET;
@@ -1917,7 +1917,7 @@ yyreduce:
     break;
 
   case 65: /* attr: ITEM  */
-#line 354 "TCML.y"
+#line 356 "TCML.y"
                                         {
 						TCML_TRACE("attr			->ITEM\n");
 						tcml_attr = ITEM;
@@ -1926,7 +1926,7 @@ yyreduce:
     break;
 
   case 66: /* attr: VERTICAL  */
-#line 359 "TCML.y"
+#line 361 "TCML.y"
                                         {
 						TCML_TRACE("attr			->VERTICAL\n");
 						tcml_attr = VERTICAL;
@@ -1935,7 +1935,7 @@ yyreduce:
     break;
 
   case 67: /* attr: DROP  */
-#line 365 "TCML.y"
+#line 367 "TCML.y"
                                         {
 						TCML_TRACE("attr			->DROP\n");
 						tcml_attr = DROP;
@@ -1944,7 +1944,7 @@ yyreduce:
     break;
 
   case 68: /* attr: DOWNLIST  */
-#line 370 "TCML.y"
+#line 372 "TCML.y"
                                         {
 						TCML_TRACE("attr			->DOWNLIST\n");
 						tcml_attr = DOWNLIST;
@@ -1953,7 +1953,7 @@ yyreduce:
     break;
 
   case 69: /* attr: BTNTAB  */
-#line 375 "TCML.y"
+#line 377 "TCML.y"
                                         {
 						TCML_TRACE("attr			->BTNTAB\n");
 						tcml_attr = BTNTAB;
@@ -1962,7 +1962,7 @@ yyreduce:
     break;
 
   case 70: /* attr: FONT  */
-#line 380 "TCML.y"
+#line 382 "TCML.y"
                                         {
 						TCML_TRACE("attr			->FONT\n");
 						tcml_attr = FONT;
@@ -1971,7 +1971,7 @@ yyreduce:
     break;
 
   case 71: /* attr: TIPFONT  */
-#line 385 "TCML.y"
+#line 387 "TCML.y"
                                         {
 						TCML_TRACE("attr			->TIPFONT\n");
 						tcml_attr = TIPFONT;
@@ -1980,7 +1980,7 @@ yyreduce:
     break;
 
   case 72: /* attr: COLOR  */
-#line 390 "TCML.y"
+#line 392 "TCML.y"
                                         {
 						TCML_TRACE("attr			->COLOR\n");
 						tcml_attr = COLOR;
@@ -1989,7 +1989,7 @@ yyreduce:
     break;
 
   case 73: /* attr: SUPER  */
-#line 395 "TCML.y"
+#line 397 "TCML.y"
                                         {
 						TCML_TRACE("attr			->SUPER\n");
 						tcml_attr = SUPER;
@@ -1998,7 +1998,7 @@ yyreduce:
     break;
 
   case 74: /* attr: SUB  */
-#line 400 "TCML.y"
+#line 402 "TCML.y"
                                         {
 						TCML_TRACE("attr			->SUB\n");
 						tcml_attr = SUB;
@@ -2007,7 +2007,7 @@ yyreduce:
     break;
 
   case 75: /* attr: SUPERLEVEL  */
-#line 405 "TCML.y"
+#line 407 "TCML.y"
                                         {
 						TCML_TRACE("attr			->SUPERLEVEL\n");
 						tcml_attr = SUPERLEVEL;
@@ -2016,7 +2016,7 @@ yyreduce:
     break;
 
   case 76: /* attr: TOOLTIP  */
-#line 410 "TCML.y"
+#line 412 "TCML.y"
                                         {
 						TCML_TRACE("attr			->TOOLTIP\n");
 						tcml_attr = TOOLTIP;
@@ -2025,7 +2025,7 @@ yyreduce:
     break;
 
   case 77: /* attr: PASSWORD  */
-#line 415 "TCML.y"
+#line 417 "TCML.y"
                                         {
 						TCML_TRACE("attr			->PASSWORD\n");
 						tcml_attr = PASSWORD;
@@ -2034,7 +2034,7 @@ yyreduce:
     break;
 
   case 78: /* attr: STATEBUTTON  */
-#line 420 "TCML.y"
+#line 422 "TCML.y"
                                         {
 						TCML_TRACE("attr			->STATEBUTTON\n");
 						tcml_attr = STATEBUTTON;
@@ -2043,7 +2043,7 @@ yyreduce:
     break;
 
   case 79: /* attr: TEST  */
-#line 425 "TCML.y"
+#line 427 "TCML.y"
                                         {
 						TCML_TRACE("attr			->TEST\n");
 						tcml_attr = TEST;
@@ -2052,7 +2052,7 @@ yyreduce:
     break;
 
   case 80: /* set_attr: attr SET value  */
-#line 431 "TCML.y"
+#line 433 "TCML.y"
                                         {
 						TCML_TRACE("set_attr		->attr SET value\n");
 						{
@@ -2072,7 +2072,7 @@ yyreduce:
     break;
 
   case 81: /* set_attr_list: set_attr  */
-#line 448 "TCML.y"
+#line 450 "TCML.y"
                                         {
 						TCML_TRACE("set_attr_list		->set_attr\n");
 					}
@@ -2080,7 +2080,7 @@ yyreduce:
     break;
 
   case 82: /* set_attr_list: set_attr_list set_attr  */
-#line 452 "TCML.y"
+#line 454 "TCML.y"
                                         {
 						TCML_TRACE("set_attr_list		->set_attr_list set_attr\n");
 					}
@@ -2088,7 +2088,7 @@ yyreduce:
     break;
 
   case 83: /* component_type: COMPONENT  */
-#line 457 "TCML.y"
+#line 459 "TCML.y"
                                         {
 						TCML_TRACE("component_type		->COMPONENT\n");
 						tcml_type = TCML_TYPE_COMPONENT;
@@ -2097,7 +2097,7 @@ yyreduce:
     break;
 
   case 84: /* component_type: BUTTON  */
-#line 462 "TCML.y"
+#line 464 "TCML.y"
                                         {
 						TCML_TRACE("component_type		->BUTTON\n");
 						tcml_type = TCML_TYPE_BUTTON;
@@ -2106,7 +2106,7 @@ yyreduce:
     break;
 
   case 85: /* component_type: SCROLL  */
-#line 467 "TCML.y"
+#line 469 "TCML.y"
                                         {
 						TCML_TRACE("component_type		->SCROLL\n");
 						tcml_type = TCML_TYPE_SCROLL;
@@ -2115,7 +2115,7 @@ yyreduce:
     break;
 
   case 86: /* component_type: EDIT  */
-#line 472 "TCML.y"
+#line 474 "TCML.y"
                                         {
 						TCML_TRACE("component_type		->EDIT\n");
 						tcml_type = TCML_TYPE_EDIT;
@@ -2124,7 +2124,7 @@ yyreduce:
     break;
 
   case 87: /* component_type: LIST  */
-#line 477 "TCML.y"
+#line 479 "TCML.y"
                                         {
 						TCML_TRACE("component_type		->LIST\n");
 						tcml_type = TCML_TYPE_LIST;
@@ -2133,7 +2133,7 @@ yyreduce:
     break;
 
   case 88: /* component_type: COMBO  */
-#line 482 "TCML.y"
+#line 484 "TCML.y"
                                         {
 						TCML_TRACE("component_type		->COMBO\n");
 						tcml_type = TCML_TYPE_COMBO;
@@ -2142,7 +2142,7 @@ yyreduce:
     break;
 
   case 89: /* component_type: TABCTRL  */
-#line 487 "TCML.y"
+#line 489 "TCML.y"
                                         {
 						TCML_TRACE("component_type		->TABCTRL\n");
 						tcml_type = TCML_TYPE_TABCTRL;
@@ -2151,7 +2151,7 @@ yyreduce:
     break;
 
   case 90: /* component_type: GAUGE  */
-#line 492 "TCML.y"
+#line 494 "TCML.y"
                                         {
 						TCML_TRACE("component_type		->GAUGE\n");
 						tcml_type = TCML_TYPE_GAUGE;
@@ -2160,7 +2160,7 @@ yyreduce:
     break;
 
   case 91: /* component_type: METER  */
-#line 497 "TCML.y"
+#line 499 "TCML.y"
                                         {
 						TCML_TRACE("component_type		->METER\n");
 						tcml_type = TCML_TYPE_METER;
@@ -2169,7 +2169,7 @@ yyreduce:
     break;
 
   case 92: /* component_type: IMAGELIST  */
-#line 502 "TCML.y"
+#line 504 "TCML.y"
                                         {
 						TCML_TRACE("component_type		->IMAGELIST\n");
 						tcml_type = TCML_TYPE_IMAGELIST;
@@ -2178,7 +2178,7 @@ yyreduce:
     break;
 
   case 93: /* start_component_sign: BRACKET_OPEN component_type  */
-#line 508 "TCML.y"
+#line 510 "TCML.y"
                                         {
 						TCML_TRACE("start_component_sign	->BRACKET_OPEN component_type\n");
 						if(0!=add_component(tcml_type))
@@ -2191,7 +2191,7 @@ yyreduce:
     break;
 
   case 94: /* start_component: start_component_sign set_attr_list BRACKET_CLOSE  */
-#line 518 "TCML.y"
+#line 520 "TCML.y"
                                         {
 						TCML_TRACE("start_component		->start_component_sign set_attr_list BRACKET_CLOSE\n");
 					}
@@ -2199,7 +2199,7 @@ yyreduce:
     break;
 
   case 95: /* start_component: start_component_sign BRACKET_CLOSE  */
-#line 522 "TCML.y"
+#line 524 "TCML.y"
                                         {
 						TCML_TRACE("start_component		->start_component_sign BRACKET_CLOSE\n"); 
 					}
@@ -2207,7 +2207,7 @@ yyreduce:
     break;
 
   case 96: /* end_component_sign: BRACKET_OPEN SLASH component_type  */
-#line 527 "TCML.y"
+#line 529 "TCML.y"
                                         {
 						TCML_TRACE("end_component_sign	->BRACKET_OPEN SLASH component_type\n");
 						if(0!=close_current_component(tcml_type))
@@ -2220,7 +2220,7 @@ yyreduce:
     break;
 
   case 97: /* end_component: end_component_sign BRACKET_CLOSE  */
-#line 537 "TCML.y"
+#line 539 "TCML.y"
                                         {
 						TCML_TRACE("end_component		->end_component_sign BRACKET_CLOSE\n");
 					}
@@ -2228,7 +2228,7 @@ yyreduce:
     break;
 
   case 98: /* component_def: start_component component_def_list end_component  */
-#line 542 "TCML.y"
+#line 544 "TCML.y"
                                         {
 						TCML_TRACE("component_def		->start_component component_def_list end_component\n");
 					}
@@ -2236,7 +2236,7 @@ yyreduce:
     break;
 
   case 99: /* component_def: start_component end_component  */
-#line 546 "TCML.y"
+#line 548 "TCML.y"
                                         {
 						TCML_TRACE("component_def		->start_component end_component\n");
 					}
@@ -2244,7 +2244,7 @@ yyreduce:
     break;
 
   case 100: /* component_def_list: component_def  */
-#line 551 "TCML.y"
+#line 553 "TCML.y"
                                         {
 						TCML_TRACE("component_def_list	->component_def\n");
 					}
@@ -2252,7 +2252,7 @@ yyreduce:
     break;
 
   case 101: /* component_def_list: component_def_list component_def  */
-#line 555 "TCML.y"
+#line 557 "TCML.y"
                                         {
 						TCML_TRACE("component_def_list	->component_def_list component_def\n");
 					}
@@ -2260,7 +2260,7 @@ yyreduce:
     break;
 
   case 102: /* start_frame_sign: BRACKET_OPEN FRAME  */
-#line 560 "TCML.y"
+#line 562 "TCML.y"
                                         {
 						TCML_TRACE("start_frame_sign		->BRACKET_OPEN FRAME\n");
 						if(0!=add_frame())
@@ -2273,7 +2273,7 @@ yyreduce:
     break;
 
   case 103: /* start_frame: start_frame_sign set_attr_list BRACKET_CLOSE  */
-#line 570 "TCML.y"
+#line 572 "TCML.y"
                                         {
 						TCML_TRACE("start_frame_sign	->BRACKET_OPEN FRAME set_attr_list BRACKET_CLOSE\n");	
 					}
@@ -2281,7 +2281,7 @@ yyreduce:
     break;
 
   case 104: /* start_frame: start_frame_sign BRACKET_CLOSE  */
-#line 574 "TCML.y"
+#line 576 "TCML.y"
                                         {
 						TCML_TRACE("start_frame_sign	->BRACKET_OPEN FRAME BRACKET_CLOSE\n");
 					}
@@ -2289,7 +2289,7 @@ yyreduce:
     break;
 
   case 105: /* end_frame: BRACKET_OPEN SLASH FRAME BRACKET_CLOSE  */
-#line 579 "TCML.y"
+#line 581 "TCML.y"
                                         {
 						TCML_TRACE("end_frame		->BRACKET_OPEN SLASH FRAME BRACKET_CLOSE\n");
 
@@ -2298,7 +2298,7 @@ yyreduce:
     break;
 
   case 106: /* frame_def: start_frame component_def_list end_frame  */
-#line 585 "TCML.y"
+#line 587 "TCML.y"
                                         {
 						TCML_TRACE("frame_def		->start_frame component_def_list end_frame\n");
 					}
@@ -2306,7 +2306,7 @@ yyreduce:
     break;
 
   case 107: /* frame_def: start_frame end_frame  */
-#line 589 "TCML.y"
+#line 591 "TCML.y"
                                         {
 						TCML_TRACE("frame_def		->start_frame end_frame\n");
 					}
@@ -2314,7 +2314,7 @@ yyreduce:
     break;
 
   case 108: /* start_tcml: BRACKET_OPEN TCML BRACKET_CLOSE  */
-#line 594 "TCML.y"
+#line 596 "TCML.y"
                                         {
 						TCML_TRACE("start_tcml		->BRACKET_OPEN TCML BRACKET_CLOSE\n");
 					}
@@ -2322,7 +2322,7 @@ yyreduce:
     break;
 
   case 109: /* end_tcml: BRACKET_OPEN SLASH TCML BRACKET_CLOSE  */
-#line 599 "TCML.y"
+#line 601 "TCML.y"
                                         {
 						TCML_TRACE("end_tcml		->BRACKET_OPEN SLASH TCML BRACKET_CLOSE\n");
 					}
@@ -2330,7 +2330,7 @@ yyreduce:
     break;
 
   case 110: /* frame_def_list: frame_def  */
-#line 604 "TCML.y"
+#line 606 "TCML.y"
                                         {
 						TCML_TRACE("frame_def_list		->frame_def\n");
 					}
@@ -2338,7 +2338,7 @@ yyreduce:
     break;
 
   case 111: /* frame_def_list: frame_def_list frame_def  */
-#line 608 "TCML.y"
+#line 610 "TCML.y"
                                         {
 						TCML_TRACE("frame_def_list		->frame_def_list frame_def\n");
 					}
@@ -2346,7 +2346,7 @@ yyreduce:
     break;
 
   case 112: /* root: start_tcml header frame_def_list end_tcml  */
-#line 613 "TCML.y"
+#line 615 "TCML.y"
                                         {
 						TCML_TRACE("root			->start_tcml header frame_def_list end_tcml\n");
 						return 0;
@@ -2548,7 +2548,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 618 "TCML.y"
+#line 620 "TCML.y"
 
 
 /* programs */

@@ -23,6 +23,8 @@ extern char tcml_identifier[MAX_TCML_SYMBOL];
 %}
 
 
+%define api.prefix {TCML}
+
 /*
  * Declare the type of values in the grammar
  */

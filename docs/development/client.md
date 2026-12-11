@@ -26,7 +26,7 @@ bison 3.8.2), from inside `Lib/Own/TCML/TCML`:
 
 ```powershell
 win_flex -PTCML -o TCML.l.cpp TCML.l
-win_bison "-Dapi.prefix={TCML}" --header=TCML.cpp.h -o TCML.cpp TCML.y
+win_bison --header=TCML.cpp.h -o TCML.cpp TCML.y
 ```
 
 Rider can open `Client/` as a CMake project for editing and debugging, but still needs the Visual
