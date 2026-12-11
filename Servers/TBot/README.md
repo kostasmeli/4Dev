@@ -87,6 +87,31 @@ database. Then everything is removed, the bots' PvP points are restored, and the
 bought guards go with the map). The first part also checks the founder's 10 guild skills, the second the guild falling a
 level when a member joins below its level's minimum. 59 checks in all.
 
+## Scenario: channelmail (mail between map servers, issue #16)
+
+`--Bot:Scenario=channelmail` (two bots: `--Bot:Account`, `--Bot:Account2`, `--Bot:Password`, `--Bot:GameConnectionString`, `--Bot:ChannelPorts`;
+use dedicated accounts such as `tbotml1`/`tbotml2` that already have a character) puts A on channel 1 (server 1) and B on channel 2 (server 2).
+A sends B a package mail with a backpack item and money (`CS_POSTSEND_REQ`); B is told once (`CS_POSTRECV_ACK`, the packet behind the client's
+new-mail notice), lists and opens it, takes the item and money (`CS_POSTGETITEM_REQ`), a second take gets nothing, and the mail is deleted. Then B
+sends A one the other way. A sends B a cash-shop present, whose letter is a server letter on the Wolverine queues (`DeliverServerMail` on any
+node, then `MailDelivered` to the World): B is told once, and the queues, dead letters, handled envelopes and `TOperatorPostOperation` receipts
+are checked. B logs out; A sends B a mail with an item and a second present while it is offline, and B logs in on channel 3 and finds both in
+its mailbox. Items and money must move once (checked in the database after logout) and both characters' `TCharacterSaveFence` and
+`TCharacterSaveQueue` rows must drain. The test gives A 1000 cash (`TCASHTESTTABLE`); everything it creates is removed and the money put back. 42 checks.
+The .NET map sends no `CS_POSTINFO_ACK` at login (the C++ map does), so the scenario only reports that.
+
+Fixtures are item rows with fixed ids in backpack slots 10 (A and B) and 11 (A); the scenario refuses to start (exit 2) if one of those slots or ids is taken, and removes only those rows and the rows the server made from them (item ids above the highest one before the run), never the characters' own items. Wolverine's handled envelopes are purged after their retention time, so the run counts its own `DeliverServerMail` and `MailDelivered` envelopes by id (ids not there before the run) instead of comparing totals; the delete of each mail is sent only after the receiver's take is saved, because the map drops a delete without an answer while a mail operation of that character is unapplied.
+A new character also gets a reserved letter (`TRESERVEDPOST`, a scam notice with an item) that the world delivers on a later minute tick; the
+scenario waits until none is pending for either bot, so it cannot land in the middle of a run.
+
+## Scenario: mailtake (taking a mail's contents again and again)
+
+`--Bot:Scenario=mailtake` (same arguments as `channelmail`; `--Bot:MailTakeRounds`, default 50) passes one item and 5 copper back and forth between A
+(channel 1) and B (channel 2). The receiver opens each mail and sends three `CS_POSTGETITEM_REQ` back to back without waiting. Exactly one must
+succeed (the others are refused with POST_INTERNAL while the first take's save record is unapplied, or POST_NOITEM/POST_NOTFOUND), with one money
+and one item notice. After the save fence and queue drain, SQL must hold the item once in the receiver's bag, none in a mail, and the money as
+the sends and the single take add up to; then the mail is deleted and none may be left.
+
 ## Scenario: social (friends, messenger, block list, soulmates)
 
 `--Bot:Scenario=social` (same arguments) needs no restart. A asks B to be friends; A makes a friend group, puts B in it,

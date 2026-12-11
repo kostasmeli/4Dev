@@ -63,6 +63,9 @@ public sealed class BotConfig
     /// mail, hotkeys, bags and teleport between <see cref="Account"/> and <see cref="Account2"/>.</summary>
     public string Scenario { get; set; } = "";
 
+    /// <summary>The number of mails the mailtake scenario sends (one burst of takes each).</summary>
+    public int MailTakeRounds { get; set; } = 50;
+
     /// <summary>The second bot's account for a scenario (same password, first character).</summary>
     public string Account2 { get; set; } = "";
 

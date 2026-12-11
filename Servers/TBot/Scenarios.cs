@@ -123,7 +123,7 @@ public static partial class Scenarios
 
     public static async Task<int> RunAsync(BotConfig cfg, CancellationToken ct)
     {
-        if (cfg.Scenario is not ("channel" or "features" or "castle" or "guild" or "social" or "corps" or "auction" or "minigame" or "drops" or "events" or "balance" or "heroes" or "arena" or "tournament" or "battlequeue" or "itemleftovers" or "cashshop" or "gm")) { Console.Error.WriteLine($"unknown scenario '{cfg.Scenario}'"); return 2; }
+        if (cfg.Scenario is not ("channel" or "channelmail" or "mailtake" or "features" or "castle" or "guild" or "social" or "corps" or "auction" or "minigame" or "drops" or "events" or "balance" or "heroes" or "arena" or "tournament" or "battlequeue" or "itemleftovers" or "cashshop" or "gm")) { Console.Error.WriteLine($"unknown scenario '{cfg.Scenario}'"); return 2; }
         if (cfg.Scenario == "channel")                                                                    // ChannelScenario.cs: one bot
         {
             if (cfg.GameConnectionString.Length > 0) return await RunChannelAsync(cfg);
@@ -135,6 +135,8 @@ public static partial class Scenarios
             Console.Error.WriteLine($"the {cfg.Scenario} scenario needs --Bot:Account2 and --Bot:GameConnectionString");
             return 2;
         }
+        if (cfg.Scenario == "mailtake") return await RunMailTakeAsync(cfg); // MailTakeScenario.cs
+        if (cfg.Scenario == "channelmail") return await RunChannelMailAsync(cfg); // ChannelMailScenario.cs
         if (cfg.Scenario == "castle") return await RunCastleAsync(cfg);     // CastleScenario.cs
         if (cfg.Scenario == "guild") return await RunGuildAsync(cfg);       // GuildScenario.cs
         if (cfg.Scenario == "social") return await RunSocialAsync(cfg);     // SocialScenario.cs
