@@ -160,9 +160,9 @@ public sealed partial class MapService
             if (s.Grid is not null) ExitMap(s, opened);
             s.Char = null;
             if (!await TryEnsureCharAsync(s)) return;
-            CopyWorldFields(opened, s.Char!);
             if (s.WorldFieldsApplied)
             {
+                CopyWorldFields(opened, s.Char!);           // a first login has none yet: the fresh read's own (AidCountry) stand
                 await PrepareMainStateAsync(s, s.Char!);
                 if (s.Char is null) return;
                 RestoreSavedRecalls(s, s.Char);
@@ -637,12 +637,20 @@ public sealed partial class MapService
             _log.LogWarning("Char {Char} has a save queued on another Map server; entry denied until it is applied.", s.CharId);
         }
         catch (Exception ex) { _log.LogWarning(ex, "Fence check for char {Char} failed; entry denied.", s.CharId); }
+        DenyEntry(s);
+        return false;
+    }
+
+    // Removed from the registry here, so the disconnect's bill cleanup (current-session guard) would skip it: erase the bills the
+    // CONNECT-time load registered now, or this server would keep returning them while the character plays elsewhere.
+    private void DenyEntry(ClientSession s)
+    {
+        if (s.CharId != 0 && ReferenceEquals(_state.FindByChar(s.CharId), s)) EraseBill(s.CharId, 0);
         s.EntryValidated = false;
         s.IsMain = false;
         _state.Remove(s);
         SendCS_CONNECT_ACK(s, ConnectResult.Internal, null);
         s.Conn.Close();
-        return false;
     }
 
     private async Task<bool> TryEnsureCharAsync(ClientSession s)
@@ -651,11 +659,7 @@ public sealed partial class MapService
         catch (Exception ex)
         {
             _log.LogWarning(ex, "Character load failed for {Char}; entry denied.", s.CharId);
-            s.EntryValidated = false;
-            s.IsMain = false;
-            _state.Remove(s);
-            SendCS_CONNECT_ACK(s, ConnectResult.Internal, null);
-            s.Conn.Close();
+            DenyEntry(s);
             return false;
         }
     }
