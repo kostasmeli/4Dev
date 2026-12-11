@@ -26,7 +26,7 @@ internal static class GorTrainingLifecycleCheck
         static byte[] Exec(uint id)=>new PacketWriter(Msg.CS_QUESTEXEC_REQ).WriteUInt32(id).WriteByte(0).WriteUInt32(0).ToArray();
         void Enter()
         {
-            state=new();channel=new();map=new(new MapServerOptions{Channels=new byte[]{1}},state,new World(),null,t,NullLogger<MapService>.Instance, NullLogger.Instance);
+            state=new();channel=new();map=new(new MapServerOptions(),state,new World(),null,t,NullLogger<MapService>.Instance, NullLogger.Instance);
             map.InitQuests();map.ApplyItemIdSeed(seed+=1000);
             foreach(var n in t.Npcs.Values)map.AddNpc(new(){Id=n.Id,Country=n.Country,MapId=n.MapId,Type=n.Type});
             session=new(channel){CharId=1,UserId=1,Key=11,IsMain=true,State=EnterState.InGame,Channel=1,Char=ch};state.Register(session);
@@ -106,7 +106,7 @@ internal static class GorTrainingLifecycleCheck
         }
         Require((await Kill(801)).CorpseInven.Items.Count==0,"Certificate dropped after completion");
         // The approved fixed population must load from SQL and respect its configured delay.
-        t.MonsterSpawns.RemoveAll(x=>x.Spawn.Id!=32404);state=new();map=new(new MapServerOptions{Channels=new byte[]{1}},state,new World(),null,t,NullLogger<MapService>.Instance, NullLogger.Instance);map.InitMonsterSpawns();map.RunMonsterRegen(60000);
+        t.MonsterSpawns.RemoveAll(x=>x.Spawn.Id!=32404);state=new();map=new(new MapServerOptions(),state,new World(),null,t,NullLogger<MapService>.Instance, NullLogger.Instance);map.InitMonsterSpawns();map.RunMonsterRegen(60000);
         Require(state.AllMonsters().Single().ChartId==801,"Approved Moray did not initialize");
         Console.WriteLine(JsonSerializer.Serialize(new{Passed=passed,SequentialMissions=14,NativeQuestAndInventoryReload=true,RealClientVerified=false}));
     }

@@ -27,10 +27,11 @@ public sealed class CashShopPersistenceTests
         public void AssertLease() { if (BlockDrain) throw new IOException("Hold background application"); Inner.AssertLease(); }
         public long Boundary => Inner.Boundary;
         public int Count => Inner.Count;
-        public long Append(Guid id, string checksum, string payload)
+        public bool IsFencedByOther(uint charId) => Inner.IsFencedByOther(charId);
+        public long Append(Guid id, string checksum, string payload, IReadOnlyCollection<uint> chars)
         {
             if (FailAppend) throw new IOException("SQL queue unavailable");
-            long sequence = Inner.Append(id, checksum, payload);
+            long sequence = Inner.Append(id, checksum, payload, chars);
             if (AppendThenFail) { AppendThenFail = false; throw new IOException("SQL answer lost after commit"); }
             return sequence;
         }

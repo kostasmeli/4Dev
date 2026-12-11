@@ -6,7 +6,7 @@ namespace TMap.Server.Tests;
 /// can assert what the audit trail recorded.</summary>
 internal sealed class CapturingLogger : ILogger
 {
-    internal sealed record Entry(EventId Event, LogLevel Level, string Message, IReadOnlyDictionary<string, object?> Properties);
+    internal sealed record Entry(EventId Event, LogLevel Level, string Message, IReadOnlyDictionary<string, object?> Properties, Exception? Exception = null);
 
     public List<Entry> Entries { get; } = new();
 
@@ -18,7 +18,7 @@ internal sealed class CapturingLogger : ILogger
         var props = state is IEnumerable<KeyValuePair<string, object?>> pairs
             ? pairs.ToDictionary(p => p.Key, p => p.Value)
             : new Dictionary<string, object?>();
-        Entries.Add(new Entry(eventId, logLevel, formatter(state, exception), props));
+        Entries.Add(new Entry(eventId, logLevel, formatter(state, exception), props, exception));
     }
 
     public Entry Single(EventId id) => Entries.Single(e => e.Event == id);

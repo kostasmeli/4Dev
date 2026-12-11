@@ -17,7 +17,7 @@ internal static class MorayDefenseCheck
         using var proof = JsonDocument.Parse(await File.ReadAllTextAsync(proposalPath));
         var expected = proof.RootElement.GetProperty(before ? "attribute_before" : "attribute_after");
         var state = new MapState();
-        var service = new MapService(new MapServerOptions { Channels = new byte[] { 1 } }, state, new Sink(), null, templates, NullLogger<MapService>.Instance, NullLogger.Instance);
+        var service = new MapService(new MapServerOptions(), state, new Sink(), null, templates, NullLogger<MapService>.Instance, NullLogger.Instance);
         service.SpawnRng = new Random(1); service.InitMonsterSpawns(); service.RunMonsterRegen(60000);
         var mon = state.FindMonster(Monster.MakeId(32404, 1, 0)) ?? throw new InvalidOperationException("Training Moray did not spawn from SQL");
         static void Require(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); }

@@ -572,3 +572,15 @@ here is a no-op. The occupation transaction also reads this table first and, for
 checks the table at startup. Live check: `dotnet run --project Tools/QuestEngineCheck -- --castle-war-rollback Database/migrations/075_castle_war_state.sql
 Database/migrations/076_territory_war_settled.sql` (rolled back; creates the table inside its transaction when missing). Operator note: a `TCastleWar` row of a
 fort, mission or sky garden that stays after its war is over (an unreadable payload) can be deleted by hand once no `TTerritoryWarSettled` row has its `WarId`.
+
+### 077 Character save fence
+
+`077_character_save_fence.sql` (issue #16, phase 1: one map server per channel) creates `TCharacterSaveFence` (`Sequence` FK to `TCharacterSaveQueue` `ON DELETE CASCADE`,
+`OwnerKey`, `CharId`; PK `(Sequence, CharId)`; index `(CharId, OwnerKey)`). Each Map server has its own save queue (one `OwnerKey` per server). The Map writes one fence row
+per affected character in the same SQL batch as every queue append (a full snapshot, both sides of an exchange, direct item changes, a mail or auction operation) and the row
+disappears with its queue row when the entry is applied. A server about to load a character (connect, or the read-back of a main change) refuses with CN_INTERNAL while a row
+of ANOTHER owner fences it, so a character moving to another channel server is never read from a row an old server's queued write is about to change. Schema only, idempotent.
+**Apply it before the Map image**: the Map checks the table when it opens its queue. The game database runs at compatibility level 100 (no `OPENJSON`), so the append passes the
+characters as XML. Live check: `dotnet run --project Tools/QuestEngineCheck -- --save-fence-rollback Database/migrations/077_character_save_fence.sql` (one transaction, rolled
+back; it applies the migration twice inside it and runs the shipped append and fence queries). Operator note: a fence row can only outlive its record if the record is deleted by
+hand without cascade, which the FK prevents; to release a character whose old server is gone for good, drain or delete that server's `TCharacterSaveQueue` rows (see 043).

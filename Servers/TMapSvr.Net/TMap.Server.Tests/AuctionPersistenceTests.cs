@@ -17,11 +17,12 @@ internal sealed class JournalStore : ICharacterSaveQueueStore
     public void AssertLease() { if (BlockDrain) throw new IOException("Hold background application"); Inner.AssertLease(); }
     public long Boundary => Inner.Boundary;
     public int Count => Inner.Count;
-    public long Append(Guid id, string checksum, string payload)
+    public bool IsFencedByOther(uint charId) => Inner.IsFencedByOther(charId);
+    public long Append(Guid id, string checksum, string payload, IReadOnlyCollection<uint> chars)
     {
         BeforeAppend?.Invoke();
         if (FailAppend) throw new IOException("SQL queue unavailable");
-        return Inner.Append(id, checksum, payload);
+        return Inner.Append(id, checksum, payload, chars);
     }
     public IReadOnlyList<StoredCharacterSave> Read(long boundary) => Inner.Read(boundary);
     public void Acknowledge(long sequence) => Inner.Acknowledge(sequence);

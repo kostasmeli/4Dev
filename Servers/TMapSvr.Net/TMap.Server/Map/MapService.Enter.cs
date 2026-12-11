@@ -145,7 +145,20 @@ public sealed partial class MapService
             s.EntryValidated = true;
         }
 
-        if (!await TryEnsureCharAsync(s)) return;
+        if (dbLoad != 0 && s.WorldFieldsApplied && s.Char is { } secondary)
+        {
+            // A main change (C++ bDBLoad): the character is read back from SQL, where the old main left its last word, not taken from
+            // this connection's copy, made when it was opened and before the old main released it. The world's fields are kept.
+            if (s.Grid is not null) ExitMap(s, secondary);
+            s.Char = null;
+            if (!await TryEnsureCharAsync(s)) return;
+            CopyWorldFields(secondary, s.Char!);
+            await PrepareMainStateAsync(s, s.Char!);
+            if (s.Char is null) return;
+            RestoreSavedRecalls(s, s.Char);
+            SummonTamedAtLogin(s, s.Char);
+        }
+        else if (!await TryEnsureCharAsync(s)) return;
         var ch = s.Char!;
 
         // TEnterServer succeeded for this exact session before any successful world response.
@@ -229,16 +242,11 @@ public sealed partial class MapService
         // C++ OnMW_CHARINFO_REQ, before CHARINFO_ACK: the ladder check, then the titles; gold is re-checked on every change.
         CheckMonthRank(ch, ch.Country, ch.MonthPvPoint, ch.PvpTotalPoint);
         LoginTitles(s, ch);
-        ch.MoneyChecked = c => GetTitle(s, c, GoldTitle, c.Gold, start: true);
-
         // The saddle goes first (C++ OnDM_LOADCHAR_ACK sends it before the world's CHARINFO step).
         var saddle = ch.Saddle ?? default;
         SendCS_SENDSADDLE_REQ(s, saddle.ItemId, saddle.EndTime, saddle.Type, openUi: false);
 
-        // C++ OnMW_CHARINFO_REQ: the guild skills first, among the skills the character info carries (MapService.GuildSkill.cs).
-        await RefreshGuildSkills(s, notify: false);
-        await LoadProtected(ch);                                // C++ OnDM_LOADCHAR_REQ (MapService.Social.cs)
-        await LoadAuctionLists(ch);                             // … and its auction lists (MapService.Auction.cs)
+        await PrepareMainStateAsync(s, ch);
         if (s.Char != ch) return;
 
         // This is where the client actually receives its character (see agent analysis, item 5).
@@ -257,6 +265,17 @@ public sealed partial class MapService
         RestoreSavedRecalls(s, ch);  // C++ OnDM_LOADCHAR_ACK: the summons saved at logout, before…
         SummonTamedAtLogin(s, ch);   // C++ InitCharInfo ends with the sorcerer's tamed monster
         SendHelpOnEnter(s, ch);      // C++ OnMW_CHARINFO_REQ ends with the help message (MapService.Gm.cs)
+    }
+
+    /// <summary>What a main server needs about its character besides the row: the gold title check, the guild skills (C++ OnMW_CHARINFO_REQ,
+    /// MapService.GuildSkill.cs), the protected list (C++ OnDM_LOADCHAR_REQ, MapService.Social.cs) and its auction lists (MapService.Auction.cs).
+    /// No client packet: the first login and a main change both run it, the client already has the character.</summary>
+    private async Task PrepareMainStateAsync(ClientSession s, Character ch)
+    {
+        ch.MoneyChecked = c => GetTitle(s, c, GoldTitle, c.Gold, start: true);
+        await RefreshGuildSkills(s, notify: false);
+        await LoadProtected(ch);
+        await LoadAuctionLists(ch);
     }
 
     private void OnMW_ROUTE_REQ(PacketReader r)
@@ -294,6 +313,7 @@ public sealed partial class MapService
         // The world tells the map the char's live state. We read the leading fields we model and overlay
         // them onto the loaded character (the deep block — recall-mons, soulmate, comment — is skipped;
         // the reader tolerates a partial read).
+        s.WorldFieldsApplied = true;
         ch.StartAct = r.ReadByte();
         ch.Name = r.ReadString();
         ch.MapId = r.ReadUInt16();
@@ -379,8 +399,13 @@ public sealed partial class MapService
     {
         uint charId = r.ReadUInt32();
         uint key = r.ReadUInt32();
-        var s = _state.FindByChar(charId);
-        s?.Conn.Close();
+        if (_state.FindByChar(charId) is not { } s) return;
+        // C++ OnMW_CLOSECHAR_REQ: the world no longer needs this connection (the character moved to another server): leave the map and
+        // tell the client to hang up; the character itself goes on in the world.
+        s.CloseAll = false;
+        if (s.Grid is not null && s.Char is { } ch) ExitMap(s, ch);
+        var w = new PacketWriter(Msg.CS_SHUTDOWN_ACK);
+        s.Send(w);
     }
 
     private void OnMW_TERMINATE_REQ(PacketReader r)
@@ -601,6 +626,9 @@ public sealed partial class MapService
             {
                 AppendKeptOperations(s.CharId);   // a kept operation (a cash item to mail back) must be journaled before the bag is loaded; a failure denies entry
                 await RecoverPendingSavesAsync(); // previous logout must finish before a new load
+                // Another server (another channel) still has a save of this character queued: its row is stale. Deny, do not load.
+                if (SaveQueue.IsFencedByOther(s.CharId))
+                    throw new IOException($"Character {s.CharId} has a save queued on another Map server; entry denied until it is applied.");
                 var row = await _gameDb.LoadCharAsync(s.CharId);
                 if (row is CharLoadRow c)
                 {

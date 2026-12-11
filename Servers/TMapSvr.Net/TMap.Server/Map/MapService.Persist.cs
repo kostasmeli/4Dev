@@ -330,9 +330,9 @@ public sealed partial class MapService
         }
     }
 
-    private Task QueueCharacterSave(ClientSession s, PostOperation? post = null)
+    private Task QueueCharacterSave(ClientSession s, PostOperation? post = null, bool releasing = false)
     {
-        if (_capturingQuestPost is not null || _gameDb is null || !s.IsMain || s.Char is not { DbLoaded: true, TournamentBackup: null } ch)
+        if (_capturingQuestPost is not null || _gameDb is null || (!s.IsMain && !releasing) || s.Char is not { DbLoaded: true, TournamentBackup: null } ch)
         {
             // A mail operation must never be silently skipped: the caller discards its responses and quarantines the player.
             return post is null ? Task.CompletedTask : throw new InvalidOperationException("A mail operation cannot be journaled for this character.");
@@ -473,6 +473,7 @@ public sealed partial class MapService
     private SqlSaveQueue? _saveQueue;
     public ICharacterSaveQueueStore? SaveQueueStore { get; set; }
     private SqlSaveQueue SaveQueue => _saveQueue ??= CreateSaveQueue();
+    internal bool IsFencedByOther(uint charId) => SaveQueue.IsFencedByOther(charId);
     private string SaveQueueOwner => _opt.SaveQueueName ?? $"{_opt.GroupId}-{_opt.ServerId}";
     private SqlSaveQueue CreateSaveQueue()
     {

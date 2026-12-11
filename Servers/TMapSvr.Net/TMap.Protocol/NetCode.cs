@@ -41,6 +41,7 @@ public static class Msg
     public const ushort CS_CONNECT_ACK = CS_MAP + 0x0002;   // sent only on error (TCONNECT_RESULT)
     public const ushort CS_INVALIDCHAR_ACK = CS_MAP + 0x0003;
     public const ushort CS_ADDCONNECT_ACK = CS_MAP + 0x0004;
+    public const ushort CS_SHUTDOWN_ACK = CS_MAP + 0x013B;  // the world closed this one connection of the character
     public const ushort CS_CHARINFO_ACK = CS_MAP + 0x0005;  // full char + spawn
     public const ushort CS_ENTER_ACK = CS_MAP + 0x0006;     // a nearby PLAYER entered view
     public const ushort CS_LEAVE_ACK = CS_MAP + 0x0007;     // a nearby PLAYER left view

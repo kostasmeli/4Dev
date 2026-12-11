@@ -61,6 +61,7 @@ public sealed partial class MapService
         CashStore = gameDb;
         SecurityCodeStore = gameDb;
         CloakStore = gameDb;
+        RouteStore = gameDb;
         _templates = templates;
         _log = log;
         _audit = audit;
@@ -111,7 +112,7 @@ public sealed partial class MapService
         }
 
         // Tell the world the char left this map (best-effort). The C++ closes via MW_CLOSECHAR / MW_TERMINATE.
-        if (session.CharId != 0 && _worldReady)
+        if (session.CharId != 0 && _worldReady && session.CloseAll)
             SendMW_CLOSECHAR_ACK(session.CharId, session.Key);
 
         if (session.Char is { } entrant) TournamentExitMap(session, entrant);   // C++ ExitMAP first: the real character back (MapService.TournamentMatch.cs)
@@ -604,6 +605,10 @@ public sealed partial class MapService
                 case Msg.MW_CHARSTATINFO_REQ: OnMW_CHARSTATINFO_REQ(r); break;
                 case Msg.MW_CHARSTATINFOANS_REQ: OnMW_CHARSTATINFOANS_REQ(r); break;
                 case Msg.MW_ROUTE_REQ: OnMW_ROUTE_REQ(r); break;
+                case Msg.MW_ROUTELIST_REQ: await OnMW_ROUTELIST_REQ(r); break;                            // MapService.Handoff.cs
+                case Msg.MW_MAPSVRLIST_REQ: OnMW_MAPSVRLIST_REQ(r); break;
+                case Msg.MW_ADDCONNECT_REQ: OnMW_ADDCONNECT_REQ(r); break;
+                case Msg.MW_RELEASEMAIN_REQ: await OnMW_RELEASEMAIN_REQ(r); break;
                 case Msg.MW_ENTERCHAR_REQ: await OnMW_ENTERCHAR_REQ(r); break;
                 case Msg.MW_MONTHRANKLIST_REQ: OnMW_MONTHRANKLIST_REQ(r); break;
                 case Msg.MW_MONTHRANKUPDATE_REQ: OnMW_MONTHRANKUPDATE_REQ(r); break;

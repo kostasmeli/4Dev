@@ -55,10 +55,10 @@ internal static class SqlSaveQueueCheck
             store.Open(new string('A', 64)); var id = Guid.NewGuid();
             string payload = JsonSerializer.Serialize(entry, SqlSaveQueue.Json);
             string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(payload)));
-            long seq = store.Append(id, hash, payload);
-            Require(store.Append(id, hash, payload) == seq && store.Count == 1, "Pending SQL enqueue identity replayed");
+            long seq = store.Append(id, hash, payload, [1u]);
+            Require(store.Append(id, hash, payload, [1u]) == seq && store.Count == 1, "Pending SQL enqueue identity replayed");
             bool mismatch = false;
-            try { store.Append(id, new string('B', 64), payload + " "); } catch (SqlException) { mismatch = true; }
+            try { store.Append(id, new string('B', 64), payload + " ", [1u]); } catch (SqlException) { mismatch = true; }
             Require(mismatch && store.Count == 1, "Changed SQL queue payload reused a pending identity");
             store.Acknowledge(seq);
         }

@@ -78,7 +78,7 @@ internal static class GorContentLifecycleCheck
             foreach(var reward in q.Rewards.Where(x=>x.RewardType==2))mask&=t.Items[(ushort)reward.RewardId].ClassId;
             Require(mask!=0,$"No compatible class for quest {q.QuestId}");
             byte cls=(byte)Enumerable.Range(0,6).First(x=>(mask&(1u<<x))!=0);
-            var state=new MapState();var map=new MapService(new MapServerOptions{Channels=new byte[]{1}},state,new World(),null,t,NullLogger<MapService>.Instance, NullLogger.Instance);
+            var state=new MapState();var map=new MapService(new MapServerOptions(),state,new World(),null,t,NullLogger<MapService>.Instance, NullLogger.Instance);
             map.InitQuests();map.InitSwitches();map.ApplyItemIdSeed(fixtureItemSeed+=1000);
             foreach(var npc in npcs.Values)map.AddNpc(new(){Id=npc.Id,Country=npc.Country,MapId=npc.MapId});
             var ch=new Character{CharId=id,Class=cls,Country=4,Level=90,Hp=100,MaxHp=100};ch.Invens.Add(new(){InvenId=255});

@@ -43,6 +43,15 @@ public sealed class ClientSession
     /// <summary>True once this map is the char's "main" server for the CHECKMAIN handshake.</summary>
     public bool IsMain { get; set; }
     public bool EntryValidated { get; set; }
+
+    /// <summary>The world joined this connection to the character (<c>MW_ENTERCHAR_REQ</c>): a secondary connection, as opposed to the
+    /// first login, whose <c>MW_ENTERSVR_REQ</c> comes before it.</summary>
+    internal bool WorldFieldsApplied { get; set; }
+
+    /// <summary>C++ <c>m_bCloseAll</c>: closing this connection ends the character in the world. False when the world itself asked to
+    /// close it (<c>MW_CLOSECHAR_REQ</c>, a connection the character no longer needs), which must not be echoed back as the
+    /// character leaving.</summary>
+    internal bool CloseAll { get; set; } = true;
     internal bool WelcomeMailChecked { get; set; }
     internal bool QuestPostRecoveryFailed { get; set; }
     /// <summary>A world-coordinated teleport is waiting for STARTTELEPORT / CONRESULT / client CONREADY.

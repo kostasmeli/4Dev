@@ -21,7 +21,7 @@ internal static class GorNavigationJourneyCheck
         foreach(var plan in document.RootElement.GetProperty("plans").EnumerateArray())
         {
             uint id=plan.GetProperty("quest_id").GetUInt32(),completion=plan.GetProperty("completion").GetProperty("dwQuestID").GetUInt32();ushort npc=plan.GetProperty("completion").GetProperty("dwTriggerID").GetUInt16();
-            var state=new MapState();var client=new Sink();var service=new MapService(new MapServerOptions{Channels=new byte[]{1}},state,new World(),null,templates,NullLogger<MapService>.Instance, NullLogger.Instance);
+            var state=new MapState();var client=new Sink();var service=new MapService(new MapServerOptions(),state,new World(),null,templates,NullLogger<MapService>.Instance, NullLogger.Instance);
             service.SpawnRng=new Random(1);service.QuestRng=new Random(1);service.InitNpcs();service.InitQuests();service.ApplyItemIdSeed(seed+=10000);service.InitMonsterSpawns();service.RunMonsterRegen(60000);
             var ch=new Character{CharId=1,Country=4,AidCountry=3,Class=0,Level=13,Hp=100,MaxHp=100};ch.Invens.Add(new(){InvenId=255});
             ch.Quests[id]=new QuestProgress{Template=templates.Quests[id],TriggerCount=1};
