@@ -152,6 +152,7 @@ services:
   mapsvr2:
     <<: *mapsvr-base
     container_name: araz-mapsvr2
+    pull_policy: never   # built by mapsvr; never pulled (a clean machine builds mapsvr first)
     depends_on:
       mssql-importer:
         condition: service_completed_successfully
@@ -169,6 +170,7 @@ services:
   mapsvr3:
     <<: *mapsvr-base
     container_name: araz-mapsvr3
+    pull_policy: never   # built by mapsvr; never pulled (a clean machine builds mapsvr first)
     depends_on:
       mssql-importer:
         condition: service_completed_successfully

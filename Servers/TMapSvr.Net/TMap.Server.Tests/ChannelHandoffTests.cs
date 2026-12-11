@@ -187,7 +187,11 @@ public class ChannelHandoffTests
         var retry = new ClientSession(again) { CharId = Char, UserId = Char + 1000, Key = Key, Channel = 2, State = EnterState.Entering, Char = new Character { CharId = Char }, EntryValidated = true };
         b.State.Register(retry);
         await b.Service.DispatchWorldAsync(MapTestHarness.EnterSvrReq(Char, Key, dbLoad: 1));
-        Assert.True(b.World.Has(Msg.MW_ENTERSVR_ACK));                                   // no fence, no reload (nothing joined it): the character is taken as is
+        // No fence now: the character is read from SQL again (never the copy the connection opened with, which may predate the drained save).
+        // This fixture has no SQL, so that read is what fails here.
+        Assert.False(b.World.Has(Msg.MW_ENTERSVR_ACK));
+        Assert.Equal((byte)ConnectResult.Internal, new PacketReader(Assert.Single(again.WithId(Msg.CS_CONNECT_ACK))).ReadByte());
+        Assert.Contains(b.Log.Entries, e => e.Exception is Microsoft.Data.SqlClient.SqlException);
     }
 
     [Fact]
@@ -356,6 +360,26 @@ public class ChannelHandoffTests
         await a.Service.DispatchWorldAsync(new PacketWriter(Msg.MW_INVALIDCHAR_REQ).WriteUInt32(Char).WriteUInt32(Key).WriteByte(1).ToArray());
         Assert.True(client.Has(Msg.CS_INVALIDCHAR_ACK));
         Assert.True(client.Closed);
-        Assert.False(s.CloseAll);
+        Assert.True(s.CloseAll);                                                          // C++ keeps m_bCloseAll: the world is told the character is gone
+        await a.Service.OnWorldConnectedAsync();
+        a.World.Clear();
+        await a.Service.OnClientDisconnectAsync(s);
+        Assert.True(a.World.Has(Msg.MW_CLOSECHAR_ACK));                                   // so its CloseChar runs and the login lock is released
+    }
+
+    [Fact]
+    public async Task ASessionTheRegistryNoLongerHoldsDoesNotWipeTheStateOfTheOneThatIs()
+    {
+        var board = new MemoryFenceBoard();
+        using var a = new ChannelNode(1, board);
+        var (old, _, _) = a.Enter(Char, Key);
+        var (current, _, _) = a.Enter(Char, Key);                                         // the character's new connection replaced it in the registry
+        a.Service.MeetingInvitations[Char] = ("Host", long.MaxValue);
+
+        await a.Service.OnClientDisconnectAsync(old);
+        Assert.True(a.Service.MeetingInvitations.ContainsKey(Char));                       // the old one's teardown leaves it
+
+        await a.Service.OnClientDisconnectAsync(current);
+        Assert.False(a.Service.MeetingInvitations.ContainsKey(Char));
     }
 }

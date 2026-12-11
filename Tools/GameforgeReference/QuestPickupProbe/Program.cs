@@ -15,7 +15,7 @@ var cases = JsonDocument.Parse(File.ReadAllText(args[1])).RootElement.EnumerateA
 string secret = File.ReadLines(Path.Combine(args[0], ".env")).Single(x => x.StartsWith("SA_PASSWORD="));
 var connection = new SqlConnectionStringBuilder { DataSource = "127.0.0.1,11433", InitialCatalog = "TGame_gsp", UserID = "sa",
     Password = secret["SA_PASSWORD=".Length..].Trim().Trim('\'', '"'), TrustServerCertificate = true, Encrypt = false };
-var templates = await new GameDatabase(connection.ConnectionString).LoadTemplatesAsync(1);
+var templates = await new GameDatabase(connection.ConnectionString).LoadTemplatesAsync(byte.Parse(Environment.GetEnvironmentVariable("Map__GroupId") ?? new TMap.Server.MapServerOptions().GroupId.ToString()));
 var routes = templates.Quests.Values.Where(q => q.Type == (byte)QuestType.Routing).OrderBy(q => q.QuestId).ToList();
 if (!routes.Select(q => q.QuestId).SequenceEqual(cases.Keys.Order())) throw new InvalidOperationException("Routing snapshot changed.");
 var h = new MapTestHarness(templates);

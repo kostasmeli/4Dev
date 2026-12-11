@@ -40,12 +40,13 @@ internal sealed class AuctionFixture : IDisposable
     public readonly FakeAuctionOperations Ops;
     public readonly TemplateStore Templates = new() { Topology = MapTestHarness.OneServer() };
     public readonly MapService Service;
+    public readonly MapServerOptions Options;
     public readonly MapState State = new();
     private readonly IDisposable _lease;
 
     public AuctionFixture(bool applyAtOnce = false)
     {
-        var options = new MapServerOptions();
+        var options = Options = new MapServerOptions();
         options.Db.GameConnectionString = "Server=127.0.0.1,1;Database=4DevQuestTest_unreachable;User Id=fixture;Password=unused;Encrypt=False;Connect Timeout=1;ConnectRetryCount=0;Pooling=False";
         Ops = new(Db, Mail);
         Service = new(options, State, new FakeWorldSink(), new GameDatabase(options.Db.GameConnectionString), Templates, NullLogger<MapService>.Instance, NullLogger.Instance)

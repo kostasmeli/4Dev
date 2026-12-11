@@ -17,7 +17,7 @@ internal static class GorReconstructionLifecycleCheck
     public static async Task ReadOnlyProbeAsync()
     {
         var connection=Environment.GetEnvironmentVariable("QUEST_TEST_DB") ?? throw new InvalidOperationException("QUEST_TEST_DB required");
-        var t=await new GameDatabase(connection).LoadTemplatesAsync(1);
+        var t=await new GameDatabase(connection).LoadTemplatesAsync(CheckGroup.Id);
         var expected=new Dictionary<ushort,ushort>{{32398,3504},{32399,3502},{32400,3512},{32401,3510},{32402,3521},{32403,3519}};
         t.MonsterSpawns.RemoveAll(s=>!expected.ContainsKey(s.Spawn.Id));
         Require(t.MonsterSpawns.Count==6,"Six live populations did not load");

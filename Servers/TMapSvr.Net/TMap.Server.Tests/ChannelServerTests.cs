@@ -219,16 +219,17 @@ public class ChannelServerTests
     [Fact]
     public async Task AnEndedLotIsOnlyEndedByTheDefaultChannelServer()
     {
+        // The cluster's topology: server 1 owns channel 1, server 2 owns channel 2. The same lot, the same clock; only the server's id differs.
+        var cluster = new ChannelTopology([new ChannelUnitRow(1, 0, 0, 1), new ChannelUnitRow(2, 0, 0, 2)]);
         foreach (var (server, appended) in new[] { ((byte)2, 0L), ((byte)1, 1L) })
         {
             using var f = new AuctionFixture(applyAtOnce: true);
-            var lot = new Auction { Id = 9, NpcId = 1, Seller = 1, SellerName = "Ann", Direct = 700, Start = 100, Bid = 100, End = 100, BidCount = 0,
-                Item = new Item { DlId = 5555, TemplateId = 200, Count = 1 } };
-            f.Service.AddAuctionForTest(lot);
-            f.Templates.Topology = MapTestHarness.OneServer(server);                      // server 1 holds channel 1; the fixture's other topology gives it none
-            if (server == 2) f.Templates.Topology = new ChannelTopology([new ChannelUnitRow(2, 0, 0, 2)]);
+            f.Options.ServerId = server;
+            f.Templates.Topology = cluster;
+            f.Service.AddAuctionForTest(new Auction { Id = 9, NpcId = 1, Seller = 1, SellerName = "Ann", Direct = 700, Start = 100, Bid = 100, End = 100, BidCount = 0,
+                Item = new Item { DlId = 5555, TemplateId = 200, Count = 1 } });
             f.Service.RunAuctionEnds();
-            await Task.Delay(50);
+            await f.Service.RecoverPendingSavesAsync();                                   // the DB lane has run everything queued before this
             Assert.Equal(appended, f.Queue.Inner.State.Sequence);
         }
     }

@@ -151,18 +151,24 @@ public sealed partial class MapService
         // would only turn a normal channel change into a failure. A character fenced at this point is denied, not loaded from the stale row.
         if (dbLoad != 0 && _gameDb is not null && !await TryCheckFenceAsync(s)) return;
 
-        if (dbLoad != 0 && s.WorldFieldsApplied && s.Char is { } secondary)
+        if (dbLoad != 0 && (s.WorldFieldsApplied || _gameDb is not null) && s.Char is { } opened)
         {
-            // A main change (C++ bDBLoad): the character is read back from SQL, where the old main left its last word, not taken from
-            // this connection's copy, made when it was opened and before the old main released it. The world's fields are kept.
-            if (s.Grid is not null) ExitMap(s, secondary);
+            // The authoritative load (C++ bDBLoad): the character is read from SQL again, after the fence says no other server has a write of it
+            // queued. The copy made when the connection opened is never used: it may be stale (a first login right after a logout on another
+            // channel whose save was still queued then, or one a save appended and drained between CONNECT and now), and for a main change it
+            // was made before the old main released the character. The world's fields are kept.
+            if (s.Grid is not null) ExitMap(s, opened);
             s.Char = null;
             if (!await TryEnsureCharAsync(s)) return;
-            CopyWorldFields(secondary, s.Char!);
-            await PrepareMainStateAsync(s, s.Char!);
-            if (s.Char is null) return;
-            RestoreSavedRecalls(s, s.Char);
-            SummonTamedAtLogin(s, s.Char);
+            CopyWorldFields(opened, s.Char!);
+            if (s.WorldFieldsApplied)
+            {
+                await PrepareMainStateAsync(s, s.Char!);
+                if (s.Char is null) return;
+                RestoreSavedRecalls(s, s.Char);
+                SummonTamedAtLogin(s, s.Char);
+            }
+            else if (!NormalizeMeetingEntry(s)) return;             // the connect's rule on the freshly read position (a meeting room left behind)
         }
         else if (!await TryEnsureCharAsync(s)) return;
         var ch = s.Char!;
@@ -424,6 +430,8 @@ public sealed partial class MapService
         if (s.Grid is not null && s.Char is { } ch) ExitMap(s, ch);
         if (!save) s.IsMain = false;                                // no save for a character the world says must not be saved
         s.CloseAll = false;
+        // C++ m_bLogout only tells the C++ DB side that the account left (it releases the login in TCURRENTUSER); here the World already releases the
+        // account's login lock in CloseChar (ReleaseLoginLockAsync), so the flag has no reader on this side and is only logged.
         _log.LogInformation("World dropped char {Char} (logout {Logout}, save {Save}).", charId, logout, save);
         s.Conn.Close();
     }
@@ -435,8 +443,7 @@ public sealed partial class MapService
         uint charId = r.ReadUInt32(), key = r.ReadUInt32();
         if (FindPlayer(charId, key) is not { } s) return;
         s.Send(new PacketWriter(Msg.CS_INVALIDCHAR_ACK));
-        s.CloseAll = false;
-        s.Conn.Close();
+        s.Conn.Close();                                             // C++ keeps m_bCloseAll: the world hears MW_CLOSECHAR_ACK and ends the character (most INVALIDCHAR senders do not)
     }
 
     private void OnMW_TERMINATE_REQ(PacketReader r)

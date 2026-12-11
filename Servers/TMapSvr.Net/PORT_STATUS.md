@@ -26,7 +26,11 @@ refusing there would turn a normal channel change into a failure. **Topology fai
 notifications** (C++ `CloseChar`): the World now sends `MW_INVALIDCHAR_REQ` to the server a main change was moving the character to and `MW_DELCHAR_REQ` to every dead and live
 connection; the Map handles both (`OnMW_INVALIDCHAR_REQ`, `OnMW_DELCHAR_REQ`: leave the map, save only when told, close without echoing `MW_CLOSECHAR_ACK`), so a failed release or a
 refused CHECKMAIN leaves no session behind. `CS_DISCONNECT_REQ` is taken in every state (the client answers `CS_SHUTDOWN_ACK` with it while the old session is still loading) and
-`MW_CLOSECHAR_REQ` removes the session from the registry at once (C++ `m_bExit`), so a return to the old channel or a relog never meets CN_ALREADYEXIST. **Known behaviour of the main
+`MW_CLOSECHAR_REQ` removes the session from the registry at once (C++ `m_bExit`), so a return to the old channel or a relog never meets CN_ALREADYEXIST. **Second review:** `MW_INVALIDCHAR_REQ` leaves `CloseAll` set (C++), so the map reports the close and the world's `CloseChar` runs (most world senders of INVALIDCHAR do not close the
+character themselves); the authoritative load (`MW_ENTERSVR_REQ` bDBLoad) always reads SQL again after the fence check, first login included (the CONNECT-time copy can predate a save that
+was queued then or drained since), re-applying the connect's meeting-room rule to the fresh position; a session the registry no longer holds does not erase the bills or meeting invitation
+of the character's current session; the DELCHAR logout flag has no reader on the Map side (the world releases the login lock in `CloseChar`) and is only logged; compose gives
+`mapsvr2`/`mapsvr3` `pull_policy: never` (they use the image `mapsvr` builds). **Known behaviour of the main
 change (same as the C++ bDBLoad path):** the release holds the whole map's batch thread while the save queue drains (`RecoverPendingSavesAsync`), and a blocked head record of the queue
 fails every release behind it (the characters stay on the old server, no ACK); World updates sent to the character during the hand-off window (guild, party, chat ban) are applied to the
 old main's object and are lost for the new main, which reads SQL and keeps only the world fields copied from the connection it was joined with; buffs and cooldowns that are not in the

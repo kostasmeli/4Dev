@@ -16,7 +16,7 @@ internal static class GorTrainingLifecycleCheck
         string connection=Environment.GetEnvironmentVariable("QUEST_TEST_DB") ?? throw new InvalidOperationException("QUEST_TEST_DB required");
         if(!Regex.IsMatch(new SqlConnectionStringBuilder(connection).InitialCatalog,"^4DevQuestTest_training_[a-f0-9]{32}$"))throw new InvalidOperationException("Isolated generated training fixture required");
         using var plan=JsonDocument.Parse(await File.ReadAllTextAsync(planPath));
-        var db=new GameDatabase(connection);var t=await db.LoadTemplatesAsync(1);
+        var db=new GameDatabase(connection);var t=await db.LoadTemplatesAsync(CheckGroup.Id);
         var order=new uint[]{11012,11013,11014,11015,11016,11017,11018,11019,11021,11083,11025,11085,11027,11037};
         var passed=new List<string>();long seed=4_000_000_000L;uint monsterId=0x70001;
         Character ch=new(){CharId=1,Country=4,Class=3,Level=1,Hp=100,MaxHp=100};

@@ -122,10 +122,13 @@ public sealed partial class MapService
         if (session.Char is { } looter) ReleaseLootLock(looter);   // C++ SSHandler.cpp:19205 / TMapSvr.cpp:1544
         if (session.Char is { } dueller) { LeaveDuel(dueller, loses: false); ClearDuel(dueller); }   // CTPlayer release
         if (session.Char is { } leaving) { ClearRecalls(session, leaving); ClearCompanionObjs(leaving); }
-        if (session.CharId != 0) EraseBill(session.CharId, 0);   // C++ SM_POSTBILLERASE_REQ(id, 0)
+        // A session the registry no longer holds (closed by the world while the character went to another server, or already replaced by a
+        // new connection of it) must not wipe the character-keyed state of the one that is.
+        bool current = ReferenceEquals(_state.FindByChar(session.CharId), session);
+        if (session.CharId != 0 && current) EraseBill(session.CharId, 0);   // C++ SM_POSTBILLERASE_REQ(id, 0)
         _state.Remove(session);
         ReleaseMeetingRoom(session, disconnect: true);
-        _meetingInvitations.Remove(session.CharId);
+        if (current) _meetingInvitations.Remove(session.CharId);
         if (!_state.ByChar.Values.Any(s => s.UserId == session.UserId)) _securityCodes.Remove(session.UserId);
 
         // C++ CTMap::LeaveMAP(player) takes the player off its cell first, then runs LeavePlayer over the 3×3:

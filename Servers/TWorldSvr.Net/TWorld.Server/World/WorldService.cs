@@ -1072,7 +1072,7 @@ public sealed partial class WorldService
             changing.Send(BuildInvalidChar(ch.CharId, ch.Key, true));
         var servers = new List<byte>(ch.DeadCons);
         servers.AddRange(ch.Connections.Keys);
-        foreach (byte sid in servers)
+        foreach (byte sid in servers.Distinct())
             if (_state.FindMapSvr(sid) is { } map)
                 SendDelChar(map, ch.CharId, ch.Key, sid == ch.MainId && ch.Logout, sid == ch.MainId && ch.Save);
         ch.DeadCons.Clear();

@@ -203,4 +203,32 @@ public class ChannelClusterTests
         Assert.Equal(1, world.State.Characters[charId].MainId);
         lock (one.Failures) lock (two.Failures) Assert.Empty(one.Failures.Concat(two.Failures));
     }
+
+    [Fact]
+    public async Task AnInvalidCharFromTheWorldEndsTheCharacterThere_AsTheCppDoes()
+    {
+        const uint charId = 8, userId = 80, key = 0xF00D;
+        await using var world = new WorldHost();
+        await using var one = new MapNode(world.Port, 1);
+        await using var two = new MapNode(world.Port, 2);
+        await one.Run(() => one.Service.OnWorldConnectedAsync().AsTask());
+        await two.Run(() => two.Service.OnWorldConnectedAsync().AsTask());
+        var client = new FakeClientChannel();
+        var session = new ClientSession(client);
+        await one.Run(() => one.Service.DispatchClientAsync(session, MapTestHarness.ConnectReq(charId, userId, key, channel: 1)));
+        await Until(() => session.State == EnterState.Granted && session.IsMain, "the login on server 1");
+        Assert.True(world.State.Characters.ContainsKey(charId));
+
+        // Server 2 reports an ENTERSVR_ACK for a character it is not the main of: the world answers MW_INVALIDCHAR_REQ and does not close the character itself.
+        var strayClient = new FakeClientChannel();
+        var stray = new ClientSession(strayClient) { CharId = charId, UserId = userId, Key = key, Channel = 2, State = EnterState.Entering, Char = new Character { CharId = charId }, EntryValidated = true };
+        two.Service.State.Register(stray);
+        var ack = new PacketWriter(Msg.MW_ENTERSVR_ACK).WriteUInt32(charId).WriteUInt32(key).WriteString("Stray").WriteByte(20).WriteByte(0).WriteByte(0).WriteByte(0)
+            .WriteByte(0).WriteByte(0).WriteByte(0).WriteByte(0).WriteByte(1).WriteByte(3).WriteUInt32(0).WriteByte(2).WriteUInt16(0)
+            .WriteFloat(1).WriteFloat(0).WriteFloat(1).WriteByte(0).WriteByte(1).WriteByte(0).WriteUInt16(0).WriteUInt32(0).WriteUInt32(0);
+        two.Send(ack);
+        await Until(() => strayClient.Has(Msg.CS_INVALIDCHAR_ACK) && strayClient.Closed, "the world's MW_INVALIDCHAR_REQ reaching server 2");
+        await two.Run(() => two.Service.OnClientDisconnectAsync(stray));                  // the socket teardown reports it, the C++ way
+        await Until(() => !world.State.Characters.ContainsKey(charId), "the world ending the character");
+    }
 }
