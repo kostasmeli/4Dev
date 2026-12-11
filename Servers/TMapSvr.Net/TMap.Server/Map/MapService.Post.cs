@@ -167,6 +167,24 @@ public sealed partial class MapService
         _world.Send(w);
     }
 
+    /// <summary>C++ <c>OnDM_LOADCHAR_REQ</c>'s <c>CSPGetPostInfo</c> (page 0): the counts the login notice carries. A tutorial character has none
+    /// (TMapSvr.cpp:11388). Read on every main load; the counts then follow the letters that arrive and the list.</summary>
+    private async Task LoadPostCounts(Character ch)
+    {
+        (ch.PostTotal, ch.PostNotRead) = (0, 0);
+        if (InTutorialMap(ch) || PostStore is not { } db) return;
+        var (total, notRead, _) = await Safe(() => db.PostInfoAsync(ch.CharId, 0), ((ushort)0, (ushort)0, 0u));
+        (ch.PostTotal, ch.PostNotRead) = (total, notRead);
+    }
+
+    /// <summary>C++ <c>SendCS_POSTINFO_ACK</c> (CSSender.cpp:5829): total letters, then the unread ones (the client shows the new-mail notice).</summary>
+    private static void SendCS_POSTINFO_ACK(ClientSession s, Character ch)
+    {
+        var w = new PacketWriter(Msg.CS_POSTINFO_ACK);
+        w.WriteUInt16(ch.PostTotal); w.WriteUInt16(ch.PostNotRead);
+        s.Send(w);
+    }
+
     // ================================ read ================================
 
     private async Task OnCS_POSTLIST_REQ(ClientSession s, PacketReader r)

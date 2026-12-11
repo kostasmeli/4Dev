@@ -143,6 +143,66 @@ public class PostTests
         return (h, db, s1, c1, a, s2, c2, b);
     }
 
+    [Fact]
+    public async Task Login_SendsTheUnreadMailNotice_AfterTheCompanionList()
+    {
+        var h = new MapTestHarness(new TemplateStore());
+        var db = new FakePostStore();
+        db.Mails.Add(new FakePostStore.Mail { Id = 1, CharId = 2, Read = 1 });
+        db.Mails.Add(new FakePostStore.Mail { Id = 2, CharId = 2, Read = 0 });
+        db.Mails.Add(new FakePostStore.Mail { Id = 3, CharId = 2, Read = 0 });
+        h.Service.PostStore = db;
+        var (s, c) = await h.EnterAsync(2, 2, 2, name: "Bob", preSeeded: new Character { CharId = 2, Name = "Bob" });
+
+        var r = new PacketReader(c.Last(Msg.CS_POSTINFO_ACK)!);
+        Assert.Equal(((ushort)3, (ushort)2), (r.ReadUInt16(), r.ReadUInt16()));
+        Assert.Equal(0, r.Remaining);
+        Assert.Equal(((ushort)3, (ushort)2), (s.Char!.PostTotal, s.Char.PostNotRead));
+        var order = c.Sent.Select(p => new PacketReader(p).Id).ToList();
+        Assert.True(order.IndexOf(Msg.CS_COMPANIONLIST_ACK) >= 0 && order.IndexOf(Msg.CS_COMPANIONLIST_ACK) < order.IndexOf(Msg.CS_POSTINFO_ACK));
+        Assert.True(order.IndexOf(Msg.CS_POSTINFO_ACK) < order.IndexOf(Msg.CS_PROTECTEDLIST_ACK));
+    }
+
+    [Fact]
+    public async Task Login_WithNoMail_SendsZeroCounts_AndATutorialRunNone()
+    {
+        var h = new MapTestHarness(new TemplateStore());
+        var db = new FakePostStore();
+        db.Mails.Add(new FakePostStore.Mail { Id = 1, CharId = 3, Read = 0 });
+        h.Service.PostStore = db;
+        var (_, c) = await h.EnterAsync(2, 2, 2, name: "Bob", preSeeded: new Character { CharId = 2, Name = "Bob" });
+        var r = new PacketReader(c.Last(Msg.CS_POSTINFO_ACK)!);
+        Assert.Equal(((ushort)0, (ushort)0), (r.ReadUInt16(), r.ReadUInt16()));
+
+        var (_, c3) = await h.EnterAsync(3, 3, 3, name: "Cy", preSeeded: new Character { CharId = 3, Name = "Cy", StartAct = 1, MapId = 2010 });
+        var t = new PacketReader(c3.Last(Msg.CS_POSTINFO_ACK)!);
+        Assert.Equal(((ushort)0, (ushort)0), (t.ReadUInt16(), t.ReadUInt16()));
+
+        // start act 2 is only ProtectTutorial: its mail is counted
+        db.Mails.Add(new FakePostStore.Mail { Id = 2, CharId = 4, Read = 0 });
+        var (_, c4) = await h.EnterAsync(4, 4, 4, name: "Di", preSeeded: new Character { CharId = 4, Name = "Di", StartAct = 2 });
+        var u = new PacketReader(c4.Last(Msg.CS_POSTINFO_ACK)!);
+        Assert.Equal(((ushort)1, (ushort)1), (u.ReadUInt16(), u.ReadUInt16()));
+    }
+
+    [Fact]
+    public async Task AMainChange_CountsTheMailAgain_AndTheWorldsCharInfoTellsTheClient()
+    {
+        var h = new MapTestHarness(new TemplateStore());
+        await h.Service.OnWorldConnectedAsync();
+        var db = new FakePostStore();
+        h.Service.PostStore = db;
+        var (s, c) = await h.EnterAsync(2, 2, 2, name: "Bob", preSeeded: new Character { CharId = 2, Name = "Bob" });
+        db.Mails.Add(new FakePostStore.Mail { Id = 9, CharId = 2, Read = 0 });   // arrived while it was on another channel
+
+        await h.Service.DispatchWorldAsync(MapTestHarness.EnterSvrReq(2, 2, dbLoad: 1));
+        c.Clear();
+        await h.Service.DispatchWorldAsync(MapTestHarness.CharInfoReq(2, 2));
+
+        var r = new PacketReader(c.Last(Msg.CS_POSTINFO_ACK)!);
+        Assert.Equal(((ushort)1, (ushort)1), (r.ReadUInt16(), r.ReadUInt16()));
+    }
+
     private static byte[] Send(string to, string title, byte type, uint cooper = 0, byte inven = 0xFC, byte slot = 0xFF)
     {
         var w = new PacketWriter(Msg.CS_POSTSEND_REQ);

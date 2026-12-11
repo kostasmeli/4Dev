@@ -599,6 +599,7 @@ public static class Msg
     public const ushort CS_POSTLIST_ACK = CS_MAP + 0x0125;
     public const ushort CS_POSTVIEW_REQ = CS_MAP + 0x0126;
     public const ushort CS_POSTVIEW_ACK = CS_MAP + 0x0127;
+    public const ushort CS_POSTINFO_ACK = CS_MAP + 0x0226;     // wTotal, wNotRead
     public const ushort CS_POSTDEL_REQ = CS_MAP + 0x0128;
     public const ushort CS_POSTDEL_ACK = CS_MAP + 0x0129;
     public const ushort CS_POSTGETITEM_REQ = CS_MAP + 0x012A;
