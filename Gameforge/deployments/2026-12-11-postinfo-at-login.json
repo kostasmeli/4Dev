@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "verified_utc": "2026-12-11T11:57:16Z",
+  "source_base_commit": "5f7c9cb",
+  "deployed_from_dirty_worktree": false,
+  "scope": "The Map sends CS_POSTINFO_ACK (mail total, unread) at login and after a channel change, as the C++ OnMW_CHARINFO_REQ does (PR #121). Functional parity fix, no publisher balance change.",
+  "database": [],
+  "services": [
+    {
+      "service": "mapsvr, mapsvr2, mapsvr3",
+      "rebuilt_utc": "2026-12-11T11:55:00Z",
+      "post_check": "One image for all three; the World registered servers 1/2/3 on channels 1/2/3; no ERR/WRN in World or Map logs. TBot --Bot:Scenario=channelmail passed 45/45, and B logging in on channel 3 with mail waiting received CS_POSTINFO_ACK 0x54A6 body 03000300 (3 mails, 3 unread)."
+    }
+  ],
+  "not_verified": [
+    "the real client's new-mail notice on screen"
+  ]
+}
