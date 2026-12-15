@@ -78,8 +78,9 @@ public sealed partial class MapService
         if (session is not { IsMain: true, State: EnterState.InGame, Char: { } ch } s)
         {
             // C++ else branch: the winner's main is on another map server — relay via the world (issue #50).
-            // A winner who is leaving/loading here (present but not InGame) keeps the item on the corpse
-            // instead: the C++ relay would only round-trip a NOTFOUND for a gone char to the same end state.
+            // A winner who is mid-handoff here (present but not InGame) forfeits instead and the item stays
+            // on the corpse for others to loot (the chief branch has no such gate and relays for any
+            // non-main session, as in C++).
             if (session is { State: EnterState.InGame })
             {
                 mon.InvenLock = charId;

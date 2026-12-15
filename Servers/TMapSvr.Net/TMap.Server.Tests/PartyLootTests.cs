@@ -256,13 +256,14 @@ public class PartyLootTests
     {
         var x = await Open(Chief);
         x.B.IsMain = false;   // chief's session here is a secondary connection; his main is elsewhere
+        x.Bob.MapId = 7;      // distinguish chief-map provenance from the monster's map 0
         await x.H.Service.DispatchClientAsync(x.A, MapTestHarness.MonItemTakeReq(x.Mon.Id, 0));
 
         var ack = new PacketReader(x.H.World.Last(Msg.MW_ADDITEM_ACK)!);
         Assert.Equal((Bob, x.B.Key), (ack.ReadUInt32(), ack.ReadUInt32()));
         Assert.Equal(x.H.Options.ServerId, ack.ReadByte());
         Assert.Equal(x.B.Channel, ack.ReadByte());                 // chief's channel
-        Assert.Equal(0, ack.ReadUInt16());                          // chief's map
+        Assert.Equal((ushort)7, ack.ReadUInt16());                  // chief's map, not the monster's
         Assert.Equal(x.Mon.Id, ack.ReadUInt32());
         Assert.Equal((byte)0, ack.ReadByte());                      // bInvenID
         Assert.Equal(Proto.InvalidSlot, ack.ReadByte());            // bSlotID
@@ -316,6 +317,28 @@ public class PartyLootTests
         Assert.Contains(x.Item, x.Mon.PendingItems);
         Assert.DoesNotContain(x.Item, x.Mon.CorpseInven.Items);
         Assert.Equal(winner, x.Mon.InvenLock);
+
+        // a failed world result returns the item to the corpse and refreshes the winner's (InvenLock) list
+        var winnerChannel = winner == Ann ? x.Ca : x.Cb;
+        winnerChannel.Clear();
+        await x.H.Service.DispatchWorldAsync(ResultReq(winner, winner == Ann ? x.A.Key : x.B.Key, x.Mon.Id, 0, MonItemTakeResult.FullInven));
+        Assert.Empty(x.Mon.PendingItems);
+        Assert.Contains(x.Item, x.Mon.CorpseInven.Items);
+        Assert.True(winnerChannel.Has(Msg.CS_MONITEMLIST_ACK));
+    }
+
+    [Fact]
+    public async Task Chief_NonMainChief_TakeAll_RelaysTheItemToo()
+    {
+        var x = await Open(Chief);
+        x.B.IsMain = false;
+        await x.H.Service.DispatchClientAsync(x.A, new PacketWriter(Msg.CS_MONITEMTAKEALL_REQ).WriteUInt32(x.Mon.Id).ToArray());
+
+        var ack = new PacketReader(x.H.World.Last(Msg.MW_ADDITEM_ACK)!);
+        Assert.Equal((Bob, x.B.Key), (ack.ReadUInt32(), ack.ReadUInt32()));
+        Assert.Contains(x.Item, x.Mon.PendingItems);
+        Assert.DoesNotContain(x.Item, x.Mon.CorpseInven.Items);
+        Assert.Empty(x.Bob.FindInven(0xFF)!.Items);
     }
 
     [Fact]

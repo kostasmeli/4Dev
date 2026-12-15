@@ -117,11 +117,12 @@ public sealed partial class MapService
         uint monId = r.ReadUInt32();
         r.ReadUInt16();   // wTempMonID (the UDP log only)
         if (ReadMapItem(r) is not { } item) return;   // C++ CreateItem gave NULL: no answer
+        byte wantSlot = item.ItemSlot;   // capture before granting: PushTItem reassigns the slot (C++ logItem copy)
         void Answer(MonItemTakeResult result)
         {
             var w = new PacketWriter(Msg.MW_ADDITEMRESULT_ACK);
             w.WriteUInt32(charId); w.WriteUInt32(key); w.WriteByte(serverId); w.WriteByte(channel); w.WriteUInt16(mapId);
-            w.WriteUInt32(monId); w.WriteByte(item.ItemSlot); w.WriteByte((byte)result);
+            w.WriteUInt32(monId); w.WriteByte(wantSlot); w.WriteByte((byte)result);
             _world.Send(w);
         }
         if (FindPlayer(charId, key) is not { IsMain: true, Char: { } ch } s) { Answer(MonItemTakeResult.NotFound); return; }

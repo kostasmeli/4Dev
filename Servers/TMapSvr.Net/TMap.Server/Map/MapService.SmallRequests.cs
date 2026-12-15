@@ -20,8 +20,7 @@ namespace TMap.Server.Map;
 /// in a package from the operator.</item>
 /// </list>
 /// <para><c>CS_ACTEND_REQ</c> is a no-op (its C++ body is commented out). <b>Not ported:</b>
-/// <c>CS_STOPTHECLOCK_REQ</c> (a cash-shop item), and what only happens across several map servers: <c>MW_ADDITEM_REQ</c>
-/// (loot), <c>MW_MONSTERDIE_REQ</c> (party exp) and <c>MW_MAGICMIRROR_REQ</c> (a reflected hit).</para>
+/// <c>CS_STOPTHECLOCK_REQ</c> (a cash-shop item), and what only happens across several map servers: <c>MW_MONSTERDIE_REQ</c> (party exp) and <c>MW_MAGICMIRROR_REQ</c> (a reflected hit).</para>
 /// </summary>
 public sealed partial class MapService
 {
