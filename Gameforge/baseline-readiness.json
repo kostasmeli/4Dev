@@ -572,7 +572,7 @@
     },
     {
       "area": "Native character save and full snapshot replay",
-      "status": "implemented_sql_verified_pending_deployment_and_live_verification",
+      "status": "implemented_sql_verified_deployed_pending_client",
       "evidence": [
         "Gameforge/full-save-integrity.json",
         "Database/migrations/041_character_save_integrity.sql",
@@ -597,7 +597,7 @@
     },
     {
       "area": "Castle war resume after a Map restart (issue #74)",
-      "status": "implemented_tested_pending_client",
+      "status": "implemented_tested_deployed_pending_client",
       "evidence": [
         "Database/migrations/075_castle_war_state.sql",
         "Servers/TMapSvr.Net/TMap.Server/Map/MapService.CastleResume.cs",
@@ -605,11 +605,12 @@
         "Tools/QuestEngineCheck/CastleWarCheck.cs",
         "Gameforge/territory-wars.json"
       ],
-      "detail": "A castle war a Map restart interrupts resumes with the same war id, score, kill points, records, sides, opened gates and time left; a war saved as over is settled from its saved recipients; an expired one ends on the first tick. Balls, towers and tower guards restart fresh by design. While a war runs the Map ignores the world's scoreboard recompute for its sides (deliberate deviation from the C++). Covered by CastleTests (Map unit tests on a held store) and the rolled-back --castle-war-rollback SQL check. Not deployed, not verified with a real client; forts, missions and the Sky Garden: see the next entry."
+      "detail": "A castle war a Map restart interrupts resumes with the same war id, score, kill points, records, sides, opened gates and time left; a war saved as over is settled from its saved recipients; an expired one ends on the first tick. Balls, towers and tower guards restart fresh by design. While a war runs the Map ignores the world's scoreboard recompute for its sides (deliberate deviation from the C++). Covered by CastleTests (Map unit tests on a held store) and the rolled-back --castle-war-rollback SQL check. Deployed 2026-12-10 (Gameforge/deployments/2026-12-10-castle-war-resume.json, migration 075); not verified with a real client; forts, missions and the Sky Garden: see the next entry.",
+      "current_deployment_evidence": "Gameforge/deployments/2026-12-10-castle-war-resume.json"
     },
     {
       "area": "Fort, mission and Sky Garden war resume after a Map restart (issue #106)",
-      "status": "implemented_tested_pending_client",
+      "status": "implemented_tested_deployed_pending_client",
       "evidence": [
         "Database/migrations/076_territory_war_settled.sql",
         "Servers/TMapSvr.Net/TMap.Server/Map/MapService.TerritoryResume.cs",
@@ -618,7 +619,8 @@
         "Tools/QuestEngineCheck/CastleWarCheck.cs",
         "Gameforge/territory-wars.json"
       ],
-      "detail": "A fort, mission or Sky Garden war a Map restart interrupts resumes like a castle war, in the same TCastleWar table: same war id (minted at the world's Battle status), the fort's opened gates, boss health and guild damage, records and kills, the Sky Garden's points and opened gates, the end time the world gave; the occupation proc, the war's id in TTerritoryWarSettled and the snapshot's deletion commit in one transaction; a war saved as over is settled from its saved end; a war whose time ran out during the downtime is settled as a peace on the first tick, or by the world's Normal status. Deliberate deviations and limits (also in the Map PORT_STATUS): no end journal for these types (the World-side news and points after a result are lost if the Map dies between the SQL result and the echo), a hello without a window start cannot block a second war inside the same window after a restart (the block reads TTerritoryWarSettled), killed ordinary monsters of the area come back, the world's connect hello (status 8) no longer resets a running Sky Garden war. Covered by TerritoryWarResumeTests (Map unit tests on a held store) and the rolled-back --castle-war-rollback SQL check. Not deployed, not verified with a real client."
+      "detail": "A fort, mission or Sky Garden war a Map restart interrupts resumes like a castle war, in the same TCastleWar table: same war id (minted at the world's Battle status), the fort's opened gates, boss health and guild damage, records and kills, the Sky Garden's points and opened gates, the end time the world gave; the occupation proc, the war's id in TTerritoryWarSettled and the snapshot's deletion commit in one transaction; a war saved as over is settled from its saved end; a war whose time ran out during the downtime is settled as a peace on the first tick, or by the world's Normal status. Deliberate deviations and limits (also in the Map PORT_STATUS): no end journal for these types (the World-side news and points after a result are lost if the Map dies between the SQL result and the echo), a hello without a window start cannot block a second war inside the same window after a restart (the block reads TTerritoryWarSettled), killed ordinary monsters of the area come back, the world's connect hello (status 8) no longer resets a running Sky Garden war. Covered by TerritoryWarResumeTests (Map unit tests on a held store) and the rolled-back --castle-war-rollback SQL check. Deployed 2026-12-10 (Gameforge/deployments/2026-12-10-territory-war-resume.json, migration 076); not verified with a real client.",
+      "current_deployment_evidence": "Gameforge/deployments/2026-12-10-territory-war-resume.json"
     },
     {
       "area": "SQL recovery of accepted war/server reward letters",
@@ -666,12 +668,12 @@
     },
     {
       "area": "Intermittent Wolverine SQL scheduled-mail isolation failure",
-      "status": "implemented_db_tested_pending_deployment_and_live_verification",
+      "status": "implemented_db_tested_deployed_live_effect_unverified",
       "evidence": [
         "Gameforge/deployments/2026-10-30-inventory.json",
         "Servers/TMapSvr.Net/TMap.Data.Tests/PooledIsolationTests.cs"
       ],
-      "detail": "Initial inspection of Map logs showed SQL650 at 2026-10-30T18:32:06Z in SqlServerQueueListener.MoveScheduledToReadyQueueAsync: READPAST was used under an unsupported isolation level. It appeared alongside character entry (GitHub issue #5). Root cause: GameDatabase.LoadQuestsAsync (run on character entry) uses a SERIALIZABLE transaction, and SQL Server does not reset the session isolation level when a pooled connection is reused; Map GameDatabase and the Wolverine mail transport share one ADO.NET pool, and Wolverine runs its READPAST statement without a transaction on whatever connection it gets. Fix: LoadQuestsAsync now runs in a READ COMMITTED transaction and reads both quest tables WITH (HOLDLOCK) (serializable range locks, same consistent read), so the session isolation level is never changed (regression test TMap.Data.Tests/PooledIsolationTests.cs). DB-tested only; not yet deployed or observed live, and the effect on actual scheduled mail delivery has not been verified."
+      "detail": "Initial inspection of Map logs showed SQL650 at 2026-10-30T18:32:06Z in SqlServerQueueListener.MoveScheduledToReadyQueueAsync: READPAST was used under an unsupported isolation level. It appeared alongside character entry (GitHub issue #5). Root cause: GameDatabase.LoadQuestsAsync (run on character entry) uses a SERIALIZABLE transaction, and SQL Server does not reset the session isolation level when a pooled connection is reused; Map GameDatabase and the Wolverine mail transport share one ADO.NET pool, and Wolverine runs its READPAST statement without a transaction on whatever connection it gets. Fix: LoadQuestsAsync now runs in a READ COMMITTED transaction and reads both quest tables WITH (HOLDLOCK) (serializable range locks, same consistent read), so the session isolation level is never changed (regression test TMap.Data.Tests/PooledIsolationTests.cs). Committed 2026-12-06 (797d138) and included in the deployed Map images since the December 2026 builds; the effect on actual scheduled mail delivery has still not been verified live (no dedicated scheduled-mail live test since; spot log checks on 2026-12-15 showed no ERR/FTL lines)."
     }
   ],
   "reference_limitations": [
@@ -680,22 +682,39 @@
     "Inherited private-server data and implemented C++ behaviour require independent parity evidence."
   ],
   "latest_deployment": {
-    "evidence": "Gameforge/gor-content-repairs.json",
-    "verified_utc": "2026-10-31T16:49:53.2564872Z",
-    "deployed_from_dirty_worktree": true,
+    "evidence": "Gameforge/deployments/2026-12-11-postinfo-at-login.json",
+    "verified_utc": "2026-12-11T11:57:16Z",
+    "deployed_from_dirty_worktree": false,
     "docker_services_restarted": [
-      "mapsvr"
+      "mapsvr",
+      "mapsvr2",
+      "mapsvr3"
     ],
-    "image_rebuilt": false,
-    "new_database_migrations_applied": [
-      "055_gor_content_repairs.sql",
-      "056_gor_wakeup_quest.sql"
+    "image_rebuilt": true,
+    "new_database_migrations_applied": [],
+    "later_deployments": [
+      {
+        "date": "2026-12-15",
+        "migration": "Database/migrations/079_braise_npc_position.sql",
+        "evidence": "Gameforge/quest-turn-in-npcs-20261215.json",
+        "backup": "TGame_gsp_pre079_20261215.bak in the mssql data dir",
+        "note": "Applied via mssql-importer; all three Map servers restarted clean and the live Braise row verified bit-for-bit. Not real-client verified."
+      },
+      {
+        "date": "2026-12-15",
+        "migration": "Database/migrations/080_regional_monster_singletons.sql",
+        "evidence": "Gameforge/monster-conflicts-20261215.json",
+        "backup": "TGame_gsp_pre080_20261215.bak in the mssql data dir",
+        "note": "Applied via mssql-importer; all three Map servers restarted clean; live re-snapshot verifies both singleton pairs. Not real-client verified."
+      },
+      {
+        "date": "2026-12-15",
+        "note": "Full stack smoke test after Docker restart: importer exit 0 (migrations through 078 already applied at that point), zero WRN/ERR/FTL lines across all services, World registered Map servers 1/2/3 on channels 1/2/3, all client-facing host ports reachable."
+      }
     ],
-    "pending_sql_save_records": 0,
     "peer_registration_verified": true,
-    "last_full_map_server_source_tests": 1868,
-    "new_material_sql_execution_cases": 46,
-    "new_import_scenarios": 28,
+    "last_full_map_server_source_tests": 2173,
+    "last_full_suite_verification": "2026-12-14: dotnet build Servers.Net.slnx Release 0 warnings/0 errors; full suite 2618 passed, 0 failed, 10 skipped (SQL-gated Login 2FA tests without a test DB). Map.Server.Tests alone 2173 passed.",
     "real_client_gameplay_verified": false
   },
   "moray_combat_repair": {
@@ -944,7 +963,7 @@
       "The release holds the Map batch thread while the save queue drains, and a blocked head record fails every release behind it",
   "World updates sent during the hand-off window are lost for the new main (as in the C++ bDBLoad path); buffs not in the character row are not re-sent after the reload"
     ],
-    "tbot_mail_evidence": "2026-12-11, live stack (three Map servers, one World, one SQL Server; Wolverine node table lists four nodes): `--Bot:Scenario=channelmail` (Servers/TBot/ChannelMailScenario.cs), A on channel 1 and B on channel 2: a package mail with an item and money A -> B and B -> A (CS_POSTRECV_ACK once on the other server, list, view, take once, delete), a cash-shop present letter A -> B through the mail-delivery and mail-notifications queues (CS_POSTRECV_ACK once, one TOperatorPostOperation receipt, one delivery and one notification envelope handled, queues empty, no dead letters), and a mail plus a present sent while B was offline and found on channel 3. Items and money moved once, the save fence and queue drained for both characters. 42/42 on four runs; one earlier first run had two failed checks (an unread count of 4 instead of 3 and an item-row count) that were not captured and did not recur. A headless bot, not the real TClient: the client popup and mail window are not covered. The .NET map sends no CS_POSTINFO_ACK at login (C++ SendCS_POSTINFO_ACK does), so the client gets no unread-mail notice at login",
+    "tbot_mail_evidence": "2026-12-11, live stack (three Map servers, one World, one SQL Server; Wolverine node table lists four nodes): `--Bot:Scenario=channelmail` (Servers/TBot/ChannelMailScenario.cs), A on channel 1 and B on channel 2: a package mail with an item and money A -> B and B -> A (CS_POSTRECV_ACK once on the other server, list, view, take once, delete), a cash-shop present letter A -> B through the mail-delivery and mail-notifications queues (CS_POSTRECV_ACK once, one TOperatorPostOperation receipt, one delivery and one notification envelope handled, queues empty, no dead letters), and a mail plus a present sent while B was offline and found on channel 3. Items and money moved once, the save fence and queue drained for both characters. 42/42 on four runs; one earlier first run had two failed checks (an unread count of 4 instead of 3 and an item-row count) that were not captured and did not recur. A headless bot, not the real TClient: the client popup and mail window are not covered. At the time of that run the .NET map sent no CS_POSTINFO_ACK at login (C++ SendCS_POSTINFO_ACK does), so the client got no unread-mail notice at login; fixed later the same day by PR #121 (deployed 2026-12-11T11:57Z, Gameforge/deployments/2026-12-11-postinfo-at-login.json), after which the channelmail scenario passes 45/45 including a CS_POSTINFO_ACK check at login on channel 3",
     "tbot_evidence": "2026-12-11, live stack (loginsvr, worldsvr, mapsvr 1/2/3, SQL Server): `--Bot:Scenario=channel` (Servers/TBot/ChannelScenario.cs, Bot.ChangeChannel) changed 1 -> 2 -> 1 -> 3 following the TClient CSHandler.cpp sequence as read from the source: CS_CHGCHANNEL_REQ, channel taken from CS_BEGINTELEPORT_ACK, a connection per server on CS_ADDCONNECT_ACK with its own CS_CONNECT_REQ, CS_CONREADY_REQ on the connection of each server id in CS_CONNECT_ACK (the new server had to be listed), CS_DISCONNECT_REQ on CS_SHUTDOWN_ACK and the old server closing that connection. A backpack item the character holds moved one slot on every server, which only works if the new server read the previous server's save back from SQL; the character's TCharacterSaveFence and TCharacterSaveQueue rows drained after each change and the item was saved once, in its last slot, after logout. 12/12 checks. A headless bot, not the real TClient: the loading screen, the real client's session handling and the CS_ADDCONNECT_ACK port byte order (the bot connects with the value as sent) are not covered"
   }
 }
