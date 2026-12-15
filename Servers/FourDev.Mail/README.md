@@ -11,12 +11,15 @@ Map/World actor still validates gameplay and applies client/inventory changes in
 ordinary letters, attachments, claims/deletion, bills/returns, cash and auction refunds, GM letters,
 guild payments, lottery fallback, quests, reservations and war/arena/tournament/RPS rewards.
 
-New `MailOperator` rewards go directly to the durable SQL transport. Its synchronous enqueue boundary
-is intentional because existing game handlers may ignore the returned Task. Native header, money,
-new items, permanent receipt and the `MailDelivered` outbox envelope share one SQL transaction.
+New `MailOperator` rewards are journaled first: the Map appends the intent to its SQL save queue
+(`ServerPosts`) synchronously, and the drain forwards it to the durable SQL transport, acknowledging
+the journal record only after Wolverine accepts it. (Welcome mail is the exception by design: its
+intent is frozen in the welcome store before the same enqueue.) Native header, money, new items,
+permanent receipt and the `MailDelivered` outbox envelope share one SQL transaction.
 `TOperatorPostOperation` remains the permanent business deduplication record after Wolverine inbox
-retention or player collection/deletion. Existing SQL queue version-3 letters are forwarded with
-their original operation IDs and acknowledged only after Wolverine accepts them durably.
+retention or player collection/deletion, so a forward replayed after a crash between enqueue and
+journal ack still delivers once. Existing SQL queue version-3 letters forward with their original
+operation IDs under the same rule.
 
 Only World registers the notification handler/listener. It waits for the World actor's inbox drain
 before completing; Map cannot recover that handler onto a node with no World actor. World resolves

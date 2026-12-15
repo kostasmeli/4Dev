@@ -53,14 +53,16 @@ still-open items before exposing the servers to other machines.
 - **Reward mail durability** (changed since the original finding, split by path): *Quest* SendPost
   mail is journal-first — the intent freezes into the SQL save queue before any mail write and
   reservation is receipt-guarded during drain (migration 042), so a crash or outage replays instead of
-  losing or duplicating it. *Operator/server* mail in production is enqueue-first: `MailOperator` hands
-  the intent straight to Wolverine's durable SQL transport (migrations 045/046) and only falls back to
-  the save-queue `ServerPosts` journal when enqueue is unset; delivery itself is receipt-guarded with
-  the notification envelope enlisted in the mail transaction (`Servers/FourDev.Mail`). Residuals: a SQL
-  outage *during that first enqueue* loses the intent (callers are mostly fire-and-forget), envelopes
-  that exhaust transport retries dead-letter in `fourdev_mail.wolverine_dead_letters` with no alerting —
-  check it after any mail-path incident — and GM-gift mail (`/cmgift`) is still a single synchronous
-  attempt with no retry or journal (its failure is ignored there; the MW grant path at least surfaces it).
+  losing or duplicating it. *Operator/server* mail is also journal-first since 2026-12-15: `MailOperator`
+  appends the intent to the save-queue `ServerPosts` journal synchronously, then the drain forwards it to
+  Wolverine's durable SQL transport (migrations 045/046) and acks the journal record only after durable
+  acceptance; delivery is receipt-guarded with the notification envelope enlisted in the mail transaction
+  (`Servers/FourDev.Mail`). Residuals: a persistently failing forward now blocks that server's FIFO queue
+  head (and Map entry admission) until fixed — accepted coupling, since journal and transport share the
+  same SQL database — envelopes that exhaust transport retries dead-letter in
+  `fourdev_mail.wolverine_dead_letters` with no alerting — check it after any mail-path incident — and
+  GM-gift mail (`/cmgift`) is still a single synchronous attempt with no retry or journal (its failure is
+  ignored there; the MW grant path at least surfaces it).
 - **2FA resume tokens** (still open, narrowed): in-memory "verified" grants last 24 h, are bound to
   password + IP, single-use, and replaced on each new 2FA-verified login — but nothing revokes them when 2FA is
   re-enrolled (`TLogin.Server/Security/LoginResumeTokens.cs` has no revoke path, and the login flow only

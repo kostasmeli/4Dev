@@ -166,12 +166,10 @@ public sealed partial class MapService
             if (OperatorPostStore is null) throw new InvalidOperationException("Durable server reward mail store required.");
             // Freeze and commit the complete intent to SQL synchronously before returning even an
             // ignored Task. Recovery reuses this identity; a collected/deleted letter is never reissued.
+            // Journal-first in every configuration (issue #50 follow-up): the drain forwards the intent
+            // to Wolverine (LegacyOperatorPostForward) or delivers it directly and acks the record only
+            // after durable acceptance, so an enqueue outage replays instead of losing the reward.
             var intent = BuildOperatorIntent(recvId, recver, title, message, items, gold, silver, cooper, type, sender);
-            if (OperatorPostEnqueue is { } enqueue)
-            {
-                enqueue(intent);
-                return Task.CompletedTask;
-            }
             SaveQueue.Append(SaveQueueEntry.ServerPosts([intent]));
             return EnqueueDbWrite(() => Task.CompletedTask);
         }
