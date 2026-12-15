@@ -16,7 +16,9 @@ internal static class SqlQueueFixture
     {
         await ApplyMigration(connection, path043);
         var fence = Path.Combine(Path.GetDirectoryName(path043)!, "077_character_save_fence.sql");
-        if (File.Exists(fence)) await ApplyMigration(connection, fence);
+        if (!File.Exists(fence))
+            throw new InvalidDataException($"Migration 077 (character save fence) not found next to '{path043}'; the production save-queue store requires it.");
+        await ApplyMigration(connection, fence);
     }
     public static async Task ApplyMigration(string connection, string path, bool sqlcmdDefaults = false)
     {
