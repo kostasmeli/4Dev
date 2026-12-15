@@ -67,6 +67,54 @@
     "remaining": "Official wire compatibility, independent soul rules, exact probability/cap formulas and full persistence/client acceptance remain incomplete. Fourteen initial training missions are now active using captured definitions and explicitly approved substitutes; see Gameforge/gor-training.json."
   },
   "reference_release_exact": null,
+  "reference_client_update_2026_12_14": {
+    "manifest": "Gameforge/reference.json",
+    "previous_manifest": "Gameforge/reference-2026-10-27.json",
+    "source": "C:\\Program Files (x86)\\4Story",
+    "installed_via": "Fresh official Gameforge CZ install through the new Gameforge Client (install.gameforge.com, game b57ae823-ac79-4dae-a3db-1de53df9e3c5, locale cz) after the original install was found missing (issue #90). The Gameforge Client library copy was deleted after the reference inventory was copied to the original path; the playable English client in Game/ was not touched.",
+    "owner_decision": "Accept the December 2026 live install as the new reference instead of keeping the October 2026 pin frozen while tools read December files.",
+    "verify": "reference.py verify passes against the restored copy: 2006 files, 3025759667 bytes, every size and SHA-256 matches Gameforge/reference.json. New TClient.exe PE timestamp is 2026-11-27 (was 2018-06-25), consistent with the Gameforge Client integration rebuild; the exact release remains unidentified.",
+    "diff_vs_2026_10_27_pin": {
+      "identical": 1983,
+      "added": [],
+      "missing": [
+        "TClientMP.mpc",
+        "Tcd/TDynamicH.tcd",
+        "Tcd/TPet.tcd"
+      ],
+      "changed": [
+        {"path": "TClient.exe", "october_bytes": 1946112, "december_bytes": 1974688},
+        {"path": "TQuest.mpq", "october_bytes": 2637307, "december_bytes": 2637319},
+        {"path": "Tcd/TCS.Tcd", "october_bytes": 12312, "december_bytes": 12544},
+        {"path": "Tcd/TInfo.tcd", "october_bytes": 5505399, "december_bytes": 5509284},
+        {"path": "Tcd/TItem.tcd", "october_bytes": 1007377, "december_bytes": 1007565},
+        {"path": "Tcd/TItemMagic.tcd", "october_bytes": 571, "december_bytes": 571},
+        {"path": "Tcd/TMenuItem.tcd", "october_bytes": 955, "december_bytes": 955},
+        {"path": "Tcd/TMon.tcd", "october_bytes": 528717, "december_bytes": 528872},
+        {"path": "Tcd/TNPC00000003.tcd", "october_bytes": 31702, "december_bytes": 32261},
+        {"path": "Tcd/TNPC00000401.tcd", "october_bytes": 17257, "december_bytes": 17259},
+        {"path": "Tcd/TNPC00000402.tcd", "october_bytes": 13479, "december_bytes": 13479},
+        {"path": "Tcd/TNPC00000405.tcd", "october_bytes": 14483, "december_bytes": 14483},
+        {"path": "Tcd/TNPC00000406.tcd", "october_bytes": 16524, "december_bytes": 16526},
+        {"path": "Tcd/TNPC006d0000.tcd", "october_bytes": 419, "december_bytes": 419},
+        {"path": "Tcd/TNPC006e0000.tcd", "october_bytes": 419, "december_bytes": 419},
+        {"path": "Tcd/TNPC08980000.tcd", "october_bytes": 641, "december_bytes": 819},
+        {"path": "Tcd/TNPC08990000.tcd", "october_bytes": 1619, "december_bytes": 1709},
+        {"path": "Tcd/TNPCINFO.tcd", "october_bytes": 111968, "december_bytes": 111974},
+        {"path": "Tcd/TQuestItem.tcd", "october_bytes": 70317, "december_bytes": 70317},
+        {"path": "Tcd/TRegion.tcd", "october_bytes": 68209, "december_bytes": 68209},
+        {"path": "Tcd/TSkill.tcd", "october_bytes": 133030, "december_bytes": 133049},
+        {"path": "Tcd/TString.tcd", "october_bytes": 92157, "december_bytes": 94298},
+        {"path": "Tcd/Tcashshop.tcd", "october_bytes": 119, "december_bytes": 120}
+      ]
+    },
+    "notes": [
+      "TClientMP.mpc was removed from ROOT_FILES in Tools/GameforgeReference/reference.py: the new Gameforge Client packaging does not ship it anywhere in the install, and requiring it aborted both capture and verify before any hash comparison. The two removed Tcd charts are simply absent from the new manifest inventory.",
+      "Modified copies of TClientMP.mpc, Tcd/TPet.tcd and Tcd/TDynamicH.tcd exist in the playable Game/ client, but they are local/English-modified files, not pinned originals, and must not be cited as reference evidence.",
+      "Audits touching the 23 changed charts (monster, item, skill, NPC, quest-item, text) or the 2 removed Tcd charts must cite December 2026 live values; October-pin results for those files are superseded. All other 1983 pinned files are byte-identical between the two captures.",
+      "pefile is still missing from the uv environment; tools that import it should run via uv run --with pefile."
+    ]
+  },
   "acceptance_gates": [
     "Required player journeys work end to end in the real client.",
     "Character, inventory, currency, quest and social state persist correctly across logout and restart.",

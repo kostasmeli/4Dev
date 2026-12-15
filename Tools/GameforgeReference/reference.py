@@ -8,7 +8,10 @@ from pathlib import Path
 import struct
 
 
-ROOT_FILES = ("TClient.exe", "TClientCmd.tif", "TQuest.mpq", "TQNode.qpd", "TClientMP.mpc", "4Story.txt")
+# TClientMP.mpc omitted: the Dec 2026 Gameforge Client packaging no longer ships
+# it anywhere in the install. See reference_client_update_2026_12_14 in
+# Gameforge/baseline-readiness.json (its October hash stays in the preserved pin).
+ROOT_FILES = ("TClient.exe", "TClientCmd.tif", "TQuest.mpq", "TQNode.qpd", "4Story.txt")
 DATA_FOLDERS = ("Data", "Index", "Tcd", "Tmh", "Node", "Path")
 
 
@@ -71,10 +74,18 @@ def capture(source, manifest):
         "scope": "Client executable, UI, quests, tables and indexed game resources",
         "server_data": {
             "verified": False,
-            "published_supplement": "Gameforge/monsters-web.json; exact applied fields in Gameforge/monster-restoration.json",
-            "missing_reference": ["remaining monster levels/HP and unpublished combat attributes", "spawn charts", "loot and experience rates",
-                                  "NPC shops", "server quest conditions and rewards"],
-            "legacy_database": "RageZone/Araz data is provisional, not an official Gameforge baseline"
+            "published_supplement": "Gameforge/normalization/identity-audit.html and coverage.html; original source hashes and exact field plans in Gameforge/normalization/",
+            "missing_reference": [
+                "remaining ambiguous monster levels/HP; unpublished monster EXP/combat attributes",
+                "complete progression/EXP curves",
+                "spawn mechanics and instance dependencies",
+                "loot probabilities and rates",
+                "remaining NPC shop types and placement",
+                "unsupported/missing quest graphs, conditions and rewards",
+                "complete official starter profile and derived item power/price mapping"
+            ],
+            "legacy_database": "RageZone/Araz data is provisional, not an official Gameforge baseline",
+            "verified_scope_report": "Gameforge/normalization/coverage.html"
         },
         "files": rows
     }
