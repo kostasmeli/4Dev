@@ -801,7 +801,7 @@
     "real_client_playthrough_verified": false,
     "baseline_complete": false,
     "recounted_2026_12_15": "Gameforge/gor-recount-20261215.json",
-    "recount_result": "Read-only recount (audit_gor_runtime.py, December 2026 pin, live chart through migration 079) reproduces every October counter exactly: 244 roots, 139 pinned/publisher roots, 108 active missions, 113 active recipes, 20 missing pinned roots. No drift, no gameplay SQL changed. Full report: Gameforge/gor-full-audit-20261215.json; publisher catalogue input reconstructed from the October publisher audit flags as Gameforge/gor-quests/publisher/catalogue-20261215.json."
+    "recount_result": "Read-only recount (audit_gor_runtime.py, December 2026 pin, live chart snapshot taken immediately before migration 079; that repair cannot affect Gor scope — Braise is country 0 with z>1024, outside the Gor unit) reproduces every October counter exactly: 244 roots, 139 pinned/publisher roots, 108 active missions, 113 active recipes, 20 missing pinned roots. No drift, no gameplay SQL changed. Full report: Gameforge/gor-full-audit-20261215.json; publisher catalogue input reconstructed from the October publisher audit flags as Gameforge/gor-quests/publisher/catalogue-20261215.json."
   },
   "client_english_localization": {
     "evidence": [

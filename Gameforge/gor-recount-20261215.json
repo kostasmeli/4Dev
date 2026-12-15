@@ -4,6 +4,7 @@
   "scope": "Read-only Gor/Tebekut recount with the runtime audit (Tools/GameforgeReference/audit_gor_runtime.py): union of pinned/publisher Gor roots and all active SQL mission/recipe roots with a Gor giver or working Gor navigation. Static audit only, not a playthrough.",
   "reference_manifest": "Gameforge/reference.json",
   "reference_hashes_verified": true,
+  "invocation": "uv run --with pefile python Tools/GameforgeReference/audit_gor_runtime.py --snapshot .runtime/quest-turn-in-20261215/snapshot --catalogue Gameforge/gor-quests/publisher/catalogue-20261215.json --output Gameforge/gor-full-audit-20261215 (tool wrote a single file at the output path, renamed to gor-full-audit-20261215.json). The snapshot was taken immediately before migration 079 was applied; 079 (Braise, country 0, z 4245.64->4609.73) is outside the Gor unit (map 0, x 3072..4096, z 0..1024) and cannot affect these counters.",
   "snapshot": ".runtime/quest-turn-in-20261215/snapshot (live TGame_gsp via Tools/GameforgeReference/sql_snapshot.py; TQUESTCHART 6478, TQUESTTERMCHART 11106, TQCONDITIONCHART 5828, TQREWARDCHART 4562, TNPCCHART 2764, TITEMCHART 8150, TMONSTERCHART 3707, TMONSPAWNCHART 20364, TMAPMONCHART 23388, TQUESTITEMCHART 826, TSKILLCHART 765 rows)",
   "catalogue": {
     "file": "Gameforge/gor-quests/publisher/catalogue-20261215.json",
