@@ -1,0 +1,177 @@
+{
+ "schema": 1,
+ "date": "2026-12-15",
+ "issue": 24,
+ "title": "Non-EXP level curves are compatibility values",
+ "status": "open_blocked_on_publisher_chart",
+ "method": "Live TLEVELCHART dump (levels 0..140) analysed for per-column plateaus; consumer search over inherited C++ (Servers/TMapSvr) and the .NET port (LevelChartSql, GameDatabase.cs:184) for every column; official talent-planner pages fetched 2026-12-15 (max_skill_points=142 on all four class pages); creation default read from dbo.TCreateChar (wSkillPoint=0).",
+ "correction_to_issue_title": "Above-125 copies of the level-125 row exist only for rows 126-140 inserted by migration 035. Two plateaus predate 035: the fee coefficients (dwGambleCost/dwRepCost/dwRepairCost/dwRefineCost) already stop changing at level 80 in the inherited chart, and bSkillPoint grants stop at level 80.",
+ "level_rows": {
+  "min": 0,
+  "max": 140,
+  "count": 141
+ },
+ "columns": {
+  "dwEXP": {
+   "last_change_level": 140,
+   "value_at_80": 21752298,
+   "value_at_125": 273311573,
+   "value_at_140": 0,
+   "copy_of_125_for_126_140": false,
+   "distinct_values": 140
+  },
+  "dwHP": {
+   "last_change_level": 125,
+   "value_at_80": 1574,
+   "value_at_125": 3332,
+   "value_at_140": 3332,
+   "copy_of_125_for_126_140": true,
+   "distinct_values": 126
+  },
+  "dwMP": {
+   "last_change_level": 125,
+   "value_at_80": 1574,
+   "value_at_125": 3332,
+   "value_at_140": 3332,
+   "copy_of_125_for_126_140": true,
+   "distinct_values": 126
+  },
+  "bSkillPoint": {
+   "last_change_level": 81,
+   "value_at_80": 2,
+   "value_at_125": 0,
+   "value_at_140": 0,
+   "copy_of_125_for_126_140": true,
+   "distinct_values": 2
+  },
+  "dwMoney": {
+   "last_change_level": 140,
+   "value_at_80": 1141170,
+   "value_at_125": 9794065,
+   "value_at_140": 12944514,
+   "copy_of_125_for_126_140": false,
+   "distinct_values": 141
+  },
+  "dwScore": {
+   "last_change_level": null,
+   "value_at_80": 0,
+   "value_at_125": 0,
+   "value_at_140": 0,
+   "copy_of_125_for_126_140": true,
+   "distinct_values": 1
+  },
+  "dwRegCost": {
+   "last_change_level": 140,
+   "value_at_80": 136940,
+   "value_at_125": 1175288,
+   "value_at_140": 1553342,
+   "copy_of_125_for_126_140": false,
+   "distinct_values": 141
+  },
+  "dwSearchCost": {
+   "last_change_level": 140,
+   "value_at_80": 91294,
+   "value_at_125": 783525,
+   "value_at_140": 1035561,
+   "copy_of_125_for_126_140": false,
+   "distinct_values": 140
+  },
+  "dwGambleCost": {
+   "last_change_level": 80,
+   "value_at_80": 17112,
+   "value_at_125": 17112,
+   "value_at_140": 17112,
+   "copy_of_125_for_126_140": true,
+   "distinct_values": 79
+  },
+  "dwRepCost": {
+   "last_change_level": 80,
+   "value_at_80": 34225,
+   "value_at_125": 34225,
+   "value_at_140": 34225,
+   "copy_of_125_for_126_140": true,
+   "distinct_values": 80
+  },
+  "dwRepairCost": {
+   "last_change_level": 80,
+   "value_at_80": 125491,
+   "value_at_125": 125491,
+   "value_at_140": 125491,
+   "copy_of_125_for_126_140": true,
+   "distinct_values": 80
+  },
+  "dwRefineCost": {
+   "last_change_level": 80,
+   "value_at_80": 969700,
+   "value_at_125": 969700,
+   "value_at_140": 969700,
+   "copy_of_125_for_126_140": true,
+   "distinct_values": 81
+  },
+  "wPvPoint": {
+   "last_change_level": 124,
+   "value_at_80": 40,
+   "value_at_125": 57,
+   "value_at_140": 57,
+   "copy_of_125_for_126_140": true,
+   "distinct_values": 57
+  },
+  "dwPvPMoney": {
+   "last_change_level": 125,
+   "value_at_80": 6399,
+   "value_at_125": 24715,
+   "value_at_140": 24715,
+   "copy_of_125_for_126_140": true,
+   "distinct_values": 125
+  },
+  "dwPvPExp": {
+   "last_change_level": 125,
+   "value_at_80": 721,
+   "value_at_125": 1042,
+   "value_at_140": 1042,
+   "copy_of_125_for_126_140": true,
+   "distinct_values": 126
+  }
+ },
+ "skill_points": {
+  "live_pattern": "2 at even levels 2..80, 0 elsewhere",
+  "live_total_rows_1_139_granted_reaching_140": 80,
+  "grant_semantics": "C++ TPlayer.cpp:1199-1302 and .NET MapService.Loot.cs:185 both grant FindTLevel(i) for i = oldLevel..newLevel-1, so reaching 140 grants rows 1..139 (row 140 is never granted)",
+  "new_character_starting_points": 0,
+  "official_planner_max_skill_points": 142,
+  "hypothetical_extension_2_per_even_level_rows_1_139": 138,
+  "hypothetical_extension_2_per_even_level_rows_2_140": 140,
+  "unexplained_gap": "Even the extended even-level pattern lands 2-4 points below the planner's 142 depending on grant semantics; no evidence was found for a creation grant or any other bonus, and no official per-level grant table is published. The planner total alone does not determine the per-level pattern."
+ },
+ "item_ranges": {
+  "max_item_level": 120,
+  "max_item_grade": 100,
+  "items_level_over_80": 172,
+  "items_level_over_99": 170
+ },
+ "consumers": {
+  "dwEXP": "C++ level-up/soulmate EXP (TPlayer.cpp); .NET LevelExp. Verified CZ curve to 139, 0 at 140 (cap).",
+  "dwHP": "Loaded by C++ CTBLLevelChart (DBAccess.h:1100-1115, TMapSvr.cpp:2154) but never read via m_pTLEVEL/pTLEVEL/pLevel anywhere; .NET LevelChartSql does not select it. Max HP comes from formula/class/race/item stats (GetMaxHP). Vestigial.",
+  "dwMP": "Same as dwHP. Vestigial.",
+  "dwScore": "Not in the C++ chart struct (14 columns) and not selected by .NET; 0 on every row. Vestigial.",
+  "dwPvPExp": "Not in the C++ chart struct and not selected by .NET. Vestigial.",
+  "bSkillPoint": "C++ TPlayer.cpp:1302; .NET SkillPointOf (MapService.Loot.cs:185). Live gameplay effect.",
+  "dwMoney": "Item base price by grade (C++ TMapSvr.cpp:9619; .NET LevelMoney). Rises to 140; client-verified in migrations 035-036.",
+  "dwRegCost": "Soulmate registration fee by player level (C++ CSHandler.cpp:13259; .NET SoulmateCost). Rises to 140 (rows inserted by 035 continue the curve).",
+  "dwSearchCost": "Soulmate search fee by player level (C++ CSHandler.cpp:13059; .NET SoulmateCost). Rises to 140.",
+  "dwGambleCost": "Gamble fee keyed by item gamble level (C++ CSHandler.cpp:13373,13490; .NET GambleCost). Frozen at the level-80 value for 81..140.",
+  "dwRepCost": "Re-gamble fee, same keying (C++ CSHandler.cpp:13375,13492). Frozen from 81.",
+  "dwRepairCost": "Repair coefficient keyed by item power level (C++ TItem.cpp:172; .NET RepairCostByLevel). Frozen from 81; items exist to level 120.",
+  "dwRefineCost": "Refine fee keyed by item level (C++ CSHandler.cpp:14297; selected by .NET LevelChartSql). Frozen from 81.",
+  "wPvPoint": "PvP points for killing a character of that level (C++ TMapSvr.cpp:10341-10342; .NET LevelPvPoint). Last change at 124; 125..140 frozen at 57. Live effect for victims 125+.",
+  "dwPvPMoney": "PvP-shop base price by grade (C++ TMapSvr.cpp:9638; .NET LevelPvPMoney). Copy-of-125 for 126..140, but grades only reach 100, so the consumed range is unaffected."
+ },
+ "live_effect_summary": [
+  "bSkillPoint: characters earn 80 points by level 140; the publisher planner advertises 142. Real progression gap, pattern unknown.",
+  "wPvPoint: killing level 125-140 characters awards the level-124 value (57) scaled by the kill chart.",
+  "dwGambleCost/dwRepCost/dwRepairCost/dwRefineCost: items above level 80 are priced with the level-80 coefficients.",
+  "dwPvPMoney plateau: no live effect (item grades <= 100).",
+  "dwHP/dwMP/dwScore/dwPvPExp plateaus: no live effect (no consumer in either server)."
+ ],
+ "recommendation": "Keep the issue open for bSkillPoint, wPvPoint and the four fee coefficients: official values are not published (talent planner has no base-stat/fee tables; the web database has no level chart), and any continuation curve would be invented. The HP/MP part of the issue title can be closed as no-consumer. If an approved substitute is ever wanted, the bSkillPoint pattern cannot be derived from the planner total alone (see unexplained_gap), and already-levelled characters would need a retroactive grant policy."
+}
