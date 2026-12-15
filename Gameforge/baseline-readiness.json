@@ -717,6 +717,13 @@
       },
       {
         "date": "2026-12-15",
+        "migration": "Database/migrations/082_gor_x_missions.sql",
+        "evidence": "Gameforge/gor-x-missions-20261215.json",
+        "backup": "none retained (scratch-copy verified before applying)",
+        "note": "Restores the 15 regular Gor X missions following the 3209 pattern (pinned-client headers/terms/conditions/rewards cross-checked with the publisher database). Applied via mssql-importer; all three Map servers restarted clean (indexed 6,478 -> 6,493 quests). Client text for the 15 quests lightly edited under issue #38 (Game/TQuest.mpq rebuilt, reproduction byte-identical). The five Gor event quests remain unrestored. Not real-client verified."
+      },
+      {
+        "date": "2026-12-15",
         "evidence": "Gameforge/deployments/2026-12-15-stack-smoke.json",
         "note": "Full stack smoke test after Docker restart, run before migrations 079/080 were applied later the same day: importer exit 0 (migrations through 078 already applied at that point), zero WRN/ERR/FTL lines across all services, World registered Map servers 1/2/3 on channels 1/2/3, all client-facing host ports reachable."
       }
@@ -829,7 +836,10 @@
     "real_client_playthrough_verified": false,
     "baseline_complete": false,
     "recounted_2026_12_15": "Gameforge/gor-recount-20261215.json",
-    "recount_result": "Read-only recount (audit_gor_runtime.py, December 2026 pin, live chart snapshot taken immediately before migration 079; that repair cannot affect Gor scope — Braise is country 0 with z>1024, outside the Gor unit) reproduces every October counter exactly: 244 roots, 139 pinned/publisher roots, 108 active missions, 113 active recipes, 20 missing pinned roots. No drift, no gameplay SQL changed. Full report: Gameforge/gor-full-audit-20261215.json; publisher catalogue input reconstructed from the October publisher audit flags as Gameforge/gor-quests/publisher/catalogue-20261215.json."
+    "recount_result": "Read-only recount (audit_gor_runtime.py, December 2026 pin, live chart snapshot taken immediately before migration 079; that repair cannot affect Gor scope — Braise is country 0 with z>1024, outside the Gor unit) reproduces every October counter exactly: 244 roots, 139 pinned/publisher roots, 108 active missions, 113 active recipes, 20 missing pinned roots. No drift, no gameplay SQL changed. Full report: Gameforge/gor-full-audit-20261215.json; publisher catalogue input reconstructed from the October publisher audit flags as Gameforge/gor-quests/publisher/catalogue-20261215.json.",
+    "migration_082": "Database/migrations/082_gor_x_missions.sql restores the 15 regular X's Missions (evidence Gameforge/gor-x-missions-20261215.json, applied live 2026-12-15; scratch-verified apply + idempotent re-apply; Maps indexed 6,478 -> 6,493 quests). Client text for the 15 quests lightly edited under issue #38 (51 records draft-mt -> draft-hand; reproduce-english-client byte-identical).",
+    "missing_roots_after_082": 5,
+    "missing_roots_note": "Reference roots missing after 082 are the five event quests 8992, 9247, 11080, 22000, 22002, whose event gating and item-acquisition paths are not evidenced. Issue #20 stays open for them. The December recount above remains the pre-082 snapshot."
   },
   "client_english_localization": {
     "evidence": [

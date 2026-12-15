@@ -641,3 +641,22 @@ idempotent re-apply). Restart `mapsvr mapsvr2 mapsvr3` after applying. Applied l
 via mssql-importer; all three Map servers restarted clean (spawn points 18,353 → 18,413,
 slots 18,830 → 19,018); not real-client verified. No separate pre-081 backup was retained;
 rollback is deleting spawn ids 32405–32464 and their mapmon rows.
+
+### 082 Gor X missions
+
+`082_gor_x_missions.sql` (issue #20) restores the 15 regular Gor "X's Mission" quests
+(11384, 11393, 11397, 11401, 11405, 11409, 11413, 11441, 11557, 11561, 11565, 11569, 11573,
+11577, 11581) following the mission-3209 pattern from migration 054: giver NPC 26081
+(Temisus), collect 5 seal items (15192–15206) from the named seal NPCs (26684–26698, whose
+SQL placements already match the pinned navigation points), level conditions from the client
+min/max levels, rewards copied verbatim from the pinned client (cross-checked against the
+publisher web database: giver, level and EXP/gold agree for all 15). Guarded by
+pristine/applied full-row EXCEPT states over all four quest tables under the chart-import
+app lock with a drained save queue. The five Gor event quests (8992, 9247, 11080, 22000,
+22002) are deliberately not included: event gating and item acquisition are not evidenced.
+Frozen evidence: [`gor-x-missions-20261215.json`](../../Gameforge/gor-x-missions-20261215.json).
+Verified on a scratch copy (apply + idempotent re-apply). Restart `mapsvr mapsvr2 mapsvr3`
+after applying. Applied live 2026-12-15 via mssql-importer (Maps indexed 6,478 → 6,493
+quests); not real-client verified. Client text for these quests was lightly edited in the
+same change under issue #38 (51 records `draft-mt` → `draft-hand`, `Game/TQuest.mpq`
+rebuilt; full client reproduction byte-identical).
