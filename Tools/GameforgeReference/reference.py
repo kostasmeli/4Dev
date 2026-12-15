@@ -8,6 +8,9 @@ from pathlib import Path
 import struct
 
 
+# TClientMP.mpc omitted: the Dec 2026 Gameforge Client packaging no longer ships
+# it anywhere in the install. See reference_client_update_2026_12_14 in
+# Gameforge/baseline-readiness.json (its October hash stays in the preserved pin).
 ROOT_FILES = ("TClient.exe", "TClientCmd.tif", "TQuest.mpq", "TQNode.qpd", "4Story.txt")
 DATA_FOLDERS = ("Data", "Index", "Tcd", "Tmh", "Node", "Path")
 
