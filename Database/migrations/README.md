@@ -602,6 +602,7 @@ Only `fPosX/fPosY/fPosZ` change, guarded by the full row identity and exact floa
 before or after state is accepted), under the chart-import app lock with a drained save queue. The December
 2026 recount (1,524 completion actions, 826 aligned, 0 verified mismatches) is in
 [`quest-turn-in-npcs-20261215.json`](../../Gameforge/quest-turn-in-npcs-20261215.json); a full NPC position
-audit found 70 further mismatches of mixed character that are deliberately not bulk-repaired. Restart
+audit found 70 mismatches of mixed character in total (69 still unrepaired after Braise) that are
+deliberately not bulk-repaired. Restart
 `mapsvr mapsvr2 mapsvr3` after applying. Applied live 2026-12-15 (backup `TGame_gsp_pre079_20261215.bak` in
 the mssql data dir); not real-client verified.
