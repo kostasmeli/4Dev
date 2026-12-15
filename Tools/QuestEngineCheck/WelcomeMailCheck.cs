@@ -20,6 +20,10 @@ internal static class WelcomeMailCheck
         opt.Db.GameConnectionString = connection;
         opt.Db.GlobalConnectionString = new SqlConnectionStringBuilder(connection) { InitialCatalog = "TGlobal_gsp" }.ConnectionString;
         var db = new GameDatabase(connection, opt.Db.GlobalConnectionString); var state = new MapState(); var t = new TemplateStore();
+        // Production loads TSVRCHART x TCHANNELCHART topology at startup (MapWorker); the fixture schema
+        // exports no topology tables, so seed channel-1 ownership — RecoverWelcomeMailAsync only runs on
+        // the server hosting the default channel.
+        t.Topology = new ChannelTopology(new[] { new ChannelUnitRow(1, 0, 0, 1) });
         foreach (ushort id in new ushort[] { 200, 201 }) t.Items[id] = new(id, 0, new float[4], Stack: 30);
         using var logs = LoggerFactory.Create(b => b.AddSimpleConsole().SetMinimumLevel(LogLevel.Debug));
         var service = new MapService(opt, state, new World(), db, t, logs.CreateLogger<MapService>(), NullLogger.Instance)

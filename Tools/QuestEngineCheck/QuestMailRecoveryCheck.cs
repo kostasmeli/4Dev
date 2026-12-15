@@ -75,7 +75,6 @@ internal static class QuestMailRecoveryCheck
         Add(2000, QuestType.SendPost, 1999).Rewards.Add(new(200, 2, 1, 0, 1));
         Add(2001, QuestType.Mission, 2000).Terms.Add(new(501, 3, 1));
         Add(2002, QuestType.GiveItem, 2000).Terms.Add(new(201, 5, 2));
-        if (charId == 9) Add(2006, QuestType.Switch, 2000).Terms.Add(new(999, 15, 1));
         var skill = Add(2003, QuestType.GiveSkill, 2000); skill.Terms.Add(new(300, 4, 1));
         skill.Conditions.Add(new(100, 12, 0)); // guaranteed eligible, with a deterministic interruption point
         Add(2004, QuestType.SendPost, 2000).Rewards.Add(new(200, 2, 1, 0, 2));
@@ -174,10 +173,19 @@ IF EXISTS(SELECT 1 FROM sys.identity_columns WHERE object_id=OBJECT_ID('TCHARTAB
             passed.Add($"mail chain recovers after {mode}: parent/sibling/nested mail and mission/item/skill/craft result each once; second login unchanged");
             charId++;
         }
-        await Run("unsupported", 9, 77);
-        Require(await Number("SELECT COUNT(*) FROM TQuestPostOperation WHERE CharId=9 AND Completed=0") == 2 &&
-            await Number("SELECT bCount FROM TITEMTABLE WHERE dwOwnerID=9") == 1, "Unsupported world continuation was lost or leaked partial child state");
-        passed.Add("unsupported non-durable world action retains pending event, discards child replies and cannot leak items through disconnect");
+        // World-effect children under SendPost refuse at chart load now (RejectSendPostWorldEffects):
+        // the server cannot even start with such a chart, so no continuation can leak partial child state.
+        var badTemplates = new TemplateStore();
+        badTemplates.Quests[2000] = new QuestTemplate { QuestId = 2000, Type = (byte)QuestType.SendPost, TriggerType = 3, TriggerId = 500, CountMax = 1 };
+        badTemplates.Quests[2006] = new QuestTemplate { QuestId = 2006, Type = (byte)QuestType.Switch, TriggerType = 1, TriggerId = 2000, ParentId = 2000, CountMax = 1 };
+        var badOpt = new MapServerOptions();
+        badOpt.Db.GameConnectionString = connection;
+        badOpt.Db.GlobalConnectionString = new SqlConnectionStringBuilder(connection) { InitialCatalog = "TGlobal_gsp" }.ConnectionString;
+        var badService = new MapService(badOpt, new MapState(), new World(), new GameDatabase(connection), badTemplates, NullLogger<MapService>.Instance, NullLogger.Instance);
+        bool refused = false;
+        try { badService.InitQuests(); } catch (InvalidDataException ex) { refused = ex.Message.Contains("2006"); }
+        Require(refused, "Chart with a world-effect Switch child under SendPost was not refused at load");
+        passed.Add("world-effect children under SendPost refuse at chart load; no mail continuation can leak partial child state");
         await Exec($"CREATE TRIGGER FixtureInitialQueueFailure ON dbo.TCharacterSaveQueue AFTER INSERT AS BEGIN IF EXISTS(SELECT 1 FROM inserted WHERE OwnerKey=N'{(directory + "-12").Replace("'", "''")}') THROW 51043,'Injected initial SQL enqueue failure',1; END");
         try { await Run("initial-enqueue-failure", 12, 77); }
         finally { await Exec("DROP TRIGGER FixtureInitialQueueFailure"); }

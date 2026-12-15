@@ -12,6 +12,8 @@ INSERT @objects VALUES(N'TGlobal_gsp','P',N'TSetPcBangData');
 INSERT @objects SELECT N'TGame_gsp','P',value FROM STRING_SPLIT(N'TGetPvPRecord,TGetMonthPvPoint',',');
 -- Territory result procedures are tested against native shapes, without copying live rows.
 INSERT @objects SELECT N'TGame_gsp','T',value FROM STRING_SPLIT(N'TLOCALTABLE,TCASTLETABLE,TMISSIONTABLE,TSKYGARDENTABLE,TLOCALOCCUPYTABLE,TCASTLEAPPLICANTTABLE,TGUILDTABLE,TGUILDMEMBERTABLE,TBATTLETIMECHART,TAIDTABLE,TBATTLEZONECHART',',');
+-- War-resume/settlement tables referenced by the current territory procedures (075/076/072).
+INSERT @objects SELECT N'TGame_gsp','T',value FROM STRING_SPLIT(N'TCastleWar,TTerritoryWarSettled,TCastleSettlement,TCastleSettlementStatExp',',');
 INSERT @objects SELECT N'TGame_gsp','P',value FROM STRING_SPLIT(N'TSaveLocalOccupy,TSaveCastleOccupy,TSaveMissionOccupy,TSaveSkyGardenOccupy,TSaveCastleApplicant',',');
 INSERT @objects SELECT N'TGame_gsp','T',value FROM STRING_SPLIT(N'TPOSTTABLE,TPOSTERRORTABLE,TDBITEMINDEXTABLE',',');
 INSERT @objects SELECT N'TGame_gsp','P',value FROM STRING_SPLIT(N'TSavePost,TGenerateDBItemID,TInitGenItemID',',');

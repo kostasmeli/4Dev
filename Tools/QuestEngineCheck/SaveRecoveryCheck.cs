@@ -83,7 +83,7 @@ internal static class SaveRecoveryCheck
         }
         Require(args[0] == "--save-check", "Unknown check mode");
         Require(args.Length == 3, "--save-check requires SQL queue scope and migration 043 path");
-        await SqlQueueFixture.ApplyMigration(connection, args[2]);
+        await SqlQueueFixture.ApplyQueueSchemaAsync(connection, args[2]);
         Require(await SqlQueueFixture.Pending(connection, directory) == 0, "Fresh SQL queue scope required");
         var passed = new List<string>();
         await RunChild("--save-write", 73);

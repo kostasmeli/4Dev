@@ -165,20 +165,21 @@ dotnet run --project Tools/QuestEngineCheck -c Release -- --full-check <fresh-sq
 4. Stop/remove the disposable container and remove its credential file after saving the JSON result.
    Keep credentials in ignored environment files; do not print them or put them in shell arguments.
 
-The exporter copies 42 table shapes (native columns/defaults/computed definitions/PKs) and 37 native
+The exporter copies 46 table shapes (native columns/defaults/computed definitions/PKs) and 37 native
 procedure definitions. It does not clone foreign keys, triggers, non-primary indexes, production rows
 or all game content. The synthetic game/global databases retain their native names ONLY inside this
 separate instance. It is a focused persistence fixture, not a production backup.
 
-Ten checks reproduce the ignored stat fields/private gift branch, apply migration 041 twice, verify
-fresh-connection stat persistence and nonzero native save rejection, then run the actual MapService
-journal callback. A writer is killed during a paused quest write after earlier stages commit. Another
+The first checks reproduce the ignored stat fields/private gift branch when the exported schema predates
+migration 041 (skipped with a recorded note on current exports, which already carry the repair), apply
+migration 041 twice, verify fresh-connection stat persistence and nonzero native save rejection, then run
+the actual MapService journal callback. A writer is killed during a paused quest write after earlier stages commit. Another
 process replays the whole snapshot. A late companion-item constraint exercises retry after inventory,
 hotkeys and other stages already committed. The final state and empty acknowledged journal are checked
 again in a new process. This verifies real callback/SQL process recovery, not a full MapWorker restart
 or a client playthrough. The script applies migration 041 to the fixture, never the running server.
 
-The same full check now runs seven additional quest lifecycle scenarios in `QuestLifecycleCheck`.
+The same full check now runs nine additional quest lifecycle scenarios in `QuestLifecycleCheck`.
 An isolated synthetic character uses the real client/World/timer dispatchers to accept a mission,
 receive its starter item, advance a hunt, turn in a selected item/money/skill reward, start a child
 mission, abandon/reaccept and expire a timer. Each mutating child exits immediately without logout
@@ -196,8 +197,11 @@ also exercise the real disconnect path; failed initial publication must not leak
 an independent direct-item record. Each successful recovery enters through CS_CONREADY, and a second
 entry must leave all counts/items/money unchanged. Same-ID concurrent uncapped requests deduplicate;
 an outbox constraint rolls attachments/counter back. A missing outbox fails as a required query.
-The tool also verifies that unsupported world-effect children remain pending and cannot leak partial
-character state. No deployed SendPost quest has TT_EXECQUEST children (live chart checked 2026-12-06: 35 roots, 0 descendants); the runtime refusal is retained and Map refuses at chart load a world-effect TT_EXECQUEST descendant under SendPost (PR #56, not yet deployed); a replay contract is only needed if such content is restored. It does not certify multi-Map ownership, real-client play or a
+The tool also verifies that a chart with world-effect TT_EXECQUEST descendants under SendPost is refused
+at chart load, so no continuation can leak partial character state. No deployed SendPost quest has
+TT_EXECQUEST children (live chart checked 2026-12-06: 35 roots, 0 descendants); the runtime refusal during
+continuation recovery is retained as a backstop for world-effect quests reached via TT_GETITEM/TT_COMPLETE
+edges the load-time walk does not follow, and a replay contract is only needed if such content is restored. It does not certify multi-Map ownership, real-client play or a
 full MapWorker restart. Migrations 041/042/043 are applied only to the disposable instance.
 
 Five `SqlSaveQueueCheck` scenarios verify actual SQL queue persistence, exclusive ownership/release,
@@ -207,10 +211,11 @@ progress cannot escape as independent writes. These account for 33 SQL scenarios
 run in an SDK container with a read-only root filesystem, writable temporary build directories and
 an output-only results mount; the Map recovery code needs no state directory or file volume.
 
-Eleven `TerritoryOccupationCheck` scenarios extend the full fixture to 44 checks. The inherited Sky
-Garden procedure is first reproduced changing two synthetic targets. Migration 044 then applies
-twice, scopes the target and rejects missing mission/garden IDs. An unknown existing SQL repair
-must reject the migration and roll both alterations back. Native fort ownership/history and castle
+Eleven `TerritoryOccupationCheck` scenarios extend the fixture further. On pre-044 exports the inherited
+Sky Garden procedure is first reproduced changing two synthetic targets and an unknown-repair alteration
+must reject migration 044 atomically (both segments skip with recorded notes on current exports, which
+already carry the 044 guard); migration 044 then applies twice, scopes the target and rejects missing
+mission/garden IDs. Native fort ownership/history and castle
 owner/country/week/applicant reset roundtrip through the real adapters; guildless castle capture
 rejects. World applicant insert/update/delete roundtrips preserve castle/camp and avoid duplicate
 rows; injected applicant/mission SQL failures preserve previously confirmed data. All rows are
@@ -237,7 +242,7 @@ publication cannot send success or leak through logout/direct item saves. A late
 failure must retain the pair and deny admission until a new process finishes it. This is single-Map
 queue recovery, not an atomic cross-player native SQL transaction or distributed ownership guarantee.
 
-To run the current Map suite, all 64 native checks and the 14 framework checks in a fresh SQL instance:
+To run the current Map suite, all 74 native checks and the 14 framework checks in a fresh SQL instance:
 
 ```powershell
 ./Tools/QuestEngineCheck/test-full-save.ps1 -SchemaPath <trusted-synthetic-full-fixture.sql>
@@ -248,9 +253,10 @@ and `4DevDisposableFixture=full-save-v1`. The script creates its own network/con
 the running game database, refuses result paths outside the repository and removes only its created
 container/network and disposable credential files. Test reports are diagnostic output; player state
 and accepted exchange recovery reside in SQL only. `-KeepFixture` retains the isolated instance for
-diagnosis. Runtime package selection matches the local 10.0.13 cache for offline repeatability.
+diagnosis. Runtime package selection matches the local 10.0.15 cache for offline repeatability (bump the
+pin in `test-full-save.ps1` together with a local cache/SDK update).
 
-`WelcomeMailCheck` adds nine SQL/process scenarios (73 native checks in total). Migration 048 applies
+`WelcomeMailCheck` adds nine SQL/process scenarios (74 native checks in total). Migration 048 applies
 twice with the feature disabled, starting with sqlcmd's QUOTED_IDENTIFIER OFF, and preserves existing
 characters. The migration explicitly supplies the required index SET options. Synthetic character inserts verify
 birth-only enrollment; concurrent preparation freezes one payload/operation ID. Configuration changes,
@@ -261,7 +267,7 @@ processes create one native letter with both attachments and retain its permanen
 characters or production settings are touched. These checks do not verify an actual client or a full
 MapWorker restart; see `Gameforge/welcome-mail.json`.
 
-After the 73 native checks, run the Wolverine integration on the same disposable fixture:
+After the 74 native checks, run the Wolverine integration on the same disposable fixture:
 
 ```powershell
 dotnet run --project Tools/QuestEngineCheck -c Release -- --full-wolverine-check <scope> <schema-output.sql> <absolute-path-to-046_wolverine_mail.sql>
@@ -273,7 +279,7 @@ rollback/multi-item delete guards, atomic reward/outbox failure, stable legacy q
 repeatable migration 046. Producer and consumer processes exit forcibly before delivery and after
 native commit; a new host with auto-DDL off must recover inbox/outbox without another reward. Actor
 notifications use a test inbox drainer; separate World socket regressions verify the native recipient
-route. These 14 framework scenarios are additional to the 73 native scenarios (87 combined), not a full MapWorker/
+route. These 14 framework scenarios are additional to the 74 native scenarios (88 combined), not a full MapWorker/
 WorldWorker/client playthrough. Production never enables the fixture's schema auto-provisioning or
 shortened orphan-recovery intervals. See `Gameforge/wolverine-mail.json`.
 

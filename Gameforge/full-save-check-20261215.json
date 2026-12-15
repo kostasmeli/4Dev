@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "date": "2026-12-15",
+  "issue": 55,
+  "scope": "Disposable-instance full-save fixture (Tools/QuestEngineCheck/test-full-save.ps1) re-run end-to-end against a schema exported from the current live instance (metadata only, no player rows). Scope is the real MapService journal callback and synthetic quest lifecycle dispatch/recovery in isolated SQL; not a full MapWorker process restart or real-client playthrough.",
+  "fixture_repairs_applied": [
+    "Runtime pin bumped 10.0.13 -> 10.0.15 (host NuGet cache no longer carries 10.0.13 linux runtime packs; restore failed NU1102 before the bump).",
+    "FullSaveCheck: defect-reproduction assertions for migration 041 are conditional — an export taken after 041 was applied to the reference instance already carries the repair (stat persistence + gift removal), so they are skipped with a recorded note; the idempotent re-apply and stat roundtrip still run.",
+    "TerritoryOccupationCheck: same conditional treatment for migration 044 target scoping and the unknown-repair refusal segment.",
+    "SqlQueueFixture.ApplyQueueSchemaAsync applies migration 077 (character save fence) after 043; CharacterSaveQueueStore.Open now requires the fence table, which the October fixture DB lacked.",
+    "export-full-schema.sql now also exports TCastleWar (075), TTerritoryWarSettled (076), TCastleSettlement and TCastleSettlementStatExp (072), referenced by the current territory procedures.",
+    "QuestMailRecoveryCheck: the synthetic Switch child under SendPost 2000 is removed from the shared graph (the Dec-06 chart-load guard now refuses it at InitQuests); the fixture instead asserts that load refusal directly in-process.",
+    "WelcomeMailCheck.ChildAsync seeds channel-1 topology ownership on its TemplateStore (production loads TSVRCHART topology at startup; RecoverWelcomeMailAsync only runs on the default-channel host)."
+  ],
+  "results": {
+    "linux_map_tests": {"passed": 2206, "failed": 0, "server_tests": 2182},
+    "native_full_check_passed_entries": 74,
+    "wolverine_framework_passed_entries": 14,
+    "script_exit_code": 0
+  },
+  "pet_companion_global_verification": {
+    "writer_killed_during_paused_quest_write": "earlier stages committed (skill row present, item table empty), durable snapshot retained in queue (pending=1)",
+    "fresh_process_replay": "real MapService callback replays the whole snapshot; Verify(1) checks header/stats, inventory+magic+ext, skills, quests/terms, hotkeys, titles, maintains, recalls/buffs, LoadPetsAsync mount ownership, LoadCompanionsAsync equipment[0]=101/medals 987/summoned slot 1, global TDURINGITEMTABLE + TEXPITEMTABLE rows, PvP rows",
+    "late_companion_failure": "injected TCOMPANIONITEMTABLE constraint retains the snapshot after earlier stages commit; removing it and replaying in another process restores every stage (Verify(2): gold 124, item count 4, companion equipment[0]=102, medals 988) without duplicate rewards/items",
+    "second_replay": "acknowledged journal replays nothing; complete saved state unchanged"
+  },
+  "remaining_open": [
+    "Full MapWorker process restart acceptance (live server restart + client/bot relog) — the fixture uses fresh MapService processes, not the running worker or a real client.",
+    "Real-client logout/relog acceptance for the same recovery paths."
+  ]
+}

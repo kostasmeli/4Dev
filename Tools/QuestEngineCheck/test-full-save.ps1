@@ -29,8 +29,8 @@ for name in TMapSvr.Net TWorldSvr.Net FourDev.Mail; do
  tar -C /source/Servers/$name --exclude='*/bin' --exclude='*/obj' --exclude='./TestResults' -cf - . | tar -C /work/Servers/$name -xf -
 done
 tar -C /source/Tools/QuestEngineCheck --exclude='./bin' --exclude='./obj' -cf - . | tar -C /work/Tools/QuestEngineCheck -xf -
-dotnet test /work/Servers/TMapSvr.Net/TMapSvr.slnx -c Release -p:RestoreSources=/nuget-source -p:NuGetAudit=false -p:RuntimeIdentifiers=linux-x64 -p:RuntimeFrameworkVersion=10.0.13 --logger trx --results-directory /results/map-tests --verbosity quiet > /results/map-tests.txt
-dotnet run --project /work/Tools/QuestEngineCheck -c Release -p:RestoreSources=/nuget-source -p:NuGetAudit=false -p:RuntimeIdentifiers=linux-x64 -p:RuntimeFrameworkVersion=10.0.13 -- --full-check exchange-full /source/Database/migrations/041_character_save_integrity.sql > /results/native-sql.txt
+dotnet test /work/Servers/TMapSvr.Net/TMapSvr.slnx -c Release -p:RestoreSources=/nuget-source -p:NuGetAudit=false -p:RuntimeIdentifiers=linux-x64 -p:RuntimeFrameworkVersion=10.0.15 --logger trx --results-directory /results/map-tests --verbosity quiet > /results/map-tests.txt
+dotnet run --project /work/Tools/QuestEngineCheck -c Release -p:RestoreSources=/nuget-source -p:NuGetAudit=false -p:RuntimeIdentifiers=linux-x64 -p:RuntimeFrameworkVersion=10.0.15 -- --full-check exchange-full /source/Database/migrations/041_character_save_integrity.sql > /results/native-sql.txt
 dotnet run --project /work/Tools/QuestEngineCheck -c Release --no-build -- --full-wolverine-check exchange-full /results/framework-schema.sql /source/Database/migrations/046_wolverine_mail.sql > /results/wolverine-sql.txt
 cat /results/native-sql.txt
 cat /results/wolverine-sql.txt
