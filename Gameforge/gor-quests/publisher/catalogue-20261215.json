@@ -1,0 +1,1127 @@
+{
+ "captured_utc": "2026-10-31T12:03:28.965138+00:00",
+ "release_version": null,
+ "reconstructed_from": "Gameforge/gor-quests/publisher/audit.json rows (listed_in_current_tebekut_catalogue flags); the original publisher catalogue capture file was maintainer-local and is not in the repo. Used for Gor scope selection only.",
+ "records": [
+  {
+   "id": 233,
+   "cells": [
+    "Leyina jiskra - dárkový košík",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/233/leyina_jiskra_drkov_kok"
+  },
+  {
+   "id": 234,
+   "cells": [
+    "Na lovu pro \"4\"",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/234/na_lovu_pro_4"
+  },
+  {
+   "id": 235,
+   "cells": [
+    "Na lovu pro \"St\"",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/235/na_lovu_pro_st"
+  },
+  {
+   "id": 236,
+   "cells": [
+    "Na lovu pro 'or'",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/236/na_lovu_pro_or"
+  },
+  {
+   "id": 237,
+   "cells": [
+    "Na lovu pro unikátní \"y\"",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/237/na_lovu_pro_uniktn_y"
+  },
+  {
+   "id": 291,
+   "cells": [
+    "Šťastný nový rok!",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/291/astn_nov_rok"
+  },
+  {
+   "id": 547,
+   "cells": [
+    "Trojstranný pakt",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/547/trojstrann_pakt"
+  },
+  {
+   "id": 1082,
+   "cells": [
+    "Bitevní aréna (3 proti 3)",
+    ""
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/1082/bitevn_arna_3_proti_3"
+  },
+  {
+   "id": 1084,
+   "cells": [
+    "Bitevní aréna (5 proti 5)",
+    ""
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/1084/bitevn_arna_5_proti_5"
+  },
+  {
+   "id": 1203,
+   "cells": [
+    "Bitevní aréna (3 proti 3)",
+    ""
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/1203/bitevn_arna_3_proti_3"
+  },
+  {
+   "id": 1208,
+   "cells": [
+    "Bitevní aréna (5 proti 5)",
+    ""
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/1208/bitevn_arna_5_proti_5"
+  },
+  {
+   "id": 2398,
+   "cells": [
+    "Čas na první objednávky!",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/2398/as_na_prvn_objednvky"
+  },
+  {
+   "id": 3199,
+   "cells": [
+    "Bronova mise",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/3199/bronova_mise"
+  },
+  {
+   "id": 3209,
+   "cells": [
+    "Ragoenova mise",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/3209/ragoenova_mise"
+  },
+  {
+   "id": 3210,
+   "cells": [
+    "Nebezpečná cesta průzkumné jednotky",
+    ""
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/3210/nebezpen_cesta_przkumn_jednotky"
+  },
+  {
+   "id": 5873,
+   "cells": [
+    "Meč statečnosti",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/5873/me_statenosti"
+  },
+  {
+   "id": 5874,
+   "cells": [
+    "Krátký meč šílenství",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/5874/krtk_me_lenstv"
+  },
+  {
+   "id": 5875,
+   "cells": [
+    "Meč zkázy",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/5875/me_zkzy"
+  },
+  {
+   "id": 5876,
+   "cells": [
+    "Čepel chaosu",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/5876/epel_chaosu"
+  },
+  {
+   "id": 5877,
+   "cells": [
+    "Čepel zloby",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/5877/epel_zloby"
+  },
+  {
+   "id": 5878,
+   "cells": [
+    "Sekera zkázy",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/5878/sekera_zkzy"
+  },
+  {
+   "id": 5879,
+   "cells": [
+    "Luk ticha",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/5879/luk_ticha"
+  },
+  {
+   "id": 5880,
+   "cells": [
+    "Kuše ticha",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/5880/kue_ticha"
+  },
+  {
+   "id": 5881,
+   "cells": [
+    "Magická hůlka blahobytu",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/5881/magick_hlka_blahobytu"
+  },
+  {
+   "id": 5882,
+   "cells": [
+    "Magický prut hojnosti",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/5882/magick_prut_hojnosti"
+  },
+  {
+   "id": 5883,
+   "cells": [
+    "Magická kniha hojnosti",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/5883/magick_kniha_hojnosti"
+  },
+  {
+   "id": 5884,
+   "cells": [
+    "Štít vykonavatele",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/5884/tt_vykonavatele"
+  },
+  {
+   "id": 5917,
+   "cells": [
+    "Alchymista Corneus",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/5917/alchymista_corneus"
+  },
+  {
+   "id": 5919,
+   "cells": [
+    "Zlatá horečka",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/5919/zlat_horeka"
+  },
+  {
+   "id": 6533,
+   "cells": [
+    "Bílý papír a lucerny",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/6533/bl_papr_a_lucerny"
+  },
+  {
+   "id": 6534,
+   "cells": [
+    "Žlutý papír a hvězdný šperk",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/6534/lut_papr_a_hvzdn_perk"
+  },
+  {
+   "id": 6535,
+   "cells": [
+    "Červený papír a síťované šperky",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/6535/erven_papr_a_sovan_perky"
+  },
+  {
+   "id": 7307,
+   "cells": [
+    "Čas se probudit",
+    ""
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/7307/as_se_probudit"
+  },
+  {
+   "id": 8550,
+   "cells": [
+    "Arkaneovo činidlo",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8550/arkaneovo_inidlo"
+  },
+  {
+   "id": 8552,
+   "cells": [
+    "Malý obranný elixír",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8552/mal_obrann_elixr"
+  },
+  {
+   "id": 8553,
+   "cells": [
+    "Střední obranný elixír",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8553/stedn_obrann_elixr"
+  },
+  {
+   "id": 8554,
+   "cells": [
+    "Velký obranný elixír",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8554/velk_obrann_elixr"
+  },
+  {
+   "id": 8555,
+   "cells": [
+    "Mocný obranný elixír",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8555/mocn_obrann_elixr"
+  },
+  {
+   "id": 8556,
+   "cells": [
+    "Malý elixír obrany proti magii",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8556/mal_elixr_obrany_proti_magii"
+  },
+  {
+   "id": 8557,
+   "cells": [
+    "Střední elixír obrany proti magii",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8557/stedn_elixr_obrany_proti_magii"
+  },
+  {
+   "id": 8558,
+   "cells": [
+    "Velký elixír obrany proti magii",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8558/velk_elixr_obrany_proti_magii"
+  },
+  {
+   "id": 8559,
+   "cells": [
+    "Mocný elixír obrany proti magii",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8559/mocn_elixr_obrany_proti_magii"
+  },
+  {
+   "id": 8560,
+   "cells": [
+    "Zapečetěný vzorec alchymisty",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8560/zapeetn_vzorec_alchymisty"
+  },
+  {
+   "id": 8561,
+   "cells": [
+    "Zapečetěný svitek uvědomění",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8561/zapeetn_svitek_uvdomn"
+  },
+  {
+   "id": 8562,
+   "cells": [
+    "Zapečetěná čistící formule",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8562/zapeetn_istc_formule"
+  },
+  {
+   "id": 8563,
+   "cells": [
+    "Povolení přesunu",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8563/povolen_pesunu"
+  },
+  {
+   "id": 8564,
+   "cells": [
+    "Malý elixír života",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8564/mal_elixr_ivota"
+  },
+  {
+   "id": 8565,
+   "cells": [
+    "Velký elixír života",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8565/velk_elixr_ivota"
+  },
+  {
+   "id": 8566,
+   "cells": [
+    "Mocný elixír života",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8566/mocn_elixr_ivota"
+  },
+  {
+   "id": 8567,
+   "cells": [
+    "Mocný elixír života",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8567/mocn_elixr_ivota"
+  },
+  {
+   "id": 8568,
+   "cells": [
+    "Malý manaelixír",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8568/mal_manaelixr"
+  },
+  {
+   "id": 8569,
+   "cells": [
+    "Velký manaelixír",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8569/velk_manaelixr"
+  },
+  {
+   "id": 8570,
+   "cells": [
+    "Mocný manaelixír",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8570/mocn_manaelixr"
+  },
+  {
+   "id": 8571,
+   "cells": [
+    "Mocný manaelixír",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8571/mocn_manaelixr"
+  },
+  {
+   "id": 8838,
+   "cells": [
+    "Krocan s kukuřičným klasem",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8838/krocan_s_kukuinm_klasem"
+  },
+  {
+   "id": 8854,
+   "cells": [
+    "Kouzelná čokoláda",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8854/kouzeln_okolda"
+  },
+  {
+   "id": 8856,
+   "cells": [
+    "Veniina žádost",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8856/veniina_dost"
+  },
+  {
+   "id": 8858,
+   "cells": [
+    "Stydlivé vyznání",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8858/stydliv_vyznn"
+  },
+  {
+   "id": 8860,
+   "cells": [
+    "Brutovy pravé city",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8860/brutovy_prav_city"
+  },
+  {
+   "id": 8864,
+   "cells": [
+    "Báječné sladké třešně!",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8864/bjen_sladk_ten"
+  },
+  {
+   "id": 8866,
+   "cells": [
+    "Osvěžující sladké borůvky!",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8866/osvujc_sladk_borvky"
+  },
+  {
+   "id": 8868,
+   "cells": [
+    "Předání sladkého košíku",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8868/pedn_sladkho_koku"
+  },
+  {
+   "id": 8871,
+   "cells": [
+    "Doruč sladký košík",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8871/doru_sladk_kok"
+  },
+  {
+   "id": 8874,
+   "cells": [
+    "Štastný zlatý lístek",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8874/tastn_zlat_lstek"
+  },
+  {
+   "id": 8876,
+   "cells": [
+    "Unikát",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8876/unikt"
+  },
+  {
+   "id": 8883,
+   "cells": [
+    "Bílý papír a lucerny",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8883/bl_papr_a_lucerny"
+  },
+  {
+   "id": 8885,
+   "cells": [
+    "Žlutý papír a hvězdný šperk",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8885/lut_papr_a_hvzdn_perk"
+  },
+  {
+   "id": 8887,
+   "cells": [
+    "Červený papír a Čisté šperky",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8887/erven_papr_a_ist_perky"
+  },
+  {
+   "id": 8889,
+   "cells": [
+    "Hedvábná vlákna pro Tkadlenu",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8889/hedvbn_vlkna_pro_tkadlenu"
+  },
+  {
+   "id": 8891,
+   "cells": [
+    "Bílé drahokamy pro Kyuna",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8891/bl_drahokamy_pro_kyuna"
+  },
+  {
+   "id": 8893,
+   "cells": [
+    "Dar od nebeského syna",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8893/dar_od_nebeskho_syna"
+  },
+  {
+   "id": 8896,
+   "cells": [
+    "Virtuóz rýžových koláčů",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8896/virtuz_rovch_kol"
+  },
+  {
+   "id": 8899,
+   "cells": [
+    "Jack a továrna na cukroví",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8899/jack_a_tovrna_na_cukrov"
+  },
+  {
+   "id": 8901,
+   "cells": [
+    "Hoř dýně, hoř!",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8901/ho_dn_ho"
+  },
+  {
+   "id": 8906,
+   "cells": [
+    "Vočkova školka stromků",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8906/vokova_kolka_stromk"
+  },
+  {
+   "id": 8907,
+   "cells": [
+    "Vánoční stromek pro milovníky jídla",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8907/vnon_stromek_pro_milovnky_jdla"
+  },
+  {
+   "id": 8914,
+   "cells": [
+    "Relikvie lehkého dechu",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8914/relikvie_lehkho_dechu"
+  },
+  {
+   "id": 8916,
+   "cells": [
+    "Relikvie zdeformovaného zrcadla",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8916/relikvie_zdeformovanho_zrcadla"
+  },
+  {
+   "id": 8918,
+   "cells": [
+    "Relikvie zapadajícího slunce",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8918/relikvie_zapadajcho_slunce"
+  },
+  {
+   "id": 8934,
+   "cells": [
+    "Vynikající polévka z rýžové buchty",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8934/vynikajc_polvka_z_rov_buchty"
+  },
+  {
+   "id": 8937,
+   "cells": [
+    "Čas rozhodnutí",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8937/as_rozhodnut"
+  },
+  {
+   "id": 8992,
+   "cells": [
+    "Legrační dárek",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/8992/legran_drek"
+  },
+  {
+   "id": 9247,
+   "cells": [
+    "Ztracené duše",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/9247/ztracen_due"
+  },
+  {
+   "id": 10629,
+   "cells": [
+    "Arkaneovo činidlo",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/10629/arkaneovo_inidlo"
+  },
+  {
+   "id": 10630,
+   "cells": [
+    "Zapečetěný malý obranný elixír",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/10630/zapeetn_mal_obrann_elixr"
+  },
+  {
+   "id": 10631,
+   "cells": [
+    "Zapečetěný střední obranný elixír",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/10631/zapeetn_stedn_obrann_elixr"
+  },
+  {
+   "id": 10632,
+   "cells": [
+    "Zapečetěný velký obranný elixír",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/10632/zapeetn_velk_obrann_elixr"
+  },
+  {
+   "id": 10633,
+   "cells": [
+    "Zapečetěný mocný obranný elixír",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/10633/zapeetn_mocn_obrann_elixr"
+  },
+  {
+   "id": 10634,
+   "cells": [
+    "Zapečetěný malý elixír obrany proti magii",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/10634/zapeetn_mal_elixr_obrany_proti_magii"
+  },
+  {
+   "id": 10635,
+   "cells": [
+    "Zapečetěný střední elixír obrany proti magii",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/10635/zapeetn_stedn_elixr_obrany_proti_magii"
+  },
+  {
+   "id": 10637,
+   "cells": [
+    "Zapečetěný velký elixír obrany proti magii",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/10637/zapeetn_velk_elixr_obrany_proti_magii"
+  },
+  {
+   "id": 10638,
+   "cells": [
+    "Zapečetěný mocný elixír obrany proti magii",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/10638/zapeetn_mocn_elixr_obrany_proti_magii"
+  },
+  {
+   "id": 10639,
+   "cells": [
+    "Zapečetěný malý nápoj života",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/10639/zapeetn_mal_npoj_ivota"
+  },
+  {
+   "id": 10640,
+   "cells": [
+    "Zapečetěný střední nápoj života",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/10640/zapeetn_stedn_npoj_ivota"
+  },
+  {
+   "id": 10641,
+   "cells": [
+    "Zapečetěný velký nápoj života",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/10641/zapeetn_velk_npoj_ivota"
+  },
+  {
+   "id": 10642,
+   "cells": [
+    "Zapečetěný mocný nápoj života",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/10642/zapeetn_mocn_npoj_ivota"
+  },
+  {
+   "id": 10643,
+   "cells": [
+    "Zapečetěný malý nápoj many",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/10643/zapeetn_mal_npoj_many"
+  },
+  {
+   "id": 10644,
+   "cells": [
+    "Zapečetěný střední nápoj many",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/10644/zapeetn_stedn_npoj_many"
+  },
+  {
+   "id": 10645,
+   "cells": [
+    "Zapečetěný velký nápoj many",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/10645/zapeetn_velk_npoj_many"
+  },
+  {
+   "id": 10646,
+   "cells": [
+    "Zapečetěný mocný nápoj many",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/10646/zapeetn_mocn_npoj_many"
+  },
+  {
+   "id": 11012,
+   "cells": [
+    "Výcvik žoldáka",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11012/vcvik_oldka"
+  },
+  {
+   "id": 11013,
+   "cells": [
+    "Výcvik s Daekamsonem",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11013/vcvik_s_daekamsonem"
+  },
+  {
+   "id": 11014,
+   "cells": [
+    "Paní Buane a jídlo",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11014/pan_buane_a_jdlo"
+  },
+  {
+   "id": 11015,
+   "cells": [
+    "Zrádné oko",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11015/zrdn_oko"
+  },
+  {
+   "id": 11016,
+   "cells": [
+    "Sbírání otupených tréninkových mečů",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11016/sbrn_otupench_trninkovch_me"
+  },
+  {
+   "id": 11017,
+   "cells": [
+    "Dokončení výcviku v Prvním hlídkovém stanovišti",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11017/dokonen_vcviku_v_prvnm_hldkovm_stanoviti"
+  },
+  {
+   "id": 11018,
+   "cells": [
+    "Do Druhého hlídkového stanoviště",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11018/do_druhho_hldkovho_stanovit"
+  },
+  {
+   "id": 11019,
+   "cells": [
+    "Veteránský výcvik",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11019/veternsk_vcvik"
+  },
+  {
+   "id": 11021,
+   "cells": [
+    "Hora písečných bouří",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11021/hora_psench_bou"
+  },
+  {
+   "id": 11025,
+   "cells": [
+    "Truchlící duchové v misijních oblastech",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11025/truchlc_duchov_v_misijnch_oblastech"
+  },
+  {
+   "id": 11027,
+   "cells": [
+    "Skrýš Marka",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11027/skr_marka"
+  },
+  {
+   "id": 11037,
+   "cells": [
+    "Dokončení výcviku v Druhém hlídkovém stanovišti",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11037/dokonen_vcviku_v_druhm_hldkovm_stanoviti"
+  },
+  {
+   "id": 11080,
+   "cells": [
+    "Sběratel",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11080/sbratel"
+  },
+  {
+   "id": 11083,
+   "cells": [
+    "Vedoucí výcviku Ennahi",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11083/vedouc_vcviku_ennahi"
+  },
+  {
+   "id": 11085,
+   "cells": [
+    "Dokončení veteránského výcviku",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11085/dokonen_veternskho_vcviku"
+  },
+  {
+   "id": 11163,
+   "cells": [
+    "Malá esence života",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11163/mal_esence_ivota"
+  },
+  {
+   "id": 11164,
+   "cells": [
+    "Velká esence života",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11164/velk_esence_ivota"
+  },
+  {
+   "id": 11165,
+   "cells": [
+    "Silná esence života",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11165/siln_esence_ivota"
+  },
+  {
+   "id": 11166,
+   "cells": [
+    "Malá manaesence",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11166/mal_manaesence"
+  },
+  {
+   "id": 11167,
+   "cells": [
+    "Velká manaesence",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11167/velk_manaesence"
+  },
+  {
+   "id": 11168,
+   "cells": [
+    "Silná manaesence",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11168/siln_manaesence"
+  },
+  {
+   "id": 11384,
+   "cells": [
+    "Magotova mise",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11384/magotova_mise"
+  },
+  {
+   "id": 11393,
+   "cells": [
+    "Handonina mise",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11393/handonina_mise"
+  },
+  {
+   "id": 11397,
+   "cells": [
+    "Cendrinova mise",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11397/cendrinova_mise"
+  },
+  {
+   "id": 11401,
+   "cells": [
+    "Matanova mise",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11401/matanova_mise"
+  },
+  {
+   "id": 11405,
+   "cells": [
+    "Hodova mise",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11405/hodova_mise"
+  },
+  {
+   "id": 11409,
+   "cells": [
+    "Tarrantova mise",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11409/tarrantova_mise"
+  },
+  {
+   "id": 11413,
+   "cells": [
+    "Garrenova mise",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11413/garrenova_mise"
+  },
+  {
+   "id": 11441,
+   "cells": [
+    "Gatsina mise",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11441/gatsina_mise"
+  },
+  {
+   "id": 11557,
+   "cells": [
+    "Jannina mise",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11557/jannina_mise"
+  },
+  {
+   "id": 11561,
+   "cells": [
+    "Midmerova mise",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11561/midmerova_mise"
+  },
+  {
+   "id": 11565,
+   "cells": [
+    "Mirrelova mise",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11565/mirrelova_mise"
+  },
+  {
+   "id": 11569,
+   "cells": [
+    "Trissova mise",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11569/trissova_mise"
+  },
+  {
+   "id": 11573,
+   "cells": [
+    "Gordonova mise",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11573/gordonova_mise"
+  },
+  {
+   "id": 11577,
+   "cells": [
+    "Pigginsova mise",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11577/pigginsova_mise"
+  },
+  {
+   "id": 11581,
+   "cells": [
+    "Nuannina mise",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11581/nuannina_mise"
+  },
+  {
+   "id": 11614,
+   "cells": [
+    "Podpora expediční skupiny",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11614/podpora_expedin_skupiny"
+  },
+  {
+   "id": 11617,
+   "cells": [
+    "Průzkum podzemního města",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/11617/przkum_podzemnho_msta"
+  },
+  {
+   "id": 22000,
+   "cells": [
+    "Návštěvník z Mosalienu",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/22000/nvtvnk_z_mosalienu"
+  },
+  {
+   "id": 22002,
+   "cells": [
+    "Tajemství komety",
+    "Tebekut"
+   ],
+   "url": "https://cz.4story.gameforge.com/quest/details/22002/tajemstv_komety"
+  }
+ ]
+}
