@@ -755,6 +755,27 @@
       },
       {
         "date": "2026-12-15",
+        "migrations": [
+          "Database/migrations/088_regional_chain_slice_e.sql",
+          "Database/migrations/089_regional_boss_spawn_27757.sql"
+        ],
+        "evidence": "Gameforge/regional-chain-sliceE-20261215.json",
+        "backup": "none retained (scratch-copy verified before applying)",
+        "note": "Slice E: 9-mission Anbari chain + type-7/4/5/3 helpers incl. repeatable routing drop and boss-spawn helper; boss spawn instance 27757 created at the exact client id. Applied via mssql-importer; all three Map servers restarted clean (indexed 6,642 quests; spawn points 18,420). Client text for the 9 quests lightly edited under issue #38 (33 records). Not real-client verified."
+      },
+      {
+        "date": "2026-12-15",
+        "migrations": [
+          "Database/migrations/090_regional_chain_slice_f.sql",
+          "Database/migrations/091_regional_boss_spawn_27747.sql",
+          "Database/migrations/092_fix_11238_crystal_gate.sql"
+        ],
+        "evidence": "Gameforge/regional-chain-sliceF-20261215.json",
+        "backup": "none retained (scratch-copy verified before applying)",
+        "note": "Slice F: 7-mission chain 11362>...>11375 + helpers incl. boss spawn 27747 at the exact client id; 092 removes helper 11238's HaveNoItem gate that capped crystals at 1 against the x10 objective (review-critical fix for 088). Applied via mssql-importer; all three Map servers restarted clean (indexed 6,658 quests; spawn points 18,421). Client text lightly edited under issue #38. Not real-client verified."
+      },
+      {
+        "date": "2026-12-15",
         "evidence": "Gameforge/deployments/2026-12-15-stack-smoke.json",
         "note": "Full stack smoke test after Docker restart, run before migrations 079/080 were applied later the same day: importer exit 0 (migrations through 078 already applied at that point), zero WRN/ERR/FTL lines across all services, World registered Map servers 1/2/3 on channels 1/2/3, all client-facing host ports reachable."
       }

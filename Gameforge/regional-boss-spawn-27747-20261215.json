@@ -1,0 +1,18 @@
+{
+ "schema": 1,
+ "date": "2026-12-15",
+ "issue": 18,
+ "status": "approved_substitute_reconstruction_not_publisher_data",
+ "method": "Creates the boss spawn instance 27747 that type-5 helper quest 11374 references (ExecSpawnMon term 16), at the pinned quest-11368 hunt navigation point for kind 3583. The id is taken verbatim from the pinned client term; one slot, 60000 ms delay, country 3, map 0 (Gor 054/081 conventions). A field spawn for 3583 at the same point already exists from migration 081 under a different id; either instance satisfies the kind-based hunt objective.",
+ "rows": [
+  {
+   "spawn_id": 27747,
+   "kind": 3583,
+   "template_id": 3583,
+   "x": 4008.43994140625,
+   "y": 48.029998779296875,
+   "z": 2374.590087890625,
+   "slots": 1
+  }
+ ]
+}

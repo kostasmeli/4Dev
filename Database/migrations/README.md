@@ -743,3 +743,67 @@ in `HuntQuest` (MapService.Loot.cs, regression `Kill_SpawnIdDel_Objective_Advanc
 Map suite green, maps redeployed) — without it these quests could be accepted but never
 progressed. Remote party relays cannot evaluate the proximity rule, so type-21 credit is
 local-only there.
+
+### 088 Regional chain slice E
+
+`088_regional_chain_slice_e.sql` (issue #18) restores the 9-mission Anbari chain
+11176→11178→11180→11182→11184→11236→11239→11241→11243 (rooted at slice-A 11172) plus its
+12 helpers (21 chart rows): type-7 completions, a type-4 routing drop for 11236's crystals
+from kind 3535 (trigger 5; prob-20 condition copied from the live 699/700 precedent —
+an independent review found its HaveNoItem condition would cap carried crystals at 1
+against the ×10 objective, removed by migration 092 below), a
+type-3 give-item bait helper for 11241 (11377 pattern) and a type-5 boss-spawn helper
+(11263, summoning spawn instance 27757 created by migration 089). Headers/terms/rewards are
+pinned-client values cross-checked against publisher data; eligibility follows the 063 rule.
+Guards: external parent 11172 typed 8, trigger NPCs on map 0, hunt kinds spawned,
+pristine/applied EXCEPT states, conditional saved-progress guard over both progress tables.
+Frozen evidence: [`regional-chain-sliceE-20261215.json`](../../Gameforge/regional-chain-sliceE-20261215.json).
+Verified on a scratch copy with 089 (apply + idempotent re-apply). Applied live 2026-12-15
+via mssql-importer (Maps indexed 6,621 → 6,642 quests); not real-client verified. Client
+text for the 9 quests lightly edited under issue #38 in the same change (33 records).
+
+### 089 Regional boss spawn 27757
+
+`089_regional_boss_spawn_27757.sql` (issue #18) creates spawn instance 27757 (kind 3538,
+one slot) at the pinned quest-11241 hunt point — the exact id type-5 helper 11263
+references. An approved substitute (081 conventions); a field spawn for 3538 at the same
+point already exists from migration 081 under a different id, and either instance satisfies
+the kind-based hunt objective. Frozen evidence:
+[`regional-boss-spawn-27757-20261215.json`](../../Gameforge/regional-boss-spawn-27757-20261215.json).
+Verified on a scratch copy with 088. Applied live 2026-12-15 via mssql-importer (spawn
+points 18,419 → 18,420); not real-client verified.
+
+### 090 Regional chain slice F
+
+`090_regional_chain_slice_f.sql` (issue #18) restores the 7-mission chain
+11362→11364→11366→11368→11370→11372→11375 (rooted at slice-A 11360) plus its 9 helpers
+(16 chart rows): type-7 completions, a type-3 give-item helper for 11362's item 15124
+(11377 pattern) and a type-5 boss-spawn helper for 11368 (11374, summoning instance 27747
+created by migration 091). Headers/terms/rewards are pinned-client values cross-checked
+against publisher data; eligibility follows the 063 reconstructed rule. Guards: external
+parent typed 8, trigger NPCs on map 0, hunt kinds spawned, pristine/applied EXCEPT states,
+conditional saved-progress guard. Frozen evidence:
+[`regional-chain-sliceF-20261215.json`](../../Gameforge/regional-chain-sliceF-20261215.json).
+Verified on a scratch copy with 091/092 (apply + idempotent re-apply). Applied live
+2026-12-15 via mssql-importer (Maps indexed 6,642 → 6,658 quests); not real-client
+verified. Client text for the 7 quests lightly edited under issue #38 in the same change
+(26 records, plus the 11241/3 grammar fix from slice E).
+
+### 091 Regional boss spawn 27747
+
+`091_regional_boss_spawn_27747.sql` (issue #18) creates spawn instance 27747 (kind 3583,
+one slot) at the pinned quest-11368 hunt point — the exact id type-5 helper 11374
+references. Approved substitute (081 conventions), same terms as 089. Frozen evidence:
+[`regional-boss-spawn-27747-20261215.json`](../../Gameforge/regional-boss-spawn-27747-20261215.json).
+Verified on a scratch copy with 090/092. Applied live 2026-12-15 via mssql-importer (spawn
+points 18,420 → 18,421); not real-client verified.
+
+### 092 Fix 11238 crystal gate
+
+`092_fix_11238_crystal_gate.sql` (issue #18) removes routing helper 11238's
+HaveNoItem condition (type 13, item 9940) copied from quests 699/700, whose parents need
+only ×1: against parent 11236's ×10 objective it capped carried crystals at 1, making the
+chain uncompletable (review-critical in PR #143; live multi-count type-4 precedents never
+combine cond 13 with count > 1). Prob-20 (cond 12) is retained from the same precedents
+(~50 kills expected). Guarded exact-row identity with pre/post states. Verified on a
+scratch copy with 090/091. Applied live 2026-12-15 via mssql-importer.
