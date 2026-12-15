@@ -4,6 +4,7 @@
  "issue": 18,
  "status": "approved_reconstruction_slice_E_chain9",
  "method": "Slice E: the 9-mission Anbari chain 11176>11178>11180>11182>11184>11236>11239>11241>11243 (rooted at slice-A 11172) plus helpers. Headers/terms/rewards are pinned-client values cross-checked against publisher data (giver, level, EXP/gold agree for all 9); eligibility follows the 063 reconstructed rule. Helper patterns follow live precedents: type-7 completion at the turn-in NPC (063); type-4 routing drop for 11236's crystals from kind 3535 (trigger 5 = monster kind, conditions item-not-held + prob 20 + parent running, live 699/700 pattern - the prob value is copied from those precedents); type-3 give-item for 11241's bait 9892 (11377 pattern); type-5 spawn helper 11263 summoning the boss spawn instance 27757 (created at the exact client id by migration 089; trigger 1 = parent, 2916 pattern). Hunt kinds are populated by migration 081.",
+ "fix_092": "Migration 092 removes routing helper 11238's HaveNoItem condition (type 13, item 9940): copied from 699/700 whose parents need x1, it capped carried crystals at 1 while parent 11236 needs x10 (review-critical; live multi-count type-4 precedents never combine cond 13 with count > 1). Prob-20 (cond 12) retained from the same precedents: ~50 kills expected for 10 crystals at the 4-slot spawn.",
  "counts": {
   "quests_incl_helpers": 21,
   "missions": 9,
