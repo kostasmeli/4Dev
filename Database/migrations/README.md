@@ -689,3 +689,19 @@ pinned hunt points, 60 s delay, country 3, map 0 — the 081/054 policy, not pub
 Frozen evidence: [`gor-producer-spawns-20261215.json`](../../Gameforge/gor-producer-spawns-20261215.json).
 Verified on a scratch copy with 083. Applied live 2026-12-15 via mssql-importer (spawn points
 18,413 → 18,419); not real-client verified.
+
+### 085 Regional chain slice B
+
+`085_regional_chain_slice_b.sql` (issue #18) restores two regional chains — 11251→11253→11255
+(under slice-A 11249) and 11344→11346→11351→11352 (under slice-A 11342) — plus their type-7
+completion helpers (14 chart rows), and restores quest 11349's client parent (`dwParentID`
+11346, severed to 0 in slice A). Headers/terms/rewards are pinned-client values cross-checked
+against publisher data; eligibility follows the 063 reconstructed rule. Guards: external
+parents and trigger NPCs exist, every hunt kind (3542/3549/3572/3573/3575) already has spawns,
+pristine/applied full-row EXCEPT states over all four quest tables, and a saved-progress
+guard that only blocks the fresh-apply path (063 pattern). Frozen evidence:
+[`regional-chain-sliceB-20261215.json`](../../Gameforge/regional-chain-sliceB-20261215.json).
+Verified on a scratch copy (apply + idempotent re-apply, incl. the 11349 parent). Applied
+live 2026-12-15 via mssql-importer (Maps indexed 6,535 → 6,549 quests); not real-client
+verified. Client text for the 7 quests lightly edited under issue #38 in the same change
+(24 records `draft-mt` → `draft-hand`).

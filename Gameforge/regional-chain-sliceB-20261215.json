@@ -1,0 +1,350 @@
+{
+ "schema": 1,
+ "date": "2026-12-15",
+ "issue": 18,
+ "status": "approved_reconstruction_slice_B_chains",
+ "method": "Slice B: two hunt/exec chains (11251>11253>11255 under slice-A 11249; 11344>11346>11351>11352 under slice-A 11342), each mission with one type-7 completion helper (migration 063 pattern). Headers/terms/rewards are pinned-client values cross-checked against publisher data (giver, level, EXP/gold agree, combined evidence). Eligibility: 063 reconstructed rule. This migration also restores quest 11349's client parent (dwParentID 11346, severed to 0 in slice A because the chain was unrestored).",
+ "counts": {
+  "quests_incl_helpers": 14,
+  "missions": 7,
+  "terms": 15,
+  "conditions": 7,
+  "rewards": 21
+ },
+ "id_ranges": {
+  "term": [
+   31693,
+   31707
+  ],
+  "condition": [
+   9810,
+   9816
+  ],
+  "reward": [
+   6295,
+   6315
+  ]
+ },
+ "rows": [
+  {
+   "quest": 11251,
+   "helper": 11252,
+   "parent": 11249,
+   "giver": 26658,
+   "turnin": 26658,
+   "bLevel": 109,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3549,
+     "bCount": 1
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 48586,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 264046,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 4845,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher": {
+    "experience": 264046,
+    "money": 48586
+   }
+  },
+  {
+   "quest": 11253,
+   "helper": 11254,
+   "parent": 11251,
+   "giver": 26658,
+   "turnin": 26658,
+   "bLevel": 109,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 2,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3542,
+     "bCount": 1
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 65701,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 356803,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 8118,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher": {
+    "experience": 356803,
+    "money": 65701
+   }
+  },
+  {
+   "quest": 11255,
+   "helper": 11256,
+   "parent": 11253,
+   "giver": 26658,
+   "turnin": 26656,
+   "bLevel": 110,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 1,
+     "dwTermID": 11255,
+     "bCount": 0
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 42883,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 276851,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 3037,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher": {
+    "experience": 276851,
+    "money": 42883
+   }
+  },
+  {
+   "quest": 11344,
+   "helper": 11345,
+   "parent": 11342,
+   "giver": 26678,
+   "turnin": 26682,
+   "bLevel": 130,
+   "min_level": 130,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 1,
+     "dwTermID": 11344,
+     "bCount": 0
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 43453,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 341723,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 2246,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher": {
+    "experience": 341723,
+    "money": 43453
+   }
+  },
+  {
+   "quest": 11346,
+   "helper": 11347,
+   "parent": 11344,
+   "giver": 26682,
+   "turnin": 26682,
+   "bLevel": 130,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3573,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3572,
+     "bCount": 30
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 63878,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 502940,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 6232,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher": {
+    "experience": 502940,
+    "money": 63878
+   }
+  },
+  {
+   "quest": 11351,
+   "helper": 11348,
+   "parent": 11346,
+   "giver": 26682,
+   "turnin": 26682,
+   "bLevel": 131,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 2,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3575,
+     "bCount": 1
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 85589,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 673047,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 10383,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher": {
+    "experience": 673047,
+    "money": 85589
+   }
+  },
+  {
+   "quest": 11352,
+   "helper": 11353,
+   "parent": 11351,
+   "giver": 26682,
+   "turnin": 26676,
+   "bLevel": 131,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 1,
+     "dwTermID": 11352,
+     "bCount": 0
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 33313,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 261642,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 364,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher": {
+    "experience": 261642,
+    "money": 33313
+   }
+  }
+ ]
+}
