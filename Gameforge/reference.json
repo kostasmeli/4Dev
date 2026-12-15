@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "reference": "User-selected local Gameforge CZ installation",
-  "captured_utc": "2026-10-27T18:43:16.253198+00:00",
+  "captured_utc": "2026-12-15T07:28:13.394067+00:00",
   "product_marker": "4Story_CZ",
   "release_version": null,
-  "client_pe_timestamp_utc": "2018-06-25T08:55:12+00:00",
+  "client_pe_timestamp_utc": "2026-11-27T13:39:44+00:00",
   "timestamp_is_release_version": false,
   "scope": "Client executable, UI, quests, tables and indexed game resources",
   "server_data": {
@@ -8250,8 +8250,8 @@
     },
     {
       "path": "Tcd/Tcashshop.tcd",
-      "bytes": 119,
-      "sha256": "9a2b4494618f3990a0b7eb8bbd41e0a00cc5635b31bebce22614fbee8d09c246"
+      "bytes": 120,
+      "sha256": "e792dde9666ae5db735e72faa8a09640ff6af8af3068748ca6b08053160f035f"
     },
     {
       "path": "Tcd/TCharTitle.tcd",
@@ -8275,18 +8275,13 @@
     },
     {
       "path": "Tcd/TCS.Tcd",
-      "bytes": 12312,
-      "sha256": "c6fdbdac91a90e1be346ab1f002dc795260dcad2c96d57a07e280d8308671f82"
+      "bytes": 12544,
+      "sha256": "9d4ba3495179e97060f5b94ac8c03513a95fb0857f9b2e928c365f2d8e3fb01c"
     },
     {
       "path": "Tcd/TDest.tcd",
       "bytes": 26609,
       "sha256": "eb7b8d2c6e6fce7f0b733be1e7be1ad2fbbf82cf46ae52c8da6c4c6c74df10a8"
-    },
-    {
-      "path": "Tcd/TDynamicH.tcd",
-      "bytes": 1560,
-      "sha256": "3316820650a91aea6cac057e3e8e629edac698883ec20134fc43e91e5171b919"
     },
     {
       "path": "Tcd/TENV.tcd",
@@ -8365,13 +8360,13 @@
     },
     {
       "path": "Tcd/TInfo.tcd",
-      "bytes": 5505399,
-      "sha256": "ad06c24e7449c1b7b57cd31ebb2445aa80d7ec258785edaa015120db2f256548"
+      "bytes": 5509284,
+      "sha256": "44661d74cb91330d95f2d52273768a2e07a85e082da0e816f31ffdfb20fd247f"
     },
     {
       "path": "Tcd/TItem.tcd",
-      "bytes": 1007377,
-      "sha256": "ef03b18f409427caf764e41a74e3d316d9c578aee115a423b975f20f1e950d9e"
+      "bytes": 1007565,
+      "sha256": "b30ff0a87852be5499675d928bf536983e5609c3517e586fdb2294a351b1b399"
     },
     {
       "path": "Tcd/TItemAttr.tcd",
@@ -8396,7 +8391,7 @@
     {
       "path": "Tcd/TItemMagic.tcd",
       "bytes": 571,
-      "sha256": "dfd6cf07094ca095c8fed54ad833c8ee068239b08f0e48a348ce5e35630cea3d"
+      "sha256": "6967a2e3268c833cae7e111e89f68dd6078c5da5ef9397d44b3f97948539db6b"
     },
     {
       "path": "Tcd/TItemMagicSfx.tcd",
@@ -8441,7 +8436,7 @@
     {
       "path": "Tcd/TMenuItem.tcd",
       "bytes": 955,
-      "sha256": "702ab3ed7aa1257054394224b1323ffdf016d59a94c77b5202a0c280fecf9b19"
+      "sha256": "7a650a257073e2f50cd18abf27b78b88b1709ab22226f02acfc56bcc7c6d90e8"
     },
     {
       "path": "Tcd/TMinimap.tcd",
@@ -8450,8 +8445,8 @@
     },
     {
       "path": "Tcd/TMon.tcd",
-      "bytes": 528717,
-      "sha256": "09552c3e3053a6a788a95a355f8e14fbbed1f531c7dab1f22557b7912f1e4543"
+      "bytes": 528872,
+      "sha256": "39c2ae94d0fe2ff866e0a1df7739c4c6e801cc3801afa0e5d7a4f7c89f7988ba"
     },
     {
       "path": "Tcd/TMonShop.tcd",
@@ -8480,8 +8475,8 @@
     },
     {
       "path": "Tcd/TNPC00000003.tcd",
-      "bytes": 31702,
-      "sha256": "92020be3c86a58356a83419f873bfa9f94b5ecc79fa56600aecdd6d1cdd43876"
+      "bytes": 32261,
+      "sha256": "f98c0060e14e5f02b25064f9edd8a6f4144287d62fed39a2e6fc7a7d6f2a0a95"
     },
     {
       "path": "Tcd/TNPC00000004.tcd",
@@ -8520,13 +8515,13 @@
     },
     {
       "path": "Tcd/TNPC00000401.tcd",
-      "bytes": 17257,
-      "sha256": "288820fd4f934750ffe4aafdbf13a29265de8f5dbb79fdbb642148b3b53317d6"
+      "bytes": 17259,
+      "sha256": "c8852ae8f6e9ecd0a63c2bd21c069f7ff3f3d822b525a1f3ee8ea11bf951c78e"
     },
     {
       "path": "Tcd/TNPC00000402.tcd",
       "bytes": 13479,
-      "sha256": "94c7a47b3d6f5f303e48105838b7138eed9dbec46443f643a23f92fef91e983a"
+      "sha256": "4fc847d775f76cffec26bc20c70ee3134f676ac0580155bc5e6f330bf3e8df7a"
     },
     {
       "path": "Tcd/TNPC00000403.tcd",
@@ -8541,12 +8536,12 @@
     {
       "path": "Tcd/TNPC00000405.tcd",
       "bytes": 14483,
-      "sha256": "a8bda37f882ff769bf7faac7a8f82d8f3a6864ab524adb067e573147ddaa5e6f"
+      "sha256": "6685bd072a77de0ddbda75e74777b2dfe2b921aa73367944a6e08ff6f78a8a49"
     },
     {
       "path": "Tcd/TNPC00000406.tcd",
-      "bytes": 16524,
-      "sha256": "fa32eba13b6819017c416ca39516d8b9c6932b1023c3ba6193d8cd82b7b0b9f8"
+      "bytes": 16526,
+      "sha256": "67f8db847f14e7474a051db77b6dc68cab60039c7e1c922da9a7b1cdc6140f94"
     },
     {
       "path": "Tcd/TNPC00000501.tcd",
@@ -8726,12 +8721,12 @@
     {
       "path": "Tcd/TNPC006d0000.tcd",
       "bytes": 419,
-      "sha256": "0143d9b8b35f0d2dbb141d7dee3e7aae16274f9198208a79f61c29efaa99c14e"
+      "sha256": "c4195958f89a59febc675d51ef45244007fea355e99a47fa900ff014bcd0dfc7"
     },
     {
       "path": "Tcd/TNPC006e0000.tcd",
       "bytes": 419,
-      "sha256": "9e775f48902bff02839faf2a3e50c33ccc02ea87dcf296e3207acbc285fc6151"
+      "sha256": "4177596f36a9ccd5b2afd27bc9e986615b057551df2491d8ef58cdb0e07efcb8"
     },
     {
       "path": "Tcd/TNPC01f40000.tcd",
@@ -9150,13 +9145,13 @@
     },
     {
       "path": "Tcd/TNPC08980000.tcd",
-      "bytes": 641,
-      "sha256": "edf8e487a38ab7b349fa7dc9a2b6b73791c2d8855a98540741ad91433d342cd4"
+      "bytes": 819,
+      "sha256": "e172e8d9319ef039782343a2ce7fb09a0e2ece65d937acc82f1c79c0ff413d98"
     },
     {
       "path": "Tcd/TNPC08990000.tcd",
-      "bytes": 1619,
-      "sha256": "aff305fb714091d5835910597ba64c0b86d4bc4f9395841c273e8247a638b30e"
+      "bytes": 1709,
+      "sha256": "d8d97552c70d18e520357da9f0df2ab49c1e91ebdf1f9dd846aeda5cd7bddb45"
     },
     {
       "path": "Tcd/TNPC089a0000.tcd",
@@ -9175,8 +9170,8 @@
     },
     {
       "path": "Tcd/TNPCINFO.tcd",
-      "bytes": 111968,
-      "sha256": "03705650ab127d94cd9424c26d03b6f420c3a702f7f8995b242710e9bd21853b"
+      "bytes": 111974,
+      "sha256": "15d150afd8041c4071dfb70468d88dab6a800a1afba0639bbbebc81e3f780721"
     },
     {
       "path": "Tcd/TNPCTemp.tcd",
@@ -9192,11 +9187,6 @@
       "path": "Tcd/TPants.tcd",
       "bytes": 34,
       "sha256": "83e8e7d1d1db176cfa5844d17229556a0859efe6058623a4906a9f194d2709d8"
-    },
-    {
-      "path": "Tcd/TPet.tcd",
-      "bytes": 1175,
-      "sha256": "1b534ff52e76f9648283173e3a15096d9773722ae30744b8123953fc2ffe35b6"
     },
     {
       "path": "Tcd/TPetComment.tcd",
@@ -9231,7 +9221,7 @@
     {
       "path": "Tcd/TQuestItem.tcd",
       "bytes": 70317,
-      "sha256": "4673cdc10464885db966777207306e761ed78c3bd844c1026ce45df2b2bbad70"
+      "sha256": "d86a91a56397301aae556a6ad9b930b8177a4bcccb9f51152c06dc9cd8fd9822"
     },
     {
       "path": "Tcd/TRace.tcd",
@@ -9246,7 +9236,7 @@
     {
       "path": "Tcd/TRegion.tcd",
       "bytes": 68209,
-      "sha256": "56deed92271cb9250c89d372c1c738e51273989dbcdf08cd446cbad10837c26e"
+      "sha256": "9576e9978febe3bb1fbed7e04ee8c98edf2bbfb9e3a2e52f2ec048907b49935a"
     },
     {
       "path": "Tcd/TRpsGame.tcd",
@@ -9260,8 +9250,8 @@
     },
     {
       "path": "Tcd/TSkill.tcd",
-      "bytes": 133030,
-      "sha256": "c2e4ad449b4c120994d36f871b3122050398387d3f65072581c6fa103c8f448a"
+      "bytes": 133049,
+      "sha256": "c585d000464d66f52051f52186cdbbd619108e38a0b73c1a74bbea1858c12920"
     },
     {
       "path": "Tcd/TSkillFunction.tcd",
@@ -9295,8 +9285,8 @@
     },
     {
       "path": "Tcd/TString.tcd",
-      "bytes": 92157,
-      "sha256": "edd94ac0abfdbafc7be1a3cd95a11c835d4ac820980a627d04901131ace52d7c"
+      "bytes": 94298,
+      "sha256": "c0a2a2cbddead8e0d8bbab3f07b5ef098ee8129c9865e2988817ae63e0aabd9b"
     },
     {
       "path": "Tcd/TStringCF.tcd",
@@ -9320,18 +9310,13 @@
     },
     {
       "path": "TClient.exe",
-      "bytes": 1946112,
-      "sha256": "320c557910c890b4c17b5311ab5c343fd4ee6d8fed3b5490db278fc5221111e1"
+      "bytes": 1974688,
+      "sha256": "b136fac879d3c06221d888cafe3a026271934b674e5c57b97b2b022b1be8bb3f"
     },
     {
       "path": "TClientCmd.tif",
       "bytes": 158112090,
       "sha256": "bd06b7c1233cb737ab20a09b83ccc398cffc0e5629e0da23de09b096646b4e34"
-    },
-    {
-      "path": "TClientMP.mpc",
-      "bytes": 231,
-      "sha256": "1c01e46f77040c905eee587c85bfe4817215af06faaaed9b799d47ce8d35eb5f"
     },
     {
       "path": "Tmh/MH00000002.tmh",
@@ -10065,8 +10050,8 @@
     },
     {
       "path": "TQuest.mpq",
-      "bytes": 2637307,
-      "sha256": "91510c02c6f9d4d1e41ec14528172226ea5f5c2a4ff0d49ea36be3a248c916fd"
+      "bytes": 2637319,
+      "sha256": "5cc6d9484b14e0f3e0b82b1bcfa4dba8fe3fd1c2e5ca327e8f795eee9efbc550"
     }
   ]
 }
