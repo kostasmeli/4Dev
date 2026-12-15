@@ -1,0 +1,73 @@
+{
+ "schema": 1,
+ "date": "2026-12-15",
+ "issue": 20,
+ "status": "approved_substitute_reconstruction_not_publisher_data",
+ "method": "Spawn points for the six Gor kinds hunted by producer quest 11388 (Magot's seal producer for migration 082), at the pinned TQNode hunt navigation points - the same approved-substitute policy as migration 081. One slot per point: the largest objective per kind is 10. Delay 60000 ms, country 3, map 0 (Gor 054 precedent).",
+ "spawn_id_range": [
+  32465,
+  32470
+ ],
+ "rows": [
+  {
+   "kind": 3501,
+   "template_id": 3501,
+   "spawn_id": 32465,
+   "x": 5588.27978515625,
+   "y": 30.34000015258789,
+   "z": 6837.77978515625,
+   "objective_count": 5,
+   "slots": 1
+  },
+  {
+   "kind": 3500,
+   "template_id": 3500,
+   "spawn_id": 32466,
+   "x": 5588.27978515625,
+   "y": 30.34000015258789,
+   "z": 6837.77978515625,
+   "objective_count": 10,
+   "slots": 1
+  },
+  {
+   "kind": 3509,
+   "template_id": 3509,
+   "spawn_id": 32467,
+   "x": 5646.77978515625,
+   "y": 62.040000915527344,
+   "z": 6996.85009765625,
+   "objective_count": 5,
+   "slots": 1
+  },
+  {
+   "kind": 3508,
+   "template_id": 3508,
+   "spawn_id": 32468,
+   "x": 5646.77978515625,
+   "y": 62.040000915527344,
+   "z": 6996.85009765625,
+   "objective_count": 10,
+   "slots": 1
+  },
+  {
+   "kind": 3518,
+   "template_id": 3518,
+   "spawn_id": 32469,
+   "x": 5230.669921875,
+   "y": 97.62000274658203,
+   "z": 6851.25,
+   "objective_count": 5,
+   "slots": 1
+  },
+  {
+   "kind": 3516,
+   "template_id": 3516,
+   "spawn_id": 32470,
+   "x": 5230.669921875,
+   "y": 97.62000274658203,
+   "z": 6851.25,
+   "objective_count": 10,
+   "slots": 1
+  }
+ ]
+}

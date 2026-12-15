@@ -102,6 +102,13 @@ regional missions remain unrestored. The issue #24 audit (`Gameforge/level-chart
 finds the fee/skill-point plateaus predate 035 (they stop at level 80) and that
 dwHP/dwMP/dwScore/dwPvPExp have no consumer in either server; official skill-point, fee and PvP
 curves remain unpublished, so #24 stays blocked on a publisher chart.
+Migration 082 (issue #20, deployed 2026-12-15) restores the 15 regular Gor "X's Mission" quests
+following the 3209 pattern (evidence `Gameforge/gor-x-missions-20261215.json`); their client text
+was lightly edited under issue #38 in the same change. The five Gor event quests
+(8992/9247/11080/22000/22002) remain unrestored for lack of gating/acquisition evidence.
+Migrations 083/084 (same deployment, 2026-12-15) restore the 21 slice-A regional hunt missions
+including the 15 repeatable seal producers the X missions depend on, plus Gor producer spawns
+for kinds 3500–3518 (evidence `Gameforge/regional-missions-sliceA-20261215.json`).
 The issue #21 recount (`Gameforge/missing-global-ids-20261215.json`) finds 2,451 quests, 32 NPCs, 133
 monsters, 37 items and 48 skills still without SQL rows; no rows were added by the recount itself.
 

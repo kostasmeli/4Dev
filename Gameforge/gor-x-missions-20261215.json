@@ -1,0 +1,741 @@
+{
+ "schema": 1,
+ "date": "2026-12-15",
+ "issue": 20,
+ "status": "approved_reconstruction_following_3209_pattern",
+ "method": "The 15 regular Gor 'X's Mission' quests missing from SQL. Headers/terms/conditions/rewards are taken verbatim from the pinned client and cross-checked against the publisher web database (giver 26081, level, EXP/gold all agree). Structure mirrors mission 3209 as reconstructed by migration 054 (same giver, collect-5-seals shape, condition rows = client min/max level, rewards copied from the client, which for 3209 match the deployed SQL rewards exactly). Seal items are granted by repeatable producer hunt quests at those same NPCs (the 3210 pattern; restored in migration 083 with Gor producer spawns in 084, same change set - an independent review caught that 082 alone would dead-end at the collect objective). The five event quests (8992 Funny Present, 9247 Lost Souls, 11080 Collector, 22000 Visitor from Mosalien, 22002 Secret of the Comet) are NOT included: event gating and item-acquisition paths are not evidenced.",
+ "precedent": "3209 (Database/migrations/054_gor_reconstructed_missions.sql; SQL header/terms/conditions/rewards read back from snapshot)",
+ "counts": {
+  "quests": 15,
+  "terms": 15,
+  "conditions": 30,
+  "rewards": 33
+ },
+ "id_ranges": {
+  "term": [
+   31603,
+   31617
+  ],
+  "condition": [
+   9744,
+   9773
+  ],
+  "reward": [
+   6184,
+   6216
+  ]
+ },
+ "rows": [
+  {
+   "quest": 11384,
+   "title_client": "Magotova mise",
+   "bLevel": 98,
+   "min_level": 97,
+   "max_level": 100,
+   "seal_item": 15192,
+   "seal_npc": {
+    "id": 26684,
+    "name": "Magot",
+    "nav": [
+     5651.10986328125,
+     6.389999866485596,
+     6636.5
+    ],
+    "sql_pos": [
+     5651.10986328125,
+     6.389999866485597,
+     6636.5
+    ]
+   },
+   "publisher": {
+    "giver_id": 26081,
+    "level": "98",
+    "experience": 135878,
+    "money": 288239,
+    "url": "https://cz.4story.gameforge.com/quest/details/11384/magotova_mise",
+    "sha256": "77da1c85591ffcee5f15ab8e924fbc046274ccc38142320ef316f14ccd5db1dc"
+   },
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 288239,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 135878,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 0,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ]
+  },
+  {
+   "quest": 11393,
+   "title_client": "Handonina mise",
+   "bLevel": 102,
+   "min_level": 100,
+   "max_level": 104,
+   "seal_item": 15193,
+   "seal_npc": {
+    "id": 26685,
+    "name": "Handon",
+    "nav": [
+     3845.5,
+     67.06999969482422,
+     1187.0999755859375
+    ],
+    "sql_pos": [
+     3845.5,
+     67.06999969482422,
+     1187.099975585938
+    ]
+   },
+   "publisher": {
+    "giver_id": 26081,
+    "level": "102",
+    "experience": 93852,
+    "money": 199881,
+    "url": "https://cz.4story.gameforge.com/quest/details/11393/handonina_mise",
+    "sha256": "11c67b8a891a1e0531f8c2726a38614c1661ddb5b4ade223b4123519a7394d76"
+   },
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 199881,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 93852,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ]
+  },
+  {
+   "quest": 11397,
+   "title_client": "Cendrinova mise",
+   "bLevel": 105,
+   "min_level": 103,
+   "max_level": 107,
+   "seal_item": 15194,
+   "seal_npc": {
+    "id": 26686,
+    "name": "Cendrin",
+    "nav": [
+     3462.81005859375,
+     66.45999908447266,
+     1276.300048828125
+    ],
+    "sql_pos": [
+     3462.81005859375,
+     66.45999908447266,
+     1276.300048828125
+    ]
+   },
+   "publisher": {
+    "giver_id": 26081,
+    "level": "105",
+    "experience": 96228,
+    "money": 205821,
+    "url": "https://cz.4story.gameforge.com/quest/details/11397/cendrinova_mise",
+    "sha256": "1fcb6b3b88626b39be2809996c0aa6722a24df4296ffeb565e1b09264f96c4be"
+   },
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 205821,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 96228,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ]
+  },
+  {
+   "quest": 11401,
+   "title_client": "Matanova mise",
+   "bLevel": 108,
+   "min_level": 106,
+   "max_level": 110,
+   "seal_item": 15195,
+   "seal_npc": {
+    "id": 26687,
+    "name": "Matan",
+    "nav": [
+     3413.27001953125,
+     66.45999908447266,
+     1302.06005859375
+    ],
+    "sql_pos": [
+     3413.27001953125,
+     66.45999908447266,
+     1302.06005859375
+    ]
+   },
+   "publisher": {
+    "giver_id": 26081,
+    "level": "108",
+    "experience": 98604,
+    "money": 211761,
+    "url": "https://cz.4story.gameforge.com/quest/details/11401/matanova_mise",
+    "sha256": "5713c26e232cde293a27844a7f06c310d4823f27b9fa2e37ac20a018be5ab8e4"
+   },
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 211761,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 98604,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ]
+  },
+  {
+   "quest": 11405,
+   "title_client": "Hodova mise",
+   "bLevel": 113,
+   "min_level": 111,
+   "max_level": 115,
+   "seal_item": 15196,
+   "seal_npc": {
+    "id": 26688,
+    "name": "Hodo",
+    "nav": [
+     3639.389892578125,
+     94.7300033569336,
+     1583.3599853515625
+    ],
+    "sql_pos": [
+     3639.389892578125,
+     94.7300033569336,
+     1583.359985351563
+    ]
+   },
+   "publisher": {
+    "giver_id": 26081,
+    "level": "113",
+    "experience": 102168,
+    "money": 221562,
+    "url": "https://cz.4story.gameforge.com/quest/details/11405/hodova_mise",
+    "sha256": "abfba88825e3f18622d5f01a598c5462842c86f160d9f668a99c861d9f695b2b"
+   },
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 221562,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 102168,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ]
+  },
+  {
+   "quest": 11409,
+   "title_client": "Tarrantova mise",
+   "bLevel": 116,
+   "min_level": 114,
+   "max_level": 118,
+   "seal_item": 15197,
+   "seal_npc": {
+    "id": 26689,
+    "name": "Tarrant",
+    "nav": [
+     3593.590087890625,
+     101.06999969482422,
+     1586.6099853515625
+    ],
+    "sql_pos": [
+     3593.590087890625,
+     101.0699996948242,
+     1586.609985351563
+    ]
+   },
+   "publisher": {
+    "giver_id": 26081,
+    "level": "116",
+    "experience": 104544,
+    "money": 227502,
+    "url": "https://cz.4story.gameforge.com/quest/details/11409/tarrantova_mise",
+    "sha256": "67a3042ce55c81791ed8026e650d0a8afb54a82dabd375f8aa068810bf22d108"
+   },
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 227502,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 104544,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 0,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ]
+  },
+  {
+   "quest": 11413,
+   "title_client": "Garrenova mise",
+   "bLevel": 119,
+   "min_level": 117,
+   "max_level": 121,
+   "seal_item": 15198,
+   "seal_npc": {
+    "id": 26690,
+    "name": "Garren",
+    "nav": [
+     4040.0,
+     157.1300048828125,
+     1875.0
+    ],
+    "sql_pos": [
+     4040.0,
+     157.1300048828125,
+     1875.0
+    ]
+   },
+   "publisher": {
+    "giver_id": 26081,
+    "level": "119",
+    "experience": 106920,
+    "money": 233145,
+    "url": "https://cz.4story.gameforge.com/quest/details/11413/garrenova_mise",
+    "sha256": "8d9fe5ca2836adbf2564450c69508af05b26734d1d0c10dd35ac90e3cb544788"
+   },
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 233145,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 106920,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 0,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ]
+  },
+  {
+   "quest": 11441,
+   "title_client": "Gatsina mise",
+   "bLevel": 110,
+   "min_level": 109,
+   "max_level": 112,
+   "seal_item": 15199,
+   "seal_npc": {
+    "id": 26698,
+    "name": "Gats",
+    "nav": [
+     3629.18994140625,
+     99.44000244140625,
+     1528.5699462890625
+    ],
+    "sql_pos": [
+     3629.18994140625,
+     99.44000244140626,
+     1528.569946289063
+    ]
+   },
+   "publisher": {
+    "giver_id": 26081,
+    "level": "110",
+    "experience": 99792,
+    "money": 215622,
+    "url": "https://cz.4story.gameforge.com/quest/details/11441/gatsina_mise",
+    "sha256": "edfd8b3e4b9f76ca2e86e657f0272c8d4eefb9dee77bf95b746c6a9a313b0ae8"
+   },
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 215622,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 99792,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ]
+  },
+  {
+   "quest": 11557,
+   "title_client": "Jannina mise",
+   "bLevel": 122,
+   "min_level": 120,
+   "max_level": 124,
+   "seal_item": 15200,
+   "seal_npc": {
+    "id": 26693,
+    "name": "Jann",
+    "nav": [
+     3631.47998046875,
+     51.0099983215332,
+     2628.389892578125
+    ],
+    "sql_pos": [
+     3631.47998046875,
+     51.0099983215332,
+     2628.389892578125
+    ]
+   },
+   "publisher": {
+    "giver_id": 26081,
+    "level": "122",
+    "experience": 108999,
+    "money": 239085,
+    "url": "https://cz.4story.gameforge.com/quest/details/11557/jannina_mise",
+    "sha256": "f888f76f5fadf047373ad01cc5359ae9bd77ba2887b2cdb901e762ea976c632b"
+   },
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 239085,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 108999,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ]
+  },
+  {
+   "quest": 11561,
+   "title_client": "Midmerova mise",
+   "bLevel": 125,
+   "min_level": 123,
+   "max_level": 127,
+   "seal_item": 15201,
+   "seal_npc": {
+    "id": 26694,
+    "name": "Midmere",
+    "nav": [
+     3575.080078125,
+     51.0099983215332,
+     2633.010009765625
+    ],
+    "sql_pos": [
+     3575.080078125,
+     51.0099983215332,
+     2633.010009765625
+    ]
+   },
+   "publisher": {
+    "giver_id": 26081,
+    "level": "125",
+    "experience": 111375,
+    "money": 245025,
+    "url": "https://cz.4story.gameforge.com/quest/details/11561/midmerova_mise",
+    "sha256": "bed8f43096632865cb93460474fd981cce4c38e6ca6a1883c4ab2b43fe56feeb"
+   },
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 245025,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 111375,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ]
+  },
+  {
+   "quest": 11565,
+   "title_client": "Mirrelova mise",
+   "bLevel": 128,
+   "min_level": 126,
+   "max_level": 130,
+   "seal_item": 15202,
+   "seal_npc": {
+    "id": 26691,
+    "name": "Mirrelo",
+    "nav": [
+     3564.919921875,
+     51.0099983215332,
+     2578.25
+    ],
+    "sql_pos": [
+     3564.919921875,
+     51.0099983215332,
+     2578.25
+    ]
+   },
+   "publisher": {
+    "giver_id": 26081,
+    "level": "128",
+    "experience": 113454,
+    "money": 250965,
+    "url": "https://cz.4story.gameforge.com/quest/details/11565/mirrelova_mise",
+    "sha256": "4cc032ad36f9c9576c3338fdd4bf9f9f4badff4514fd09a844244690fc307150"
+   },
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 250965,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 113454,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ]
+  },
+  {
+   "quest": 11569,
+   "title_client": "Trissova mise",
+   "bLevel": 130,
+   "min_level": 129,
+   "max_level": 132,
+   "seal_item": 15203,
+   "seal_npc": {
+    "id": 26696,
+    "name": "Triss",
+    "nav": [
+     3451.6201171875,
+     68.26000213623047,
+     2518.5
+    ],
+    "sql_pos": [
+     3451.6201171875,
+     68.26000213623047,
+     2518.5
+    ]
+   },
+   "publisher": {
+    "giver_id": 26081,
+    "level": "130",
+    "experience": 114939,
+    "money": 254826,
+    "url": "https://cz.4story.gameforge.com/quest/details/11569/trissova_mise",
+    "sha256": "b7bc1f8e719bdfad6ed3cf8b79a00928e0bd3d068e78c85bc7e4aad4d1a0f846"
+   },
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 254826,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 114939,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ]
+  },
+  {
+   "quest": 11573,
+   "title_client": "Gordonova mise",
+   "bLevel": 133,
+   "min_level": 131,
+   "max_level": 135,
+   "seal_item": 15204,
+   "seal_npc": {
+    "id": 26695,
+    "name": "Gordon",
+    "nav": [
+     3565.06005859375,
+     51.0099983215332,
+     2575.860107421875
+    ],
+    "sql_pos": [
+     3565.06005859375,
+     51.0099983215332,
+     2575.860107421875
+    ]
+   },
+   "publisher": {
+    "giver_id": 26081,
+    "level": "133",
+    "experience": 117018,
+    "money": 260766,
+    "url": "https://cz.4story.gameforge.com/quest/details/11573/gordonova_mise",
+    "sha256": "189992f32606e66bf82cdbc772c4f5a154d1079b0a7805e029f8104d51b8d0a0"
+   },
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 260766,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 117018,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ]
+  },
+  {
+   "quest": 11577,
+   "title_client": "Pigginsova mise",
+   "bLevel": 136,
+   "min_level": 134,
+   "max_level": 138,
+   "seal_item": 15205,
+   "seal_npc": {
+    "id": 26692,
+    "name": "Piggins",
+    "nav": [
+     3599.47998046875,
+     51.0099983215332,
+     2573.760009765625
+    ],
+    "sql_pos": [
+     3599.47998046875,
+     51.0099983215332,
+     2573.760009765625
+    ]
+   },
+   "publisher": {
+    "giver_id": 26081,
+    "level": "136",
+    "experience": 119691,
+    "money": 266706,
+    "url": "https://cz.4story.gameforge.com/quest/details/11577/pigginsova_mise",
+    "sha256": "7c9eda928402175fc290e3ef111ede82b1865e12d80f039716091b138e75f4ab"
+   },
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 266706,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 119691,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ]
+  },
+  {
+   "quest": 11581,
+   "title_client": "Nuannina mise",
+   "bLevel": 139,
+   "min_level": 137,
+   "max_level": 140,
+   "seal_item": 15206,
+   "seal_npc": {
+    "id": 26697,
+    "name": "Nuann",
+    "nav": [
+     3597.6201171875,
+     51.0099983215332,
+     2572.760009765625
+    ],
+    "sql_pos": [
+     3597.6201171875,
+     51.0099983215332,
+     2572.760009765625
+    ]
+   },
+   "publisher": {
+    "giver_id": 26081,
+    "level": "139",
+    "experience": 121770,
+    "money": 272349,
+    "url": "https://cz.4story.gameforge.com/quest/details/11581/nuannina_mise",
+    "sha256": "22e05c22d86094a2a1c0202ecffdd8c6f11ea1ec5918db4997b10e7045b66f4c"
+   },
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 272349,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 121770,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ]
+  }
+ ]
+}
