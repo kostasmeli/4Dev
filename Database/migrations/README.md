@@ -722,3 +722,19 @@ Verified on a scratch copy (apply + idempotent re-apply). Applied live 2026-12-1
 mssql-importer (Maps indexed 6,549 → 6,605 quests); not real-client verified. Client text
 for the 28 quests lightly edited under issue #38 in the same change (100 records
 `draft-mt` → `draft-hand`).
+
+### 087 Regional spawn-instance pairs
+
+`087_regional_spawnid_pairs.sql` (issue #18) restores the 8 spawn-instance (term type 21)
+pair missions (kinds 3539/3555/3568/3580 × givers 26424/26425) plus their type-7 completion
+helpers (16 chart rows). Term 21 counts kills of the named kind anchored at its spawn
+(native `CTPlayer::CheckQuest` type-21 rule, `SpawnObjectiveCount` in the .NET port), so
+client terms copy verbatim and migration 081's spawns anchor them. Rewards are type-10
+(RT_POINT) pinned-client values — the publisher pages carry no EXP/gold for these quests;
+eligibility follows the 063 reconstructed rule. Guards: trigger NPCs on map 0, every hunt
+kind spawned, pristine/applied EXCEPT states, conditional saved-progress guard. Frozen
+evidence: [`regional-spawnid-pairs-20261215.json`](../../Gameforge/regional-spawnid-pairs-20261215.json).
+Verified on a scratch copy (apply + idempotent re-apply). Applied live 2026-12-15 via
+mssql-importer (Maps indexed 6,605 → 6,621 quests); not real-client verified. Client text
+for the 8 quests lightly edited under issue #38 in the same change (28 records
+`draft-mt` → `draft-hand`).

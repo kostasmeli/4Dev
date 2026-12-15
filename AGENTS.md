@@ -116,6 +116,9 @@ edited under issue #38 in the same change.
 Migration 086 (issue #18 slice C, deployed 2026-12-15) restores the 28 country-pair seal
 missions plus helpers (evidence `Gameforge/regional-seal-pairs-20261215.json`), with the
 issue #38 text pass in the same change.
+Migration 087 (issue #18 slice D, deployed 2026-12-15) restores the 8 spawn-instance
+(term 21) pair missions plus helpers (evidence
+`Gameforge/regional-spawnid-pairs-20261215.json`), with the issue #38 text pass.
 The issue #21 recount (`Gameforge/missing-global-ids-20261215.json`) finds 2,451 quests, 32 NPCs, 133
 monsters, 37 items and 48 skills still without SQL rows; no rows were added by the recount itself.
 
