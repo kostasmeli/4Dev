@@ -7,7 +7,9 @@ namespace TMap.Server.Map;
 /// GM item grant (custom, docs/development/gm-item-grant.md): an operator in Happy mails one built item (upgrade level, glow, gem,
 /// refine, up to six magic options) to a character here. The world forwards the request (<c>MW_CMITEMGRANT_REQ</c>); this is the trust
 /// boundary, so every value is checked again against the charts and the craft code's own limits, the item is mailed like a gift
-/// (<c>MailGift</c>, a package), one audit row is written for success and every failure, and the result goes back to the world.
+/// (<c>MailGift</c>, a package — journaled first since the issue #50 follow-up, so GigSuccess means durably journaled for
+/// receipt-guarded delivery and GigMailFailed means the journal append itself failed), one audit row is written for success
+/// and every failure, and the result goes back to the world.
 /// </summary>
 public sealed partial class MapService
 {
