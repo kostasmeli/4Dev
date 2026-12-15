@@ -10,9 +10,15 @@ libraries in `Lib/Own/`, and the runtime folder with all assets is `Game/`.
 |---|---|
 | `.\Client\build.ps1 -Deploy` | Release MSVC x86 build, copies `TClient.exe` into `Game\` |
 | `.\Client\build.ps1` | Same build into `build\msvc-x86\bin\`, no copy |
+| `.\Client\build.ps1 -Preset msvc-x64` | Release MSVC x64 build into `build\msvc-x64\bin\` (warning-free; see below) |
 | `.\Client\build.ps1 -Preset clang-x64` | 64-bit clang-cl build (needs the VS clang component) |
 | `.\Client\build.ps1 -Clean -Deploy` | Full rebuild from scratch |
 | `./Client/build-linux.sh` | Linux build into `~/build/tclient-linux/bin/` |
+
+The 64-bit (`msvc-x64`) build compiles and links with 0 warnings, and the exe reaches the login screen
+against the local stack (screenshot-verified 2026-12-11 and again 2026-12-15: window renders at full fps
+with the Name/Password box). Logging in and playing in the 64-bit build has not been checked yet, so the
+x86 build remains the default for play (`-Deploy` copies x86).
 
 `build.ps1` finds Visual Studio through `vswhere`, enters its developer shell, then runs CMake and
 Ninja. Requirements are in [Getting started](../setup/getting-started.md#prerequisites). A full
