@@ -122,6 +122,9 @@ issue #38 text pass in the same change.
 Migration 087 (issue #18 slice D, deployed 2026-12-15) restores the 8 spawn-instance
 (term 21) pair missions plus helpers (evidence
 `Gameforge/regional-spawnid-pairs-20261215.json`), with the issue #38 text pass.
+Migrations 088/089 (issue #18 slice E, deployed 2026-12-15) restore the 9-mission Anbari
+chain 11176→…→11243 plus type-7/4/5/3 helpers and boss spawn instance 27757 (evidence
+`Gameforge/regional-chain-sliceE-20261215.json`), with the issue #38 text pass.
 The issue #21 recount (`Gameforge/missing-global-ids-20261215.json`) finds 2,451 quests, 32 NPCs, 133
 monsters, 37 items and 48 skills still without SQL rows; no rows were added by the recount itself.
 

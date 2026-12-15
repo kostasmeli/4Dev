@@ -743,3 +743,30 @@ in `HuntQuest` (MapService.Loot.cs, regression `Kill_SpawnIdDel_Objective_Advanc
 Map suite green, maps redeployed) — without it these quests could be accepted but never
 progressed. Remote party relays cannot evaluate the proximity rule, so type-21 credit is
 local-only there.
+
+### 088 Regional chain slice E
+
+`088_regional_chain_slice_e.sql` (issue #18) restores the 9-mission Anbari chain
+11176→11178→11180→11182→11184→11236→11239→11241→11243 (rooted at slice-A 11172) plus its
+12 helpers (21 chart rows): type-7 completions, a type-4 routing drop for 11236's crystals
+from kind 3535 (trigger 5, prob-20 condition copied from the live 699/700 precedent), a
+type-3 give-item bait helper for 11241 (11377 pattern) and a type-5 boss-spawn helper
+(11263, summoning spawn instance 27757 created by migration 089). Headers/terms/rewards are
+pinned-client values cross-checked against publisher data; eligibility follows the 063 rule.
+Guards: external parent 11172 typed 8, trigger NPCs on map 0, hunt kinds spawned,
+pristine/applied EXCEPT states, conditional saved-progress guard over both progress tables.
+Frozen evidence: [`regional-chain-sliceE-20261215.json`](../../Gameforge/regional-chain-sliceE-20261215.json).
+Verified on a scratch copy with 089 (apply + idempotent re-apply). Applied live 2026-12-15
+via mssql-importer (Maps indexed 6,621 → 6,642 quests); not real-client verified. Client
+text for the 9 quests lightly edited under issue #38 in the same change (33 records).
+
+### 089 Regional boss spawn 27757
+
+`089_regional_boss_spawn_27757.sql` (issue #18) creates spawn instance 27757 (kind 3538,
+one slot) at the pinned quest-11241 hunt point — the exact id type-5 helper 11263
+references. An approved substitute (081 conventions); a field spawn for 3538 at the same
+point already exists from migration 081 under a different id, and either instance satisfies
+the kind-based hunt objective. Frozen evidence:
+[`regional-boss-spawn-27757-20261215.json`](../../Gameforge/regional-boss-spawn-27757-20261215.json).
+Verified on a scratch copy with 088. Applied live 2026-12-15 via mssql-importer (spawn
+points 18,419 → 18,420); not real-client verified.
