@@ -620,3 +620,24 @@ these monsters). The other five October conflicts are deliberately untouched: 35
 per-monster disposition: [`monster-conflicts-20261215.json`](../../Gameforge/monster-conflicts-20261215.json).
 Restart `mapsvr mapsvr2 mapsvr3` after applying. Applied live 2026-12-15 (backup
 `TGame_gsp_pre080_20261215.bak` in the mssql data dir); not real-client verified.
+
+### 081 Regional spawn reconstruction
+
+`081_regional_spawn_reconstruction.sql` (issue #17) is an explicitly approved functional
+reconstruction, **not** a certified Gameforge population export: one spawn point per pinned
+TQNode hunt target for the 51 regional monster kinds in the 3527–3588 range (a sparse subset:
+3528/3547 have no hunt term in the considered quests, and 3571 already had spawns) that
+still-missing Anbari/Undred missions reference and that had no population — 60 spawn rows
+(ids 32405–32464), 188 slots. Positions are the pinned client quest targets; slots scale with
+each kind's largest hunt objective (`ceil(n/10)`, cap 5). Respawn delay 60 s, country 3
+(neutral) and map 0 follow the Gor 054 precedent and the dominant field-spawn convention,
+while the slot scaling and scatter radius 5 for multi-slot points are new substitute choices
+(48 of 468 existing multi-slot spawns use range 5; most use 10). Guarded by template/attribute identity checks and full-row EXCEPT before/after
+states under the chart-import app lock with a drained save queue. Kind 3571 already had spawns
+and is untouched. The missions (issue #18) and drop tables remain out of scope.
+Frozen evidence: [`regional-spawn-reconstruction-20261215.json`](../../Gameforge/regional-spawn-reconstruction-20261215.json)
+(tool `Tools/GameforgeReference/audit_regional_spawns.py`). Verified on a scratch copy (apply +
+idempotent re-apply). Restart `mapsvr mapsvr2 mapsvr3` after applying. Applied live 2026-12-15
+via mssql-importer; all three Map servers restarted clean (spawn points 18,353 → 18,413,
+slots 18,830 → 19,018); not real-client verified. No separate pre-081 backup was retained;
+rollback is deleting spawn ids 32405–32464 and their mapmon rows.

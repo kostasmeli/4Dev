@@ -1,0 +1,1294 @@
+{
+ "schema": 1,
+ "date": "2026-12-15",
+ "issue": 17,
+ "inputs": {
+  "manifest": "Gameforge\\reference.json",
+  "manifest_sha256": "f30f6bb919b1622a818898bc83ffd3563aa32c12c26bc0ea7fcd23c08d63a20b",
+  "snapshot": ".runtime\\quest-turn-in-20261215\\snapshot",
+  "snapshot_sha256": {
+   "TQUESTCHART": "d318e671db56c195aa91d4cb05658dd0d742a4f72e787aa5bb3f2bdfe454386b",
+   "TMONSTERCHART": "4d759ef21d93e5b525543f644c7f102ba67271cd2133bd283dd5604f6eea3263",
+   "TMONATTRCHART": "c2756a7fdd0bbd71f6ed335fed2030ffbc3d23c2098672e471a2f1a69d6d8bc3",
+   "TMAPMONCHART": "8d530e648edad3bb15bd213552492888b8e99d3f7c80624d567670684f142750",
+   "TMONSPAWNCHART": "8b6002edc2e7d8e274157b475976f579b4214ddc13d49b5514940f7c3319cea8"
+  }
+ },
+ "status": "approved_substitute_reconstruction_not_publisher_data",
+ "method": "Pinned-client TQNode type-3 hunt navigation points for still-missing regional missions (Gor chains excluded), joined to snapshot templates/attributes/spawns. Positions are quest targets, not a certified population export; the 60 s delay, country 3 and map 0 follow the Gor 054 precedent, while slot scaling (ceil(objective/10), cap 5) and scatter radius 5 are new substitute choices. Drops and the missions themselves are out of scope.",
+ "parameters": {
+  "slots_per_point": "min(5, max(1, ceil(max_objective_count/10)))",
+  "range": "0 for one slot, else 5 (existing herd-row practice)",
+  "delay_ms": 60000,
+  "country": 3,
+  "map_id": 0,
+  "group": 0,
+  "local_id": 0,
+  "dir": 0,
+  "link": 0,
+  "prob": 100,
+  "roam_type": 0,
+  "region": 0,
+  "event": 0,
+  "party_id": 0
+ },
+ "missing_regional_quests_considered": 107,
+ "hunt_kinds_considered": 52,
+ "selected_kinds": 51,
+ "total_spawn_points": 60,
+ "total_slots": 188,
+ "spawn_id_range": [
+  32405,
+  32464
+ ],
+ "excluded_kinds": [
+  {
+   "kind": 3571,
+   "reasons": [
+    "already has 2 spawn(s)"
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "kind": 3527,
+   "template_id": 3527,
+   "template_level": 90,
+   "max_objective_count": 50,
+   "hunt_quests": [
+    11172,
+    11394
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32405,
+     "map_id": 0,
+     "x": 3810.3798828125,
+     "y": 67.80999755859375,
+     "z": 1246.6199951171875,
+     "slots": 5,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    },
+    {
+     "spawn_id": 32406,
+     "map_id": 0,
+     "x": 3752.639892578125,
+     "y": 70.41000366210938,
+     "z": 1281.5699462890625,
+     "slots": 5,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3529,
+   "template_id": 3529,
+   "template_level": 102,
+   "max_objective_count": 25,
+   "hunt_quests": [
+    11394
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32407,
+     "map_id": 0,
+     "x": 3954.580078125,
+     "y": 82.66000366210938,
+     "z": 1140.18994140625,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3531,
+   "template_id": 3531,
+   "template_level": 103,
+   "max_objective_count": 1,
+   "hunt_quests": [
+    11176
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32408,
+     "map_id": 0,
+     "x": 4024.199951171875,
+     "y": 83.12999725341797,
+     "z": 1139.3199462890625,
+     "slots": 1,
+     "range": 0,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3532,
+   "template_id": 3532,
+   "template_level": 103,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11178,
+    11394
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32409,
+     "map_id": 0,
+     "x": 3758.14990234375,
+     "y": 77.98999786376953,
+     "z": 1126.469970703125,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3533,
+   "template_id": 3533,
+   "template_level": 104,
+   "max_objective_count": 50,
+   "hunt_quests": [
+    11182,
+    11398
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32410,
+     "map_id": 0,
+     "x": 3482.719970703125,
+     "y": 81.44999694824219,
+     "z": 1166.1500244140625,
+     "slots": 5,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3535,
+   "template_id": 3535,
+   "template_level": 105,
+   "max_objective_count": 35,
+   "hunt_quests": [
+    11398
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32411,
+     "map_id": 0,
+     "x": 3232.929931640625,
+     "y": 80.62999725341797,
+     "z": 1144.31005859375,
+     "slots": 4,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3537,
+   "template_id": 3537,
+   "template_level": 106,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11239,
+    11398
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32412,
+     "map_id": 0,
+     "x": 3625.280029296875,
+     "y": 98.68000030517578,
+     "z": 1256.6300048828125,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    },
+    {
+     "spawn_id": 32413,
+     "map_id": 0,
+     "x": 3645.64990234375,
+     "y": 97.75,
+     "z": 1247.739990234375,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3538,
+   "template_id": 3538,
+   "template_level": 107,
+   "max_objective_count": 1,
+   "hunt_quests": [
+    11241
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32414,
+     "map_id": 0,
+     "x": 3639.260009765625,
+     "y": 102.01000213623047,
+     "z": 1179.18994140625,
+     "slots": 1,
+     "range": 0,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3539,
+   "template_id": 3539,
+   "template_level": 107,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11402
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32415,
+     "map_id": 0,
+     "x": 3215.10009765625,
+     "y": 62.02000045776367,
+     "z": 1335.7099609375,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3540,
+   "template_id": 3540,
+   "template_level": 108,
+   "max_objective_count": 40,
+   "hunt_quests": [
+    11249,
+    11402
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32416,
+     "map_id": 0,
+     "x": 3259.0,
+     "y": 62.0099983215332,
+     "z": 1530.0,
+     "slots": 4,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    },
+    {
+     "spawn_id": 32417,
+     "map_id": 0,
+     "x": 3250.9599609375,
+     "y": 62.0099983215332,
+     "z": 1509.68994140625,
+     "slots": 4,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3541,
+   "template_id": 3541,
+   "template_level": 109,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11402
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32418,
+     "map_id": 0,
+     "x": 3396.56005859375,
+     "y": 62.02000045776367,
+     "z": 1455.449951171875,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3542,
+   "template_id": 3542,
+   "template_level": 110,
+   "max_objective_count": 1,
+   "hunt_quests": [
+    11253
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32419,
+     "map_id": 0,
+     "x": 3447.0400390625,
+     "y": 62.0099983215332,
+     "z": 1362.449951171875,
+     "slots": 1,
+     "range": 0,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3543,
+   "template_id": 3543,
+   "template_level": 113,
+   "max_objective_count": 25,
+   "hunt_quests": [
+    11406
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32420,
+     "map_id": 0,
+     "x": 3791.97998046875,
+     "y": 74.01000213623047,
+     "z": 1704.219970703125,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3544,
+   "template_id": 3544,
+   "template_level": 110,
+   "max_objective_count": 50,
+   "hunt_quests": [
+    11261,
+    11442
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32421,
+     "map_id": 0,
+     "x": 3843.0,
+     "y": 88.56999969482422,
+     "z": 1600.0,
+     "slots": 5,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    },
+    {
+     "spawn_id": 32422,
+     "map_id": 0,
+     "x": 3858.719970703125,
+     "y": 88.56999969482422,
+     "z": 1597.1500244140625,
+     "slots": 5,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3545,
+   "template_id": 3545,
+   "template_level": 111,
+   "max_objective_count": 50,
+   "hunt_quests": [
+    11265,
+    11442
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32423,
+     "map_id": 0,
+     "x": 3900.4599609375,
+     "y": 69.75,
+     "z": 1493.989990234375,
+     "slots": 5,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    },
+    {
+     "spawn_id": 32424,
+     "map_id": 0,
+     "x": 3910.0,
+     "y": 69.75,
+     "z": 1535.0,
+     "slots": 5,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3546,
+   "template_id": 3546,
+   "template_level": 90,
+   "max_objective_count": 40,
+   "hunt_quests": [
+    11406
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32425,
+     "map_id": 0,
+     "x": 3632.31005859375,
+     "y": 92.55000305175781,
+     "z": 1729.8399658203125,
+     "slots": 4,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3548,
+   "template_id": 3548,
+   "template_level": 114,
+   "max_objective_count": 25,
+   "hunt_quests": [
+    11279,
+    11406
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32426,
+     "map_id": 0,
+     "x": 3864.93994140625,
+     "y": 82.55999755859375,
+     "z": 1745.56005859375,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    },
+    {
+     "spawn_id": 32427,
+     "map_id": 0,
+     "x": 3795.43994140625,
+     "y": 80.01000213623047,
+     "z": 1778.5,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3549,
+   "template_id": 3549,
+   "template_level": 109,
+   "max_objective_count": 1,
+   "hunt_quests": [
+    11251
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32428,
+     "map_id": 0,
+     "x": 3381.179931640625,
+     "y": 62.0099983215332,
+     "z": 1536.489990234375,
+     "slots": 1,
+     "range": 0,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3550,
+   "template_id": 3550,
+   "template_level": 115,
+   "max_objective_count": 1,
+   "hunt_quests": [
+    11279
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32429,
+     "map_id": 0,
+     "x": 3787.43994140625,
+     "y": 82.66000366210938,
+     "z": 1804.780029296875,
+     "slots": 1,
+     "range": 0,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3551,
+   "template_id": 3551,
+   "template_level": 116,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11281,
+    11410
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32430,
+     "map_id": 0,
+     "x": 3194.6201171875,
+     "y": 96.98999786376953,
+     "z": 1788.4100341796875,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3552,
+   "template_id": 3552,
+   "template_level": 115,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11281,
+    11410
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32431,
+     "map_id": 0,
+     "x": 3401.18994140625,
+     "y": 103.6500015258789,
+     "z": 1790.050048828125,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3553,
+   "template_id": 3553,
+   "template_level": 117,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11286,
+    11410
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32432,
+     "map_id": 0,
+     "x": 3316.330078125,
+     "y": 83.79000091552734,
+     "z": 1689.3499755859375,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    },
+    {
+     "spawn_id": 32433,
+     "map_id": 0,
+     "x": 3315.909912109375,
+     "y": 83.88999938964844,
+     "z": 1690.0699462890625,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3554,
+   "template_id": 3554,
+   "template_level": 118,
+   "max_objective_count": 1,
+   "hunt_quests": [
+    11286
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32434,
+     "map_id": 0,
+     "x": 3284.949951171875,
+     "y": 91.8499984741211,
+     "z": 1746.2099609375,
+     "slots": 1,
+     "range": 0,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3555,
+   "template_id": 3555,
+   "template_level": 118,
+   "max_objective_count": 50,
+   "hunt_quests": [
+    11290,
+    11414
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32435,
+     "map_id": 0,
+     "x": 3902.179931640625,
+     "y": 170.02000427246094,
+     "z": 1919.7099609375,
+     "slots": 5,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3556,
+   "template_id": 3556,
+   "template_level": 119,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11414
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32436,
+     "map_id": 0,
+     "x": 3629.590087890625,
+     "y": 164.27000427246094,
+     "z": 1949.6600341796875,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3557,
+   "template_id": 3557,
+   "template_level": 120,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11414
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32437,
+     "map_id": 0,
+     "x": 3294.7099609375,
+     "y": 161.2100067138672,
+     "z": 1942.6300048828125,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3558,
+   "template_id": 3558,
+   "template_level": 120,
+   "max_objective_count": 1,
+   "hunt_quests": [
+    11292
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32438,
+     "map_id": 0,
+     "x": 3155.659912109375,
+     "y": 146.00999450683594,
+     "z": 1952.8399658203125,
+     "slots": 1,
+     "range": 0,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3560,
+   "template_id": 3560,
+   "template_level": 121,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11302,
+    11558
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32439,
+     "map_id": 0,
+     "x": 3741.239990234375,
+     "y": 66.98999786376953,
+     "z": 2685.179931640625,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3561,
+   "template_id": 3561,
+   "template_level": 122,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11302,
+    11558
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32440,
+     "map_id": 0,
+     "x": 3875.93994140625,
+     "y": 77.0199966430664,
+     "z": 2726.090087890625,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3562,
+   "template_id": 3562,
+   "template_level": 123,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11558
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32441,
+     "map_id": 0,
+     "x": 3968.030029296875,
+     "y": 87.0,
+     "z": 2680.340087890625,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3564,
+   "template_id": 3564,
+   "template_level": 124,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11562
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32442,
+     "map_id": 0,
+     "x": 3463.239990234375,
+     "y": 91.01000213623047,
+     "z": 2913.929931640625,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3565,
+   "template_id": 3565,
+   "template_level": 125,
+   "max_objective_count": 50,
+   "hunt_quests": [
+    11315,
+    11562
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32443,
+     "map_id": 0,
+     "x": 3662.22998046875,
+     "y": 98.95999908447266,
+     "z": 2964.909912109375,
+     "slots": 5,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3566,
+   "template_id": 3566,
+   "template_level": 126,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11562
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32444,
+     "map_id": 0,
+     "x": 3645.090087890625,
+     "y": 87.02999877929688,
+     "z": 2875.39990234375,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3568,
+   "template_id": 3568,
+   "template_level": 127,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11566
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32445,
+     "map_id": 0,
+     "x": 3393.14990234375,
+     "y": 56.02000045776367,
+     "z": 2616.320068359375,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3569,
+   "template_id": 3569,
+   "template_level": 128,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11566
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32446,
+     "map_id": 0,
+     "x": 3358.7099609375,
+     "y": 72.01000213623047,
+     "z": 2722.360107421875,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3570,
+   "template_id": 3570,
+   "template_level": 129,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11566
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32447,
+     "map_id": 0,
+     "x": 3181.2900390625,
+     "y": 82.01000213623047,
+     "z": 2669.659912109375,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3572,
+   "template_id": 3572,
+   "template_level": 131,
+   "max_objective_count": 45,
+   "hunt_quests": [
+    11346,
+    11570
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32448,
+     "map_id": 0,
+     "x": 3268.989990234375,
+     "y": 100.56999969482422,
+     "z": 2458.989990234375,
+     "slots": 5,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    },
+    {
+     "spawn_id": 32449,
+     "map_id": 0,
+     "x": 3260.989990234375,
+     "y": 100.56999969482422,
+     "z": 2453.989990234375,
+     "slots": 5,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3573,
+   "template_id": 3573,
+   "template_level": 130,
+   "max_objective_count": 45,
+   "hunt_quests": [
+    11346,
+    11570
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32450,
+     "map_id": 0,
+     "x": 3361.360107421875,
+     "y": 83.13999938964844,
+     "z": 2360.300048828125,
+     "slots": 5,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    },
+    {
+     "spawn_id": 32451,
+     "map_id": 0,
+     "x": 3360.360107421875,
+     "y": 83.13999938964844,
+     "z": 2358.300048828125,
+     "slots": 5,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3575,
+   "template_id": 3575,
+   "template_level": 132,
+   "max_objective_count": 1,
+   "hunt_quests": [
+    11351
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32452,
+     "map_id": 0,
+     "x": 3373.89990234375,
+     "y": 106.01000213623047,
+     "z": 2467.81005859375,
+     "slots": 1,
+     "range": 0,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3576,
+   "template_id": 3576,
+   "template_level": 132,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11360,
+    11574
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32453,
+     "map_id": 0,
+     "x": 3388.050048828125,
+     "y": 71.93000030517578,
+     "z": 2174.820068359375,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3577,
+   "template_id": 3577,
+   "template_level": 133,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11360,
+    11574
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32454,
+     "map_id": 0,
+     "x": 3531.72998046875,
+     "y": 51.939998626708984,
+     "z": 2280.679931640625,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3578,
+   "template_id": 3578,
+   "template_level": 134,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11574
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32455,
+     "map_id": 0,
+     "x": 3570.719970703125,
+     "y": 60.279998779296875,
+     "z": 2155.3798828125,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3580,
+   "template_id": 3580,
+   "template_level": 135,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11578
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32456,
+     "map_id": 0,
+     "x": 3907.22998046875,
+     "y": 48.68000030517578,
+     "z": 2459.3798828125,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3581,
+   "template_id": 3581,
+   "template_level": 136,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11578
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32457,
+     "map_id": 0,
+     "x": 3965.949951171875,
+     "y": 48.869998931884766,
+     "z": 2364.830078125,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3582,
+   "template_id": 3582,
+   "template_level": 137,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11578
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32458,
+     "map_id": 0,
+     "x": 3767.530029296875,
+     "y": 59.79999923706055,
+     "z": 2417.22998046875,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3583,
+   "template_id": 3583,
+   "template_level": 138,
+   "max_objective_count": 1,
+   "hunt_quests": [
+    11368
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32459,
+     "map_id": 0,
+     "x": 4008.43994140625,
+     "y": 48.029998779296875,
+     "z": 2374.590087890625,
+     "slots": 1,
+     "range": 0,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3584,
+   "template_id": 3584,
+   "template_level": 138,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11582
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32460,
+     "map_id": 0,
+     "x": 3772.3798828125,
+     "y": 67.9800033569336,
+     "z": 2178.77001953125,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3585,
+   "template_id": 3585,
+   "template_level": 139,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11582
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32461,
+     "map_id": 0,
+     "x": 3878.780029296875,
+     "y": 60.63999938964844,
+     "z": 2202.330078125,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3586,
+   "template_id": 3586,
+   "template_level": 140,
+   "max_objective_count": 30,
+   "hunt_quests": [
+    11582
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32462,
+     "map_id": 0,
+     "x": 3999.260009765625,
+     "y": 50.970001220703125,
+     "z": 2175.830078125,
+     "slots": 3,
+     "range": 5,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3587,
+   "template_id": 3587,
+   "template_level": 140,
+   "max_objective_count": 1,
+   "hunt_quests": [
+    11370
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32463,
+     "map_id": 0,
+     "x": 4042.469970703125,
+     "y": 51.0099983215332,
+     "z": 2145.8798828125,
+     "slots": 1,
+     "range": 0,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  },
+  {
+   "kind": 3588,
+   "template_id": 3588,
+   "template_level": 130,
+   "max_objective_count": 5,
+   "hunt_quests": [
+    11349
+   ],
+   "spawns": [
+    {
+     "spawn_id": 32464,
+     "map_id": 0,
+     "x": 3197.0,
+     "y": 94.0999984741211,
+     "z": 2433.0,
+     "slots": 1,
+     "range": 0,
+     "delay_ms": 60000,
+     "country": 3
+    }
+   ]
+  }
+ ]
+}

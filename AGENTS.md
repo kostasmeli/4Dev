@@ -95,6 +95,13 @@ exact-singleton regional monsters (3538: 107/13654, 3557: 120/9146). Five confli
 range-only, 3547 range with disagreeing publisher sources, 3595/3597 exact level 115 but range-only HP.
 See `Gameforge/monster-conflicts-20261215.json` and `Gameforge/quest-turn-in-npcs-20261215.json`. Both
 migrations are deployed (2026-12-15, backups in the mssql data dir) and not real-client verified.
+Migration 081 (issue #17, deployed 2026-12-15) adds approved-substitute populations for 51 regional
+monster kinds (60 spawn points at pinned TQNode hunt targets, 188 slots; evidence
+`Gameforge/regional-spawn-reconstruction-20261215.json`) — not publisher spawn data; drops and the
+regional missions remain unrestored. The issue #24 audit (`Gameforge/level-chart-audit-20261215.json`)
+finds the fee/skill-point plateaus predate 035 (they stop at level 80) and that
+dwHP/dwMP/dwScore/dwPvPExp have no consumer in either server; official skill-point, fee and PvP
+curves remain unpublished, so #24 stays blocked on a publisher chart.
 The issue #21 recount (`Gameforge/missing-global-ids-20261215.json`) finds 2,451 quests, 32 NPCs, 133
 monsters, 37 items and 48 skills still without SQL rows; no rows were added by the recount itself.
 
