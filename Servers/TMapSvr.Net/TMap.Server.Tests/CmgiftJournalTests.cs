@@ -35,6 +35,7 @@ public sealed class CmgiftJournalTests
         public readonly MapService S;
         public readonly FakeWorldSink World = new();
         public readonly FakeClientChannel HeroCh = new(), GmCh = new();
+        public readonly Character Hero;
         private readonly IDisposable _lease;
 
         public Fixture()
@@ -53,6 +54,7 @@ public sealed class CmgiftJournalTests
             { SaveQueueStore = Queue, OperatorPostStore = Posts, GmStore = Gm };
             _lease = S.OpenSaveQueue()!;
             var hero = new Character { CharId = 1, Name = "Hero", DbLoaded = true, Country = 1, AidCountry = 3, Level = 20, Hp = 100, MaxHp = 100, MapId = 0, PosX = 100, PosZ = 100 };
+            Hero = hero;
             hero.Invens.Add(new Inven { InvenId = 255 });
             var s1 = new ClientSession(HeroCh) { CharId = 1, UserId = 10, Key = 11, Channel = 1, IsMain = true, State = EnterState.InGame, Char = hero };
             state.Register(s1); state.EnterWorld(s1);
@@ -156,6 +158,54 @@ public sealed class CmgiftJournalTests
         var row = Assert.Single(f.Gm.Grants);
         Assert.Equal((byte)0, row.Result);
         Assert.Equal(1, f.Posts.Calls);
+    }
+
+    [Fact]
+    public async Task MeritGift_AppendFailure_DoesNotGrant_AndRetryGrantsOnce()
+    {
+        using var f = new Fixture();
+        f.Queue.FailAppend = true;
+        await f.S.DispatchWorldAsync(GiftReq(1, 4, 25));
+        Assert.Equal(5, new PacketReader(f.GmCh.Last(Msg.CS_CMGIFT_ACK)!).ReadByte());
+        Assert.Equal(0u, f.Hero.PvpUseablePoint);
+        Assert.Empty(f.Gm.Logs);
+
+        f.Queue.FailAppend = false;
+        var dispatch = f.S.DispatchWorldAsync(GiftReq(1, 4, 25));
+        await f.Posts.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(25u, f.Hero.PvpUseablePoint);   // granted once, after journaling
+        Assert.Equal(0, new PacketReader(f.GmCh.Last(Msg.CS_CMGIFT_ACK)!).ReadByte());
+        f.Posts.Release.TrySetResult();
+        await dispatch;
+        Assert.True(await f.Gm.Written.WaitAsync(TimeSpan.FromSeconds(5)));
+        Assert.Single(f.Gm.Logs);
+        Assert.Equal(25u, f.Hero.PvpUseablePoint);
+    }
+
+    [Fact]
+    public async Task MissingOperatorStore_CmgiftAckFail_NoGiftLog()
+    {
+        using var f = new Fixture();
+        f.S.OperatorPostStore = null;
+        await f.S.DispatchWorldAsync(GiftReq(1, 1, 200));
+        Assert.Equal(5, new PacketReader(f.GmCh.Last(Msg.CS_CMGIFT_ACK)!).ReadByte());
+        Assert.Empty(f.Gm.Logs);
+        Assert.Equal(0, f.Queue.Count);
+    }
+
+    [Fact]
+    public async Task ErrPostGift_SwapsLoggedIds_OnJournaledSuccess()
+    {
+        using var f = new Fixture();
+        var req = new PacketWriter(Msg.MW_CMGIFT_REQ).WriteUInt32(1).WriteByte(1).WriteUInt32(200).WriteByte(1)
+            .WriteString("For you").WriteString("Enjoy").WriteUInt32(9).WriteByte(0).WriteUInt16(42).WriteUInt16(43).WriteByte(4).ToArray();
+        var dispatch = f.S.DispatchWorldAsync(req);
+        await f.Posts.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(4, new PacketReader(f.GmCh.Last(Msg.CS_CMGIFT_ACK)!).ReadByte());   // CMGIFT_ERRPOST preserved
+        f.Posts.Release.TrySetResult();
+        await dispatch;
+        Assert.True(await f.Gm.Written.WaitAsync(TimeSpan.FromSeconds(5)));
+        Assert.Equal((10u, 1u, (ushort)43, 9u, (ushort)42), Assert.Single(f.Gm.Logs));
     }
 
     [Fact]

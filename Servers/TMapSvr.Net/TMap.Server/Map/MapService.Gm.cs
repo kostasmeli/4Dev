@@ -130,7 +130,7 @@ public sealed partial class MapService
         else
         {
             Item? item = null;
-            uint gold = 0, silver = 0, cooper = 0;
+            uint gold = 0, silver = 0, cooper = 0, meritValue = 0, expValue = 0;
             byte postType = PostNormal;
             switch (type)
             {
@@ -151,19 +151,26 @@ public sealed partial class MapService
                 case CgtMoney:
                     (gold, silver, cooper) = SplitMoney(value);
                     break;
-                case CgtMerit: GainPvPoint(ts, target, value, PvpeWin, PvpUseable); break;
-                case CgtExp: GainExp(ts, target, value); break;
+                case CgtMerit: meritValue = value; break;   // applied only after the letter journals (below)
+                case CgtExp: expValue = value; break;
                 default: ret = CmGiftFail; break;
             }
             if (ret is CmGiftSuccess or CmGiftErrPost)
             {
                 bool mailed = await MailGift(target.CharId, target.Name, title, msg, postType, gold, silver, cooper, item);
                 if (_gameDb is not null && !mailed) ret = CmGiftFail;   // journal append failed: gift not burned, retryable
-                else if (GmStore is { } db)
+                else
                 {
-                    ushort logged = ret == CmGiftSuccess ? giftId : errId, error = ret == CmGiftSuccess ? (ushort)0 : giftId;
-                    uint gm = tool != 0 ? 0 : gmId;
-                    _ = EnqueueDbWrite(() => db.GiftLogAsync(ts.UserId, target.CharId, logged, gm, error));
+                    // Deferred until the letter is at least journaled (DB-free legacy keeps the old
+                    // apply-unconditionally behaviour): a CmGiftFail retry must not double-grant.
+                    if (meritValue != 0) GainPvPoint(ts, target, meritValue, PvpeWin, PvpUseable);
+                    if (expValue != 0) GainExp(ts, target, expValue);
+                    if (GmStore is { } db)
+                    {
+                        ushort logged = ret == CmGiftSuccess ? giftId : errId, error = ret == CmGiftSuccess ? (ushort)0 : giftId;
+                        uint gm = tool != 0 ? 0 : gmId;
+                        _ = EnqueueDbWrite(() => db.GiftLogAsync(ts.UserId, target.CharId, logged, gm, error));
+                    }
                 }
             }
         }
