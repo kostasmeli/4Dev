@@ -889,6 +889,22 @@
     },
     "remaining": "Apply to the live database, restart Map, and test every route in the real client (landing height and position, price, country visibility). Routes 4700 (NPC 2.25 above terrain) and 20178 (1.50) are the most likely to need the NPC-height landing alternative (y: 4700 67.25, 20178 52.50; others in Gameforge/regional-portals/verification.md). Teleport requests are not country-checked by Map (only the NPC list is), as for every existing portal."
   },
+  "regional_monster_singletons": {
+    "evidence": "Gameforge/monster-conflicts-20261215.json",
+    "migration": "Database/migrations/080_regional_monster_singletons.sql",
+    "implemented": true,
+    "deployed": true,
+    "deployment": "Applied live 2026-12-15 via mssql-importer (backup TGame_gsp_pre080_20261215.bak in the mssql data dir); all three Map servers restarted clean; live re-snapshot verifies 3538 at chart 107 with attr (32617,107) HP 13654 and 3557 at chart 120 with attr (32611,120) HP 9146.",
+    "real_client_verified": false,
+    "scope": "Exact singleton level/HP pairs for 3538 (107/13654) and 3557 (120/9146) by the migration-037 clone pattern: clone the monster's own attribute-family row, set only evidenced bLevel/dwMaxHP and the monster chart level, retain all other combat fields. Attribute identity is the composite (wID,bLevel) pair.",
+    "remaining_conflicts": [
+      "3527: level 101-102 and HP 5264-5422 are ranges only (shared attr 32601, 308 referrers)",
+      "3546: level 112-113 and HP 7287-7506 are ranges only",
+      "3547: publisher detail 112-113 disagrees with catalogue 113-114; HP range only",
+      "3595/3597: level 115 is an exact singleton but HP 13212-15615 is a range, so no clone row is created with a guessed or known-out-of-range HP"
+    ],
+    "notes": "Damage/defence/EXP/mana remain unverified for all regional monsters (Moray's retained EXP note in AGENTS.md predates later chart values; live wExp for 801 is 500). None of the seven conflicted monsters has spawns or drops, so 080 changes no live gameplay until issue #17 recovers populations."
+  },
   "channel_servers": {
     "evidence": "Servers/TMapSvr.Net/PORT_STATUS.md (2026-12-11 channel servers)",
     "migrations": [

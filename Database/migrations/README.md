@@ -606,3 +606,17 @@ audit found 70 mismatches of mixed character in total (69 still unrepaired after
 deliberately not bulk-repaired. Restart
 `mapsvr mapsvr2 mapsvr3` after applying. Applied live 2026-12-15 (backup `TGame_gsp_pre079_20261215.bak` in
 the mssql data dir); not real-client verified.
+
+### 080 Regional monster singletons
+
+`080_regional_monster_singletons.sql` (issue #23) repairs the two regional monsters whose publisher
+detail and catalogue agree on exact singleton level/HP: 3538 (107 / 13654) and 3557 (120 / 9146).
+Following migration 037, it clones each monster's own attribute-family row — (32617,80) for 3538, whose
+sole referrer it is, and (32611,90) for 3557 — setting only `bLevel`/`dwMaxHP` and the monster chart
+level, under the chart-import app lock with a drained save queue and full-row EXCEPT guards. All other
+combat fields are retained inherited values and stay unverified, as are spawns/drops (none exist for
+these monsters). The other five October conflicts are deliberately untouched: 3527/3546 are range-only,
+3547's publisher sources disagree, and 3595/3597 have exact level 115 but range-only HP. Full
+per-monster disposition: [`monster-conflicts-20261215.json`](../../Gameforge/monster-conflicts-20261215.json).
+Restart `mapsvr mapsvr2 mapsvr3` after applying. Applied live 2026-12-15 (backup
+`TGame_gsp_pre080_20261215.bak` in the mssql data dir); not real-client verified.
