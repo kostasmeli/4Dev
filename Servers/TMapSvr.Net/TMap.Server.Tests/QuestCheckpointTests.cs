@@ -134,6 +134,30 @@ public sealed class QuestCheckpointTests
         Assert.Equal(3, f.Snapshots().Count);
     }
 
+    [Fact]
+    public async Task TimerTickItemGrantJournalsWithItsCheckpointSnapshot_NotBeforeIt()
+    {
+        // Crash window (issue #55): a tick-fired quest effect grants an item whose direct upsert must not
+        // reach the journal before the tick-end checkpoint snapshot that carries the quest state. If the
+        // direct record lands first, a crash between the two appends replays the grant onto the pre-event
+        // quest snapshot and the reward can be earned a second time.
+        await using var f = new Fixture(); f.Add(100, QuestType.Mission).Terms.Add(new(100, 6, 0));
+        await f.Execute(100);
+        Assert.Single(f.Snapshots());
+        var granted = new Item { TemplateId = 200, Template = f.T.Items[200], Count = 1, ItemSlot = 0, DlId = 900000002 };
+        f.Ch.FindInven(255)!.Items.Add(granted);
+        f.Service.EnqueueItemSave(f.S, 255, granted);
+
+        await f.Service.OnTimerAsync();
+
+        var entries = f.Store.State.Rows.Values
+            .Select(r => JsonSerializer.Deserialize<SaveQueueEntry>(r.Payload, SqlSaveQueue.Json)!)
+            .ToArray();
+        Assert.Equal(2, entries.Length);
+        Assert.All(entries, e => Assert.NotNull(e.Character));   // no standalone direct record ahead of the snapshot
+        Assert.Contains(entries[1].Character!.Items!, i => i.TemplateId == 200);
+    }
+
     [Theory]
     [InlineData(QuestType.GiveItem)] [InlineData(QuestType.DeleteItem)] [InlineData(QuestType.GiveSkill)]
     public async Task DirectQuestActionsWithoutMissionCountersStillCheckpoint(QuestType type)

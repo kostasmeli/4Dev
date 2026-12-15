@@ -711,7 +711,6 @@ public sealed partial class MapService
         RunPendingResetHome();                 // abandoned monsters back to their spawn (SM_RESETHOST_ACK)
         RunMonsterAI(_tickSeconds * 1000L);    // legacy sweep — script-less monsters only (roam / chase)
         RunPeriodicSaves(NowMs);               // 30-min per-char DB save (no-op DB-free); off-thread write
-        FlushItemDirect();                     // incremental item persistence (TSaveItemDirect); off-thread write
         await RunPostBills();                  // unpaid bills past 3 days go back to their sender
         await RetryWelcomeMailAsync();         // SQL-only first-entry gifts, including interrupted dispatch
         await RetryCastleSettlementsAsync();   // castle results not yet journaled, echoes not yet committed (MapService.Castle.cs)
@@ -725,5 +724,9 @@ public sealed partial class MapService
         await FlushTerritoryWritesAsync();
         await FlushQuestPostsAsync();
         FlushQuestCheckpoints();
+        // Leftover incremental item ops (chars with no checkpoint this tick) journal only after the
+        // checkpoint snapshots: a crash here replays snapshot-first, never a grant without its quest
+        // state (issue #55). Checkpointed chars already carried their ops inside the snapshot record.
+        FlushItemDirect();                     // incremental item persistence (TSaveItemDirect); off-thread write
     }
 }
