@@ -100,6 +100,72 @@ public sealed class QuestCheckpointTests
     }
 
     [Fact]
+    public async Task ChildIntentsAreClearedOnceExecutedInTheCheckpoint()
+    {
+        // Generic ExecChildren activations are staged before execution and frozen into any
+        // mid-flow snapshot; once executed they leave the pending list, so the dispatch-end
+        // checkpoint carries no intents and the child state itself.
+        await using var f = new Fixture();
+        f.Service.SnapshotWriter = _ => Task.CompletedTask;
+        var mission = f.Add(100, QuestType.Mission);
+        mission.Terms.Add(new(200, 2, 1));
+        f.Add(101, QuestType.Complete, parent: 100).Terms.Add(new(100, 1, 0));
+        f.Add(102, QuestType.Mission, 1, 101, parent: 100);
+        f.Add(103, QuestType.GiveItem, 1, 101, parent: 100).Terms.Add(new(201, 5, 1));
+        await f.Execute(100);
+        f.Ch.FindInven(255)!.Items.Add(new Item { TemplateId = 200, Template = f.T.Items[200], Count = 1, ItemSlot = 0, DlId = 900000001 });
+        await f.Execute(101);
+
+        var saved = f.Snapshots().Last();
+        Assert.True(f.Ch.IsRunningQuest(102));
+        Assert.Equal(1, f.Ch.FindInven(255)!.Items.Count(i => i.TemplateId == 201));
+        Assert.Empty(saved.QuestChildIntents ?? new List<QuestChildIntent>());
+        Assert.Contains(saved.Quests, q => q.QuestId == 102);
+    }
+
+    [Fact]
+    public async Task RecoveryReplaysStagedChildIntentsExactlyOnce()
+    {
+        // Crash window (issue #55): a mid-flow journal snapshot captured the parent's
+        // completion and the staged child intents, but the children never fired before the
+        // crash. Entry recovery must fire them exactly once from the journaled intents.
+        await using var f = new Fixture();
+        f.Service.SnapshotWriter = _ => Task.CompletedTask;
+        var mission = f.Add(100, QuestType.Mission);
+        mission.Terms.Add(new(200, 2, 1));
+        f.Add(101, QuestType.Complete, parent: 100).Terms.Add(new(100, 1, 0));
+        f.Add(102, QuestType.Mission, 1, 101, parent: 100);
+        f.Add(103, QuestType.GiveItem, 1, 101, parent: 100).Terms.Add(new(201, 5, 1));
+        await f.Execute(100);
+
+        var accept = f.Snapshots().Single();
+        var crash = accept with
+        {
+            Quests = accept.Quests.Select(q => q.QuestId == 100 ? q with { CompleteCount = 1 } : q).ToList(),
+            QuestChildIntents =
+            [
+                new QuestChildIntent(Guid.NewGuid(), 101, 102, 1, 0, f.Ch.PosX, f.Ch.PosY, f.Ch.PosZ),
+                new QuestChildIntent(Guid.NewGuid(), 101, 103, 1, 0, f.Ch.PosX, f.Ch.PosY, f.Ch.PosZ),
+            ],
+        };
+        f.Service.SaveQueue.Append(SaveQueueEntry.Full(crash));
+
+        // Crash-state quest log: parent complete, children never fired.
+        f.Ch.Quests[100].CompleteCount = 1;
+        Assert.Null(f.Ch.FindQuest(102));
+
+        await f.Service.RecoverPendingSavesAsync(); // drains + records the journaled intents
+        await f.Service.RecoverQuestChildContinuationsAsync(f.S);
+
+        Assert.True(f.Ch.IsRunningQuest(102));
+        Assert.Equal(1, f.Ch.FindInven(255)!.Items.Count(i => i.TemplateId == 201));
+
+        await f.Service.RecoverQuestChildContinuationsAsync(f.S); // consumed: no double fire
+        Assert.Equal(1, f.Ch.Quests[102].TriggerCount);
+        Assert.Equal(1, f.Ch.FindInven(255)!.Items.Count(i => i.TemplateId == 201));
+    }
+
+    [Fact]
     public async Task RepeatableCraftSnapshotsRewardsEvenWithoutAStoredMission()
     {
         await using var f = new Fixture(); var craft = f.Add(100, QuestType.Craft);

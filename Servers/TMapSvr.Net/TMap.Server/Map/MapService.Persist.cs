@@ -369,7 +369,8 @@ public sealed partial class MapService
         return new CharacterSaveSnapshot(charData, quests,
             inventory?.Item1, inventory?.Item2, hotkeys, PetSnapshot(ch), CompanionSnapshot(ch),
             ch.CompanionSlot, ch.Medals, BuildSkillSaves(ch, NowMs),
-            _questPostRequests.GetValueOrDefault(ch), _questPostReceipts.GetValueOrDefault(ch));
+            _questPostRequests.GetValueOrDefault(ch), _questPostReceipts.GetValueOrDefault(ch),
+            PendingChildIntents(ch));
     }
 
     private void CompleteCharacterCheckpoint(Character ch, CharacterSaveSnapshot snapshot)
@@ -404,6 +405,8 @@ public sealed partial class MapService
 
     private async Task ApplyQueuedSaveAsync(SaveQueueEntry entry)
     {
+        foreach (var snapshot in entry.Exchange ?? (entry.Character is { } single ? [single] : []))
+            RecordRecoveredChildIntents(snapshot);
         var db = _gameDb ?? throw new InvalidOperationException("Save recovery requires the game database.");
         Action? completion = null;
         if (entry.Post is { } mail)
@@ -484,7 +487,7 @@ public sealed partial class MapService
 
     private SqlSaveQueue? _saveQueue;
     public ICharacterSaveQueueStore? SaveQueueStore { get; set; }
-    private SqlSaveQueue SaveQueue => _saveQueue ??= CreateSaveQueue();
+    internal SqlSaveQueue SaveQueue => _saveQueue ??= CreateSaveQueue();
     internal bool IsFencedByOther(uint charId) => SaveQueue.IsFencedByOther(charId);
     private string SaveQueueOwner => _opt.SaveQueueName ?? $"{_opt.GroupId}-{_opt.ServerId}";
     private SqlSaveQueue CreateSaveQueue()

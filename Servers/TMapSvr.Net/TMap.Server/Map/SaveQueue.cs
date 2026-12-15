@@ -9,7 +9,7 @@ public sealed record CharacterSaveSnapshot(CharSaveData Character, List<QuestSav
     List<InvenSaveData>? Inventory, List<ItemSaveData>? Items, List<HotkeySaveRow> Hotkeys,
     List<PetRow> Pets, List<CompanionRow> Companions, byte CompanionSlot, uint Medals,
     List<SkillSaveRow> Skills, List<QuestPostIntent>? QuestPostRequests = null,
-    List<Guid>? QuestPostReceipts = null);
+    List<Guid>? QuestPostReceipts = null, List<QuestChildIntent>? QuestChildIntents = null);
 public sealed record DirectItemSave(uint CharId, ItemSaveData Item);
 public sealed record SaveQueueEntry(int Version, CharacterSaveSnapshot? Character,
     List<DirectItemSave>? Upserts, List<long>? Deletes, List<OperatorPostIntent>? OperatorPosts = null,
@@ -19,7 +19,7 @@ public sealed record SaveQueueEntry(int Version, CharacterSaveSnapshot? Characte
     public SaveQueueEntry WithDeleteOwners(IEnumerable<uint> owners) => this with { DeleteOwners = owners.ToList() };
 
     public static SaveQueueEntry Full(CharacterSaveSnapshot snapshot, List<DirectItemSave>? upserts = null, List<long>? deletes = null) => new(
-        snapshot.QuestPostRequests is not null || snapshot.QuestPostReceipts is not null || upserts is not null ? 2 : 1, snapshot, upserts, deletes);
+        snapshot.QuestPostRequests is not null || snapshot.QuestPostReceipts is not null || snapshot.QuestChildIntents is { Count: > 0 } || upserts is not null ? 2 : 1, snapshot, upserts, deletes);
     public static SaveQueueEntry Direct(List<DirectItemSave> upserts, List<long> deletes) => new(1, null, upserts, deletes);
     public static SaveQueueEntry ServerPosts(List<OperatorPostIntent> posts) => new(3, null, null, null, posts);
     public static SaveQueueEntry PlayerExchange(List<CharacterSaveSnapshot> characters,
@@ -127,6 +127,14 @@ public sealed class SqlSaveQueue : IDisposable
         {
             if (entry.Version == 1 && (snapshot.QuestPostRequests is not null || snapshot.QuestPostReceipts is not null || entry.Upserts is not null))
                 throw new InvalidDataException("Quest post metadata requires SQL save version 2.");
+            if (entry.Version == 1 && snapshot.QuestChildIntents is { Count: > 0 })
+                throw new InvalidDataException("Quest child metadata requires SQL save version 2.");
+            foreach (var childIntent in snapshot.QuestChildIntents ?? [])
+            {
+                childIntent.Validate();
+                if (childIntent.CharId != snapshot.Character.CharId)
+                    throw new InvalidDataException("Quest child owner mismatch.");
+            }
             foreach (var request in snapshot.QuestPostRequests ?? [])
             {
                 request.Validate();

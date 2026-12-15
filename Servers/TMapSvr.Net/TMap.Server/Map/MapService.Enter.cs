@@ -472,7 +472,10 @@ public sealed partial class MapService
         if (s.Char is null) return;
         if (s.TeleportPending && s.State == EnterState.InGame) return; // an old ready packet cannot finish a new move
         if (s.State == EnterState.Granted)
+        {
             await RecoverQuestPostContinuationsAsync(s);
+            await RecoverQuestChildContinuationsAsync(s);
+        }
 
         bool firstEntry = s.State != EnterState.InGame;
         s.State = EnterState.InGame;

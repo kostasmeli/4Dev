@@ -63,6 +63,7 @@ public sealed partial class MapService
             // Unpublished child changes must never leak into the disconnect/periodic/item save paths.
             ch.DbLoaded = false;
             _questCheckpoints.Remove(ch); _questPostRequests.Remove(ch); _questPostReceipts.Remove(ch);
+            _questChildRequests.Remove(ch); _recoveredChildIntents.Remove(ch.CharId);
         }
         var otherJobs = _questPosts.Where(j => !ReferenceEquals(j.Character, s.Char)).ToArray();
         _questPosts.Clear();
