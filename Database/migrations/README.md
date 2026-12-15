@@ -869,19 +869,6 @@ NPC 26673 on map 0, current trigger in (26666, 26673)); idempotent. Verified on 
 copy (apply + re-apply). Applied live 2026-12-15 via mssql-importer; Maps restarted clean.
 Evidence amendment: `regional-chain-sliceH-20261215.json` (`corrections_099`).
 
-### 101 Regional last mission
-
-`101_regional_last_mission.sql` (issue #18) restores quest 11174 — the last entry on the
-regional missing list — plus its type-7 completion helper (11175) and type-4 routing-drop
-helper (11206, trigger 5 = nav kind 3529; prob-20 precedent, no HaveNoItem gate for the
-×20 objective). Header/terms/rewards are pinned-client values cross-checked against
-publisher data; eligibility follows the 063 rule. With this, all 126 regional missions
-from the October remaining report have SQL rows. Frozen evidence:
-[`regional-last-mission-20261215.json`](../../Gameforge/regional-last-mission-20261215.json).
-Verified on a scratch copy (apply + idempotent re-apply). Applied live 2026-12-15 via
-mssql-importer (Maps indexed 6,733 → 6,736 quests); not real-client verified. Client text
-lightly edited under issue #38 in the same change (3 records).
-
 ### 100 RT_SOUL reward restore
 
 `100_rt_soul_rewards_restore.sql` (issue #22, RT_SOUL half) inserts the missing type-9
@@ -897,3 +884,17 @@ war-region mail dispatch). Frozen evidence:
 [`rt-soul-restore-20261215.json`](../../Gameforge/rt-soul-restore-20261215.json). Verified
 on a scratch copy (apply + idempotent re-apply; type-9 rows 130 → 1,366). Applied live
 2026-12-15 via mssql-importer; Maps restarted clean.
+
+### 101 Regional last mission
+
+`101_regional_last_mission.sql` (issue #18) restores quest 11174 — the last entry on the
+regional missing list — plus its type-7 completion helper (11175) and type-4 routing-drop
+helper (11206, trigger 5 = nav kind 3529; prob-20 precedent, no HaveNoItem gate for the
+×20 objective). Header/terms/rewards are pinned-client values cross-checked against
+publisher data; eligibility follows the 063 rule. With this, all 126 regional missions
+from the October remaining report have SQL rows. Frozen evidence:
+[`regional-last-mission-20261215.json`](../../Gameforge/regional-last-mission-20261215.json).
+Verified on a scratch copy (apply + idempotent re-apply). Applied live 2026-12-15 via
+mssql-importer (Maps indexed 6,733 → 6,736 quests); not real-client verified. Client text
+lightly edited under issue #38 in the same change (3 records).
+
