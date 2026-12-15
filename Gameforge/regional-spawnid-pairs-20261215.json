@@ -1,0 +1,278 @@
+{
+ "schema": 1,
+ "date": "2026-12-15",
+ "issue": 18,
+ "status": "approved_reconstruction_slice_D_spawnid_pairs",
+ "method": "Slice D: the 8 spawn-instance (term type 21) pair missions plus type-7 completion helpers (migration 063 pattern). Term 21 counts kills of the named monster kind whose spawn anchor is near a live same-kind monster (MapService.Quest.cs SpawnObjectiveCount, native CTPlayer::CheckQuest type 21), so client terms copy verbatim (monster chart id, count 50; chart id equals kind for these four) and migration 081's spawns anchor them. Publisher pages for these quests carry no EXP/gold values, so rewards rest on pinned-client data alone. Eligibility follows the 063 reconstructed rule. Giver/turn-in come from pinned client navigation (type 19/20); publisher parent_ids are empty for all 8. NOTE (found in review of this change set): the kill path dispatched only QttHunt in both engines, leaving type-21 objectives dead; the same change set adds the type-21 dispatch in HuntQuest (MapService.Loot.cs) with regression Kill_SpawnIdDel_Objective_Advances. Remote party relays cannot evaluate the proximity rule, so type-21 credit is local-only there.",
+ "counts": {
+  "quests_incl_helpers": 16,
+  "missions": 8,
+  "terms": 16,
+  "conditions": 16,
+  "rewards": 8
+ },
+ "id_ranges": {
+  "term": [
+   31764,
+   31779
+  ],
+  "condition": [
+   9873,
+   9888
+  ],
+  "reward": [
+   6374,
+   6381
+  ]
+ },
+ "rows": [
+  {
+   "quest": 11509,
+   "helper": 11528,
+   "giver": 26424,
+   "turnin": 26427,
+   "bLevel": 100,
+   "min_level": 100,
+   "max_level": 109,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 21,
+     "dwTermID": 3539,
+     "bCount": 50
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 10,
+     "dwRewardID": 100,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher": {
+    "experience": null,
+    "money": null,
+    "level_label": "100"
+   }
+  },
+  {
+   "quest": 11523,
+   "helper": 11545,
+   "giver": 26425,
+   "turnin": 26428,
+   "bLevel": 100,
+   "min_level": 100,
+   "max_level": 109,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 21,
+     "dwTermID": 3539,
+     "bCount": 50
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 10,
+     "dwRewardID": 100,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher": {
+    "experience": null,
+    "money": null,
+    "level_label": "100"
+   }
+  },
+  {
+   "quest": 11510,
+   "helper": 11529,
+   "giver": 26424,
+   "turnin": 26427,
+   "bLevel": 110,
+   "min_level": 110,
+   "max_level": 119,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 21,
+     "dwTermID": 3555,
+     "bCount": 50
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 10,
+     "dwRewardID": 100,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher": {
+    "experience": null,
+    "money": null,
+    "level_label": "110"
+   }
+  },
+  {
+   "quest": 11524,
+   "helper": 11541,
+   "giver": 26425,
+   "turnin": 26428,
+   "bLevel": 110,
+   "min_level": 110,
+   "max_level": 119,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 21,
+     "dwTermID": 3555,
+     "bCount": 50
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 10,
+     "dwRewardID": 100,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher": {
+    "experience": null,
+    "money": null,
+    "level_label": "110"
+   }
+  },
+  {
+   "quest": 11511,
+   "helper": 11547,
+   "giver": 26424,
+   "turnin": 26427,
+   "bLevel": 120,
+   "min_level": 120,
+   "max_level": 129,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 21,
+     "dwTermID": 3568,
+     "bCount": 50
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 10,
+     "dwRewardID": 100,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher": {
+    "experience": null,
+    "money": null,
+    "level_label": "120"
+   }
+  },
+  {
+   "quest": 11530,
+   "helper": 11542,
+   "giver": 26425,
+   "turnin": 26428,
+   "bLevel": 120,
+   "min_level": 120,
+   "max_level": 129,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 21,
+     "dwTermID": 3568,
+     "bCount": 50
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 10,
+     "dwRewardID": 100,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher": {
+    "experience": null,
+    "money": null,
+    "level_label": "120"
+   }
+  },
+  {
+   "quest": 11512,
+   "helper": 11548,
+   "giver": 26424,
+   "turnin": 26427,
+   "bLevel": 130,
+   "min_level": 130,
+   "max_level": 140,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 21,
+     "dwTermID": 3580,
+     "bCount": 50
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 10,
+     "dwRewardID": 100,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher": {
+    "experience": null,
+    "money": null,
+    "level_label": "130"
+   }
+  },
+  {
+   "quest": 11531,
+   "helper": 11525,
+   "giver": 26425,
+   "turnin": 26428,
+   "bLevel": 130,
+   "min_level": 130,
+   "max_level": 140,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 21,
+     "dwTermID": 3580,
+     "bCount": 50
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 10,
+     "dwRewardID": 100,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher": {
+    "experience": null,
+    "money": null,
+    "level_label": "130"
+   }
+  }
+ ]
+}

@@ -61,8 +61,11 @@ levels disagreed with public details before migration 037, and 3538/3557 lack th
 catalogue/detail level ranges conflict for 3547. That combined report is the pre-037 research snapshot.
 It retains eight quest-item source relationships, ten drop helper records and 48 portal edges; spawn
 population, numeric loot odds, complete conditions and portal landing heights remain unresolved.
-Term 21 is a spawn-instance reference in the native/server protocol; do not join its numeric ID directly
-to monster templates. `Tools/GameforgeReference/join_gameforge_evidence.py` verifies captured pages and
+Term 21 has two contexts: in exec quests (SpawnMonDel) it references a spawn-instance row id, while
+as a type-8 mission objective it stores the monster chart/template id and counts anchor-proximate
+kills (`SpawnObjectiveCount`; chart id equals kind for the four 087 monsters); do not join
+exec-context ids directly to monster templates. The .NET kill
+path now dispatches type-21 objectives (the leaked C++ kill path never did). `Tools/GameforgeReference/join_gameforge_evidence.py` verifies captured pages and
 pinned client inputs before rebuilding the report. Its SQL snapshot is under `.runtime/gameforge-combined-evidence/`.
 
 Migration 037 is deployed: exact singleton level/HP pairs for 3529 (102/5422) and 3588 (130/11365),
@@ -116,6 +119,9 @@ edited under issue #38 in the same change.
 Migration 086 (issue #18 slice C, deployed 2026-12-15) restores the 28 country-pair seal
 missions plus helpers (evidence `Gameforge/regional-seal-pairs-20261215.json`), with the
 issue #38 text pass in the same change.
+Migration 087 (issue #18 slice D, deployed 2026-12-15) restores the 8 spawn-instance
+(term 21) pair missions plus helpers (evidence
+`Gameforge/regional-spawnid-pairs-20261215.json`), with the issue #38 text pass.
 The issue #21 recount (`Gameforge/missing-global-ids-20261215.json`) finds 2,451 quests, 32 NPCs, 133
 monsters, 37 items and 48 skills still without SQL rows; no rows were added by the recount itself.
 

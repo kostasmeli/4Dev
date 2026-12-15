@@ -152,7 +152,18 @@ public sealed partial class MapService
 
     /// <summary>Advance/trigger hunt quests with the monster's wKind and kill position.</summary>
     private void HuntQuest(ClientSession s, Character ch, Monster mon)
-        => CheckQuest(s, mon.Id, mon.PosX, mon.PosY, mon.PosZ, MonsterHuntTerm(mon), QttHunt, TtKillMon, 1);
+    {
+        CheckQuest(s, mon.Id, mon.PosX, mon.PosY, mon.PosZ, MonsterHuntTerm(mon), QttHunt, TtKillMon, 1);
+        // Native type-21 (QTT_SPAWNID_DEL) objectives count kills of the named kind anchored at
+        // its spawn (CTPlayer::CheckQuest proximity branch; SpawnObjectiveCount). The kill path
+        // only ever dispatched QttHunt, leaving type-21 objectives (e.g. the regional
+        // spawn-instance pairs, migration 087) permanently at 0 - the C++ kill path has the
+        // same gap, so this is a deliberate deviation restoring the objective's evident intent.
+        // PlayerCheckQuest only: advancing must not re-fire kill-triggered exec quests.
+        // Remote party relays (OnMW_MONSTERDIE_REQ) cannot evaluate the proximity rule (the
+        // killed monster is not in this Map's registry), so type-21 credit is local-only.
+        PlayerCheckQuest(s, ch, mon.ChartId, QttSpawnIdDel, mon.Id, 0);
+    }
 
     /// <summary>C++ <c>CTObjBase::GetMonExpRate</c> (TObjBase.cpp:4947, non-Korea): <c>64 − min(39, level)·9/39</c>
     /// percent (integer) — 64% at level 0 sliding to 55% at level ≥39.</summary>
