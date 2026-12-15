@@ -407,12 +407,16 @@
     },
     {
       "area": "Quest completion NPC audit coverage",
-      "status": "30_assignments_repaired_deployed_699_npc_actions_unverified",
+      "status": "recounted_2026_12_15_braise_position_repaired_697_npc_actions_unverified",
       "evidence": [
         "Gameforge/quest-turn-in-npcs.json",
-        "Gameforge/quest-turn-in-npcs/audit-after.json"
+        "Gameforge/quest-turn-in-npcs/audit-after.json",
+        "Gameforge/quest-turn-in-npcs-20261215.json",
+        "Gameforge/quest-turn-in-npcs-20261215/audit.json",
+        "Gameforge/quest-turn-in-npcs-20261215/npc-position-audit.json",
+        "Database/migrations/079_braise_npc_position.sql"
       ],
-      "detail": "All 1497 completion actions are classified: 797 align with compatible pinned NPC navigation after 30 repairs, 699 NPC actions have graph/identity/objective conflicts or missing markers, and one action is not NPC-triggered. No full-quest/client parity is claimed. Braise 22273 also has a retained SQL position mismatch. Gor/Tebekut is the user's next audit priority."
+      "detail": "Recounted 2026-12-15 against the restored December 2026 reference pin and the live chart (migrations through 078): 1524 completion actions, 826 align with compatible pinned NPC navigation, 697 NPC actions have graph/identity/objective conflicts or missing markers, one action is not NPC-triggered, and zero classify as verified_npc_mismatch, so no further assignment repair is generated. The October classification (1497 actions, 797 aligned after 30 migration-050 repairs, 699 unverified) is superseded by the recount delta in Gameforge/quest-turn-in-npcs-20261215.json. Braise 22273's retained SQL position mismatch is repaired by migration 079 (deployed, not real-client verified). A full TNPCCHART position audit found 2524 aligned, 70 position mismatches of mixed character (rounding-class deltas and zero-position 'Out of use' templates included), 152 without a same-map/country reference variant and 18 without any reference placement; those are recorded for per-case review, not bulk-repaired. No full-quest/client parity is claimed."
     },
     {
       "area": "Diannina přeměna completion NPC and reward reconciliation",

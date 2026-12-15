@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "date": "2026-12-15",
+  "scope": "Recount of all SQL QT_COMPLETE actions against the December 2026 reference pin, plus the deferred Braise (22273) placement repair. NPC alignment is not full quest or real-client certification.",
+  "reference_manifest": "Gameforge/reference.json",
+  "reference_hashes_verified": true,
+  "snapshot": ".runtime/quest-turn-in-20261215/snapshot (TQUESTCHART 6478 rows, TQUESTTERMCHART 11106, TQCONDITIONCHART 5828, TNPCCHART 2764; live TGame_gsp via Tools/GameforgeReference/sql_snapshot.py)",
+  "previous_october_counts": {
+    "completion_actions": 1497,
+    "npc_aligned": 797,
+    "completion_graph_differs": 156,
+    "mission_identity_differs": 518,
+    "mission_objectives_differ": 22,
+    "no_reference_npc_marker": 3,
+    "not_npc_trigger": 1
+  },
+  "counts": {
+    "completion_actions": 1524,
+    "npc_aligned": 826,
+    "completion_graph_differs": 149,
+    "mission_identity_differs": 517,
+    "mission_objectives_differ": 22,
+    "no_reference_npc_marker": 9,
+    "not_npc_trigger": 1,
+    "verified_npc_mismatch": 0
+  },
+  "unverified_npc_actions": 697,
+  "delta_vs_october": {
+    "new_completion_ids": [238, 239, 240, 241, 242, 3211, 5918, 5920, 9716, 9720, 10519, 10528, 10529, 10552, 10553, 10567, 10596, 10597, 10598, 10616, 10617, 11020, 11022, 11026, 11028, 11038, 11084, 11086, 11246, 11248, 11332, 11341, 11359],
+    "removed_completion_ids": [1083, 1085, 1204, 1209, 3210, 3212],
+    "status_changes_existing_ids": [
+      {"completion_id": 548, "from": "mission_identity_differs", "to": "npc_aligned"},
+      {"completion_id": 2458, "from": "completion_graph_differs", "to": "no_reference_npc_marker"}
+    ],
+    "note": "New/removed ids are content migrations 051-063 and later chart changes. No completion action classifies as verified_npc_mismatch, so no new NPC assignment repair is generated; the remaining 697 need graph/identity/objective evidence, as before."
+  },
+  "classification_policy": "Repair only a compatible single mission/completion graph with matching objectives, one NPC/map completion marker, matching NPC reference country, and the expected HAVEQUEST condition. Do not reactivate disabled reference quests or remap changed identities.",
+  "npc_position_audit": {
+    "report": "Gameforge/quest-turn-in-npcs-20261215/npc-position-audit.json",
+    "scope": "Every TNPCCHART row compared with pinned-client placements (same map and country variant, 0.01 tolerance per axis).",
+    "counts": {
+      "aligned": 2524,
+      "position_mismatch": 70,
+      "no_same_map_country_variant": 152,
+      "no_reference_placement": 18
+    },
+    "note": "The 70 mismatches are heterogeneous: sub-4-unit rounding-class deltas, medium offsets, and 'Out of use' NPCs whose reference placement is (0,0,0) in TNPC00000000.tcd. They are not bulk-repaired; each needs per-case review. Only Braise (22273), the mismatch already deferred by the October repair, is fixed here."
+  },
+  "repairs": [
+    {
+      "migration": "Database/migrations/079_braise_npc_position.sql",
+      "npc_id": 22273,
+      "name": "Braise",
+      "source_file": "Tcd/TNPC00000403.tcd",
+      "source_sha256": "db9e52f776a5928b1416ccca13436d523e1e1ef135b0512a75dd63a0920f0309",
+      "before": {"fPosX": 3649.86, "fPosY": 86.18, "fPosZ": 4245.64},
+      "after": {"fPosX": 3285.68994140625, "fPosY": 94.87000274658203125, "fPosZ": 4609.72998046875},
+      "only_fields_changed": ["fPosX", "fPosY", "fPosZ"]
+    }
+  ],
+  "deployment": {
+    "backup": "TGame_gsp_pre079_20261215.bak in the mssql container data dir (COPY_ONLY, CHECKSUM), taken before applying",
+    "applied_via": "mssql-importer, exit 0; rerun reports 079 already applied",
+    "restarted": ["mapsvr", "mapsvr2", "mapsvr3"],
+    "post_check": "Live TNPCCHART 22273 position equals the reference placement bit-for-bit; all three Map servers restarted with no ERR/FTL and announced channels 1/2/3.",
+    "real_client_verified": false
+  },
+  "reports": {
+    "audit": "Gameforge/quest-turn-in-npcs-20261215/audit.json",
+    "html": "Gameforge/quest-turn-in-npcs-20261215/audit.html",
+    "position_audit": "Gameforge/quest-turn-in-npcs-20261215/npc-position-audit.json"
+  }
+}
