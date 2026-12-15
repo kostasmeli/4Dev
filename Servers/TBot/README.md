@@ -244,6 +244,18 @@ Port byte order: the server sends the port in `CS_ADDCONNECT_ACK` in host order,
 in `sin_port` and applies `htons` when it sends `CS_CONNECT_REQ`. The bot connects with the value as it is; this is not checked against the real
 client.
 
+## Scenario: restart (MapWorker hard-kill restart round trip, issue #55)
+
+`--Bot:Scenario=restart` (one bot: `--Bot:Account`, `--Bot:Password`, `--Bot:GameConnectionString`,
+`--Bot:ChannelPorts:1`; run from the repository root) proves save recovery through a real mapsvr restart:
+phase 1 moves a test backpack item one slot (slot 10 → 11) and waits for the tick's journal flush, then the
+scenario SIGKILLs the `araz-mapsvr` container (`docker kill` — no graceful save) while the bot is online,
+starts it again (`docker compose up -d mapsvr`), and phase 2 logs the same character back in (first attempt
+can race the killed session's cleanup in the World, so Enter is retried) and moves the item again
+(11 → 12) — only possible if the restarted server read the journaled move back from SQL. After the
+phase-2 logout the item must be in the database once in its last slot with the save fence/queue drained.
+The test item is removed afterwards. Don't run it while someone is playing on channel 1. 9 checks.
+
 ## Scenario: stress (hundreds of bots)
 
 `--Bot:Scenario=stress` runs `StressCount` bots in one process, each on its own thread and account
