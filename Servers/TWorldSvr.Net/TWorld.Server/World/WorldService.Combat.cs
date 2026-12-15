@@ -72,15 +72,20 @@ public sealed partial class WorldService
         uint monId = r.ReadUInt32();
         _ = r.ReadByte();                 // inven
         _ = r.ReadByte();                 // slot
-        byte itemId = r.ReadByte();
+        // bItemID follows the item's int64 dlID inside WrapPacket (cf. the PartyOrder handler below).
+        byte[] item = r.ReadRemaining().ToArray();
+        byte itemId = item.Length > 8 ? item[8] : (byte)0xFF;
 
         var ch = _state.FindChar(charId, key);
-        if (ch is null)
+        var main = ch is null ? null : _state.FindMapSvr(ch.MainId);
+        if (main is null)
         {
+            // Deliberate deviation (as in PartyOrder below): also answer NOTFOUND when the char is known
+            // but its main server session is absent, so the origin's pending item settles back instead of stranding.
             session.Send(BuildAddItemResult(charId, key, channel, mapId, monId, itemId, MonItemTake.NotFound));
             return;
         }
-        _state.FindMapSvr(ch.MainId)?.Send(Reframe(Msg.MW_ADDITEM_REQ, packet));
+        main.Send(Reframe(Msg.MW_ADDITEM_REQ, packet));
     }
 
     /// <summary>Relay a loot result back to the server that originally reported the kill. C++ OnMW_ADDITEMRESULT_ACK.</summary>

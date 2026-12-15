@@ -13,7 +13,7 @@ public class PartyLootTests
     private const byte Chief = 4, Order = 5;
 
     private sealed record Setup(MapTestHarness H, TemplateStore T, ClientSession A, FakeClientChannel Ca, Character Ann,
-        ClientSession B, FakeClientChannel Cb, Character Bob, FakeClientChannel Cc, Monster Mon, Item Item);
+        ClientSession B, FakeClientChannel Cb, Character Bob, FakeClientChannel Cc, ClientSession? C, Monster Mon, Item Item);
 
     private static async Task<Setup> Open(byte type, bool cid = true)
     {
@@ -31,8 +31,9 @@ public class PartyLootTests
         var (a, ca) = await h.EnterAsync(Ann, 11, 1, x: 100, z: 100, name: "Ann", preSeeded: ann);
         var (b, cb) = await h.EnterAsync(Bob, 12, 2, x: 101, z: 100, name: "Bob", preSeeded: bob);
         var cc = new FakeClientChannel();
+        ClientSession? cs = null;
         var cidCh = Pc(Cid, "Cid");
-        if (cid) (_, cc) = await h.EnterAsync(Cid, 13, 3, x: 100, z: 101, name: "Cid", preSeeded: cidCh);
+        if (cid) (cs, cc) = await h.EnterAsync(Cid, 13, 3, x: 100, z: 101, name: "Cid", preSeeded: cidCh);
         foreach (var c in new[] { ann, bob, cidCh }) { c.PartyId = 9; c.PartyType = type; c.PartyChiefId = Bob; }   // entering resets them
         var mon = new Monster { Id = 0x60001, ChartId = 500, Level = 5, MaxHp = 10, Hp = 0, PosX = 100, PosZ = 100, Channel = 1, MapId = 0, Dead = true };
         h.Service.SpawnMonster(mon);
@@ -41,7 +42,7 @@ public class PartyLootTests
         item.Ext[Item.IevCompanion] = 7; item.Ext[Item.IevCustomTex] = 8; item.Ext[Item.IevGuild] = 9;
         mon.CorpseInven.Items.Add(item);
         ca.Clear(); cb.Clear(); cc.Clear(); h.World.Clear();
-        return new Setup(h, t, a, ca, ann, b, cb, bob, cc, mon, item);
+        return new Setup(h, t, a, ca, ann, b, cb, bob, cc, cs, mon, item);
     }
 
     /// <summary>The C++ CTItem::WrapPacket layout of a plain item, byte for byte (60 bytes with no magic).</summary>
@@ -236,5 +237,162 @@ public class PartyLootTests
         await x.H.Service.DispatchClientAsync(x.B, MapTestHarness.MonItemTakeReq(x.Mon.Id, 0));
         Assert.Equal((byte)MonItemTakeResult.Success, Take(x.Cb));
         Assert.Contains(x.Bob.FindInven(0xFF)!.Items, i => i.TemplateId == Loot);
+    }
+
+    private static byte[] AddItemReq(uint charId, uint key, uint monId, byte[] blob)
+    {
+        var req = new PacketWriter(Msg.MW_ADDITEM_REQ);
+        req.WriteUInt32(charId); req.WriteUInt32(key); req.WriteByte(1); req.WriteByte(1); req.WriteUInt16(0);
+        req.WriteUInt32(monId); req.WriteByte(0); req.WriteByte(Proto.InvalidSlot);
+        req.WriteRaw(blob);
+        return req.ToArray();
+    }
+
+    private static byte[] LotteryReq(bool yes, uint monId) =>
+        new PacketWriter(Msg.CS_MONITEMLOTTERY_REQ).WriteByte(yes ? (byte)1 : (byte)0).WriteUInt32(monId).WriteUInt16(Loot).ToArray();
+
+    [Fact]
+    public async Task Chief_NonMainChief_RelaysTheItemToTheWorld()
+    {
+        var x = await Open(Chief);
+        x.B.IsMain = false;   // chief's session here is a secondary connection; his main is elsewhere
+        x.Bob.MapId = 7;      // distinguish chief-map provenance from the monster's map 0
+        await x.H.Service.DispatchClientAsync(x.A, MapTestHarness.MonItemTakeReq(x.Mon.Id, 0));
+
+        var ack = new PacketReader(x.H.World.Last(Msg.MW_ADDITEM_ACK)!);
+        Assert.Equal((Bob, x.B.Key), (ack.ReadUInt32(), ack.ReadUInt32()));
+        Assert.Equal(x.H.Options.ServerId, ack.ReadByte());
+        Assert.Equal(x.B.Channel, ack.ReadByte());                 // chief's channel
+        Assert.Equal((ushort)7, ack.ReadUInt16());                  // chief's map, not the monster's
+        Assert.Equal(x.Mon.Id, ack.ReadUInt32());
+        Assert.Equal((byte)0, ack.ReadByte());                      // bInvenID
+        Assert.Equal(Proto.InvalidSlot, ack.ReadByte());            // bSlotID
+        Assert.Contains(x.Item, x.Mon.PendingItems);
+        Assert.DoesNotContain(x.Item, x.Mon.CorpseInven.Items);
+        Assert.Empty(x.Bob.FindInven(0xFF)!.Items);
+        Assert.True(x.Ca.Has(Msg.CS_MONITEMLIST_ACK));              // the taker's list refreshes
+
+        // a successful world result settles the pending item away
+        await x.H.Service.DispatchWorldAsync(ResultReq(Bob, x.B.Key, x.Mon.Id, 0, MonItemTakeResult.Success));
+        Assert.Empty(x.Mon.PendingItems);
+        Assert.DoesNotContain(x.Item, x.Mon.CorpseInven.Items);
+    }
+
+    [Fact]
+    public async Task Chief_RelayedItem_FailedResultReturnsToTheCorpse()
+    {
+        var x = await Open(Chief);
+        x.B.IsMain = false;
+        await x.H.Service.DispatchClientAsync(x.A, MapTestHarness.MonItemTakeReq(x.Mon.Id, 0));
+        Assert.Contains(x.Item, x.Mon.PendingItems);
+
+        await x.H.Service.DispatchWorldAsync(ResultReq(Bob, x.B.Key, x.Mon.Id, 0, MonItemTakeResult.FullInven));
+        Assert.Empty(x.Mon.PendingItems);
+        Assert.Contains(x.Item, x.Mon.CorpseInven.Items);
+    }
+
+    [Fact]
+    public async Task Lottery_NonMainWinner_RelaysTheItemToTheWorld()
+    {
+        var x = await Open(3);   // PT_LOTTERY
+        await x.H.Service.DispatchClientAsync(x.A, MapTestHarness.MonItemTakeReq(x.Mon.Id, 0));
+        Assert.True(x.Cb.Has(Msg.CS_MONITEMLOTTERY_ACK));
+        Assert.True(x.Cc.Has(Msg.CS_MONITEMLOTTERY_ACK));
+
+        await x.H.Service.DispatchClientAsync(x.B, LotteryReq(yes: true, x.Mon.Id));
+        x.B.IsMain = false; x.A.IsMain = false;   // both joiners' mains are elsewhere at draw time
+        x.Ca.Clear(); x.Cb.Clear(); x.Cc.Clear();
+        await x.H.Service.DispatchClientAsync(x.C!, LotteryReq(yes: false, x.Mon.Id));
+
+        var ack = new PacketReader(x.H.World.Last(Msg.MW_ADDITEM_ACK)!);
+        uint winner = ack.ReadUInt32(), winnerKey = ack.ReadUInt32();
+        Assert.Contains(winner, new[] { Ann, Bob });
+        Assert.Equal(winner == Ann ? x.A.Key : x.B.Key, winnerKey);
+        Assert.Equal(x.H.Options.ServerId, ack.ReadByte());
+        Assert.Equal(x.Mon.Channel, ack.ReadByte());
+        Assert.Equal(x.Mon.MapId, ack.ReadUInt16());
+        Assert.Equal(x.Mon.Id, ack.ReadUInt32());
+        Assert.Equal((byte)0, ack.ReadByte());
+        Assert.Equal(Proto.InvalidSlot, ack.ReadByte());
+        Assert.Contains(x.Item, x.Mon.PendingItems);
+        Assert.DoesNotContain(x.Item, x.Mon.CorpseInven.Items);
+        Assert.Equal(winner, x.Mon.InvenLock);
+
+        // a failed world result returns the item to the corpse and refreshes the winner's (InvenLock) list
+        var winnerChannel = winner == Ann ? x.Ca : x.Cb;
+        winnerChannel.Clear();
+        await x.H.Service.DispatchWorldAsync(ResultReq(winner, winner == Ann ? x.A.Key : x.B.Key, x.Mon.Id, 0, MonItemTakeResult.FullInven));
+        Assert.Empty(x.Mon.PendingItems);
+        Assert.Contains(x.Item, x.Mon.CorpseInven.Items);
+        Assert.True(winnerChannel.Has(Msg.CS_MONITEMLIST_ACK));
+    }
+
+    [Fact]
+    public async Task Chief_NonMainChief_TakeAll_RelaysTheItemToo()
+    {
+        var x = await Open(Chief);
+        x.B.IsMain = false;
+        await x.H.Service.DispatchClientAsync(x.A, new PacketWriter(Msg.CS_MONITEMTAKEALL_REQ).WriteUInt32(x.Mon.Id).ToArray());
+
+        var ack = new PacketReader(x.H.World.Last(Msg.MW_ADDITEM_ACK)!);
+        Assert.Equal((Bob, x.B.Key), (ack.ReadUInt32(), ack.ReadUInt32()));
+        Assert.Contains(x.Item, x.Mon.PendingItems);
+        Assert.DoesNotContain(x.Item, x.Mon.CorpseInven.Items);
+        Assert.Empty(x.Bob.FindInven(0xFF)!.Items);
+    }
+
+    [Fact]
+    public async Task AddItemReq_DeliversToTheMain_AndAnswersSuccess()
+    {
+        var x = await Open(Chief);
+        await x.H.Service.DispatchWorldAsync(AddItemReq(Bob, x.B.Key, x.Mon.Id, Blob(0)));
+        var got = Assert.Single(x.Bob.FindInven(0xFF)!.Items);
+        Assert.Equal(Loot, got.TemplateId);
+
+        var ack = new PacketReader(x.H.World.Last(Msg.MW_ADDITEMRESULT_ACK)!);
+        Assert.Equal((Bob, x.B.Key), (ack.ReadUInt32(), ack.ReadUInt32()));
+        Assert.Equal(x.H.Options.ServerId, ack.ReadByte());
+        Assert.Equal((byte)1, ack.ReadByte());
+        Assert.Equal((ushort)0, ack.ReadUInt16());
+        Assert.Equal(x.Mon.Id, ack.ReadUInt32());
+        Assert.Equal((byte)0, ack.ReadByte());
+        Assert.Equal((byte)MonItemTakeResult.Success, ack.ReadByte());
+    }
+
+    [Fact]
+    public async Task AddItemReq_FullBags_AnswersFullInven_AndGrantsNothing()
+    {
+        var x = await Open(Chief);
+        var bags = x.Bob.FindInven(0xFF)!;
+        for (byte i = 0; i < 200 && bags.GetBlankPos() != Proto.InvalidSlot; i++)
+            bags.Items.Add(new Item { ItemSlot = bags.GetBlankPos(), TemplateId = Loot, Count = 1, Template = x.T.Item(Loot) });
+        int before = bags.Items.Count;
+
+        await x.H.Service.DispatchWorldAsync(AddItemReq(Bob, x.B.Key, x.Mon.Id, Blob(0)));
+        Assert.Equal(before, bags.Items.Count);
+        var ack = new PacketReader(x.H.World.Last(Msg.MW_ADDITEMRESULT_ACK)!);
+        ack.ReadUInt32(); ack.ReadUInt32(); ack.ReadByte(); ack.ReadByte(); ack.ReadUInt16(); ack.ReadUInt32(); ack.ReadByte();
+        Assert.Equal((byte)MonItemTakeResult.FullInven, ack.ReadByte());
+    }
+
+    [Fact]
+    public async Task AddItemReq_WrongKeyOrUnknownTemplate_AnswersNotFound()
+    {
+        var x = await Open(Chief);
+        await x.H.Service.DispatchWorldAsync(AddItemReq(Bob, x.B.Key + 1, x.Mon.Id, Blob(0)));
+        var ack = new PacketReader(x.H.World.Last(Msg.MW_ADDITEMRESULT_ACK)!);
+        ack.ReadUInt32(); ack.ReadUInt32(); ack.ReadByte(); ack.ReadByte(); ack.ReadUInt16(); ack.ReadUInt32();
+        Assert.Equal((byte)0, ack.ReadByte());   // the item's corpse slot
+        Assert.Equal((byte)MonItemTakeResult.NotFound, ack.ReadByte());
+        Assert.Empty(x.Bob.FindInven(0xFF)!.Items);
+
+        x.H.World.Clear();
+        var bad = Blob(0); bad[9] = 0xFF; bad[10] = 0xFF;   // template 0xFFFF: CreateItem gives NULL
+        await x.H.Service.DispatchWorldAsync(AddItemReq(Bob, x.B.Key, x.Mon.Id, bad));
+        var ack2 = new PacketReader(x.H.World.Last(Msg.MW_ADDITEMRESULT_ACK)!);
+        ack2.ReadUInt32(); ack2.ReadUInt32(); ack2.ReadByte(); ack2.ReadByte(); ack2.ReadUInt16(); ack2.ReadUInt32();
+        Assert.Equal(Proto.InvalidSlot, ack2.ReadByte());
+        Assert.Equal((byte)MonItemTakeResult.NotFound, ack2.ReadByte());
+        Assert.Empty(x.Bob.FindInven(0xFF)!.Items);
     }
 }

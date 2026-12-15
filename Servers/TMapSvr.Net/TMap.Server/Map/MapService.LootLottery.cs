@@ -14,7 +14,8 @@ namespace TMap.Server.Map;
 /// </list>
 /// <para>Fixed C++ bugs: only the members asked may answer, and once each (the C++ took a "no" from anyone, any number of times,
 /// and could close the draw early); and the answer goes to the item being drawn for, not the corpse's first item of that kind.
-/// A winner on another map server (the C++ <c>MW_ADDITEM_ACK</c>) is not ported (issue #50): the item stays on the corpse.</para>
+/// A winner who is not main here is relayed through the world (<c>MW_ADDITEM_ACK</c>, C++ TMonster.cpp:1419;
+/// issue #50) and the item waits in <see cref="Monster.PendingItems"/> for the result.</para>
 /// </summary>
 public sealed partial class MapService
 {
@@ -73,7 +74,23 @@ public sealed partial class MapService
         item.RoutingAsked = null;
         if (joiners is not { Count: > 0 }) return;
         var (charId, key) = joiners.ElementAt(Rand() % joiners.Count);
-        if (FindPlayer(charId, key) is not { IsMain: true, State: EnterState.InGame, Char: { } ch } s) { ReviewMonItemList(mon); return; }
+        var session = FindPlayer(charId, key);
+        if (session is not { IsMain: true, State: EnterState.InGame, Char: { } ch } s)
+        {
+            // C++ else branch: the winner's main is on another map server — relay via the world (issue #50).
+            // A winner who is mid-handoff here (present but not InGame) forfeits instead and the item stays
+            // on the corpse for others to loot (the chief branch has no such gate and relays for any
+            // non-main session, as in C++).
+            if (session is { State: EnterState.InGame })
+            {
+                mon.InvenLock = charId;
+                SendAddItemAck(charId, key, mon.Channel, mon.MapId, mon, item);
+                mon.CorpseInven.Items.Remove(item);
+                mon.PendingItems.Add(item);
+                return;
+            }
+            ReviewMonItemList(mon); return;
+        }
         var one = new[] { item };
         if (!CanPush(ch, one))
         {

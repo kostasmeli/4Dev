@@ -135,10 +135,11 @@ public class CombatTests
         EnterChar(client, charId, key);
 
         // Wrong key -> char not found -> ADDITEMRESULT NOTFOUND back to the reporting server.
+        // Real sender layout: inven, slot, then WrapPacket (int64 dlID, then bItemID 55).
         var ai = new PacketWriter(Msg.MW_ADDITEM_ACK);
         ai.WriteUInt32(charId); ai.WriteUInt32(0xBADBAD);      // bad key
         ai.WriteByte(ServerId); ai.WriteByte(0); ai.WriteUInt16(3); ai.WriteUInt32(0xC0DE);
-        ai.WriteByte(0); ai.WriteByte(0); ai.WriteByte(55);    // inven, slot, itemId
+        ai.WriteByte(0); ai.WriteByte(0xFF); ai.WriteInt64(0x1122334455667788); ai.WriteByte(55);
         client.Send(ai);
 
         var res = client.Receive(TimeSpan.FromSeconds(5));
@@ -164,13 +165,36 @@ public class CombatTests
         var ai = new PacketWriter(Msg.MW_ADDITEM_ACK);
         ai.WriteUInt32(charId); ai.WriteUInt32(key);
         ai.WriteByte(ServerId); ai.WriteByte(0); ai.WriteUInt16(3); ai.WriteUInt32(0xC0DE);
-        ai.WriteByte(1); ai.WriteByte(2); ai.WriteByte(55);
+        ai.WriteByte(0); ai.WriteByte(0xFF); ai.WriteInt64(0x1122334455667788); ai.WriteByte(55);
         client.Send(ai);
 
         var req = client.Receive(TimeSpan.FromSeconds(5));
         Assert.Equal(Msg.MW_ADDITEM_REQ, req.Id);
         Assert.Equal(charId, req.ReadUInt32());
         Assert.Equal(key, req.ReadUInt32());
+    }
+
+    [Fact]
+    public async Task AddItem_KnownCharWithoutMain_RepliesNotFoundWithTheItemSlot()
+    {
+        const uint charId = 27, key = 0xAA08;
+        await using var host = new WorldTestHost();
+        using var client = await host.ConnectAsync();
+        Connect(client);
+        EnterChar(client, charId, key);
+        host.State.Characters[charId].MainId = 2;   // no server 2 connected in this host
+
+        var ai = new PacketWriter(Msg.MW_ADDITEM_ACK);
+        ai.WriteUInt32(charId); ai.WriteUInt32(key);
+        ai.WriteByte(ServerId); ai.WriteByte(0); ai.WriteUInt16(3); ai.WriteUInt32(0xC0DE);
+        ai.WriteByte(0); ai.WriteByte(0xFF); ai.WriteInt64(0x1122334455667788); ai.WriteByte(55);
+        client.Send(ai);
+
+        var res = client.Receive(TimeSpan.FromSeconds(5));
+        Assert.Equal(Msg.MW_ADDITEMRESULT_REQ, res.Id);
+        res.ReadUInt32(); res.ReadUInt32(); res.ReadByte(); res.ReadUInt16(); res.ReadUInt32();
+        Assert.Equal((byte)55, res.ReadByte());
+        Assert.Equal((byte)MonItemTake.NotFound, res.ReadByte());
     }
 
     [Fact]

@@ -563,6 +563,8 @@ public static class Msg
     public const ushort MW_PARTYDEL_ACK = MW_BASE + 0x0023;
     public const ushort MW_PARTYMANSTAT_REQ = MW_BASE + 0x0024;
     public const ushort MW_PARTYMANSTAT_ACK = MW_BASE + 0x0025;
+    public const ushort MW_ADDITEM_REQ = MW_BASE + 0x0046;               // world -> receiver's main: forwarded loot-item grant (MapService.LootParty.cs)
+    public const ushort MW_ADDITEM_ACK = MW_BASE + 0x0047;               // map -> world: grant this loot item to a non-main chief/lottery winner
     public const ushort MW_PARTYORDERTAKEITEM_REQ = MW_BASE + 0x0048;   // world -> next member's main: ordered-loot item (MapService.LootParty.cs)
     public const ushort MW_PARTYORDERTAKEITEM_ACK = MW_BASE + 0x0049;   // map -> world: ordered-loot drop
     public const ushort MW_ADDITEMRESULT_REQ = MW_BASE + 0x0061;        // world -> origin map: loot result
