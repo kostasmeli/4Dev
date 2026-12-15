@@ -776,6 +776,13 @@
       },
       {
         "date": "2026-12-15",
+        "migration": "Database/migrations/093_regional_chain_slice_g.sql",
+        "evidence": "Gameforge/regional-chain-sliceG-20261215.json",
+        "backup": "none retained (scratch-copy verified before applying)",
+        "note": "Slice G: chain 11304>...>11322 + helpers (type-7/4/9/3/16), standalone exec missions 11257/11325/11354, mini-chain 11228>11230 (parent severed, disclosed). Quest 11329 excluded: its type-4 trigger kinds are unrecoverable from client data. Applied via mssql-importer; all three Map servers restarted clean (indexed 6,692 quests). Client text lightly edited under issue #38 (35 records). Not real-client verified."
+      },
+      {
+        "date": "2026-12-15",
         "evidence": "Gameforge/deployments/2026-12-15-stack-smoke.json",
         "note": "Full stack smoke test after Docker restart, run before migrations 079/080 were applied later the same day: importer exit 0 (migrations through 078 already applied at that point), zero WRN/ERR/FTL lines across all services, World registered Map servers 1/2/3 on channels 1/2/3, all client-facing host ports reachable."
       }

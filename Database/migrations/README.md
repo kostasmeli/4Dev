@@ -798,6 +798,26 @@ references. Approved substitute (081 conventions), same terms as 089. Frozen evi
 Verified on a scratch copy with 090/092. Applied live 2026-12-15 via mssql-importer (spawn
 points 18,420 → 18,421); not real-client verified.
 
+### 093 Regional chain slice G
+
+`093_regional_chain_slice_g.sql` (issue #18) restores chain
+11304→11307→11311→11313→11315→11317→11322 (rooted at SQL 11300), standalone exec missions
+11257/11325/11354, and mini-chain 11228→11230 (11228's client parent 11214 exists nowhere in
+SQL or the missing lists; severed to 0 and disclosed), plus 22 helpers (34 chart rows):
+type-7 completions, type-4 routing drops (trigger = parent nav monster kind 3561/3564/3567;
+cond 13 only for ×1 objectives, prob 20 copied from 699/700 — post-092 policy), type-9 NPC
+pickups at 26668, type-3 give-items (bait 9898, item 15075) and type-16 delete-items
+(4817 pattern). Headers/terms/rewards are pinned-client values cross-checked against
+publisher data (11228 client-only); eligibility follows the 063 rule. Quest 11329 is
+deliberately excluded: its three type-4 helpers (11333–11335) have no client navigation
+and item 9558 has no drop/shop source, so their trigger kinds cannot be recovered without
+inventing data. Frozen evidence:
+[`regional-chain-sliceG-20261215.json`](../../Gameforge/regional-chain-sliceG-20261215.json).
+Verified on a scratch copy (apply + idempotent re-apply). Applied live 2026-12-15 via
+mssql-importer (Maps indexed 6,658 → 6,692 quests); not real-client verified. Client text
+for the 12 quests lightly edited under issue #38 in the same change (35 records, plus the
+11366/2 leftover-sentence fix from slice F).
+
 ### 092 Fix 11238 crystal gate
 
 `092_fix_11238_crystal_gate.sql` (issue #18) removes routing helper 11238's
