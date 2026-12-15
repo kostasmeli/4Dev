@@ -705,3 +705,18 @@ Verified on a scratch copy (apply + idempotent re-apply, incl. the 11349 parent)
 live 2026-12-15 via mssql-importer (Maps indexed 6,535 → 6,549 quests); not real-client
 verified. Client text for the 7 quests lightly edited under issue #38 in the same change
 (24 records `draft-mt` → `draft-hand`).
+
+### 086 Regional seal pairs
+
+`086_regional_seal_pairs.sql` (issue #18) restores the 28 country-pair seal missions
+(14 seal items × givers 20760 Medeilos / 20831 Totilla) plus their type-7 completion helpers
+(56 chart rows). Headers/terms/rewards are pinned-client values cross-checked against
+publisher data; eligibility follows the 063 reconstructed rule (client min/max levels).
+Seals are farmed from the repeatable slice-A producers (083), one per completion. Guards:
+giver NPCs (map 0), seal items and all 14 producer quests exist; pristine/applied full-row
+EXCEPT states; conditional saved-progress guard over both progress tables (063 pattern).
+Frozen evidence: [`regional-seal-pairs-20261215.json`](../../Gameforge/regional-seal-pairs-20261215.json).
+Verified on a scratch copy (apply + idempotent re-apply). Applied live 2026-12-15 via
+mssql-importer (Maps indexed 6,549 → 6,605 quests); not real-client verified. Client text
+for the 28 quests lightly edited under issue #38 in the same change (100 records
+`draft-mt` → `draft-hand`).
