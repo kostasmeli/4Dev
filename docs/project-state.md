@@ -26,14 +26,16 @@ items with no evidence stay blocked. English is the display language
 | Full .NET test suite | **2,656 passed / 11 skipped / 0 failed** (14 projects; skips are SQL-gated) |
 | Live chart | 6,736 quests · 2,764 NPCs · 3,707 monsters · 20,433 spawn rows · 8,150 items · 765 skills |
 | Migrations | 001–101 numbered, all deployed live via `mssql-importer` |
-| Stack | Docker Compose: mssql, loginsvr, worldsvr, mapsvr/mapssvr2/mapssvr3 (channels 1–3), patchsvr, controlsvr, mailpit — all running |
+| Stack | Docker Compose: mssql, loginsvr, worldsvr, mapsvr/mapsvr2/mapsvr3 (channels 1–3), patchsvr, controlsvr, mailpit — all running |
 | Overall baseline status | **incomplete** (per `baseline-readiness.json` acceptance gates) |
 
 ## What has been done
 
 ### Servers and infrastructure
-- Complete .NET port of the inherited C++ stack (Login, World, Map, Patch,
-  Control) plus a durable mail server (`Servers/FourDev.Mail`, Wolverine transport).
+- Complete .NET port of the in-scope inherited C++ stack (Login, World, Map,
+  Patch, Control) plus a durable mail server (`Servers/FourDev.Mail`,
+  Wolverine transport). The BoW/BR match runtimes are separate inherited
+  services and remain deferred (§C).
 - Docker Compose topology with one Map server per channel (issue #16 phase 1);
   journal-first persistence everywhere it matters: SQL save queue, quest
   checkpoints, quest SendPost and operator-mail intents frozen to SQL before
@@ -43,8 +45,9 @@ items with no evidence stay blocked. English is the display language
 
 ### Client
 - English display text restored for the whole client (drafts pipeline,
-  byte-identical reproduction, `--verify-english` clean); 286 quest records
-  hand-edited (issue #38, closed).
+  byte-identical reproduction, `--verify-english` clean); 353 quest records
+  across 102 restored quests hand-edited (`via=editorial-38` in
+  `client-drafts.json`; issue #38, closed).
 - Client builds: x86 `-Deploy` is the default; `msvc-x64` builds warning-free
   and login-screen-verified, gameplay not yet checked (§7 of the checklist).
 
@@ -63,9 +66,10 @@ items with no evidence stay blocked. English is the display language
   both engines), completion-NPC corrections (039), quest-object pickup (8003).
 
 ### Verification culture
-- Every migration scratch-tested (apply + idempotent re-apply) before live;
-  every PR independently reviewed. Recount/audit tools in
-  `Tools/GameforgeReference/` re-derive content gaps on demand.
+- Standing convention: migrations are scratch-tested (apply + idempotent
+  re-apply) before going live, and PRs are independently reviewed before
+  merge. Recount/audit tools in `Tools/GameforgeReference/` re-derive
+  content gaps on demand.
 
 ## Implemented ≠ verified — the honest gap
 
@@ -92,21 +96,24 @@ Expected fallout: packet/behaviour fixes with regression tests, as before.
 | #17 drops | 56 regional kinds dropless; publisher sets are generic pools (study: Jaccard 0.156) | Official drop-rate captures or per-monster probability data |
 | #22 TT_WARREGION | 24 trigger-13 quests; no producer anywhere (leaked C++ has zero references) | Gameforge server source or a war-end mail capture |
 | #23 monster conflicts | 3527/3546 range-only; 3547 sources disagree; 3595/3597 EN-vs-CZ conflict | One authoritative exact value per monster |
-| #24 level curves | Fee/skill-point/PvP columns plateau at 80 (inherited); official chart unpublished (web-researched Dec-15) | Publisher level chart |
-| #19 NPC conflicts | ~697 completion actions with graph conflicts, 0 mechanical mismatches left | Publisher evidence per quest |
-| #20 Gor events/roots | 5 event quests + root conflicts lack gating evidence | Acquisition/gating evidence |
+| #24 level curves | Live fee coefficients and `bSkillPoint` stop at level 80 (inherited plateau; PvP columns last change at 124–125); official chart unpublished (web-researched Dec-15) | Publisher level chart |
+| #19 NPC conflicts | At the Dec-15 recount (6,478-quest snapshot): 697 unverified completion actions (149 graph + 517 identity + 22 objective + 9 missing-marker), 0 verified mismatches | Publisher evidence per quest |
+| #20 Gor events/roots | 5 event quests lack gating/acquisition evidence; root conflicts are completion-NPC/objective differences on active missions | Acquisition/gating evidence |
 
 ### C. Deferred by owner decision
 BoW (#8) and BR (#9) runtimes, and #16 phase 3 (servers 30/50). Parked until
 the baseline is client-verified; starting them is a one-word scope change.
 
 ### D. Trackers kept open by design
-#21 missing global IDs (recount: 2,451 quests, 32 NPCs, 133 monsters, 37 items,
-48 skills still without SQL rows — the largest remaining content gap) and
-#30 baseline readiness.
+#21 missing global IDs (Dec-15 recount snapshot at 6,478 quests: 2,451 quests,
+32 NPCs, 133 monsters, 37 items, 48 skills without SQL rows — the live missing
+count is lower since migrations 082–101; still the largest remaining content
+gap) and #30 baseline readiness.
 
 ### E. Pre-exposure hardening (localhost is fine; do not publish ports as-is)
-From `docs/README.md` known issues: save-queue lease never reacquires after a
+Operational/exposure items from the `docs/README.md` known-issues list (which
+also covers the fresh-clone importer prerequisite and a flaky-test watch item —
+neither is an exposure blocker): save-queue lease never reacquires after a
 SQL connection drop (restart Maps after SQL restarts); head-of-line blocking by
 one failing queue entry (by design); 2FA resume tokens not revoked on
 re-enrolment; Control/Happy login without throttling on plaintext-in-container
@@ -119,16 +126,18 @@ Against the five acceptance gates in `baseline-readiness.json`:
 | Gate | State |
 |---|---|
 | Player journeys end-to-end in the real client | **Open** — checklist pending |
-| State persists across logout/restart | **Partial** — SQL/process-exit verified; real-client clause open (#55) |
-| Regression tests + protocol/DB checks pass | **Passing** — 2,656 tests, build clean, DB round trips per migration |
+| State persists across logout/restart | **Partial** — SQL/process-exit verified; real-client clause open (#1 journey, #55 acceptance) |
+| Regression tests + protocol/DB checks pass | **Passing** — 2,656 tests, build clean, DB round trips with each migration |
 | Rules have publisher/pinned-client evidence | **Partial** — scoped content yes; §B items blocked on evidence |
 | Reference-data gaps resolved; deployed builds verified separately | **Partial** — regional/Gor scope done; #21 global gaps remain; no post-deploy graphical verification |
 
-Qualitatively: **code and scoped data are essentially complete; verification
-is the long pole.** The remaining work to "ready" is (1) one focused
-playtime pass plus its fix fallout, (2) evidence for §B (external, may never
-arrive — those stay documented gaps, not launch blockers for a local server),
-and (3) #21 restoration waves if full-corpus parity is wanted.
+Qualitatively, split by what "ready" means: **for local deployment**
+(loopback, single-operator) code and scoped data are essentially complete and
+§B's evidence gaps are documented non-blockers. **For baseline completion**
+(the five gates above) the remaining work is (1) one focused playtime pass
+plus its fix fallout, (2) evidence for §B (external, may never arrive — those
+items stay documented gaps), and (3) #21 restoration waves if full-corpus
+parity is wanted.
 
 ## Future scope (after baseline verification)
 
