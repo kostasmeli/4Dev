@@ -254,7 +254,9 @@ starts it again (`docker compose up -d mapsvr`), and phase 2 logs the same chara
 can race the killed session's cleanup in the World, so Enter is retried) and moves the item again
 (11 → 12) — only possible if the restarted server read the journaled move back from SQL. After the
 phase-2 logout the item must be in the database once in its last slot with the save fence/queue drained.
-The test item is removed afterwards. Don't run it while someone is playing on channel 1. 9 checks.
+The test item is removed afterwards. The character must not already be logged in, and its backpack
+slots 10–12 must be free of item 101 (cleanup deletes every item-101 row on that character). Don't run
+it while someone is playing on channel 1. 10 checks.
 
 ## Scenario: stress (hundreds of bots)
 

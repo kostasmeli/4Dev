@@ -20,7 +20,7 @@ public static partial class Scenarios
     private const ushort RestartItem = 101;
     private const byte RestartFirstSlot = 10;
     private const string RestartContainer = "araz-mapsvr";
-    private static readonly TimeSpan RestartSettle = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan RestartSettle = TimeSpan.FromSeconds(60);
 
     private static async Task<int> RunRestartAsync(BotConfig cfg)
     {
@@ -44,13 +44,14 @@ public static partial class Scenarios
         {
             string expected = $"slot {RestartFirstSlot + 2}";
             var rows = await ItemRows(db, id);
+            bool drained = false;
             for (var end = DateTime.UtcNow + RestartSettle; DateTime.UtcNow < end; rows = await ItemRows(db, id))
             {
-                if (rows.Count == 1 && rows[0].Slot == expected && await Pending(db, id) == (0, 0)) break;
+                if (rows.Count == 1 && rows[0].Slot == expected && await Pending(db, id) == (0, 0)) { drained = true; break; }
                 await Task.Delay(500);
             }
-            Check("restart: after the phase-2 logout the character has the item once, in the slot the restarted server moved it to",
-                rows.Count == 1 && rows[0].Slot == expected, $"{ItemRowsText(rows)}, expected {expected}");
+            Check("restart: after the phase-2 logout the character has the item once, in the slot the restarted server moved it to, with fence/queue drained",
+                rows.Count == 1 && rows[0].Slot == expected && drained, $"{ItemRowsText(rows)}, expected {expected}, drained={drained}");
             foreach (var row in rows) await db.ExecAsync("DELETE FROM TITEMTABLE WHERE dlID=@p0", row.DlId);
             await db.ExecAsync("DELETE FROM TITEMTABLE WHERE dlID=@p0", RestartItemDl);
             Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] test item removed");
@@ -61,54 +62,81 @@ public static partial class Scenarios
     private static async Task RestartLife(BotConfig cfg, GameDb db, uint id)
     {
         byte slot = RestartFirstSlot;
-        var bot = new Bot(Clone(cfg, cfg.Account, "[R]"));
+        bool killed = false, restarted = false;
         try
         {
-            bot.Enter();
-            Thread.Sleep(1500);
-            Check("restart: phase 1 in game on channel 1 (server 1)", bot.Channel == 1 && bot.Port == cfg.ChannelPorts[1],
-                $"channel {bot.Channel}, port {bot.Port}");
-            MoveChannelItem(bot, ref slot, "phase 1 (before the kill)");
-            Thread.Sleep(3000);   // let the tick journal the move (FlushItemDirect at tick end)
-            Report("restart", $"before kill: rows {ItemRowsText(await ItemRows(db, id))}, pending {await Pending(db, id)}");
+            var bot = new Bot(Clone(cfg, cfg.Account, "[R]"));
+            try
+            {
+                bot.Enter();
+                Thread.Sleep(1500);
+                Check("restart: phase 1 in game on channel 1 (server 1)", bot.Channel == 1 && bot.Port == cfg.ChannelPorts[1],
+                    $"channel {bot.Channel}, port {bot.Port}");
+                MoveChannelItem(bot, ref slot, "phase 1 (before the kill)");
+                // Poll SQL until the tick journal flush applies the move: the kill must land after the
+                // move is durable, or phase 2 would correctly not find it.
+                var rows = await ItemRows(db, id);
+                for (var end = DateTime.UtcNow + TimeSpan.FromSeconds(15); DateTime.UtcNow < end; rows = await ItemRows(db, id))
+                {
+                    if (rows.Count == 1 && rows[0].Slot == $"slot {RestartFirstSlot + 1}") break;
+                    await Task.Delay(500);
+                }
+                Check("restart: journaled move is in SQL before the kill",
+                    rows.Count == 1 && rows[0].Slot == $"slot {RestartFirstSlot + 1}",
+                    $"{ItemRowsText(rows)}, pending {await Pending(db, id)}");
 
-            var (killExit, killOut) = await RunDockerAsync("kill", RestartContainer);
-            Check("restart: mapsvr container SIGKILLed while the bot was online (docker kill)", killExit == 0, killOut.Trim());
-            for (var end = DateTime.UtcNow + TimeSpan.FromSeconds(5); DateTime.UtcNow < end && !bot.Closed; await Task.Delay(200)) { }
-            Check("restart: the phase-1 bot's connection died with the container", bot.Closed, $"closed={bot.Closed}");
+                var (killExit, killOut) = await RunDockerAsync("kill", RestartContainer);
+                Check("restart: mapsvr container SIGKILLed while the bot was online (docker kill)", killExit == 0, killOut.Trim());
+                if (killExit != 0) return;
+                killed = true;
+                for (var end = DateTime.UtcNow + TimeSpan.FromSeconds(5); DateTime.UtcNow < end && !bot.Closed; await Task.Delay(200)) { }
+                Check("restart: the phase-1 bot's connection died with the container", bot.Closed, $"closed={bot.Closed}");
+            }
+            finally
+            {
+                try { bot.Dispose(); } catch { /* socket already dead */ }
+            }
+
+            var (upExit, upOut) = await RunDockerAsync("compose", "up", "-d", "mapsvr");
+            Check("restart: mapsvr started again (docker compose up -d mapsvr)", upExit == 0, upOut.Trim().Split('\n').LastOrDefault() ?? "");
+            if (upExit != 0) return;
+            restarted = true;
+
+            bool listening = false;
+            for (var end = DateTime.UtcNow + TimeSpan.FromSeconds(180); DateTime.UtcNow < end && !listening; await Task.Delay(2000))
+            {
+                try { using var probe = new TcpClient(); await probe.ConnectAsync("127.0.0.1", cfg.ChannelPorts[1]); listening = true; }
+                catch { /* not yet */ }
+            }
+            Check("restart: mapsvr accepts connections again after restart", listening, $"port {cfg.ChannelPorts[1]}");
+            if (!listening) return;
+
+            using var bot2 = new Bot(Clone(cfg, cfg.Account, "[R]"));
+            for (int attempt = 1; ; attempt++)
+            {
+                try { bot2.Enter(); break; }
+                catch (Exception ex) when (attempt < 4)
+                {
+                    Report("restart", $"phase-2 login attempt {attempt} failed ({ex.GetType().Name}); waiting for prior session cleanup");
+                    Thread.Sleep(10000);
+                }
+            }
+            Thread.Sleep(1500);
+            Check("restart: phase 2 logged the same character back in on channel 1", bot2.Channel == 1 && bot2.Port == cfg.ChannelPorts[1],
+                $"channel {bot2.Channel}, port {bot2.Port}");
+            MoveChannelItem(bot2, ref slot, "phase 2 (restarted server read the journaled move back)");
         }
         finally
         {
-            try { bot.Dispose(); } catch { /* socket already dead */ }
-        }
-
-        var (upExit, upOut) = await RunDockerAsync("compose", "up", "-d", "mapsvr");
-        Check("restart: mapsvr started again (docker compose up -d mapsvr)", upExit == 0, upOut.Trim().Split('\n').LastOrDefault() ?? "");
-        if (upExit != 0) return;
-
-        bool listening = false;
-        for (var end = DateTime.UtcNow + TimeSpan.FromSeconds(180); DateTime.UtcNow < end && !listening; await Task.Delay(2000))
-        {
-            try { using var probe = new TcpClient(); await probe.ConnectAsync("127.0.0.1", cfg.ChannelPorts[1]); listening = true; }
-            catch { /* not yet */ }
-        }
-        Check("restart: mapsvr accepts connections again after restart", listening, $"port {cfg.ChannelPorts[1]}");
-        if (!listening) return;
-
-        using var bot2 = new Bot(Clone(cfg, cfg.Account, "[R]"));
-        for (int attempt = 1; ; attempt++)
-        {
-            try { bot2.Enter(); break; }
-            catch (Exception ex) when (attempt < 4)
+            // Leave the stack as found: if we killed mapsvr and never completed the restart, try once
+            // more best-effort so channel 1 is not left down by a failed scenario run.
+            if (killed && !restarted)
             {
-                Report("restart", $"phase-2 login attempt {attempt} failed ({ex.GetType().Name}); waiting for prior session cleanup");
-                Thread.Sleep(10000);
+                Report("restart", "attempting best-effort mapsvr restart after failed scenario");
+                try { await RunDockerAsync("compose", "up", "-d", "mapsvr"); }
+                catch (Exception ex) { Report("restart", $"best-effort restart failed: {ex.GetType().Name}"); }
             }
         }
-        Thread.Sleep(1500);
-        Check("restart: phase 2 logged the same character back in on channel 1", bot2.Channel == 1 && bot2.Port == cfg.ChannelPorts[1],
-            $"channel {bot2.Channel}, port {bot2.Port}");
-        MoveChannelItem(bot2, ref slot, "phase 2 (restarted server read the journaled move back)");
     }
 
     private static async Task<(int Exit, string Output)> RunDockerAsync(params string[] args)
@@ -117,8 +145,10 @@ public static partial class Scenarios
         foreach (var a in args) psi.ArgumentList.Add(a);
         psi.WorkingDirectory = Directory.GetCurrentDirectory();
         using var p = Process.Start(psi)!;
-        string output = await p.StandardOutput.ReadToEndAsync() + await p.StandardError.ReadToEndAsync();
+        var stdout = p.StandardOutput.ReadToEndAsync();
+        var stderr = p.StandardError.ReadToEndAsync();
         await p.WaitForExitAsync();
+        string output = await stdout + await stderr;
         Report("restart", $"docker {string.Join(' ', args)} -> exit {p.ExitCode}");
         return (p.ExitCode, output);
     }
