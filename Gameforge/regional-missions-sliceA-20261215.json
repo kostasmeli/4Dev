@@ -1,0 +1,1212 @@
+{
+ "schema": 1,
+ "date": "2026-12-15",
+ "issue": 18,
+ "status": "approved_reconstruction_slice_A_pure_hunt_standalone_plus_gor_producer",
+ "method": "Slice A of the missing regional missions plus the Gor producer 11388: 21 pure-hunt (term type 3) standalone missions with a single type-7 completion helper each. Headers, terms and rewards are pinned-client values; 20 cross-checked against the regional publisher evidence in Gameforge/combined-evidence/joined.json (giver, level, EXP/gold agree), 11388 against the Gor publisher audit when present. Structure mirrors migration 063 (mission + completion helper at the turn-in NPC). The 15 seal producers (11388 and the 14 slice-A quests whose rewards include a type-2 seal item) follow the 3210/3211 pattern from migration 054: repeatable (bCountMax 0, helper bCountMax 1/bMain 1) because each completion grants one seal and migration 082's X missions require five. Eligibility conditions follow the 063 reconstructed rule (type 1 = client min_level when given else bLevel, plus type 2 = client max_level when given). Slice-A hunt kinds are populated by migration 081; 11388's Gor kinds (3500/3501/3508/3509/3516/3518) by migration 084.",
+ "counts": {
+  "quests_incl_helpers": 42,
+  "missions": 21,
+  "producers": 15,
+  "terms": 75,
+  "conditions": 36,
+  "rewards": 78
+ },
+ "id_ranges": {
+  "term": [
+   31618,
+   31692
+  ],
+  "condition": [
+   9774,
+   9809
+  ],
+  "reward": [
+   6217,
+   6294
+  ]
+ },
+ "hunt_kinds_without_spawn_before_084": [
+  3500,
+  3501,
+  3508,
+  3509,
+  3516,
+  3518
+ ],
+ "rows": [
+  {
+   "quest": 11388,
+   "helper": 11389,
+   "producer": true,
+   "parent": 0,
+   "giver": 26684,
+   "turnin": 26684,
+   "bLevel": 98,
+   "min_level": 97,
+   "max_level": 100,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3501,
+     "bCount": 5
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3500,
+     "bCount": 10
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3509,
+     "bCount": 5
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3508,
+     "bCount": 10
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3518,
+     "bCount": 5
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3516,
+     "bCount": 10
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 96080,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 45293,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 4077,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 2,
+     "dwRewardID": 15192,
+     "bCount": 1,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "client only (no publisher row)"
+  },
+  {
+   "quest": 11172,
+   "helper": 11173,
+   "producer": false,
+   "parent": 11233,
+   "giver": 26655,
+   "turnin": 26655,
+   "bLevel": 101,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3527,
+     "bCount": 50
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 40693,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 222535,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 3307,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11394,
+   "helper": 11418,
+   "producer": true,
+   "parent": 0,
+   "giver": 26685,
+   "turnin": 26685,
+   "bLevel": 102,
+   "min_level": 100,
+   "max_level": 104,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3527,
+     "bCount": 40
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3529,
+     "bCount": 25
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3532,
+     "bCount": 25
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 66627,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 31284,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 2835,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 2,
+     "dwRewardID": 15193,
+     "bCount": 1,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11398,
+   "helper": 11422,
+   "producer": true,
+   "parent": 0,
+   "giver": 26686,
+   "turnin": 26686,
+   "bLevel": 105,
+   "min_level": 103,
+   "max_level": 107,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3533,
+     "bCount": 35
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3535,
+     "bCount": 35
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3537,
+     "bCount": 20
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 68607,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 32076,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 2916,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 2,
+     "dwRewardID": 15194,
+     "bCount": 1,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11249,
+   "helper": 11250,
+   "producer": false,
+   "parent": 11247,
+   "giver": 26658,
+   "turnin": 26658,
+   "bLevel": 108,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3540,
+     "bCount": 40
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 38364,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 208843,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 2864,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11402,
+   "helper": 11426,
+   "producer": true,
+   "parent": 0,
+   "giver": 26687,
+   "turnin": 26687,
+   "bLevel": 108,
+   "min_level": 106,
+   "max_level": 110,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3539,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3540,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3541,
+     "bCount": 30
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 70587,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 32868,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 2997,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 2,
+     "dwRewardID": 15195,
+     "bCount": 1,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11442,
+   "helper": 11443,
+   "producer": true,
+   "parent": 0,
+   "giver": 26698,
+   "turnin": 26698,
+   "bLevel": 110,
+   "min_level": 109,
+   "max_level": 112,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3544,
+     "bCount": 45
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3545,
+     "bCount": 45
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 71874,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 33264,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 3051,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 2,
+     "dwRewardID": 15199,
+     "bCount": 1,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11406,
+   "helper": 11430,
+   "producer": true,
+   "parent": 0,
+   "giver": 26688,
+   "turnin": 26688,
+   "bLevel": 113,
+   "min_level": 111,
+   "max_level": 115,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3546,
+     "bCount": 40
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3543,
+     "bCount": 25
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3548,
+     "bCount": 25
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 73854,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 34056,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 3141,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 2,
+     "dwRewardID": 15196,
+     "bCount": 1,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11410,
+   "helper": 11434,
+   "producer": true,
+   "parent": 0,
+   "giver": 26689,
+   "turnin": 26689,
+   "bLevel": 116,
+   "min_level": 114,
+   "max_level": 118,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3552,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3551,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3553,
+     "bCount": 30
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 75834,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 34848,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 3222,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 2,
+     "dwRewardID": 15197,
+     "bCount": 1,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11414,
+   "helper": 11438,
+   "producer": true,
+   "parent": 0,
+   "giver": 26690,
+   "turnin": 26690,
+   "bLevel": 119,
+   "min_level": 117,
+   "max_level": 120,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3555,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3556,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3557,
+     "bCount": 30
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 77715,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 35640,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 3303,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 2,
+     "dwRewardID": 15198,
+     "bCount": 1,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11302,
+   "helper": 11303,
+   "producer": false,
+   "parent": 11300,
+   "giver": 26667,
+   "turnin": 26667,
+   "bLevel": 122,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3560,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3561,
+     "bCount": 30
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 58365,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 464566,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 5820,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11558,
+   "helper": 11586,
+   "producer": true,
+   "parent": 0,
+   "giver": 26693,
+   "turnin": 26693,
+   "bLevel": 122,
+   "min_level": 120,
+   "max_level": 124,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3560,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3561,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3562,
+     "bCount": 30
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 79695,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 36333,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 3384,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 2,
+     "dwRewardID": 15200,
+     "bCount": 1,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11562,
+   "helper": 11590,
+   "producer": true,
+   "parent": 0,
+   "giver": 26694,
+   "turnin": 26694,
+   "bLevel": 125,
+   "min_level": 123,
+   "max_level": 127,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3564,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3565,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3566,
+     "bCount": 30
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 81675,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 37125,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 3474,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 2,
+     "dwRewardID": 15201,
+     "bCount": 1,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11566,
+   "helper": 11594,
+   "producer": true,
+   "parent": 0,
+   "giver": 26691,
+   "turnin": 26691,
+   "bLevel": 128,
+   "min_level": 126,
+   "max_level": 130,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3568,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3569,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3570,
+     "bCount": 30
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 83655,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 37818,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 3555,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 2,
+     "dwRewardID": 15202,
+     "bCount": 1,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11342,
+   "helper": 11343,
+   "producer": false,
+   "parent": 11340,
+   "giver": 26678,
+   "turnin": 26678,
+   "bLevel": 129,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 2,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3571,
+     "bCount": 1
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 80770,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 639028,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 10117,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11570,
+   "helper": 11598,
+   "producer": true,
+   "parent": 0,
+   "giver": 26696,
+   "turnin": 26696,
+   "bLevel": 130,
+   "min_level": 129,
+   "max_level": 132,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3573,
+     "bCount": 45
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3572,
+     "bCount": 45
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 84942,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 38313,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 3609,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 2,
+     "dwRewardID": 15203,
+     "bCount": 1,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11349,
+   "helper": 11350,
+   "producer": false,
+   "parent": 0,
+   "giver": 26682,
+   "turnin": 26682,
+   "bLevel": 131,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3588,
+     "bCount": 5
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 56434,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 443601,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 4800,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11360,
+   "helper": 11361,
+   "producer": false,
+   "parent": 11358,
+   "giver": 26675,
+   "turnin": 26675,
+   "bLevel": 133,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3576,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3577,
+     "bCount": 30
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 58823,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 461942,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 5166,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11574,
+   "helper": 11602,
+   "producer": true,
+   "parent": 0,
+   "giver": 26695,
+   "turnin": 26695,
+   "bLevel": 133,
+   "min_level": 131,
+   "max_level": 135,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3576,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3577,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3578,
+     "bCount": 30
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 86922,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 39006,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 3690,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 2,
+     "dwRewardID": 15204,
+     "bCount": 1,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11578,
+   "helper": 11606,
+   "producer": true,
+   "parent": 0,
+   "giver": 26692,
+   "turnin": 26692,
+   "bLevel": 136,
+   "min_level": 134,
+   "max_level": 138,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3580,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3581,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3582,
+     "bCount": 30
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 88902,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 39897,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 3780,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 2,
+     "dwRewardID": 15205,
+     "bCount": 1,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  },
+  {
+   "quest": 11582,
+   "helper": 11610,
+   "producer": true,
+   "parent": 0,
+   "giver": 26697,
+   "turnin": 26697,
+   "bLevel": 139,
+   "min_level": 137,
+   "max_level": 140,
+   "bMain": 0,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3584,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3585,
+     "bCount": 30
+    },
+    {
+     "bTermType": 3,
+     "dwTermID": 3586,
+     "bCount": 30
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 90783,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 40590,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 3861,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 2,
+     "dwRewardID": 15206,
+     "bCount": 1,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher_source": "combined evidence"
+  }
+ ]
+}

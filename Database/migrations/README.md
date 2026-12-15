@@ -659,4 +659,30 @@ Verified on a scratch copy (apply + idempotent re-apply). Restart `mapsvr mapsvr
 after applying. Applied live 2026-12-15 via mssql-importer (Maps indexed 6,478 → 6,493
 quests); not real-client verified. Client text for these quests was lightly edited in the
 same change under issue #38 (51 records `draft-mt` → `draft-hand`, `Game/TQuest.mpq`
-rebuilt; full client reproduction byte-identical).
+rebuilt; full client reproduction byte-identical). Seals are granted one per completion by
+repeatable producer hunt quests at the same NPCs (the 3210 pattern), restored with the
+regional slice in migrations 083/084 below — 082 alone would dead-end at the collect
+objective, as an independent review of this change set caught.
+
+### 083 Regional hunt slice A + seal producers
+
+`083_regional_hunt_slice_a.sql` (issues #18/#20) restores 21 standalone pure-hunt regional
+missions plus their type-7 completion helpers (42 chart rows): the 20 slice-A missions from
+`Gameforge/regional-missions-sliceA-20261215.json` and Gor producer 11388 (Magot's seal).
+The 15 seal producers grant one seal (15192–15206) per completion and follow the 3210/3211
+pattern (repeatable, `bCountMax` 0; helper `bCountMax` 1/`bMain` 1); the other six are
+one-time missions (063 pattern). Headers/terms/rewards are pinned-client values
+cross-checked against publisher data; eligibility conditions follow the 063 reconstructed
+rule. Guarded by pristine/applied full-row EXCEPT states over all four quest tables plus a
+saved-progress foreign-reference guard, under the chart-import app lock with a drained save
+queue. Verified on a scratch copy (apply + idempotent re-apply, with 084). Applied live
+2026-12-15 via mssql-importer (Maps indexed 6,493 → 6,535 quests); not real-client verified.
+
+### 084 Gor producer spawns
+
+`084_gor_producer_spawns.sql` (issue #20) adds approved-substitute populations for the six
+Gor kinds hunted by producer 11388 (3500, 3501, 3508, 3509, 3516, 3518; one slot each at the
+pinned hunt points, 60 s delay, country 3, map 0 — the 081/054 policy, not publisher data).
+Frozen evidence: [`gor-producer-spawns-20261215.json`](../../Gameforge/gor-producer-spawns-20261215.json).
+Verified on a scratch copy with 083. Applied live 2026-12-15 via mssql-importer (spawn points
+18,413 → 18,419); not real-client verified.

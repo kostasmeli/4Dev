@@ -724,6 +724,16 @@
       },
       {
         "date": "2026-12-15",
+        "migrations": [
+          "Database/migrations/083_regional_hunt_slice_a.sql",
+          "Database/migrations/084_gor_producer_spawns.sql"
+        ],
+        "evidence": "Gameforge/regional-missions-sliceA-20261215.json",
+        "backup": "none retained (scratch-copy verified before applying)",
+        "note": "Slice A: 21 pure-hunt regional missions + completion helpers incl. the 15 repeatable seal producers (3210 pattern) that make migration 082 completable, plus approved-substitute spawns for Gor kinds 3500-3518. Applied via mssql-importer; all three Map servers restarted clean (indexed 6,535 quests; spawn points 18,419). Added after independent review of this change set found 082 alone would dead-end at the collect-seals objective. Not real-client verified."
+      },
+      {
+        "date": "2026-12-15",
         "evidence": "Gameforge/deployments/2026-12-15-stack-smoke.json",
         "note": "Full stack smoke test after Docker restart, run before migrations 079/080 were applied later the same day: importer exit 0 (migrations through 078 already applied at that point), zero WRN/ERR/FTL lines across all services, World registered Map servers 1/2/3 on channels 1/2/3, all client-facing host ports reachable."
       }
@@ -837,7 +847,7 @@
     "baseline_complete": false,
     "recounted_2026_12_15": "Gameforge/gor-recount-20261215.json",
     "recount_result": "Read-only recount (audit_gor_runtime.py, December 2026 pin, live chart snapshot taken immediately before migration 079; that repair cannot affect Gor scope — Braise is country 0 with z>1024, outside the Gor unit) reproduces every October counter exactly: 244 roots, 139 pinned/publisher roots, 108 active missions, 113 active recipes, 20 missing pinned roots. No drift, no gameplay SQL changed. Full report: Gameforge/gor-full-audit-20261215.json; publisher catalogue input reconstructed from the October publisher audit flags as Gameforge/gor-quests/publisher/catalogue-20261215.json.",
-    "migration_082": "Database/migrations/082_gor_x_missions.sql restores the 15 regular X's Missions (evidence Gameforge/gor-x-missions-20261215.json, applied live 2026-12-15; scratch-verified apply + idempotent re-apply; Maps indexed 6,478 -> 6,493 quests). Client text for the 15 quests lightly edited under issue #38 (51 records draft-mt -> draft-hand; reproduce-english-client byte-identical).",
+    "migration_082": "Database/migrations/082_gor_x_missions.sql restores the 15 regular X's Missions (evidence Gameforge/gor-x-missions-20261215.json, applied live 2026-12-15; scratch-verified apply + idempotent re-apply; Maps indexed 6,478 -> 6,493 quests). Client text for the 15 quests lightly edited under issue #38 (51 records draft-mt -> draft-hand; reproduce-english-client byte-identical). Seals come from the repeatable producer quests restored the same day in migrations 083/084 (slice A incl. 15 producers; Gor producer spawns for kinds 3500-3518; Maps then indexed 6,535 quests / 18,419 spawn points).",
     "missing_roots_after_082": 5,
     "missing_roots_note": "Reference roots missing after 082 are the five event quests 8992, 9247, 11080, 22000, 22002, whose event gating and item-acquisition paths are not evidenced. Issue #20 stays open for them. The December recount above remains the pre-082 snapshot."
   },
