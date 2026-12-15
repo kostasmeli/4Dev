@@ -741,6 +741,13 @@
       },
       {
         "date": "2026-12-15",
+        "migration": "Database/migrations/086_regional_seal_pairs.sql",
+        "evidence": "Gameforge/regional-seal-pairs-20261215.json",
+        "backup": "none retained (scratch-copy verified before applying)",
+        "note": "Slice C: 28 country-pair seal missions + completion helpers (seals farmed from slice-A producers). Applied via mssql-importer; all three Map servers restarted clean (indexed 6,605 quests). Client text for the 28 quests lightly edited under issue #38 (100 records). Not real-client verified."
+      },
+      {
+        "date": "2026-12-15",
         "evidence": "Gameforge/deployments/2026-12-15-stack-smoke.json",
         "note": "Full stack smoke test after Docker restart, run before migrations 079/080 were applied later the same day: importer exit 0 (migrations through 078 already applied at that point), zero WRN/ERR/FTL lines across all services, World registered Map servers 1/2/3 on channels 1/2/3, all client-facing host ports reachable."
       }
