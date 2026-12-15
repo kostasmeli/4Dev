@@ -809,7 +809,8 @@ but has no SQL row; severed to 0 and disclosed), plus 22 helpers (34 chart rows)
 type-7 completions, type-4 routing drops (trigger = parent nav monster kind 3561/3564/3567;
 cond 13 only for ×1 objectives, prob 20 copied from 699/700 — post-092 policy), type-9 NPC
 pickups at 26668, type-3 give-items (bait 9898, item 15075) and type-16 delete-items
-(4817 pattern). Headers/terms/rewards are pinned-client values cross-checked against
+(trigger 9 on-completion pattern per 7104/4910 after the 096 correction).
+Headers/terms/rewards are pinned-client values cross-checked against
 publisher data (11228 client-only); eligibility follows the 063 rule. Quest 11329 was
 initially excluded (its type-4 helpers have no per-helper navigation); review showed the
 publisher objective links kinds 3568/3569/3570 — exactly three, all spawned — so 11329 is
@@ -818,7 +819,7 @@ Frozen evidence:
 [`regional-chain-sliceG-20261215.json`](../../Gameforge/regional-chain-sliceG-20261215.json).
 Verified on a scratch copy (apply + idempotent re-apply). Applied live 2026-12-15 via
 mssql-importer (Maps indexed 6,658 → 6,692 quests); not real-client verified. Client text
-for the 12 quests lightly edited under issue #38 in the same change (35 records, plus the
+for the 12 quests lightly edited under issue #38 in the same change (35 records incl. the
 11366/2 leftover-sentence fix from slice F). Review corrections applied the same day:
 migration 095 adds the missing kind-3567 spawn (11317's necklace source, missed by 081),
 096 switches type-16 helpers 11644/11645 to trigger 9 (on parent completion; trigger 1

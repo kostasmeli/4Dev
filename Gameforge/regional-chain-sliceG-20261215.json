@@ -29,7 +29,7 @@
  "excluded": [
   {
    "quest": 11329,
-   "reason": "three type-4 routing helpers (11333-11335) share one item term with no client navigation and item 9558 has no drop/shop source; trigger kinds unrecoverable without inventing data"
+   "reason": "three type-4 routing helpers (11333-11335) share one item term with no client navigation and item 9558 has no drop/shop source; trigger kinds unrecoverable without inventing data (SUPERSEDED: publisher objectives link kinds 3568/3569/3570 - quest restored by migration 098, see corrections_095_098)"
   }
  ],
  "rows": [
