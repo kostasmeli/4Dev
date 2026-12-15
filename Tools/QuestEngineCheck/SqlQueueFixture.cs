@@ -10,6 +10,14 @@ internal static class SqlQueueFixture
         cmd.Parameters.AddWithValue("@owner", owner);
         return Convert.ToInt64(await cmd.ExecuteScalarAsync());
     }
+    /// <summary>Applies the save-queue schema (043) plus the fence (077) the production store now
+    /// requires at Open; the fence migration is taken from the same migrations folder when present.</summary>
+    public static async Task ApplyQueueSchemaAsync(string connection, string path043)
+    {
+        await ApplyMigration(connection, path043);
+        var fence = Path.Combine(Path.GetDirectoryName(path043)!, "077_character_save_fence.sql");
+        if (File.Exists(fence)) await ApplyMigration(connection, fence);
+    }
     public static async Task ApplyMigration(string connection, string path, bool sqlcmdDefaults = false)
     {
         var b = new SqlConnectionStringBuilder(connection);

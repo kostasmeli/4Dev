@@ -60,20 +60,41 @@ FROM sys.columns c WHERE object_id=OBJECT_ID(@table) AND c.is_computed=0 AND c.s
         await Seed("TSKYGARDENTABLE", Values(("wID", 200), ("bCountry", 0)));
         await Seed("TSKYGARDENTABLE", Values(("wID", 201), ("bCountry", 0)));
         var db = new GameDatabase(connection);
-        Require(await db.SaveSkyGardenOccupyAsync(1, 200, 1) == 0 &&
-            await Number("SELECT COUNT(*) FROM TSKYGARDENTABLE WHERE bCountry=1") == 2,
-            "Inherited sky-garden unscoped update was not reproduced");
-        passed.Add("native TSaveSkyGardenOccupy ignores its target ID and changes two synthetic gardens (reproduced)");
+        string originalSky = Convert.ToString(await Scalar("SELECT OBJECT_DEFINITION(OBJECT_ID('TSaveSkyGardenOccupy'))"))!;
+        bool alreadyScoped = originalSky.Contains("4DEV_044_TARGET_GUARD");
+        int skyRet = await db.SaveSkyGardenOccupyAsync(1, 200, 1);
+        long changedGardens = await Number("SELECT COUNT(*) FROM TSKYGARDENTABLE WHERE bCountry=1");
+        if (alreadyScoped)
+        {
+            // Exports taken after migration 044 was applied carry the target guard: defect
+            // reproduction is impossible (and unnecessary) there; the checks below still prove scoping.
+            Require(skyRet == 0 && changedGardens == 1 &&
+                await Number("SELECT bCountry FROM TSKYGARDENTABLE WHERE wID=200") == 1,
+                "Exported TSaveSkyGardenOccupy is neither defective nor scoped to its target");
+            passed.Add("exported schema already contains the 044 target scoping; defect reproduction skipped");
+        }
+        else
+        {
+            Require(skyRet == 0 && changedGardens == 2,
+                "Inherited sky-garden unscoped update was not reproduced");
+            passed.Add("native TSaveSkyGardenOccupy ignores its target ID and changes two synthetic gardens (reproduced)");
+        }
         await Exec("UPDATE TSKYGARDENTABLE SET bCountry=0");
 
-        string originalSky = Convert.ToString(await Scalar("SELECT OBJECT_DEFINITION(OBJECT_ID('TSaveSkyGardenOccupy'))"))!;
-        await Exec(Regex.Replace(originalSky, @"\bCREATE\s+PROCEDURE\b", "ALTER PROCEDURE", RegexOptions.IgnoreCase) + "\n-- existing fixture repair to preserve");
-        bool refused = false;
-        try { await SqlQueueFixture.ApplyMigration(connection, migration); } catch (SqlException) { refused = true; }
-        Require(refused && await Number("SELECT CASE WHEN OBJECT_DEFINITION(OBJECT_ID('TSaveMissionOccupy')) LIKE '%4DEV_044_TARGET_GUARD%' THEN 1 ELSE 0 END") == 0,
-            "Migration overwrote unknown repair or failed to roll both changes back");
-        await Exec(Regex.Replace(originalSky, @"\bCREATE\s+PROCEDURE\b", "ALTER PROCEDURE", RegexOptions.IgnoreCase));
-        passed.Add("migration 044 rejects an unexpected existing SQL repair and atomically rolls back the earlier procedure alteration");
+        if (!alreadyScoped)
+        {
+            await Exec(Regex.Replace(originalSky, @"\bCREATE\s+PROCEDURE\b", "ALTER PROCEDURE", RegexOptions.IgnoreCase) + "\n-- existing fixture repair to preserve");
+            bool refused = false;
+            try { await SqlQueueFixture.ApplyMigration(connection, migration); } catch (SqlException) { refused = true; }
+            Require(refused && await Number("SELECT CASE WHEN OBJECT_DEFINITION(OBJECT_ID('TSaveMissionOccupy')) LIKE '%4DEV_044_TARGET_GUARD%' THEN 1 ELSE 0 END") == 0,
+                "Migration overwrote unknown repair or failed to roll both changes back");
+            await Exec(Regex.Replace(originalSky, @"\bCREATE\s+PROCEDURE\b", "ALTER PROCEDURE", RegexOptions.IgnoreCase));
+            passed.Add("migration 044 rejects an unexpected existing SQL repair and atomically rolls back the earlier procedure alteration");
+        }
+        else
+        {
+            passed.Add("exported schema already contains the 044 target guard; unknown-repair refusal skipped");
+        }
         await SqlQueueFixture.ApplyMigration(connection, migration); // helper applies twice
         Require(await db.SaveSkyGardenOccupyAsync(1, 200, 1) == 0 &&
             await Number("SELECT bCountry FROM TSKYGARDENTABLE WHERE wID=200") == 1 &&

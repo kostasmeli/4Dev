@@ -196,8 +196,10 @@ also exercise the real disconnect path; failed initial publication must not leak
 an independent direct-item record. Each successful recovery enters through CS_CONREADY, and a second
 entry must leave all counts/items/money unchanged. Same-ID concurrent uncapped requests deduplicate;
 an outbox constraint rolls attachments/counter back. A missing outbox fails as a required query.
-The tool also verifies that unsupported world-effect children remain pending and cannot leak partial
-character state. No deployed SendPost quest has TT_EXECQUEST children (live chart checked 2026-12-06: 35 roots, 0 descendants); the runtime refusal is retained and Map refuses at chart load a world-effect TT_EXECQUEST descendant under SendPost (PR #56, not yet deployed); a replay contract is only needed if such content is restored. It does not certify multi-Map ownership, real-client play or a
+The tool also verifies that a chart with world-effect children under SendPost is refused at chart load,
+so no continuation can leak partial character state. No deployed SendPost quest has TT_EXECQUEST children
+(live chart checked 2026-12-06: 35 roots, 0 descendants); the runtime refusal is retained as a backstop,
+and a replay contract is only needed if such content is restored. It does not certify multi-Map ownership, real-client play or a
 full MapWorker restart. Migrations 041/042/043 are applied only to the disposable instance.
 
 Five `SqlSaveQueueCheck` scenarios verify actual SQL queue persistence, exclusive ownership/release,
@@ -248,7 +250,8 @@ and `4DevDisposableFixture=full-save-v1`. The script creates its own network/con
 the running game database, refuses result paths outside the repository and removes only its created
 container/network and disposable credential files. Test reports are diagnostic output; player state
 and accepted exchange recovery reside in SQL only. `-KeepFixture` retains the isolated instance for
-diagnosis. Runtime package selection matches the local 10.0.13 cache for offline repeatability.
+diagnosis. Runtime package selection matches the local 10.0.15 cache for offline repeatability (bump the
+pin in `test-full-save.ps1` together with a local cache/SDK update).
 
 `WelcomeMailCheck` adds nine SQL/process scenarios (73 native checks in total). Migration 048 applies
 twice with the feature disabled, starting with sqlcmd's QUOTED_IDENTIFIER OFF, and preserves existing
