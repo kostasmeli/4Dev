@@ -60,7 +60,8 @@ public sealed class Bot : IDisposable
         Port = login.WorldPort;
         var conn = new BotConnection(login.WorldHost, login.WorldPort, !_cfg.MapNoCrypt);
         var early = new List<byte[]>();
-        Spawn = runner.ConnectAndEnter(conn, login, early);
+        try { Spawn = runner.ConnectAndEnter(conn, login, early); }
+        catch { conn.Dispose(); throw; }   // never leak a half-entered session socket on failure (retries stay clean)
         lock (_gate)
         {
             _inbox.AddRange(early); Received.AddRange(early);
