@@ -556,7 +556,7 @@
         "Gameforge/quest-save-recovery.json",
         "Gameforge/quest-admission.json"
       ],
-      "detail": "Quest dispatch/mail, reserved issuance, objectives, timers and current single-Map snapshot recovery have regression coverage. Required quest-state loading now denies entry on failure; transactional header/term reads prevent mixed snapshots. Latest Map suite passes 1684 cases, including 8 new admission regressions; 17 quest SQL and 7 save-recovery scenarios pass, including 4 new read/failure checks. Existing 35 SendPost charts have no exec-quest children. Generic child activations are atomic with their triggering event in normal flow (event-end checkpoint captures parent+children together; SendPost chains are covered by the durable post journal — see PORT_STATUS 2026-12-15 analysis), so no separate child-event journal exists. Remaining: undocumented soul methods and TT_WARREGION reference gaps, full native character/global/pet/companion recovery, cross-Map ownership fencing and real-client/restart acceptance. Deployed; real-client acceptance remains pending.",
+      "detail": "Quest dispatch/mail, reserved issuance, objectives, timers and current single-Map snapshot recovery have regression coverage. Required quest-state loading now denies entry on failure; transactional header/term reads prevent mixed snapshots. Latest Map suite passes 1684 cases, including 8 new admission regressions; 17 quest SQL and 7 save-recovery scenarios pass, including 4 new read/failure checks. Existing 35 SendPost charts have no exec-quest children. Generic child activations are atomic with their triggering event in normal flow (event-end checkpoint captures parent+children together; SendPost chains are covered by the durable post journal — see PORT_STATUS 2026-12-15 analysis), so no separate child-event journal exists. Remaining: TT_WARREGION reference gaps, full native character/global/pet/companion recovery, cross-Map ownership fencing and real-client/restart acceptance. (RT_SOUL reward rows restored by migration 100.) Deployed; real-client acceptance remains pending.",
       "current_deployment_evidence": "Gameforge/deployments/2026-10-30-wolverine.json"
     },
     {
@@ -787,6 +787,13 @@
         "evidence": "Gameforge/regional-chain-sliceH-20261215.json",
         "backup": "none retained (scratch-copy verified before applying)",
         "note": "Slice H: 15-mission chain 11261>...>11298 + type-7/9/4/0 helpers (36 chart rows), applied with review fixes 095-098 in one importer run. All three Map servers restarted clean (indexed 6,733 quests after 098). Client text lightly edited under issue #38 (48 records). Review fix 099 repoints 11292's giver 26666->26673 (publisher/coords/dialogue triangulate against the client nav npc_id). Not real-client verified."
+      },
+      {
+        "date": "2026-12-15",
+        "migration": "Database/migrations/100_rt_soul_rewards_restore.sql",
+        "evidence": "Gameforge/rt-soul-restore-20261215.json",
+        "backup": "none retained (scratch-copy verified before applying)",
+        "note": "Restores missing RT_SOUL reward rows for 1,236 quests from pinned-client data (zero amount conflicts client-wide; zero-amount rows skipped). Type-9 rows 130 -> 1,366. Applied via mssql-importer; Maps restarted clean. TT_WARREGION remains blocked on producer evidence."
       },
       {
         "date": "2026-12-15",

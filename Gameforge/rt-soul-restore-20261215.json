@@ -1,0 +1,67 @@
+{
+ "schema": 1,
+ "date": "2026-12-15",
+ "issue": 22,
+ "status": "approved_reconstruction_from_pinned_client",
+ "method": "Restore missing RT_SOUL (reward type 9) rows from the pinned client. For every quest in SQL whose client record carries exactly one type-9 reward with amount > 0 and whose SQL reward list has no type-9 row, insert that client row verbatim (other reward columns 0, the 3209/063 pattern). Verified before generating: wherever both client and SQL carry a type-9 row the amounts always agree (0 conflicts), so the client is an exact mirror for this type; quests whose only client type-9 amount is 0 (677) are skipped (no effect); type-1/6/2/7/10 reward differences on other quests are a separate normalization backlog and are untouched here. TT_WARREGION remains blocked (no documented producer event).",
+ "counts": {
+  "rows_inserted": 1236,
+  "quests": 1236
+ },
+ "id_range": [
+  6514,
+  7749
+ ],
+ "sample": [
+  [
+   13,
+   {
+    "bRewardType": 9,
+    "dwRewardID": 45,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
+   }
+  ],
+  [
+   14,
+   {
+    "bRewardType": 9,
+    "dwRewardID": 45,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
+   }
+  ],
+  [
+   16,
+   {
+    "bRewardType": 9,
+    "dwRewardID": 60,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
+   }
+  ],
+  [
+   17,
+   {
+    "bRewardType": 9,
+    "dwRewardID": 60,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
+   }
+  ],
+  [
+   18,
+   {
+    "bRewardType": 9,
+    "dwRewardID": 40,
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
+   }
+  ]
+ ]
+}

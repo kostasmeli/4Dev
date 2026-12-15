@@ -868,3 +868,19 @@ field alone (review-critical in PR #145). Guarded exact identity (quest type/tri
 NPC 26673 on map 0, current trigger in (26666, 26673)); idempotent. Verified on a scratch
 copy (apply + re-apply). Applied live 2026-12-15 via mssql-importer; Maps restarted clean.
 Evidence amendment: `regional-chain-sliceH-20261215.json` (`corrections_099`).
+
+### 100 RT_SOUL reward restore
+
+`100_rt_soul_rewards_restore.sql` (issue #22, RT_SOUL half) inserts the missing type-9
+(RT_SOUL) reward rows for 1,236 quests whose pinned client record carries exactly one
+such row (amount > 0) and whose SQL reward list has none — copied verbatim (dwID
+6514–7749, chunked under SQL Server's 1000-row VALUES limit). Verified client-wide before
+generating: wherever both sides carry a type-9 row the amounts always agree (0 conflicts),
+so the client is an exact mirror for this type; 677 quests whose only client amount is 0
+are skipped (no effect). Type-1/2/6/7/10 reward differences on other quests are a separate
+normalization backlog and are untouched. TT_WARREGION mail templates remain blocked (24
+quests carry trigger 13 in the chart, but no producer event is documented and .NET has no
+war-region mail dispatch). Frozen evidence:
+[`rt-soul-restore-20261215.json`](../../Gameforge/rt-soul-restore-20261215.json). Verified
+on a scratch copy (apply + idempotent re-apply; type-9 rows 130 → 1,366). Applied live
+2026-12-15 via mssql-importer; Maps restarted clean.
