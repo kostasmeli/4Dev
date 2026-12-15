@@ -779,7 +779,7 @@
         "migration": "Database/migrations/093_regional_chain_slice_g.sql",
         "evidence": "Gameforge/regional-chain-sliceG-20261215.json",
         "backup": "none retained (scratch-copy verified before applying)",
-        "note": "Slice G: chain 11304>...>11322 + helpers (type-7/4/9/3/16), standalone exec missions 11257/11325/11354, mini-chain 11228>11230 (parent severed, disclosed). Quest 11329 excluded: its type-4 trigger kinds are unrecoverable from client data. Applied via mssql-importer; all three Map servers restarted clean (indexed 6,692 quests). Client text lightly edited under issue #38 (35 records). Not real-client verified."
+        "note": "Slice G: chain 11304>...>11322 + helpers (type-7/4/9/3/16), exec missions 11257/11325/11354, mini-chain 11228>11230 (parent severed, disclosed). Review fixes applied same day (095-098): kind-3567 spawn added, type-16 helpers switched to on-completion trigger, severed parents linked to SQL parents, quest 11329 restored with publisher-linked trigger kinds. Applied via mssql-importer; all three Map servers restarted clean (indexed 6,692 quests). Client text lightly edited under issue #38 (35 records). Not real-client verified."
       },
       {
         "date": "2026-12-15",

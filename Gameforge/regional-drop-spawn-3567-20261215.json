@@ -1,0 +1,19 @@
+{
+ "schema": 1,
+ "date": "2026-12-15",
+ "issue": 18,
+ "status": "approved_substitute_reconstruction_not_publisher_data",
+ "method": "Population for kind 3567, the necklace source for quest 11317's type-4 routing helper 11320, which migration 093 assumed spawned but 081 never covered (its kind list came from hunt objectives only). Three slots at the pinned nav point, matching sibling drop kinds 3561/3564 from 081; 60000 ms delay, country 3, map 0.",
+ "rows": [
+  {
+   "spawn_id": 32471,
+   "kind": 3567,
+   "template_id": 3567,
+   "x": 3565.02001953125,
+   "y": 87.01000213623047,
+   "z": 2870.030029296875,
+   "slots": 3,
+   "range": 5
+  }
+ ]
+}
