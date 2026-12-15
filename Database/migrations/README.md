@@ -592,3 +592,17 @@ hand without cascade, which the FK prevents; to release a character whose old se
 login. `TCHANNEL` 50 (Battle Royale) is set to status 0: TLoginSvr offers every `TCHANNEL` row whose status is not 0, and there is no server 50 before phase 3. The BoW server (30) has no
 `TCHANNEL` row. `TIPADDR` is untouched (`configure-local-server.ps1` sets its address). Idempotent; restart `loginsvr patchsvr controlsvr` after applying (topology tables). Live check
 (rolled back): the file's batch run twice inside an outer transaction on the live `TGlobal_gsp`, then `TCHANNEL`/`TSERVER` read and the transaction rolled back.
+
+### 079 Braise NPC position
+
+`079_braise_npc_position.sql` (issue #19) moves NPC 22273 (Braise) in `TNPCCHART` from the retained SQL
+position (3649.86, 86.18, 4245.64) to the pinned-client placement in `Tcd/TNPC00000403.tcd`
+(3285.68994140625, 94.87000274658203125, 4609.72998046875) — the placement repair deferred by migration 050.
+Only `fPosX/fPosY/fPosZ` change, guarded by the full row identity and exact float bit patterns (either the
+before or after state is accepted), under the chart-import app lock with a drained save queue. The December
+2026 recount (1,524 completion actions, 826 aligned, 0 verified mismatches) is in
+[`quest-turn-in-npcs-20261215.json`](../../Gameforge/quest-turn-in-npcs-20261215.json); a full NPC position
+audit found 70 mismatches of mixed character in total (69 still unrepaired after Braise) that are
+deliberately not bulk-repaired. Restart
+`mapsvr mapsvr2 mapsvr3` after applying. Applied live 2026-12-15 (backup `TGame_gsp_pre079_20261215.bak` in
+the mssql data dir); not real-client verified.
