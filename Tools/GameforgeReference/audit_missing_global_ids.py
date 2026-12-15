@@ -5,6 +5,9 @@ against live chart snapshots and classifies the delta since the previous
 server-completion remaining report. Client files alone do not carry the
 server-side stats/stock/attributes a safe chart row needs, so this audit
 never generates repairs by itself.
+
+Run via: uv run --with pefile python Tools/GameforgeReference/audit_missing_global_ids.py --snapshot <dir> --output <fresh path>
+(pefile is required transitively by Tools/ClientCompare/compare.py.)
 """
 import argparse
 import collections
@@ -53,14 +56,20 @@ def main():
     def sql_ids(category):
         table_name, column = TABLES[category]
         rows = json.loads((args.snapshot / (table_name + ".json")).read_text(encoding="utf-8-sig"))
-        return {r[column] for r in rows}
+        ids = [r[column] for r in rows]
+        if len(ids) != len(set(ids)):
+            raise ValueError(f"Duplicate {column} identities in SQL snapshot table {table_name}")
+        return set(ids)
 
     def text_of(record):
         texts = record.get("texts", [])
         return texts[-1] if texts else ""
 
     # Quests: every record in the pinned quest file, any type.
-    client_quests = {q["dwQuestID"]: q for q in quests(read_pin("TQuest.mpq"))["quests"]}
+    quest_records = quests(read_pin("TQuest.mpq"))["quests"]
+    if len(quest_records) != len({q["dwQuestID"] for q in quest_records}):
+        raise ValueError("Duplicate quest identities in pinned reference")
+    client_quests = {q["dwQuestID"]: q for q in quest_records}
     sql_quests = sql_ids("quests")
     missing_quests = sorted(set(client_quests) - sql_quests)
 
@@ -118,6 +127,8 @@ def main():
     report = {
         "schema": 1,
         "scope": "Original-client IDs with no SQL chart row, by category. Read-only; adding a chart row needs separate server-side evidence (attributes, stats, stock, spawns), so no repairs are generated here.",
+        "snapshot": str(args.snapshot),
+        "invocation": "uv run --with pefile python Tools/GameforgeReference/audit_missing_global_ids.py --snapshot " + str(args.snapshot) + " --output " + str(args.output),
         "client_counts": {
             "quests": len(client_quests),
             "npcs": len(placements),
@@ -131,7 +142,7 @@ def main():
         "delta_vs_previous": delta,
         "quests_by_type": dict(sorted(collections.Counter(
             client_quests[i].get("bType") for i in missing_quests
-        ).items(), key=lambda kv: str(kv[0]))),
+        ).items(), key=lambda kv: (kv[0] is None, kv[0] if isinstance(kv[0], int) else 0))),
         "npc_global_template_only_missing": npc_global_only,
         "npc_unit_placement_missing_comparable": sorted(set(missing_npcs) - set(npc_global_only)),
         "missing": {
@@ -148,7 +159,7 @@ def main():
                 {
                     "id": i,
                     "name": placements[i][0].get("name", ""),
-                    "maps": sorted({p.get("wMapID") for p in placements[i]}),
+                    "maps": sorted({p.get("wMapID") for p in placements[i] if p.get("wMapID") is not None}),
                     "global_template_only": i in npc_global_only,
                 }
                 for i in missing_npcs

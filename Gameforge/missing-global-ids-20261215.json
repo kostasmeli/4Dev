@@ -1,6 +1,8 @@
 {
  "schema": 1,
  "scope": "Original-client IDs with no SQL chart row, by category. Read-only; adding a chart row needs separate server-side evidence (attributes, stats, stock, spawns), so no repairs are generated here.",
+ "snapshot": ".runtime\\quest-turn-in-20261215\\snapshot",
+ "invocation": "uv run --with pefile python Tools/GameforgeReference/audit_missing_global_ids.py --snapshot .runtime\\quest-turn-in-20261215\\snapshot --output Gameforge\\missing-global-ids-20261215.json",
  "client_counts": {
   "quests": 8918,
   "npcs": 2791,
@@ -2831,6 +2833,13 @@
  },
  "quests_by_type": {
   "0": 998,
+  "3": 23,
+  "4": 37,
+  "5": 52,
+  "6": 13,
+  "7": 538,
+  "8": 434,
+  "9": 11,
   "12": 27,
   "13": 92,
   "14": 14,
@@ -2838,14 +2847,7 @@
   "16": 16,
   "17": 2,
   "18": 4,
-  "19": 189,
-  "3": 23,
-  "4": 37,
-  "5": 52,
-  "6": 13,
-  "7": 538,
-  "8": 434,
-  "9": 11
+  "19": 189
  },
  "npc_global_template_only_missing": [],
  "npc_unit_placement_missing_comparable": [
