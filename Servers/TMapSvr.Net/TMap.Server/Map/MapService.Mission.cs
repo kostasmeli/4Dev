@@ -170,23 +170,40 @@ public sealed partial class MapService
             // to Wolverine (LegacyOperatorPostForward) or delivers it directly and acks the record only
             // after durable acceptance, so an enqueue outage replays instead of losing the reward.
             var intent = BuildOperatorIntent(recvId, recver, title, message, items, gold, silver, cooper, type, sender);
-            SaveQueue.Append(SaveQueueEntry.ServerPosts([intent]));
-            return EnqueueDbWrite(() => Task.CompletedTask);
+            return JournalOperatorIntent(intent);
         }
         return DeliverLegacyOperatorPostAsync(recvId, recver, title, message, items, gold, silver, cooper, type, sender);
     }
 
-    /// <summary>The frozen, complete form of a server letter: new-item snapshots in distinct slots, a fresh operation id.</summary>
+    /// <summary>Journal-first dispatch shared by <see cref="MailOperator"/> and the GM gift path: appends the
+    /// intent synchronously (the durability boundary), then kicks the drain that forwards/delivers it.</summary>
+    private Task JournalOperatorIntent(OperatorPostIntent intent)
+    {
+        SaveQueue.Append(SaveQueueEntry.ServerPosts([intent]));
+        return EnqueueDbWrite(() => Task.CompletedTask);
+    }
+
+    /// <summary>The frozen, complete form of a server letter: new-item snapshots in distinct slots, a fresh operation id.
+    /// A prebuilt item (GM gift/grant) freezes as the single row instead — every field (level, glow, gem, refine,
+    /// magic, ext, EndTime) rides along with DlId reset to 0 for native minting at delivery, which is
+    /// gameplay-invisible (audit rows and wire packets never carry DlId).</summary>
     private OperatorPostIntent BuildOperatorIntent(uint recvId, string recver, string title, string message,
-        IReadOnlyList<(ItemTemplate Tpl, byte Count)> items, uint gold, uint silver, uint cooper, byte type, string? sender = null)
+        IReadOnlyList<(ItemTemplate Tpl, byte Count)> items, uint gold, uint silver, uint cooper, byte type, string? sender = null, Item? prebuiltItem = null)
     {
         var rows = new List<ItemSaveData>();
-        for (int i = 0; i < items.Count; i++)
+        if (prebuiltItem is not null)
         {
-            var (tpl, count) = items[i];
-            var item = new Item { TemplateId = tpl.ItemId, Count = count, Template = tpl, DuraMax = tpl.DuraMax, DuraCur = tpl.DuraMax };
-            LinkItemAttr(item);
-            rows.Add(BuildItemSave(0, item) with { DlId = 0, StorageType = StoragePost, StorageId = 0, ItemSlot = checked((byte)i) });
+            rows.Add(BuildItemSave(0, prebuiltItem) with { DlId = 0, StorageType = StoragePost, StorageId = 0, ItemSlot = 0 });
+        }
+        else
+        {
+            for (int i = 0; i < items.Count; i++)
+            {
+                var (tpl, count) = items[i];
+                var item = new Item { TemplateId = tpl.ItemId, Count = count, Template = tpl, DuraMax = tpl.DuraMax, DuraCur = tpl.DuraMax };
+                LinkItemAttr(item);
+                rows.Add(BuildItemSave(0, item) with { DlId = 0, StorageType = StoragePost, StorageId = 0, ItemSlot = checked((byte)i) });
+            }
         }
         return new OperatorPostIntent(Guid.NewGuid(), recvId, recver, NetString(title), message, type, gold, silver, cooper, UnixNow(), rows, sender);
     }
