@@ -633,7 +633,7 @@
         "Gameforge/wolverine-mail.json",
         "Database/migrations/046_wolverine_mail.sql"
       ],
-      "detail": "New MailOperator intents are durably accepted by Wolverine SQL transport before the returned Task completes; old version-3 SQL queue letters forward with the same permanent IDs. Native letter/money/items/receipt and World notification outbox commit together. Original operator recovery scenarios plus 14 shared-host SQL checks cover retry, deleted/claimed rewards, rollback and separate-process crashes. This per-letter boundary does not protect a whole war result, every recipient, points, existing-item refunds or active-war restart. Source/images and migrations are deployed; real-client acceptance remains pending.",
+      "detail": "New MailOperator intents are journaled first (save-queue ServerPosts append, since 2026-12-15; previously enqueue-first with the journal only as fallback) and forwarded to Wolverine SQL transport by the drain, which acks the journal record only after durable acceptance; old version-3 SQL queue letters forward with the same permanent IDs. Native letter/money/items/receipt and World notification outbox commit together. Original operator recovery scenarios plus 14 shared-host SQL checks cover retry, deleted/claimed rewards, rollback and separate-process crashes. This per-letter boundary does not protect a whole war result, every recipient, points, existing-item refunds or active-war restart. Source/images and migrations are deployed; real-client acceptance remains pending.",
       "current_deployment_evidence": "Gameforge/deployments/2026-10-30-wolverine.json"
     },
     {
