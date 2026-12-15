@@ -78,7 +78,7 @@
     "restarted": ["mapsvr", "mapsvr2", "mapsvr3"],
     "post_check": "Live re-snapshot: 3538 chart 107 with attr (32617,107) HP 13654; 3557 chart 120 with attr (32611,120) HP 9146; the other five monsters unchanged. TMONATTRCHART rows 11484 -> 11486.",
     "real_client_verified": false,
-    "branch": "fix/23-monster-conflicts (local commit, not pushed yet)"
+    "branch": "fix/23-monster-conflicts"
   },
   "remaining_after_080": "3527, 3546, 3547 (range/conflict), 3595, 3597 (HP range). Damage/defence/EXP/mana stay unverified for all regional monsters; none of the seven has spawns or drops, so these repairs change no live gameplay until #17 recovers populations."
 }

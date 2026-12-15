@@ -70,7 +70,8 @@ Migration 037 is deployed: exact singleton level/HP pairs for 3529 (102/5422) an
 stock rows and verified prices. Original attribute rows and all other combat fields were retained.
 `Gameforge/server-completion/report.html` is the current remaining-content report; `remaining.json`
 and `current/joined.json` contain refreshed IDs. Seven regional level conflicts and both missing
-attribute references remain; 126 missions (121 now that 063 is applied; it adds five without spawns), all 64 related monster populations, loot rules and nine
+attribute references remained at that snapshot (two repaired by migration 080 in Dec 2026; see the
+December 2026 paragraph below); 126 missions (121 now that 063 is applied; it adds five without spawns), all 64 related monster populations, loot rules and nine
 regional portals remain unresolved. Global missing NPCs are now 33, including eight BoW merchants
 whose pricing mode is not implemented. Backups and the frozen pre-037 baseline are under
 `.runtime/gameforge-verified-import/`. Full comparison checked 23,568 old affected rows; 198 other game
@@ -150,7 +151,8 @@ The live deployment passed full chart comparison, idempotent reruns and 24 trans
 creation probes. Current character/inventory/pet/skill/mail data was retained.
 
 Retained monster damage/defence/EXP/mana, non-EXP progression columns, spawns, drops, rates, unsupported quest graphs
-and remaining NPC stock/placement are unverified. Moray's retained EXP remains zero. The website's item
+and remaining NPC stock/placement are unverified. Moray's retained EXP is a later chart value (live
+`wExp` 500 at the Dec 2026 recount), not a publisher-verified figure. The website's item
 power level/default price is derived and must not be equated blindly to the raw item-attribute grade.
 Do not infer an individual level from a published range or map the website's damage to internal attack
 columns without validating that mapping. Matching monster levels do not establish matching HP or other stats.
