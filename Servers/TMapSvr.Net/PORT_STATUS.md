@@ -1,5 +1,7 @@
 # TMapSvr → TMapSvr.Net — Port Status
 
+2026-12-15 cross-map loot relay (issue #50; MapService.LootParty.cs, MapService.LootLottery.cs; `MW_ADDITEM_REQ`/`MW_ADDITEM_ACK` added to TMap.Protocol): a PT_CHIEF taker whose chief session here is not main, and a PT_LOTTERY winner who is not main here, now relay the item through the World (`MW_ADDITEM_ACK` → forwarded `MW_ADDITEM_REQ` → receiver main grants via `GrantMonsterItem` (quest GETITEM check + party notification) and answers `MW_ADDITEMRESULT_ACK`; the origin settles its `PendingItems` entry from `MW_ADDITEMRESULT_REQ` as before — success removes it, failure returns it to the corpse). The lottery relay sets `InvenLock` to the winner (C++ TMonster.cpp:1419) so a failed result refreshes the looter's list. A chief/winner with no session here at all keeps the C++ fall-through. Covered by PartyLootTests (chief relay + settle success/failure, lottery relay, receiver success/full-bags/not-found). Not real-client verified: a live two-channel party chief/lottery take in TClient remains to be played.
+
 2026-12-11 channel servers (issue #16 phase 1; MapService.Channels.cs, MapService.Handoff.cs; migrations 077 and 078): several Map servers run side by side, one per channel
 (TSVRCHART bServerID 1/2/3 = bChannel 1/2/3, each a full copy of the 98 maps; 30 = BoW and 50 = BR are phase 3 and have no container). **Topology:** `ChannelTopology`
 (TMap.Data) is the C++ `CTBLSvrTopoAll` join (TSVRCHART x TCHANNELCHART) held in `TemplateStore.Topology`; `ServerFor(map, x, z, channel)` is `TGetServerID` (unit =
@@ -1435,8 +1437,7 @@ damage half that follows). C++ `OnCS_SKILLUSE_REQ` (CSHandler.cpp:2429).
 
 > **Deferred (documented):** magic/rare option rolls (`MakeSpecialItem` / `bItemMagicOpt`/`bItemRareOpt` — a
 > dropped item is a base item, no durability/glevel/enchants set), ranged picks (`MonChoiceItem`, `wItemID` 0
-> + min/max + country/level filter), pre-built magic items (`bChartType` 0), and the cross-map relay
-> (`SendMW_ADDITEM_ACK`: a chief or lottery winner on another map server leaves the item on the corpse). The take honors the free-slot allocator rather than the client's exact target slot.
+> + min/max + country/level filter), pre-built magic items (`bChartType` 0). The take honors the free-slot allocator rather than the client's exact target slot.
 
 ---
 
@@ -2066,8 +2067,9 @@ is fully local and DB-free-testable.
 > MW relays to the world's `CTParty`, which owns `GenPartyID`/`JoinParty`/`LeaveParty`; that logic belongs in
 > **TWorldSvr.Net**, not the map) and the inbound `MW_PARTYJOIN`/`ATTR`/`DEL` state-writes + client relays; the
 > **loot modes**: PT_HUNTER (`MIT_AUTHORITY` for a non-hunter), PT_LOTTERY, PT_CHIEF (`PartyChiefItemTake`) and PT_ORDER
-> (`MW_PARTYORDERTAKEITEM_ACK`/`_REQ`, `MW_ADDITEMRESULT_ACK`/`_REQ`) are ported (`MapService.LootParty.cs`; only the cross-map
-> `MW_ADDITEM` relay is not); the **party money level-split** is done (`TakeCorpseMoney`); the **party MANSTAT/ATTR** stat/recolor broadcasts (the
+> (`MW_PARTYORDERTAKEITEM_ACK`/`_REQ`, `MW_ADDITEMRESULT_ACK`/`_REQ`, and the cross-map
+> `MW_ADDITEM_ACK`/`_REQ` relay for a non-main chief or lottery winner, issue #50) are ported
+> (`MapService.LootParty.cs`, `MapService.LootLottery.cs`); the **party money level-split** is done (`TakeCorpseMoney`); the **party MANSTAT/ATTR** stat/recolor broadcasts (the
 > world fans MANSTAT to all members across maps); cross-map member exp (`SendMW_MONSTERDIE_ACK`); soulmate +10%;
 > the pcbang/scroll/skill `wBonus`; the party-kill 25-level anti-farm gate. The **client-shown** party cap is 6,
 > the server cap `MAX_PARTY_MEMBER` is 7.
@@ -2483,8 +2485,8 @@ Not needed here:
 - **`DM_*`** — the C++ queues its database calls through its own `DM_*` messages; the .NET handlers call the database
   directly, so each `DM_*` pair is covered where its feature is ported.
 - **Anti-cheat** (HackShield, nProtect, APEX) — no such client packages in this stack.
-- **Map-to-map relays** (`MW_ADDITEM_ACK`/`_REQ` (`MW_PARTYORDERTAKEITEM` and `MW_ADDITEMRESULT` are ported), `MW_MONSTERDIE`, `MW_TAKEMONMONEY`, `MW_DEALITEMERROR`,
-  `MW_RELEASEMAIN`, …) — only between several map servers; this stack runs one.
+- **Map-to-map relays** (`MW_ADDITEM_ACK`/`_REQ`, `MW_PARTYORDERTAKEITEM` and `MW_ADDITEMRESULT` are ported, issue #50), `MW_MONSTERDIE`, `MW_TAKEMONMONEY`, `MW_DEALITEMERROR`,
+  `MW_RELEASEMAIN`, …) — only between several map servers (this stack runs three channel servers; the BoW/BR battle servers remain parked as phase 3 of issue #16).
 - **Empty in C++** — `CS_TOURNAMENTJOINLIST_REQ` / `CS_TOURNAMEMTMATCHLIST_REQ` (commented out).
 - **Empty only in the normal C++ build** — `CS_CASHBOWRESPAWN` / `CS_EXCHANGEBOWBP` / `CS_BOWRANKING` / `CS_LEAVEBATTLEFIELD`
   have bodies under `BOW_COMPILE_MODE` (`Servers/TMapSvr/CSHandler.cpp`, `OnCS_CASHBOWRESPAWN_REQ` and following);

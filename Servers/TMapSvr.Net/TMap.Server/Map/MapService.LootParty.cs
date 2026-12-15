@@ -13,8 +13,10 @@ namespace TMap.Server.Map;
 /// <see cref="Monster.PendingItems"/>; the world names the next member in turn (<c>MW_PARTYORDERTAKEITEM_REQ</c>), who answers with
 /// <c>MW_ADDITEMRESULT_ACK</c>, which comes back as <c>MW_ADDITEMRESULT_REQ</c> to settle the item.</item>
 /// </list>
-/// <para>Not ported: a chief on another map server (the C++ <c>MW_ADDITEM_ACK</c>) — the item stays on the corpse, as for the
-/// lottery. Deliberate deviation: <c>MW_ADDITEMRESULT_REQ</c> settles the pending item before it looks for the player, so a receiver
+/// <para>A chief (or lottery winner) whose session here is not main is relayed through the world
+/// (<c>MW_ADDITEM_ACK</c> → <c>MW_ADDITEM_REQ</c> on his main, <c>MW_ADDITEMRESULT_ACK</c> back here):
+/// the item waits in <see cref="Monster.PendingItems"/> until the result settles it (issue #50).
+/// Deliberate deviation: <c>MW_ADDITEMRESULT_REQ</c> settles the pending item before it looks for the player, so a receiver
 /// who logged out (or a NOTFOUND answer) cannot strand it. Pending items live on the <see cref="Monster"/> and go with it when it despawns (the C++ <c>delete</c>).</para>
 /// </summary>
 public sealed partial class MapService
@@ -53,14 +55,57 @@ public sealed partial class MapService
     /// <summary>C++ <c>PartyChiefItemTake</c>: the chief's bags take the item.</summary>
     private void PartyChiefItemTake(ClientSession chiefSession, Monster mon, Item item)
     {
-        // shortcut: a chief on another map server needs the MW_ADDITEM relay (issue #50); the item stays on the corpse.
-        if (!chiefSession.IsMain || chiefSession.Char is not { } chief) return;
+        if (chiefSession.Char is not { } chief) return;
+        if (!chiefSession.IsMain)
+        {
+            // C++ else branch: the chief's main is on another map server — relay via the world (issue #50).
+            SendAddItemAck(chief.CharId, chiefSession.Key, chiefSession.Channel, chief.MapId, mon, item);
+            mon.CorpseInven.Items.Remove(item);
+            mon.PendingItems.Add(item);
+            return;
+        }
         if (!CanPush(chief, new[] { item })) { SendCS_MONITEMTAKE_ACK(chiefSession, MonItemTakeResult.FullInven); return; }
         mon.CorpseInven.Items.Remove(item);
         GrantMonsterItem(chiefSession, chief, item, 0);
         SendCS_MONITEMTAKE_ACK(chiefSession, MonItemTakeResult.Success);
         SendCS_GETITEM_ACK(chiefSession, item, chief.CharId);
         PartyMonItemTake(chiefSession, chief, item);
+    }
+
+    /// <summary>C++ <c>SendMW_ADDITEM_ACK</c> (SSSender.cpp:3411): ask the world to grant the item on the
+    /// receiver's main server. Both C++ callers send inventory 0 / <c>INVALID_SLOT</c> (auto-place).</summary>
+    private void SendAddItemAck(uint charId, uint key, byte channel, ushort mapId, Monster mon, Item item)
+    {
+        var w = new PacketWriter(Msg.MW_ADDITEM_ACK);
+        w.WriteUInt32(charId); w.WriteUInt32(key); w.WriteByte(_opt.ServerId); w.WriteByte(channel);
+        w.WriteUInt16(mapId); w.WriteUInt32(mon.Id); w.WriteByte(0); w.WriteByte(Proto.InvalidSlot);
+        WriteMapItem(w, item);
+        _world.Send(w);
+    }
+
+    /// <summary>C++ <c>OnMW_ADDITEM_REQ</c> (SSHandler.cpp:9831): grant a relayed loot item on the receiver's
+    /// main and answer the world; the origin server settles its pending item from the result.</summary>
+    private void OnMW_ADDITEM_REQ(PacketReader r)
+    {
+        uint charId = r.ReadUInt32(), key = r.ReadUInt32();
+        byte serverId = r.ReadByte(), channel = r.ReadByte();
+        ushort mapId = r.ReadUInt16();
+        uint monId = r.ReadUInt32();
+        r.ReadByte(); r.ReadByte();   // bInven/bSlot: both C++ callers send 0/INVALID_SLOT (auto-place)
+        var item = ReadMapItem(r);
+        byte wantSlot = item?.ItemSlot ?? Proto.InvalidSlot;
+        void Answer(MonItemTakeResult result)
+        {
+            var w = new PacketWriter(Msg.MW_ADDITEMRESULT_ACK);
+            w.WriteUInt32(charId); w.WriteUInt32(key); w.WriteByte(serverId); w.WriteByte(channel); w.WriteUInt16(mapId);
+            w.WriteUInt32(monId); w.WriteByte(wantSlot); w.WriteByte((byte)result);
+            _world.Send(w);
+        }
+        if (FindPlayer(charId, key) is not { IsMain: true, Char: { } ch } s || item is null) { Answer(MonItemTakeResult.NotFound); return; }
+        if (!CanPush(ch, new[] { item })) { Answer(MonItemTakeResult.FullInven); return; }
+        GrantMonsterItem(s, ch, item, monId);
+        if (ch.GetPartyId() != 0) PartyMonItemTake(s, ch, item);
+        Answer(MonItemTakeResult.Success);
     }
 
     /// <summary>C++ <c>OnMW_PARTYORDERTAKEITEM_REQ</c> (SSHandler.cpp:9979): this member is next in turn for the item.</summary>
