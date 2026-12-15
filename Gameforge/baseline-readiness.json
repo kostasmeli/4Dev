@@ -905,6 +905,22 @@
     ],
     "notes": "Damage/defence/EXP/mana remain unverified for all regional monsters (Moray's retained EXP note in AGENTS.md predates later chart values; live wExp for 801 is 500). None of the seven conflicted monsters has spawns or drops, so 080 changes no live gameplay until issue #17 recovers populations."
   },
+  "missing_global_ids": {
+    "evidence": "Gameforge/missing-global-ids-20261215.json",
+    "tool": "Tools/GameforgeReference/audit_missing_global_ids.py",
+    "implemented": true,
+    "deployed": false,
+    "scope": "Read-only recount of original-client IDs with no SQL chart row (quests, NPC placements, monsters, items, skills), December 2026 pin vs live chart. No chart rows are added by this audit: client files alone lack the server-side attributes/stats/stock/spawns a safe row needs.",
+    "counts": {
+      "quests": {"previous_october": 2506, "now": 2451, "delta": "55 present since October (Gor activation/training ids, regional 11245+ helpers from migration 063 and related content migrations); 0 newly missing"},
+      "npcs": {"previous_october": 33, "now": 32, "delta": "9 present since October (exactly migration 064's portal NPCs); 8 newly missing are December-patch additions to TNPC00000003.tcd (+559 B: 19004-19008 Gerti/Hilde/Poldi/Rups/Gundel) and TNPC08980000/08990000.tcd (+178/+90 B: 19001 Fridl, 19002 Franzl, 19003 Fredl on festival maps 2200/2201)"},
+      "monsters": {"previous_october": 133, "now": 133, "delta": "identical set"},
+      "items": {"previous_october": 37, "now": 37, "delta": "identical set"},
+      "skills": {"previous_october": 48, "now": 48, "delta": "identical set"}
+    },
+    "quest_type_breakdown": {"0_disabled": 998, "7_completion": 538, "8_mission": 434, "19": 189, "13": 92, "5": 52, "4": 37, "12": 27, "3": 23, "16": 16, "14": 14, "6": 13, "9": 11, "18_recipe": 4, "17": 2, "15": 1},
+    "notes": "The 434 missing type-8 missions include the regional (121 after migration 063), Gor (20) and other-region/event missions tracked by issues #17/#18/#20; restoring any of them needs graph/reward/spawn evidence beyond this ID recount. The 8 BoW merchants remain among the 32 missing NPCs (BB merchant pricing mode unimplemented, servers 30/50 parked)."
+  },
   "channel_servers": {
     "evidence": "Servers/TMapSvr.Net/PORT_STATUS.md (2026-12-11 channel servers)",
     "migrations": [
