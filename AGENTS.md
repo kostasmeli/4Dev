@@ -79,6 +79,16 @@ tables and 69 global tables were retained. Probes used the actual deployed DLL a
 purchases, two monster level/HP pairs, mapped monster fields and 12 existing deliveries without SQL
 gameplay writes. Map restarted and loaded 2,755 NPCs. No graphical playthrough was performed.
 
+Migrations 065–078 are deployed (December 2026): GM test-gift catalogue/glow/iconless variants and the
+audited GM item-grant log (065–068), auction bidder-scope and post/auction operation receipts, castle
+settlement journal, castle stat/EXP settlement marker, cash-item back operation and CashBonus kind (069–074), castle war resume after
+Map restart (075), fort/mission/Sky Garden war resume (076), the character save fence (077) and the
+channel-server topology with one Map server per channel (078; issue #16 phase 1). Per-migration notes are
+in `Database/migrations/README.md`; deployment records are in `Gameforge/deployments/2026-12-09-*.json`,
+`2026-12-10-*.json` and `2026-12-11-*.json` (065–068 are evidenced in `docs/development/gm-item-grant.md`
+and the Dec-09 persistence record). The full .NET suite was verified 2026-12-14: build 0 warnings/errors, 2,618
+passed / 0 failed / 10 SQL-gated skipped.
+
 December 2026 recounts (reference client restored, new pin in `Gameforge/reference.json`): migration 079
 repairs Braise 22273's deferred position; migration 080 applies the 037 clone pattern to the two remaining
 exact-singleton regional monsters (3538: 107/13654, 3557: 120/9146). Five conflicts remain: 3527/3546
