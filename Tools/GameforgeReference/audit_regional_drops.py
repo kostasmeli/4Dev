@@ -53,8 +53,10 @@ def main():
     def pool(rows, country_mode):
         out = set()
         for row in rows:
+            if row["wWeight"] == 0:
+                continue  # zero-width in the weighted corpse-slot pick: never selected
             if row["bChartType"] == 0:
-                continue  # prebuilt-magic rows: not part of the item-pool comparison
+                continue  # prebuilt-magic rows (TQUESTITEMCHART): not part of the item-pool comparison
             if row["wItemID"]:
                 if row["wItemID"] in items:
                     out.add(row["wItemID"])
@@ -93,8 +95,10 @@ def main():
         kind_templates[m["wKind"]].append(mid)
 
     # Validation on monsters present in BOTH publisher loot and live drop rows.
+    # Modes follow MonChoiceItem exactly: Peace and Broa (B) looters both get the
+    # all-countries pool; a country-1 (Valorian) looter gets country-1 + neutral.
     validation = []
-    for mode in ("peace", 1, 2):
+    for mode in ("peace", 1):
         for mid, pub in sorted(pub_by_mon.items()):
             templates = [t for t in ([mid] if mid in rows_by_mon else []) + kind_templates.get(mid, []) if t in rows_by_mon]
             templates = list(dict.fromkeys(templates))
@@ -107,6 +111,7 @@ def main():
             union = len(pools | set(pub))
             validation.append({
                 "monster": mid, "mode": str(mode), "templates": templates,
+                "template_levels": {str(t): mons[t]["bLevel"] for t in templates},
                 "pool_size": len(pools), "publisher_size": len(pub), "intersection": inter,
                 "jaccard": round(inter / union, 4) if union else 0,
             })
@@ -151,9 +156,11 @@ def main():
         "issue": 17,
         "method": (
             "Pool semantics from MapService.Drops.cs MonChoiceItem (group=bChartType, DropLevel band, "
-            "id range, InitState!=0, country filter; peace-looter pool). Validated on the only "
-            "publisher-listed monster with live drop rows (kind 3571, templates 30160/30281), then "
-            "every distinct live signature scored against every dropless regional kind's publisher set."
+            "id range, InitState!=0, country filter, wWeight!=0 rows only; bChartType==0 prebuilt-magic "
+            "rows excluded as they drop TQUESTITEMCHART entries, not TITEMCHART items; Peace/Broa looters "
+            "share the all-countries pool). Validated on the only publisher-listed monster with live drop "
+            "rows (kind 3571, templates 30160/30281 at levels 20/30), then every distinct live signature "
+            "scored against every dropless regional kind's publisher set."
         ),
         "validation_own_rows_vs_publisher": validation,
         "publisher_set_diagnostics": {
@@ -163,15 +170,25 @@ def main():
             "item_level_window_sample": {str(k): pub_levels[k] for k in sorted(pub_levels)[:5]},
             "note": "Publisher sets are near-identical ~1005-item pools (item levels 0-34) regardless of monster level (90-140): generic website pools, not per-monster drop tables.",
         },
-        "live_signatures": {"distinct": len(signatures), "monsters_with_rows": len(rows_by_mon)},
+        "live_signatures": {
+            "distinct": len(signatures),
+            "monsters_with_rows": len(rows_by_mon),
+            "level_ge_90": {
+                "cut": "TMONSTERCHART.bLevel >= 90 among monsters with drop rows (orphan wMonID rows without a monster-chart entry excluded)",
+                "monsters": sum(1 for mid in rows_by_mon if mons.get(mid, {}).get("bLevel", 0) >= 90),
+                "distinct_signatures": len({signature(rows_by_mon[mid]) for mid in rows_by_mon if mons.get(mid, {}).get("bLevel", 0) >= 90}),
+            },
+        },
         "dropless_kinds": dropless,
         "best_signature_per_dropless_kind": {str(k): v for k, v in best.items()},
         "conclusion": (
             "Not reconstructable without inventing data. Publisher memberships carry no per-monster "
-            "signal (near-identical sets; validation Jaccard 0.156 for the one monster with live rows), "
-            "and live high-level monsters use 10 distinct row-set signatures with no way to assign one "
-            "to a regional kind from available evidence. Copying a sibling signature wholesale would "
-            "fabricate probabilities. Revisit only with official drop-rate captures or publisher "
+            "signal (near-identical sets; validation Jaccard "
+            f"{next((v['jaccard'] for v in validation if v['mode'] == 'peace'), 'n/a')} "
+            "for the one monster with live rows), and live monsters use hundreds of distinct "
+            "row-set signatures (see live_signatures) with no way to assign one to a regional kind "
+            "from available evidence. Copying a sibling signature wholesale would fabricate "
+            "probabilities. Revisit only with official drop-rate captures or publisher "
             "per-monster probability data."
         ),
     }

@@ -2,7 +2,7 @@
  "schema": 1,
  "date": "2026-12-15",
  "issue": 17,
- "method": "Pool semantics from MapService.Drops.cs MonChoiceItem (group=bChartType, DropLevel band, id range, InitState!=0, country filter; peace-looter pool). Validated on the only publisher-listed monster with live drop rows (kind 3571, templates 30160/30281), then every distinct live signature scored against every dropless regional kind's publisher set.",
+ "method": "Pool semantics from MapService.Drops.cs MonChoiceItem (group=bChartType, DropLevel band, id range, InitState!=0, country filter, wWeight!=0 rows only; bChartType==0 prebuilt-magic rows excluded as they drop TQUESTITEMCHART entries, not TITEMCHART items; Peace/Broa looters share the all-countries pool). Validated on the only publisher-listed monster with live drop rows (kind 3571, templates 30160/30281 at levels 20/30), then every distinct live signature scored against every dropless regional kind's publisher set.",
  "validation_own_rows_vs_publisher": [
   {
    "monster": 3571,
@@ -11,6 +11,10 @@
     30160,
     30281
    ],
+   "template_levels": {
+    "30160": 20,
+    "30281": 30
+   },
    "pool_size": 172,
    "publisher_size": 1004,
    "intersection": 159,
@@ -23,22 +27,14 @@
     30160,
     30281
    ],
+   "template_levels": {
+    "30160": 20,
+    "30281": 30
+   },
    "pool_size": 100,
    "publisher_size": 1004,
    "intersection": 87,
    "jaccard": 0.0855
-  },
-  {
-   "monster": 3571,
-   "mode": "2",
-   "templates": [
-    30160,
-    30281
-   ],
-   "pool_size": 28,
-   "publisher_size": 1004,
-   "intersection": 15,
-   "jaccard": 0.0147
   }
  ],
  "publisher_set_diagnostics": {
@@ -75,7 +71,12 @@
  },
  "live_signatures": {
   "distinct": 384,
-  "monsters_with_rows": 2114
+  "monsters_with_rows": 2114,
+  "level_ge_90": {
+   "cut": "TMONSTERCHART.bLevel >= 90 among monsters with drop rows (orphan wMonID rows without a monster-chart entry excluded)",
+   "monsters": 45,
+   "distinct_signatures": 9
+  }
  },
  "dropless_kinds": [
   3527,
@@ -785,5 +786,5 @@
    "publisher_items": 0
   }
  },
- "conclusion": "Not reconstructable without inventing data. Publisher memberships carry no per-monster signal (near-identical sets; validation Jaccard 0.156 for the one monster with live rows), and live high-level monsters use 10 distinct row-set signatures with no way to assign one to a regional kind from available evidence. Copying a sibling signature wholesale would fabricate probabilities. Revisit only with official drop-rate captures or publisher per-monster probability data."
+ "conclusion": "Not reconstructable without inventing data. Publisher memberships carry no per-monster signal (near-identical sets; validation Jaccard 0.1563 for the one monster with live rows), and live monsters use hundreds of distinct row-set signatures (see live_signatures) with no way to assign one to a regional kind from available evidence. Copying a sibling signature wholesale would fabricate probabilities. Revisit only with official drop-rate captures or publisher per-monster probability data."
 }

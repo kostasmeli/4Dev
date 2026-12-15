@@ -20,6 +20,7 @@
     ],
     "parent_chain_low_word_matches_battlezone_id": false,
     "spawn_local_ids_for_map": [
+     0,
      101
     ],
     "spawn_dwRegion_for_map": [
@@ -36,6 +37,7 @@
     ],
     "parent_chain_low_word_matches_battlezone_id": false,
     "spawn_local_ids_for_map": [
+     0,
      108
     ],
     "spawn_dwRegion_for_map": [
@@ -52,6 +54,7 @@
     ],
     "parent_chain_low_word_matches_battlezone_id": false,
     "spawn_local_ids_for_map": [
+     0,
      102
     ],
     "spawn_dwRegion_for_map": [
@@ -68,6 +71,7 @@
     ],
     "parent_chain_low_word_matches_battlezone_id": false,
     "spawn_local_ids_for_map": [
+     0,
      103
     ],
     "spawn_dwRegion_for_map": [
@@ -84,6 +88,7 @@
     ],
     "parent_chain_low_word_matches_battlezone_id": false,
     "spawn_local_ids_for_map": [
+     0,
      104
     ],
     "spawn_dwRegion_for_map": [
@@ -100,6 +105,7 @@
     ],
     "parent_chain_low_word_matches_battlezone_id": false,
     "spawn_local_ids_for_map": [
+     0,
      105
     ],
     "spawn_dwRegion_for_map": [
@@ -116,6 +122,7 @@
     ],
     "parent_chain_low_word_matches_battlezone_id": false,
     "spawn_local_ids_for_map": [
+     0,
      106
     ],
     "spawn_dwRegion_for_map": [
@@ -132,6 +139,7 @@
     ],
     "parent_chain_low_word_matches_battlezone_id": false,
     "spawn_local_ids_for_map": [
+     0,
      107
     ],
     "spawn_dwRegion_for_map": [
@@ -665,396 +673,524 @@
     "dwQuestID": 7613,
     "bRewardType": 1,
     "dwRewardID": 17820,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7613,
     "bRewardType": 6,
     "dwRewardID": 20160,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7613,
     "bRewardType": 9,
     "dwRewardID": 1656,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7614,
     "bRewardType": 2,
     "dwRewardID": 9458,
-    "bCount": 1
+    "bCount": 1,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7625,
     "bRewardType": 1,
     "dwRewardID": 53460,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7625,
     "bRewardType": 6,
     "dwRewardID": 33120,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7625,
     "bRewardType": 9,
     "dwRewardID": 5004,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7626,
     "bRewardType": 2,
     "dwRewardID": 9461,
-    "bCount": 1
+    "bCount": 1,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7629,
     "bRewardType": 1,
     "dwRewardID": 65340,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7629,
     "bRewardType": 6,
     "dwRewardID": 36900,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7629,
     "bRewardType": 9,
     "dwRewardID": 6084,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7630,
     "bRewardType": 2,
     "dwRewardID": 9462,
-    "bCount": 1
+    "bCount": 1,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7633,
     "bRewardType": 1,
     "dwRewardID": 77220,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7633,
     "bRewardType": 6,
     "dwRewardID": 39960,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7633,
     "bRewardType": 9,
     "dwRewardID": 7200,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7634,
     "bRewardType": 2,
     "dwRewardID": 9463,
-    "bCount": 1
+    "bCount": 1,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7645,
     "bRewardType": 1,
     "dwRewardID": 29700,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7645,
     "bRewardType": 6,
     "dwRewardID": 25920,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7645,
     "bRewardType": 9,
     "dwRewardID": 2772,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7646,
     "bRewardType": 2,
     "dwRewardID": 9459,
-    "bCount": 1
+    "bCount": 1,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7649,
     "bRewardType": 1,
     "dwRewardID": 41580,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7649,
     "bRewardType": 6,
     "dwRewardID": 29700,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7649,
     "bRewardType": 9,
     "dwRewardID": 3888,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7650,
     "bRewardType": 2,
     "dwRewardID": 9460,
-    "bCount": 1
+    "bCount": 1,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7653,
     "bRewardType": 1,
     "dwRewardID": 53460,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7653,
     "bRewardType": 6,
     "dwRewardID": 33120,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7653,
     "bRewardType": 9,
     "dwRewardID": 5004,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7654,
     "bRewardType": 2,
     "dwRewardID": 9461,
-    "bCount": 1
+    "bCount": 1,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7657,
     "bRewardType": 1,
     "dwRewardID": 65340,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7657,
     "bRewardType": 6,
     "dwRewardID": 36900,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7657,
     "bRewardType": 9,
     "dwRewardID": 6084,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7658,
     "bRewardType": 2,
     "dwRewardID": 9462,
-    "bCount": 1
+    "bCount": 1,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7661,
     "bRewardType": 1,
     "dwRewardID": 77220,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7661,
     "bRewardType": 6,
     "dwRewardID": 39960,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7661,
     "bRewardType": 9,
     "dwRewardID": 7200,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7662,
     "bRewardType": 2,
     "dwRewardID": 9463,
-    "bCount": 1
+    "bCount": 1,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7665,
     "bRewardType": 1,
     "dwRewardID": 89100,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7665,
     "bRewardType": 6,
     "dwRewardID": 42480,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7665,
     "bRewardType": 9,
     "dwRewardID": 8316,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7666,
     "bRewardType": 2,
     "dwRewardID": 9464,
-    "bCount": 1
+    "bCount": 1,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7669,
     "bRewardType": 1,
     "dwRewardID": 100980,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7669,
     "bRewardType": 6,
     "dwRewardID": 49140,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7669,
     "bRewardType": 9,
     "dwRewardID": 9432,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7670,
     "bRewardType": 2,
     "dwRewardID": 9465,
-    "bCount": 1
+    "bCount": 1,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7702,
     "bRewardType": 1,
     "dwRewardID": 17820,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7702,
     "bRewardType": 6,
     "dwRewardID": 20160,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7702,
     "bRewardType": 9,
     "dwRewardID": 1656,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7703,
     "bRewardType": 2,
     "dwRewardID": 9458,
-    "bCount": 1
+    "bCount": 1,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7707,
     "bRewardType": 1,
     "dwRewardID": 29700,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7707,
     "bRewardType": 6,
     "dwRewardID": 25920,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7707,
     "bRewardType": 9,
     "dwRewardID": 2772,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7708,
     "bRewardType": 2,
     "dwRewardID": 9459,
-    "bCount": 1
+    "bCount": 1,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7712,
     "bRewardType": 1,
     "dwRewardID": 41580,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7712,
     "bRewardType": 6,
     "dwRewardID": 29700,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7712,
     "bRewardType": 9,
     "dwRewardID": 3888,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7713,
     "bRewardType": 2,
     "dwRewardID": 9460,
-    "bCount": 1
+    "bCount": 1,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7724,
     "bRewardType": 1,
     "dwRewardID": 89100,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7724,
     "bRewardType": 6,
     "dwRewardID": 42480,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7724,
     "bRewardType": 9,
     "dwRewardID": 8316,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7725,
     "bRewardType": 2,
     "dwRewardID": 9464,
-    "bCount": 1
+    "bCount": 1,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7729,
     "bRewardType": 1,
     "dwRewardID": 100980,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7729,
     "bRewardType": 6,
     "dwRewardID": 49140,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7729,
     "bRewardType": 9,
     "dwRewardID": 9432,
-    "bCount": 0
+    "bCount": 0,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    },
    {
     "dwQuestID": 7730,
     "bRewardType": 2,
     "dwRewardID": 9465,
-    "bCount": 1
+    "bCount": 1,
+    "bTakeMethod": 1,
+    "bTakeData": 0
    }
   ],
   "example_reward_item": "9458 'First Mission Map Receipt' (per-mission receipt items; bType 41)"
  },
  "firing_semantics_from_leaked_cpp": {
   "type12_chaptermsg": "CQuestChapterMsg::ExecQuest sends CS_CHAPTERMSG_ACK(questId) to the fired player only (QuestChapterMsg.cpp).",
-  "type17_sendpost": "CQuestSendPost::ExecQuest mails the reward items (prob-gated per reward row) to the fired player (QuestSendPost.cpp).",
+  "type17_sendpost": "CQuestSendPost::ExecQuest mails the reward items to the fired player (QuestSendPost.cpp; RM_PROB rows would be prob-gated by bTakeData, but all 16 type-17 reward rows are bTakeMethod=1/always-take — see rewards projection).",
   "net_dispatch": "MapService.Quest.cs CheckQuest/TriggerQuests dispatch generically on (triggerType, triggerId); no caller passes trigger type 13. OnCS_QUESTEXEC_REQ explicitly rejects client-fired SendPost quests with non-talk triggers (line 1132)."
  },
  "producer_search": {
-  "leaked_cpp_tree": "WARREGION/TT_WARREGION: zero matches in Servers/**/*.cpp,*.h (whole tree searched 2026-12-15). Closest war-end code: MissionReward (TMapSvr.cpp:10047) mails wNormalItem x5 to winning-country players on the map at OCCUPY_ACCEPT; no quest firing.",
+  "leaked_cpp_tree": "WARREGION/TT_WARREGION: zero matches across Servers/ *.cpp and *.h (rg --glob '*.cpp' --glob '*.h', whole tree searched 2026-12-15). Closest war-end code: MissionReward (TMapSvr.cpp:10047) mails wNormalItem x5 to winning-country players on the map at OCCUPY_ACCEPT; no quest firing.",
   "net_tree": "One comment reference (MapService.Quest.cs:27). No dispatch call with trigger 13.",
   "publisher": "No records for quests 7614/7672 in Gameforge/combined-evidence/joined.json; no client TString records for the chain in client-drafts.json.",
   "pinned_client_trigger_ids": "not separately decoded in this study; SQL chart values used (inherited chart)."
