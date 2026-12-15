@@ -137,6 +137,8 @@ Migration 094 (issue #18 slice H, deployed 2026-12-15) restores the 15-mission c
 with the issue #38 text pass.
 Migration 100 (issue #22) restores missing RT_SOUL reward rows for 1,236 quests from the
 pinned client (zero amount conflicts client-wide); TT_WARREGION templates stay blocked.
+Migration 101 (deployed 2026-12-15) restores quest 11174, completing the regional missing
+list (126/126 have SQL rows).
 The issue #21 recount (`Gameforge/missing-global-ids-20261215.json`) finds 2,451 quests, 32 NPCs, 133
 monsters, 37 items and 48 skills still without SQL rows; no rows were added by the recount itself.
 

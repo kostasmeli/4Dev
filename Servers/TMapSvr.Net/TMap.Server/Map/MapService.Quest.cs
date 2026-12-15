@@ -20,10 +20,10 @@ namespace TMap.Server.Map;
 public sealed partial class MapService
 {
     // TODO(QUESTENGINE_BASELINE) — zbývající práce podle auditu z 2026-10-30:
-    // 1. RT_SOUL používá samostatnou číselnou odměnu a stávající lištu/CS_EXP_ACK.
+    // 1. RT_SOUL používá samostatnou číselnou odměnu a stávající lištu/CS_EXP_ACK
+    //    (implementováno; chybějící řádky odměn doplněny migrací 100).
     //    Soul je dočasná hodnota resetovaná při odhlášení; dokončení questu zůstává v SQL.
-    //    Ověření cílovým klientem viz Gameforge/gor-remaining-quests.json.
-    // 2. TT_WARREGION: 16 poštovních questů bez doloženého producenta události.
+    // 2. TT_WARREGION: 24 poštovních questů (trigger 13) bez doloženého producenta události.
     //    Neodvozovat automaticky pravidla z dobývání; nejprve ověřit kompatibilní zdroj.
     // 3. Obnova světových akcí v pokračování questové pošty: Teleport, Switch, SpawnMon,
     //    DieMon, DropItem, Regen. Běžné handlery existují, ale v poštovním pokračování
