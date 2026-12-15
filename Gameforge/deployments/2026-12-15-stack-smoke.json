@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "date": "2026-12-15",
+  "scope": "Stack smoke test after Docker Desktop was started on 2026-12-15 (containers auto-started via restart unless-stopped). Recorded from the session's docker compose ps/logs/port checks; no code or database changes were made by this check itself. It ran before migrations 079 and 080 were applied later the same day.",
+  "source_base_commit": "21e71f8 (main at smoke time; deployed images built 2026-12-11)",
+  "checks": {
+    "mssql_importer": "Exited (0); log ends 'Import + migrations complete.' with every migration through 078 already applied and no pending migrations.",
+    "warnings_errors_since_restart": {
+      "loginsvr": 0,
+      "worldsvr": 0,
+      "mapsvr": 0,
+      "mapsvr2": 0,
+      "mapsvr3": 0,
+      "controlsvr": 0,
+      "patchsvr": 0
+    },
+    "healthy_log_lines": [
+      "loginsvr: 'Login server listening on port 4816.'",
+      "worldsvr: Map server registered id=1 channels=[1], id=2 channels=[2], id=3 channels=[3]; Control server registered; Wolverine agent started (node 1096)",
+      "mapsvr: 'Indexed 6478 quests.' / listening 5816 / 'Announced to world: server 1, channels [1]'",
+      "mapsvr2: listening 5819 / announced server 2, channels [2]",
+      "mapsvr3: listening 5820 / announced server 3, channels [3]; Wolverine node 1097 leadership",
+      "controlsvr: Registered with TWORLD_GSP, TMAP_GSP, TMAP2_GSP, TMAP3_GSP",
+      "patchsvr: 'Patch server listening on port 3716.' db=live"
+    ],
+    "host_ports_reachable": [4816, 5816, 5819, 5820, 3716, 3615, 8025, 11433],
+    "host_ports_not_published_by_design": [3816]
+  },
+  "notes": [
+    "Port 3816 (World) is container-internal only in docker-compose.yml; Map servers reach it over the compose network. Its host-side TcpTestSucceeded=False is expected.",
+    "This smoke test does not verify gameplay, channel change in the real client, or scheduled-mail delivery; migrations 079/080 were applied and Map-restart-verified separately the same day (see their evidence files)."
+  ]
+}
