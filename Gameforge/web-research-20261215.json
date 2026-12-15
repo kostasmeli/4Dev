@@ -18,11 +18,11 @@
   },
   "level_curves": {
     "skill_points": "Official guide (en/de/fr.4story.gameforge.com/game/guide/17/skills): 'Every two levels you receive new points' — pattern only, no amounts or per-level table. Talent planner total remains 142 (en.4story.gameforge.com/skills/planner). No official per-level skill-point/fee/PvP chart found on the web.",
-    "exp_table": "Long-standing official-forum cumulative EXP tables (GR forum thread 251, CZ forum thread 546) match the deployed dwEXP values already restored by migration 035 (e.g. level 90 total 54,007,046; 90->91 need 3,990,163). No new data; confirms 035.",
+    "exp_table": "Long-standing official-forum cumulative EXP tables (GR forum thread 251, CZ forum thread 546) match the deployed dwEXP values already restored by migration 035, under target-level cumulative semantics (live dwEXP[89]=54,007,046 = cumulative to reach 90; dwEXP[90]=57,997,209 to reach 91; difference 3,990,163). The GR thread has small transcription divergences vs deployed/CZ at levels 89 (…254 vs …245), 139 (398,775,375 vs 398,775,475) and 140 (409,663,067 vs 409,633,067) — the level-90 example is unaffected and the 'confirms 035' conclusion stands. No new data.",
     "verdict": "#24 stays blocked on a publisher chart; web research found no additional curve data."
   },
-  "drops": "EN publisher monster pages list the same Frequent/Unusual/Rare membership labels as the captured CZ pages (e.g. details/3542, /3554, /3558) — no numeric chances anywhere. Nothing new for #17.",
-  "tt_warregion": "No official documentation of a war-region quest producer found on the web (guides/wiki/forum searches). Nothing new for #22.",
+  "drops": "EN publisher monster pages list the same Frequent/Unusual/Rare membership labels as the captured CZ pages — no numeric chances anywhere. Nothing new for #17. Example pages fetched 2026-12-15: https://en.4story.gameforge.com/monster/details/3542 (Lord of the Flames Pyroton), /3554 (Skeleton Lord Modred), /3558 (Dauntless Asmodeus), /3531 (Infected Alpha Wolf).",
+  "tt_warregion": "No official documentation of a war-region quest producer found on the web. Nothing new for #22. Searches run 2026-12-15: '4Story skill points per level', '4Story monster database drop rates Anbari Undred', 'wiki.4classic.eu level chart' (excluded, private server), plus guide/wiki/forum terms for war-region/mission-occupy quest mail.",
   "excluded_sources": [
     "4auroria.com wiki (private server; publishes its own drop chances 'ohne Event-Boni' — custom rates, not Gameforge)",
     "wiki.4classic.eu (private server, level cap 90 classic ruleset; guide text mirrors the official guide but is not publisher evidence)"

@@ -17,7 +17,7 @@ Everything needed to run, change and administer 4Dev locally. Start with
 | Development | [Game client](development/client.md) | Building, running and configuring `TClient.exe` |
 | Development | [Client language](development/client.md#client-language) | English client text, draft translations and the restore tools |
 | Development | [GM item grant](development/gm-item-grant.md) | Happy "Grant item" editor: build an item and mail it to an online player, audited |
-| Development | [Real-client checklist](development/real-client-checklist.md) | Implemented-but-unverified features to tick off in the real client (issues #1/#2/#3/#51/#55) |
+| Development | [Real-client checklist](development/real-client-checklist.md) | Implemented-but-unverified features to tick off in the real client (issues #1/#2/#3/#16/#51/#55) |
 | Admin | [GM and operators](admin/gm-and-operators.md) | Happy console, operator levels, in-game GMs, player accounts |
 | Tools | [WEB item browser](tools/web-item-browser.md) | The item catalogue site in `WEB/` |
 
