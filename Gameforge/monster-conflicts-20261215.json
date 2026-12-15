@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "date": "2026-12-15",
+  "issue": 23,
+  "scope": "Recount of the seven regional monster level conflicts from Gameforge/server-completion/remaining.json against the live chart (through migration 080) and the captured publisher singleton/range evidence in Gameforge/combined-evidence/joined.json. Damage/defence/EXP/mana and spawns/drops remain unverified and unchanged.",
+  "snapshot": "Live TGame_gsp via Tools/GameforgeReference/sql_snapshot.py (TMONSTERCHART 3707 rows; TMONATTRCHART 11484 rows before 080, 11486 after). Attribute identity is the composite (wID, bLevel) pair, as in migration 037.",
+  "monsters": [
+    {
+      "id": 3527,
+      "name": "Infected Toucan",
+      "publisher_level": "101-102 (range)",
+      "publisher_hp": "5264-5422 (range)",
+      "sql_before": {"chart_level": 90, "attr": [32601, 90], "attr_hp": 88802},
+      "disposition": "blocked_range_only",
+      "reason": "No individual level/HP can be inferred from a published range; shared attr 32601 is referenced by 308 monsters. No change."
+    },
+    {
+      "id": 3538,
+      "name": "Guardian",
+      "publisher_level": "107 (singleton, detail and catalogue agree)",
+      "publisher_hp": "13654 (singleton)",
+      "sql_before": {"chart_level": 90, "attr": [32617, 90], "attr_pair_exists": false, "attr_family_levels": [80]},
+      "disposition": "repaired_migration_080",
+      "repair": "Cloned attr (32617,80) to (32617,107) with dwMaxHP 13654 (all other fields retained from the family's own row, migration 037 pattern); monster chart bLevel 90 -> 107. 32617's sole referrer is 3538.",
+      "sql_after": {"chart_level": 107, "attr": [32617, 107], "attr_hp": 13654}
+    },
+    {
+      "id": 3546,
+      "name": "Revenant Anbari Soldier",
+      "publisher_level": "112-113 (range)",
+      "publisher_hp": "7287-7506 (range)",
+      "sql_before": {"chart_level": 90, "attr": [32601, 90], "attr_hp": 88802},
+      "disposition": "blocked_range_only",
+      "reason": "Range only; no individual values inferred. No change."
+    },
+    {
+      "id": 3547,
+      "name": "Revenant Anbari Soldier",
+      "publisher_level": "112-113 detail vs 113-114 catalogue (sources disagree)",
+      "publisher_hp": "7287-7506 (range)",
+      "sql_before": {"chart_level": 90, "attr": [32601, 90], "attr_hp": 88802},
+      "disposition": "blocked_range_and_source_conflict",
+      "reason": "Publisher catalogue and detail disagree and both are ranges. No change."
+    },
+    {
+      "id": 3557,
+      "name": "Crimson Devilwing",
+      "publisher_level": "120 (singleton, detail and catalogue agree)",
+      "publisher_hp": "9146 (singleton)",
+      "sql_before": {"chart_level": 83, "attr": [32611, 83], "attr_pair_exists": false, "attr_family_levels": [90]},
+      "disposition": "repaired_migration_080",
+      "repair": "Cloned attr (32611,90) to (32611,120) with dwMaxHP 9146 (other fields retained); monster chart bLevel 83 -> 120. 32611 has five other referrers, all chart level 83 and untouched; their missing (32611,83) pair is a pre-existing separate issue.",
+      "sql_after": {"chart_level": 120, "attr": [32611, 120], "attr_hp": 9146}
+    },
+    {
+      "id": 3595,
+      "name": "Patrol",
+      "publisher_level": "115 (singleton)",
+      "publisher_hp": "13212-15615 (range)",
+      "sql_before": {"chart_level": 90, "attr": [32601, 90], "attr_hp": 88802},
+      "disposition": "blocked_hp_range_only",
+      "reason": "Level is exact but HP is a range; a level-only clone would carry a known-out-of-range HP (88802) into a new attr row. No change until an exact HP source exists."
+    },
+    {
+      "id": 3597,
+      "name": "Patrol Soldier",
+      "publisher_level": "115 (singleton)",
+      "publisher_hp": "13212-15615 (range)",
+      "sql_before": {"chart_level": 90, "attr": [32601, 90], "attr_hp": 88802},
+      "disposition": "blocked_hp_range_only",
+      "reason": "Same as 3595. No change."
+    }
+  ],
+  "deployment": {
+    "migration": "Database/migrations/080_regional_monster_singletons.sql",
+    "backup": "TGame_gsp_pre080_20261215.bak in the mssql container data dir (COPY_ONLY, CHECKSUM), taken before applying",
+    "applied_via": "mssql-importer, exit 0; rerun reports 080 already applied",
+    "restarted": ["mapsvr", "mapsvr2", "mapsvr3"],
+    "post_check": "Live re-snapshot: 3538 chart 107 with attr (32617,107) HP 13654; 3557 chart 120 with attr (32611,120) HP 9146; the other five monsters unchanged. TMONATTRCHART rows 11484 -> 11486.",
+    "real_client_verified": false,
+    "branch": "fix/23-monster-conflicts (local commit, not pushed yet)"
+  },
+  "remaining_after_080": "3527, 3546, 3547 (range/conflict), 3595, 3597 (HP range). Damage/defence/EXP/mana stay unverified for all regional monsters; none of the seven has spawns or drops, so these repairs change no live gameplay until #17 recovers populations."
+}

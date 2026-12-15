@@ -78,6 +78,13 @@ tables and 69 global tables were retained. Probes used the actual deployed DLL a
 purchases, two monster level/HP pairs, mapped monster fields and 12 existing deliveries without SQL
 gameplay writes. Map restarted and loaded 2,755 NPCs. No graphical playthrough was performed.
 
+December 2026 recounts (reference client restored, new pin in `Gameforge/reference.json`): migration 079
+repairs Braise 22273's deferred position; migration 080 applies the 037 clone pattern to the two remaining
+exact-singleton regional monsters (3538: 107/13654, 3557: 120/9146). Five conflicts remain: 3527/3546
+range-only, 3547 range with disagreeing publisher sources, 3595/3597 exact level 115 but range-only HP.
+See `Gameforge/monster-conflicts-20261215.json` and `Gameforge/quest-turn-in-npcs-20261215.json`. Both
+migrations are deployed (2026-12-15, backups in the mssql data dir) and not real-client verified.
+
 Migration 039 is deployed: NPCs 22424–22433 now use map 12, as verified in both clients. Dialogue
 quests 4578–4587 were blocked by their former SQL map 11. NPC-talk quest execution also now returns
 the trigger NPC's ID, so the client no longer ignores an otherwise valid response addressed to NPC 0.
