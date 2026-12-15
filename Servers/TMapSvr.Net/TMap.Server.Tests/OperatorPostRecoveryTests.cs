@@ -131,12 +131,32 @@ public sealed class OperatorPostRecoveryTests
 
     [Theory]
     [InlineData(false)] [InlineData(true)]
-    public async Task WolverineEnqueueOwnsNewRewardsWithoutASecondSqlQueueIssuer(bool fail)
+    public async Task OperatorRewardsJournalBeforeEnqueue_AndForwardOnceAfterDurableAcceptance(bool fail)
     {
-        using var f = new Fixture(); OperatorPostIntent? captured = null;
-        f.S.OperatorPostEnqueue = intent => { if (fail) throw new IOException("durable broker unavailable"); captured = intent; };
-        await f.Win(); Assert.Equal(0, f.Queue.Count); Assert.Equal(0, f.Posts.Calls);
-        Assert.Equal(fail, captured is null); Assert.Equal(fail ? 0u : 360u, f.Ch.PvpUseablePoint);
+        // Journal-first (issue #50 follow-up): the ServerPosts intent must be durable in the save queue
+        // before any Wolverine enqueue, so an enqueue outage replays instead of losing the reward.
+        using var f = new Fixture(); var seen = new List<Guid>(); bool reject = fail;
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        f.S.OperatorPostEnqueue = _ => throw new IOException("enqueue must not be called directly by the dispatcher");
+        f.S.LegacyOperatorPostForward = async intent =>
+        {
+            seen.Add(intent.OperationId); entered.TrySetResult();
+            await release.Task;
+            if (reject) throw new IOException("durable broker unavailable");
+        };
+        await f.Win();
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(1, f.Queue.Count); Assert.Equal(0, f.Posts.Calls);
+        Assert.Equal(360u, f.Ch.PvpUseablePoint);   // journaled intent: points are not held behind the broker
+        release.TrySetResult();
+        if (fail)
+        {
+            await Assert.ThrowsAsync<IOException>(() => f.S.RecoverPendingSavesAsync());
+            Assert.Equal(1, f.Queue.Count); reject = false;
+        }
+        await f.S.RecoverPendingSavesAsync(); Assert.Equal(0, f.Queue.Count);
+        Assert.NotEmpty(seen); Assert.Single(seen.Distinct()); Assert.Equal(0, f.Posts.Calls);
     }
 
     [Theory]
