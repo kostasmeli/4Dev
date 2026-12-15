@@ -13,7 +13,7 @@ public class QuestTests
 {
     // trigger / term / reward / condition / type bytes (mirror the NetCode enums)
     private const byte TtTalkNpc = 3, TtKillMon = 5;
-    private const byte QttCompQuest = 1, QttGetItem = 2, QttHunt = 3, QttItemId = 5, QttTalk = 13;
+    private const byte QttCompQuest = 1, QttGetItem = 2, QttHunt = 3, QttItemId = 5, QttTalk = 13, QttSpawnIdDel = 21;
     private const byte RtGold = 1, RtItem = 2, RtExp = 6;
     private const byte RmDefault = 1;
     private const byte QctUpperLevel = 1;
@@ -304,6 +304,50 @@ public class QuestTests
         Assert.Equal(QttHunt, r.ReadByte());
         Assert.Equal((byte)1, r.ReadByte());                       // 1 killed
         Assert.Equal((byte)QuestTermStatus.Success, r.ReadByte()); // needed 1 ⇒ done
+    }
+
+    [Fact]
+    public async Task Kill_SpawnIdDel_Objective_Advances()
+    {
+        var store = Store();
+        store.MonsterSpawns.Add(new MonsterSpawnDef(
+            new MonSpawnRow(7, 0, 100, 0, 100, 0, 3, 3, 0, 100, 0, 0, 0),
+            new List<MapMonRow> { new(7, MonChart, 0, 0, 100) }));
+        store.Quests[2001] = Q(2001, Mission, Giver, terms: new[] { ((uint)MonChart, QttSpawnIdDel, (byte)2) });
+        var (h, s, c) = await Enter(store);
+        await h.Service.DispatchClientAsync(s, MapTestHarness.QuestExecReq(2001));
+        h.Service.CombatRng = new Random(1);
+        h.Service.LootRng = new Random(1);
+
+        Monster Mob(byte slot, ushort chart) => new()
+        {
+            Id = Monster.MakeId(7, 1, slot), ChartId = chart, Level = 5, MaxHp = 10, Hp = 10,
+            DefendPower = 100, PosX = 100, PosZ = 100, Region = 7, Channel = 1, MapId = 0,
+        };
+
+        // A different kind at the same anchor must not advance the type-21 objective.
+        var other = Mob(2, 999);
+        h.Service.SpawnMonster(other);
+        await h.CastAndHitAsync(s, MapTestHarness.DefendReq(1, other.Id));
+        await h.CastAndHitAsync(s, MapTestHarness.DefendReq(1, other.Id));
+        Assert.Equal(0, s.Char!.Quests[2001].RunningTerms.Single(t => t.TermType == QttSpawnIdDel).Count);
+
+        var mob1 = Mob(0, MonChart);
+        var mob2 = Mob(1, MonChart);
+        h.Service.SpawnMonster(mob1);
+        h.Service.SpawnMonster(mob2);
+        c.Clear();
+        await h.CastAndHitAsync(s, MapTestHarness.DefendReq(1, mob1.Id));
+        await h.CastAndHitAsync(s, MapTestHarness.DefendReq(1, mob1.Id)); // kills mob1 -> +1
+        await h.CastAndHitAsync(s, MapTestHarness.DefendReq(1, mob2.Id));
+        await h.CastAndHitAsync(s, MapTestHarness.DefendReq(1, mob2.Id)); // kills mob2 -> +1 = done
+
+        var r = new PacketReader(c.Last(Msg.CS_QUESTUPDATE_ACK)!);
+        Assert.Equal(2001u, r.ReadUInt32());
+        Assert.Equal((uint)MonChart, r.ReadUInt32());
+        Assert.Equal(QttSpawnIdDel, r.ReadByte());
+        Assert.Equal((byte)2, r.ReadByte());                       // 2 kills counted
+        Assert.Equal((byte)QuestTermStatus.Success, r.ReadByte()); // needed 2 => done
     }
 
     [Fact]
