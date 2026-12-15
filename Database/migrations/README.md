@@ -672,11 +672,14 @@ missions plus their type-7 completion helpers (42 chart rows): the 20 slice-A mi
 The 15 seal producers grant one seal (15192–15206) per completion and follow the 3210/3211
 pattern (repeatable, `bCountMax` 0; helper `bCountMax` 1/`bMain` 1); the other six are
 one-time missions (063 pattern). Headers/terms/rewards are pinned-client values
-cross-checked against publisher data; eligibility conditions follow the 063 reconstructed
-rule. Guarded by pristine/applied full-row EXCEPT states over all four quest tables plus a
-saved-progress foreign-reference guard, under the chart-import app lock with a drained save
-queue. Verified on a scratch copy (apply + idempotent re-apply, with 084). Applied live
-2026-12-15 via mssql-importer (Maps indexed 6,493 → 6,535 quests); not real-client verified.
+cross-checked against publisher data where a publisher row exists (producer 11388 is
+client-only); eligibility conditions follow the 063 reconstructed rule. Guarded by
+pristine/applied full-row EXCEPT states over all four quest tables plus a saved-progress
+guard, under the chart-import app lock with a drained save queue. One disclosed deviation:
+quest 11349's client parent is 11346 (then unrestored), so its `dwParentID` is temporarily
+0; migration 085 restores the 11346 chain and this parent. Verified on a scratch copy
+(apply + idempotent re-apply, with 084). Applied live 2026-12-15 via mssql-importer
+(Maps indexed 6,493 → 6,535 quests); not real-client verified.
 
 ### 084 Gor producer spawns
 

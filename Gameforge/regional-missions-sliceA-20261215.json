@@ -942,6 +942,7 @@
    "helper": 11350,
    "producer": false,
    "parent": 0,
+   "parent_note": "Client parent (unknown_prefix) is 11346, itself unrestored at 083 time; dwParentID therefore temporarily 0. Migration 085 restores the 11346 chain and sets this parent.",
    "giver": 26682,
    "turnin": 26682,
    "bLevel": 131,
