@@ -472,14 +472,7 @@ public sealed partial class MapService
         if (s.Char is null) return;
         if (s.TeleportPending && s.State == EnterState.InGame) return; // an old ready packet cannot finish a new move
         if (s.State == EnterState.Granted)
-        {
-            // Generic child intents first: post-continuation snapshots would replace the
-            // recovered-intent record before intents for non-SendPost siblings could replay.
-            // SendPost parents' own children are staged during post replay itself, so they
-            // are not affected by the order.
-            await RecoverQuestChildContinuationsAsync(s);
             await RecoverQuestPostContinuationsAsync(s);
-        }
 
         bool firstEntry = s.State != EnterState.InGame;
         s.State = EnterState.InGame;

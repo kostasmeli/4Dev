@@ -657,38 +657,12 @@ public sealed partial class MapService
     }
 
     /// <summary>Base <c>CQuest::ExecQuest</c> — recurse into child quests (indexed under TT_EXECQUEST by this
-    /// quest's id) that are now eligible. Generic (non-SendPost) activations are staged as journalable
-    /// intents before any child executes (issue #55): a sibling's mid-flow checkpoint (e.g. a SendPost
-    /// journal commit) then captures every not-yet-fired sibling, and entry recovery replays exactly
-    /// the missing ones. Eligibility is re-checked at exec time, so staging changes no live semantics.</summary>
+    /// quest's id) that are now eligible.</summary>
     private void ExecChildren(ClientSession s, Character ch, QuestTemplate q, uint monId, float x, float y, float z)
     {
-        var children = TriggerQuests(TtExecQuest, q.QuestId).ToList();
-        var staged = new Dictionary<uint, QuestChildIntent>();
-        foreach (var child in children)
-        {
-            if (child.Type == (byte)QuestType.SendPost) continue; // durable via post intents
-            if (CanRunQuest(ch, child, out _) != QctNone) continue;
-            if (StageChildIntent(s, ch, q.QuestId, child.QuestId, monId, x, y, z) is { } intent)
-                staged[child.QuestId] = intent;
-        }
-        foreach (var child in children)
-        {
-            if (child.Type == (byte)QuestType.SendPost)
-            {
+        foreach (var child in TriggerQuests(TtExecQuest, q.QuestId).ToList())
+            if (CanRunQuest(ch, child, out _) == QctNone)
                 ExecQuest(s, ch, child, monId, x, y, z);
-                continue;
-            }
-            if (CanRunQuest(ch, child, out _) != QctNone)
-            {
-                if (staged.TryGetValue(child.QuestId, out var stale)) UnstageChildIntent(ch, stale);
-                continue;
-            }
-            var intent = staged.TryGetValue(child.QuestId, out var found) ? found
-                : StageChildIntent(s, ch, q.QuestId, child.QuestId, monId, x, y, z); // became eligible via a sibling
-            try { ExecQuest(s, ch, child, monId, x, y, z); }
-            finally { if (intent is not null) UnstageChildIntent(ch, intent); }
-        }
     }
 
     /// <summary>C++ <c>CQuestTalk::ExecQuest</c> — offer the quest (NPC-talk dialog): the quest id if runnable,
