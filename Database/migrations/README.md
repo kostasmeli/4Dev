@@ -709,9 +709,11 @@ verified. Client text for the 7 quests lightly edited under issue #38 in the sam
 ### 086 Regional seal pairs
 
 `086_regional_seal_pairs.sql` (issue #18) restores the 28 country-pair seal missions
-(14 seal items × givers 20760 Medeilos / 20831 Totilla) plus their type-7 completion helpers
-(56 chart rows). Headers/terms/rewards are pinned-client values cross-checked against
+(14 seal items × givers 20760 Medeilos / 20831 Totilla) plus their 28 type-7 completion
+helpers (56 quest-chart rows). Headers/terms/rewards are pinned-client values cross-checked against
 publisher data; eligibility follows the 063 reconstructed rule (client min/max levels).
+Server-only fields not exported by the client keep the 063/085 values (`bCountMax` 1/0,
+`bForceRun`/`bConditionCheck` 0, helper trigger at the turn-in NPC).
 Seals are farmed from the repeatable slice-A producers (083), one per completion. Guards:
 giver NPCs (map 0), seal items and all 14 producer quests exist; pristine/applied full-row
 EXCEPT states; conditional saved-progress guard over both progress tables (063 pattern).
