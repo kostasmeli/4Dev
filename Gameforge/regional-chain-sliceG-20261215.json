@@ -1,0 +1,981 @@
+{
+ "schema": 1,
+ "date": "2026-12-15",
+ "issue": 18,
+ "status": "approved_reconstruction_slice_G_chain7a_standalones",
+ "method": "Slice G: chain 11304>11307>11311>11313>11315>11317>11322 (rooted at SQL 11300), standalone exec missions 11257/11325/11354, and mini-chain 11228>11230 (11228's client parent 11214 exists nowhere in SQL or the missing lists, so its parent is severed to 0 and disclosed). Headers/terms/rewards are pinned-client values; all but 11228 cross-checked against publisher data (giver, level, EXP/gold agree). Eligibility follows the 063 rule. Helpers follow live precedents: type-7 completions (063); type-4 routing drops (trigger 5 = the parent nav monster kind; cond 13 only when the parent objective is x1 per 699/700, prob 20 copied from the same precedents - post-092 policy); type-9 NPC pickups (11378 pattern); type-3 give-item (11377 pattern); type-16 delete-item (4817 pattern: trigger 1 = parent, cond 4 = have-item). Excluded: 11329 - its three type-4 helpers (11333-11335) have no client navigation and no drop source for item 9558, so their trigger kinds cannot be recovered without inventing data; it stays unrestored until evidence surfaces.",
+ "corrections_095_098": "Review of PR #144 found: (1) kind 3567 (11317's necklace source) had no spawn - added by 095 at the pinned nav point; (2) type-16 helpers 11644/11645 used trigger 1 (delete on accept, destroying the just-given 9898) instead of trigger 9 (on parent completion, 7104/4910 pattern) - switched by 096; (3) quests 11257/11325/11354 had client parents that exist in SQL (11255/11322/11352) - linked by 097 (publisher parent_ids empty was treated as standalone, wrongly); (4) quest 11228's parent 11214 is absent from SQL but IS in the missing-ids recount - severance to 0 stands, rationale corrected; (5) quest 11329's three type-4 helpers map to publisher-linked kinds 3568/3569/3570 (all spawned) - restored by 098 (bijection arbitrary, disclosed).",
+ "counts": {
+  "quests_incl_helpers": 34,
+  "missions": 12,
+  "terms": 36,
+  "conditions": 32,
+  "rewards": 36
+ },
+ "id_ranges": {
+  "term": [
+   31819,
+   31854
+  ],
+  "condition": [
+   9912,
+   9943
+  ],
+  "reward": [
+   6430,
+   6465
+  ]
+ },
+ "excluded": [
+  {
+   "quest": 11329,
+   "reason": "three type-4 routing helpers (11333-11335) share one item term with no client navigation and item 9558 has no drop/shop source; trigger kinds unrecoverable without inventing data (SUPERSEDED: publisher objectives link kinds 3568/3569/3570 - quest restored by migration 098, see corrections_095_098)"
+  }
+ ],
+ "rows": [
+  {
+   "quest": 11304,
+   "parent": 11300,
+   "giver": 26667,
+   "turnin": 26667,
+   "publisher_source": "combined evidence",
+   "bLevel": 122,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 2,
+     "dwTermID": 9893,
+     "bCount": 1
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 50395,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 400983,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 4316,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "helpers": [
+    {
+     "quest": 11305,
+     "bType": 7,
+     "triggerType": 3,
+     "triggerId": 26667,
+     "terms": [
+      [
+       1,
+       11304,
+       0
+      ]
+     ],
+     "conditions": []
+    },
+    {
+     "quest": 11306,
+     "bType": 4,
+     "triggerType": 5,
+     "triggerId": 3561,
+     "terms": [
+      [
+       5,
+       9893,
+       1
+      ]
+     ],
+     "conditions": [
+      [
+       13,
+       9893,
+       1
+      ],
+      [
+       12,
+       20,
+       0
+      ],
+      [
+       3,
+       11304,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "quest": 11307,
+   "parent": 11304,
+   "giver": 26667,
+   "turnin": 26667,
+   "publisher_source": "combined evidence",
+   "bLevel": 123,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 2,
+     "dwTermID": 9900,
+     "bCount": 1
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 82817,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 658243,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 10496,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "helpers": [
+    {
+     "quest": 11308,
+     "bType": 7,
+     "triggerType": 3,
+     "triggerId": 26667,
+     "terms": [
+      [
+       1,
+       11307,
+       0
+      ]
+     ],
+     "conditions": []
+    },
+    {
+     "quest": 11309,
+     "bType": 3,
+     "triggerType": 1,
+     "triggerId": 11307,
+     "terms": [
+      [
+       5,
+       9898,
+       1
+      ]
+     ],
+     "conditions": [
+      [
+       13,
+       9898,
+       1
+      ],
+      [
+       3,
+       11307,
+       0
+      ]
+     ]
+    },
+    {
+     "quest": 11310,
+     "bType": 9,
+     "triggerType": 3,
+     "triggerId": 26668,
+     "terms": [
+      [
+       5,
+       9900,
+       1
+      ]
+     ],
+     "conditions": [
+      [
+       13,
+       9900,
+       1
+      ],
+      [
+       3,
+       11307,
+       0
+      ]
+     ]
+    },
+    {
+     "quest": 11644,
+     "bType": 16,
+     "triggerType": 1,
+     "triggerId": 11307,
+     "terms": [
+      [
+       5,
+       9898,
+       1
+      ]
+     ],
+     "conditions": [
+      [
+       4,
+       9898,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "quest": 11311,
+   "parent": 11307,
+   "giver": 26667,
+   "turnin": 26674,
+   "publisher_source": "combined evidence",
+   "bLevel": 123,
+   "min_level": 123,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 1,
+     "dwTermID": 11311,
+     "bCount": 0
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 30711,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 243869,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 532,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "helpers": [
+    {
+     "quest": 11312,
+     "bType": 7,
+     "triggerType": 3,
+     "triggerId": 26674,
+     "terms": [
+      [
+       1,
+       11311,
+       0
+      ]
+     ],
+     "conditions": []
+    }
+   ]
+  },
+  {
+   "quest": 11313,
+   "parent": 11311,
+   "giver": 26674,
+   "turnin": 26674,
+   "publisher_source": "combined evidence",
+   "bLevel": 124,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 2,
+     "dwTermID": 9952,
+     "bCount": 20
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 53552,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 425663,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 4826,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "helpers": [
+    {
+     "quest": 11314,
+     "bType": 7,
+     "triggerType": 3,
+     "triggerId": 26674,
+     "terms": [
+      [
+       1,
+       11313,
+       0
+      ]
+     ],
+     "conditions": []
+    },
+    {
+     "quest": 11336,
+     "bType": 4,
+     "triggerType": 5,
+     "triggerId": 3564,
+     "terms": [
+      [
+       5,
+       9952,
+       1
+      ]
+     ],
+     "conditions": [
+      [
+       12,
+       20,
+       0
+      ],
+      [
+       3,
+       11313,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "quest": 11315,
+   "parent": 11313,
+   "giver": 26674,
+   "turnin": 26674,
+   "publisher_source": "combined evidence",
+   "bLevel": 125,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 3,
+     "dwTermID": 3565,
+     "bCount": 50
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 49686,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 394809,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 4092,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "helpers": [
+    {
+     "quest": 11316,
+     "bType": 7,
+     "triggerType": 3,
+     "triggerId": 26674,
+     "terms": [
+      [
+       1,
+       11315,
+       0
+      ]
+     ],
+     "conditions": []
+    }
+   ]
+  },
+  {
+   "quest": 11317,
+   "parent": 11315,
+   "giver": 26674,
+   "turnin": 26674,
+   "publisher_source": "combined evidence",
+   "bLevel": 126,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 2,
+   "terms": [
+    {
+     "bTermType": 2,
+     "dwTermID": 9972,
+     "bCount": 1
+    },
+    {
+     "bTermType": 2,
+     "dwTermID": 9900,
+     "bCount": 1
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 80382,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 637690,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 10052,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "helpers": [
+    {
+     "quest": 11318,
+     "bType": 7,
+     "triggerType": 3,
+     "triggerId": 26674,
+     "terms": [
+      [
+       1,
+       11317,
+       0
+      ]
+     ],
+     "conditions": []
+    },
+    {
+     "quest": 11319,
+     "bType": 3,
+     "triggerType": 1,
+     "triggerId": 11317,
+     "terms": [
+      [
+       5,
+       9898,
+       1
+      ]
+     ],
+     "conditions": [
+      [
+       13,
+       9898,
+       1
+      ],
+      [
+       3,
+       11317,
+       0
+      ]
+     ]
+    },
+    {
+     "quest": 11320,
+     "bType": 4,
+     "triggerType": 5,
+     "triggerId": 3567,
+     "terms": [
+      [
+       5,
+       9972,
+       1
+      ]
+     ],
+     "conditions": [
+      [
+       13,
+       9972,
+       1
+      ],
+      [
+       12,
+       20,
+       0
+      ],
+      [
+       3,
+       11317,
+       0
+      ]
+     ]
+    },
+    {
+     "quest": 11321,
+     "bType": 9,
+     "triggerType": 3,
+     "triggerId": 26668,
+     "terms": [
+      [
+       5,
+       9900,
+       1
+      ]
+     ],
+     "conditions": [
+      [
+       13,
+       9900,
+       1
+      ],
+      [
+       3,
+       11317,
+       0
+      ]
+     ]
+    },
+    {
+     "quest": 11645,
+     "bType": 16,
+     "triggerType": 1,
+     "triggerId": 11317,
+     "terms": [
+      [
+       5,
+       9898,
+       1
+      ]
+     ],
+     "conditions": [
+      [
+       4,
+       9898,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "quest": 11322,
+   "parent": 11317,
+   "giver": 26674,
+   "turnin": 26667,
+   "publisher_source": "combined evidence",
+   "bLevel": 126,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 2,
+     "dwTermID": 15075,
+     "bCount": 1
+    },
+    {
+     "bTermType": 1,
+     "dwTermID": 11322,
+     "bCount": 0
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 30774,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 244310,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 545,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "helpers": [
+    {
+     "quest": 11323,
+     "bType": 7,
+     "triggerType": 3,
+     "triggerId": 26667,
+     "terms": [
+      [
+       1,
+       11322,
+       0
+      ]
+     ],
+     "conditions": []
+    },
+    {
+     "quest": 11324,
+     "bType": 3,
+     "triggerType": 1,
+     "triggerId": 11322,
+     "terms": [
+      [
+       5,
+       15075,
+       1
+      ]
+     ],
+     "conditions": [
+      [
+       13,
+       15075,
+       1
+      ],
+      [
+       3,
+       11322,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "quest": 11257,
+   "parent": 0,
+   "giver": 26656,
+   "turnin": 26654,
+   "publisher_source": "combined evidence",
+   "bLevel": 110,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 1,
+     "dwTermID": 11257,
+     "bCount": 0
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 28083,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 180958,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 203,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "helpers": [
+    {
+     "quest": 11258,
+     "bType": 7,
+     "triggerType": 3,
+     "triggerId": 26654,
+     "terms": [
+      [
+       1,
+       11257,
+       0
+      ]
+     ],
+     "conditions": []
+    }
+   ]
+  },
+  {
+   "quest": 11325,
+   "parent": 0,
+   "giver": 26667,
+   "turnin": 26676,
+   "publisher_source": "combined evidence",
+   "bLevel": 126,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 1,
+     "dwTermID": 11325,
+     "bCount": 0
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 29276,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 232434,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 233,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "helpers": [
+    {
+     "quest": 11326,
+     "bType": 7,
+     "triggerType": 3,
+     "triggerId": 26676,
+     "terms": [
+      [
+       1,
+       11325,
+       0
+      ]
+     ],
+     "conditions": []
+    }
+   ]
+  },
+  {
+   "quest": 11354,
+   "parent": 0,
+   "giver": 26676,
+   "turnin": 26676,
+   "publisher_source": "combined evidence",
+   "bLevel": 131,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 1,
+     "dwTermID": 11354,
+     "bCount": 0
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 32729,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 257043,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 242,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "helpers": [
+    {
+     "quest": 11355,
+     "bType": 7,
+     "triggerType": 3,
+     "triggerId": 26676,
+     "terms": [
+      [
+       1,
+       11354,
+       0
+      ]
+     ],
+     "conditions": []
+    }
+   ]
+  },
+  {
+   "quest": 11228,
+   "parent": 0,
+   "giver": 22604,
+   "turnin": 22604,
+   "publisher_source": "client only (parent 11214 absent everywhere; severed, disclosed)",
+   "bLevel": 99,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 1,
+     "dwTermID": 11228,
+     "bCount": 0
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 24257,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 22470,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 183,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "helpers": [
+    {
+     "quest": 11229,
+     "bType": 7,
+     "triggerType": 3,
+     "triggerId": 22604,
+     "terms": [
+      [
+       1,
+       11228,
+       0
+      ]
+     ],
+     "conditions": []
+    }
+   ]
+  },
+  {
+   "quest": 11230,
+   "parent": 11228,
+   "giver": 22604,
+   "turnin": 26653,
+   "publisher_source": "combined evidence",
+   "bLevel": 101,
+   "min_level": 100,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 1,
+     "dwTermID": 11230,
+     "bCount": 0
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 26706,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 145717,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 711,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "helpers": [
+    {
+     "quest": 11231,
+     "bType": 7,
+     "triggerType": 3,
+     "triggerId": 26653,
+     "terms": [
+      [
+       1,
+       11230,
+       0
+      ]
+     ],
+     "conditions": []
+    }
+   ]
+  }
+ ]
+}
