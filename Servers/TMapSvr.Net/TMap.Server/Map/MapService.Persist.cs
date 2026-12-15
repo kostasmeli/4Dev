@@ -339,15 +339,20 @@ public sealed partial class MapService
         }
         AppendKeptOperations(ch.CharId);
         // Item packets accumulated earlier in this batch must precede the full inventory snapshot.
+        // Only this character's pending ops ride along: another character's grant must never journal
+        // ahead of its own quest state in this record (issue #55 multi-character window).
         bool postSnapshot = _questPostReceipts.ContainsKey(ch) || _questPostRequests.ContainsKey(ch);
-        bool combinedItems = post is not null || postSnapshot || _pendingItemUpserts.Count != 0 || _pendingItemDeletes.Count != 0;
+        var myUpserts = _pendingItemUpserts.Where(p => p.Value.charId == ch.CharId).ToList();
+        var myDeletes = _pendingItemDeletes.Where(p => p.Value == ch.CharId).ToList();
+        bool combinedItems = post is not null || postSnapshot || myUpserts.Count != 0 || myDeletes.Count != 0;
         var snapshot = CaptureCharacterSave(ch);
-        var upserts = combinedItems ? _pendingItemUpserts.Values.Select(x => new DirectItemSave(x.charId, x.data)).ToList() : null;
-        var deletes = combinedItems ? _pendingItemDeletes.Keys.ToList() : null;
+        var upserts = combinedItems ? myUpserts.Select(x => new DirectItemSave(x.Value.charId, x.Value.data)).ToList() : null;
+        var deletes = combinedItems ? myDeletes.Select(x => x.Key).ToList() : null;
         var entry = post is null ? SaveQueueEntry.Full(snapshot, upserts, deletes) : SaveQueueEntry.CharacterPost(snapshot, post, upserts!, deletes!);
-        SaveQueue.Append(combinedItems ? entry.WithDeleteOwners(_pendingItemDeletes.Values) : entry);
+        SaveQueue.Append(combinedItems ? entry.WithDeleteOwners(myDeletes.Select(x => x.Value)) : entry);
         if (post is not null) _appendedOperation = post.OperationId;
-        if (combinedItems) { _pendingItemUpserts.Clear(); _pendingItemDeletes.Clear(); }
+        foreach (var (dlId, _) in myUpserts) _pendingItemUpserts.Remove(dlId);
+        foreach (var (dlId, _) in myDeletes) _pendingItemDeletes.Remove(dlId);
         if (postSnapshot) _unpublishedQuestPost = null;
         CompleteCharacterCheckpoint(ch, snapshot);
         return EnqueueDbWrite(() => Task.CompletedTask);
@@ -383,9 +388,15 @@ public sealed partial class MapService
         if (_gameDb is null) return;
         AppendKeptOperations(a.CharId, b.CharId);
         var snapshots = new List<CharacterSaveSnapshot> { CaptureCharacterSave(a), CaptureCharacterSave(b) };
+        // Only the pair's own pending ops ride along (another character's grant must not journal ahead
+        // of its own quest state in this record either, issue #55).
+        var pairUpserts = _pendingItemUpserts.Where(p => p.Value.charId == a.CharId || p.Value.charId == b.CharId).ToList();
+        var pairDeletes = _pendingItemDeletes.Where(p => p.Value == a.CharId || p.Value == b.CharId).ToList();
         SaveQueue.Append(SaveQueueEntry.PlayerExchange(snapshots,
-            _pendingItemUpserts.Values.Select(x => new DirectItemSave(x.charId, x.data)).ToList(), _pendingItemDeletes.Keys.ToList()).WithDeleteOwners(_pendingItemDeletes.Values));
-        _pendingItemUpserts.Clear(); _pendingItemDeletes.Clear();
+            pairUpserts.Select(x => new DirectItemSave(x.Value.charId, x.Value.data)).ToList(),
+            pairDeletes.Select(x => x.Key).ToList()).WithDeleteOwners(pairDeletes.Select(x => x.Value)));
+        foreach (var (dlId, _) in pairUpserts) _pendingItemUpserts.Remove(dlId);
+        foreach (var (dlId, _) in pairDeletes) _pendingItemDeletes.Remove(dlId);
         CompleteCharacterCheckpoint(a, snapshots[0]); CompleteCharacterCheckpoint(b, snapshots[1]);
         if (ReferenceEquals(_unpublishedQuestPost, a) || ReferenceEquals(_unpublishedQuestPost, b)) _unpublishedQuestPost = null;
         _ = EnqueueDbWrite(() => Task.CompletedTask);

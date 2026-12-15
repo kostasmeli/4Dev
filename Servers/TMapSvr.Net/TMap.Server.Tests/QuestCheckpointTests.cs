@@ -134,6 +134,67 @@ public sealed class QuestCheckpointTests
         Assert.Equal(3, f.Snapshots().Count);
     }
 
+    [Fact]
+    public async Task TimerTickItemGrantJournalsWithItsCheckpointSnapshot_NotBeforeIt()
+    {
+        // Crash window (issue #55): a tick-fired quest effect grants an item whose direct upsert must not
+        // reach the journal before the tick-end checkpoint snapshot that carries the quest state. If the
+        // direct record lands first, a crash between the two appends replays the grant onto the pre-event
+        // quest snapshot and the reward can be earned a second time.
+        await using var f = new Fixture(); f.Add(100, QuestType.Mission).Terms.Add(new(100, 6, 0));
+        await f.Execute(100);
+        Assert.Single(f.Snapshots());
+        var granted = new Item { TemplateId = 200, Template = f.T.Items[200], Count = 1, ItemSlot = 0, DlId = 900000002 };
+        f.Ch.FindInven(255)!.Items.Add(granted);
+        f.Service.EnqueueItemSave(f.S, 255, granted);
+
+        await f.Service.OnTimerAsync();
+
+        var entries = f.Store.State.Rows.Values
+            .Select(r => JsonSerializer.Deserialize<SaveQueueEntry>(r.Payload, SqlSaveQueue.Json)!)
+            .ToArray();
+        Assert.Equal(2, entries.Length);
+        Assert.All(entries, e => Assert.NotNull(e.Character));   // no standalone direct record ahead of the snapshot
+        Assert.Contains(entries[1].Character!.Items!, i => i.TemplateId == 200);
+    }
+
+    [Fact]
+    public async Task TickCheckpointsCarryOnlyTheirOwnCharsPendingItemOps()
+    {
+        // Multi-character form of the tick window: when two characters checkpoint in one tick, the first
+        // snapshot must not absorb the second character's pending grant. Otherwise a crash between the
+        // two appends replays B's grant onto B's pre-event quest snapshot (duplication on re-completion).
+        await using var f = new Fixture();
+        f.Add(100, QuestType.Mission).Terms.Add(new(100, 6, 0));
+        await f.Execute(100);
+        var chB = new Character { CharId = 2, Name = "Second", DbLoaded = true, Class = 0, Country = 1, AidCountry = 3, Level = 5, Hp = 100, MaxHp = 100, PosX = 101, PosZ = 100 };
+        chB.Invens.Add(new Inven { InvenId = 255 });
+        var sB = new ClientSession(new FakeClientChannel()) { CharId = 2, UserId = 10, Key = 12, Channel = 1, IsMain = true, State = EnterState.InGame, Char = chB };
+        f.State.Register(sB);
+        await f.Service.DispatchClientAsync(sB, MapTestHarness.QuestExecReq(100));
+        Assert.Equal(2, f.Snapshots().Count);
+
+        var granted = new Item { TemplateId = 200, Template = f.T.Items[200], Count = 1, ItemSlot = 0, DlId = 900000003 };
+        chB.FindInven(255)!.Items.Add(granted);
+        f.Service.EnqueueItemSave(sB, 255, granted);
+
+        await f.Service.OnTimerAsync();
+
+        var entries = f.Store.State.Rows.Values
+            .Select(r => JsonSerializer.Deserialize<SaveQueueEntry>(r.Payload, SqlSaveQueue.Json)!)
+            .ToArray();
+        Assert.Equal(4, entries.Length);
+        Assert.All(entries, e => Assert.NotNull(e.Character));
+        var timerA = entries[2].Character!;
+        var timerB = entries[3].Character!;
+        Assert.Equal(1u, timerA.Character.CharId);
+        Assert.Equal(2u, timerB.Character.CharId);
+        Assert.DoesNotContain(timerA.Items!, i => i.DlId == granted.DlId);
+        Assert.DoesNotContain(entries[2].Upserts ?? new(), u => u.Item.DlId == granted.DlId);
+        Assert.Contains(timerB.Items!, i => i.DlId == granted.DlId);
+        Assert.Contains(entries[3].Upserts!, u => u.Item.DlId == granted.DlId);
+    }
+
     [Theory]
     [InlineData(QuestType.GiveItem)] [InlineData(QuestType.DeleteItem)] [InlineData(QuestType.GiveSkill)]
     public async Task DirectQuestActionsWithoutMissionCountersStillCheckpoint(QuestType type)
