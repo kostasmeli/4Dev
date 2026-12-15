@@ -835,3 +835,23 @@ chain uncompletable (review-critical in PR #143; live multi-count type-4 precede
 combine cond 13 with count > 1). Prob-20 (cond 12) is retained from the same precedents
 (~50 kills expected). Guarded exact-row identity with pre/post states. Verified on a
 scratch copy with 090/091. Applied live 2026-12-15 via mssql-importer.
+
+### 094 Regional chain slice H
+
+`094_regional_chain_slice_h.sql` (issue #18) restores the 15-mission chain
+11261→11265→11267→11269→11271/11273→11279→11281/11283→11286→11288→11290→11292→11294→11298
+(rooted at SQL 11259) plus 21 helpers (36 chart rows): type-7 completions, type-9 NPC
+pickups for 11271's three items at NPCs 26662–26664 (11378 pattern), type-4 routing drops
+for 11273/11283 (trigger 5 = parent-nav monster kinds 3546/3551; no HaveNoItem gate for
+×10 objectives, prob 20 copied from 699/700) and empty type-0 shell 11296 (header-only,
+mirroring live empty type-0 children). Headers/terms/rewards are pinned-client values
+cross-checked against publisher data (giver, level, EXP/gold agree for all 15; 11261's
+giver 26660 is publisher-only — the client has no type-19 navigation point for it, but
+publisher giver and client turn-in agree); eligibility follows the 063 rule. Guards:
+external parent typed 8, trigger NPCs on map 0, hunt kinds spawned, pristine/applied
+EXCEPT states, conditional saved-progress guard. Frozen evidence:
+[`regional-chain-sliceH-20261215.json`](../../Gameforge/regional-chain-sliceH-20261215.json).
+Verified on a scratch copy with 095–098 (apply + idempotent re-apply). Applied live
+2026-12-15 via mssql-importer (Maps indexed 6,692 → 6,728 quests); not real-client
+verified. Client text for the 15 quests lightly edited under issue #38 in the same change
+(48 records `draft-mt` → `draft-hand`).

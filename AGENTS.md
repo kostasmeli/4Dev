@@ -132,6 +132,9 @@ Migration 093 (issue #18 slice G, deployed 2026-12-15) restores chain
 11304→…→11322, exec missions and mini-chain 11228→11230 plus helpers
 (evidence `Gameforge/regional-chain-sliceG-20261215.json`); review fixes 095–098 added the
 kind-3567 spawn, on-completion type-16 triggers, parent links, and quest 11329.
+Migration 094 (issue #18 slice H, deployed 2026-12-15) restores the 15-mission chain
+11261→…→11298 plus helpers (evidence `Gameforge/regional-chain-sliceH-20261215.json`),
+with the issue #38 text pass.
 The issue #21 recount (`Gameforge/missing-global-ids-20261215.json`) finds 2,451 quests, 32 NPCs, 133
 monsters, 37 items and 48 skills still without SQL rows; no rows were added by the recount itself.
 
