@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "date": "2026-12-15",
+  "scope": "Read-only Gor/Tebekut recount with the runtime audit (Tools/GameforgeReference/audit_gor_runtime.py): union of pinned/publisher Gor roots and all active SQL mission/recipe roots with a Gor giver or working Gor navigation. Static audit only, not a playthrough.",
+  "reference_manifest": "Gameforge/reference.json",
+  "reference_hashes_verified": true,
+  "invocation": "uv run --with pefile python Tools/GameforgeReference/audit_gor_runtime.py --snapshot .runtime/quest-turn-in-20261215/snapshot --catalogue Gameforge/gor-quests/publisher/catalogue-20261215.json --output Gameforge/gor-full-audit-20261215 (tool wrote a single file at the output path, renamed to gor-full-audit-20261215.json). The snapshot was taken immediately before migration 079 was applied; 079 (Braise, country 0, z 4245.64->4609.73) is outside the Gor unit (map 0, x 3072..4096, z 0..1024) and cannot affect these counters.",
+  "snapshot": ".runtime/quest-turn-in-20261215/snapshot (live TGame_gsp via Tools/GameforgeReference/sql_snapshot.py; TQUESTCHART 6478, TQUESTTERMCHART 11106, TQCONDITIONCHART 5828, TQREWARDCHART 4562, TNPCCHART 2764, TITEMCHART 8150, TMONSTERCHART 3707, TMONSPAWNCHART 20364, TMAPMONCHART 23388, TQUESTITEMCHART 826, TSKILLCHART 765 rows)",
+  "catalogue": {
+    "file": "Gameforge/gor-quests/publisher/catalogue-20261215.json",
+    "note": "Reconstructed from Gameforge/gor-quests/publisher/audit.json listed_in_current_tebekut_catalogue flags (140 detail rows, 134 Tebekut-listed) because the original publisher catalogue capture was maintainer-local and is not in the repo. Used for Gor scope selection only, exactly as the October audit used its catalogue."
+  },
+  "previous_october_counts": "Gameforge/gor-full-audit.json",
+  "recount_counts": {
+    "total_roots": 244,
+    "pinned_publisher_roots": 139,
+    "active_local_missions": 108,
+    "active_local_recipes": 113,
+    "other_conflicting_root_types": 2,
+    "missing_pinned_roots": 20,
+    "disabled_roots": 1,
+    "safe_npc_navigation_plans": 0
+  },
+  "result": "Every headline and issue counter is identical to the October full audit (244 roots, 20 missing pinned roots, 48 missions with zero working-navigation positions, 57 client-contract conflict roots in the summary terms). The December 2026 pin's changed Tcd/TNPC00000003.tcd did not change Gor scope selection or counts. No drift and no new mechanical repair: the 20 missing missions still need publisher graph/reward/spawn evidence and owner decisions (New Year quest 291 excluded by the user), so issue #20 stays open unchanged in substance.",
+  "missing_pinned_root_ids": [8992, 9247, 11080, 11384, 11393, 11397, 11401, 11405, 11409, 11413, 11441, 11557, 11561, 11565, 11569, 11573, 11577, 11581, 22000, 22002],
+  "full_report": "Gameforge/gor-full-audit-20261215.json"
+}
