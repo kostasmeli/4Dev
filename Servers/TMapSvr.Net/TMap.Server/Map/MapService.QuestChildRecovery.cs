@@ -11,6 +11,7 @@ public sealed partial class MapService
     // staged intents in that snapshot let entry recovery replay exactly the missing ones.
     private readonly Dictionary<Character, List<QuestChildIntent>> _questChildRequests = new();
     private readonly Dictionary<uint, List<QuestChildIntent>> _recoveredChildIntents = new();
+    private bool _recordingChildIntents;
 
     private QuestChildIntent? StageChildIntent(ClientSession s, Character ch, uint parentQuestId, uint childQuestId,
         uint target, float x, float y, float z)
@@ -37,9 +38,12 @@ public sealed partial class MapService
     /// <summary>Keeps the latest applied snapshot's unexecuted child intents per character for
     /// entry replay. Replace (not union) semantics: a snapshot lists exactly the intents that
     /// were staged-but-unexecuted at its capture, and its quest log already reflects every
-    /// executed child, so the newest snapshot per character is authoritative.</summary>
+    /// executed child, so the newest snapshot per character is authoritative. Recording runs
+    /// only inside recovery drains (flag set by RecoverPendingSavesAsync), and entry replay
+    /// consumes the map before post-continuation snapshots can replace it.</summary>
     private void RecordRecoveredChildIntents(CharacterSaveSnapshot snapshot)
     {
+        if (!_recordingChildIntents) return;
         if (snapshot.QuestChildIntents is { Count: > 0 } intents)
             _recoveredChildIntents[snapshot.Character.CharId] = intents.ToList();
         else

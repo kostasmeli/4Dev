@@ -516,9 +516,14 @@ public sealed partial class MapService
     {
         if (_gameDb is null) return;
         _ = SaveQueue; // initialize before capturing the enqueue boundary
-        await EnqueueDbWrite(() => Task.CompletedTask);
-        if (SaveQueue.PendingCount != 0)
-            throw new IOException("Character save recovery is incomplete; admission denied.");
+        _recordingChildIntents = true;
+        try
+        {
+            await EnqueueDbWrite(() => Task.CompletedTask);
+            if (SaveQueue.PendingCount != 0)
+                throw new IOException("Character save recovery is incomplete; admission denied.");
+        }
+        finally { _recordingChildIntents = false; }
     }
 
     private uint _lastSaveRetry;
