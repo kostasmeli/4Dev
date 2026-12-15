@@ -3,7 +3,7 @@
  "date": "2026-12-15",
  "issue": 18,
  "status": "approved_reconstruction_slice_H_chain15",
- "method": "Slice H: the 15-mission chain 11261>11265>11267>11269>11271/11273>11279>11281/11283>11286>11288>11290>11292>11294>11298 (rooted at SQL 11259) plus helpers. Headers/terms/rewards are pinned-client values cross-checked against publisher data (giver, level, EXP/gold agree for all 15; 11261's giver 26660 is publisher-only - the client has no type-19 navigation point for it, but publisher giver and client turn-in agree). Eligibility follows the 063 reconstructed rule. Helpers follow live precedents: type-7 completions (063); type-9 NPC pickups for 11271's three items at NPCs 26662-26664 (11378 pattern); type-4 routing drops for 11273/11283 items (trigger 5 = parent nav monster kind 3546/3551; no cond 13 since objectives are x10 - post-092 policy; prob 20 copied from 699/700); type-0 empty shell 11296 (header-only row, trigger 0/0, mirroring live empty type-0 children such as 3557 - it carries no terms/rewards in the client either).",
+ "method": "Slice H: the 15-mission chain 11261>11265>11267>11269>11271/11273>11279>11281/11283>11286>11288>11290>11292>11294>11298 (rooted at SQL 11259) plus helpers. Headers/terms/rewards are pinned-client values cross-checked against publisher data (level/EXP/gold agree for all 15 and giver for 14/15 - 11292's giver conflict resolved to 26673 by migration 099, see corrections_099; 11261's giver 26660 is publisher-only - the client has no type-19 navigation point for it, but publisher giver and client turn-in agree). Eligibility follows the 063 reconstructed rule. Helpers follow live precedents: type-7 completions (063); type-9 NPC pickups for 11271's three items at NPCs 26662-26664 (11378 pattern); type-4 routing drops for 11273/11283 items (trigger 5 = parent nav monster kind 3546/3551; no cond 13 since objectives are x10 - post-092 policy; prob 20 copied from 699/700); type-0 empty shell 11296 (header-only row, trigger 0/0, mirroring live empty type-0 children such as 3557 - it carries no terms/rewards in the client either).",
  "counts": {
   "quests_incl_helpers": 36,
   "missions": 15,
@@ -926,7 +926,7 @@
    "parent": 11290,
    "giver": 26666,
    "turnin": 26661,
-   "giver_source": "client nav + publisher",
+   "giver_source": "conflict: client nav npc_id 26666 vs publisher/coords/dialogue 26673 - resolved to 26673 by migration 099",
    "bLevel": 119,
    "min_level": 0,
    "max_level": 0,
@@ -979,7 +979,8 @@
    ],
    "publisher": {
     "experience": 463324,
-    "money": 72072
+    "money": 72072,
+    "giver_id": 26673
    }
   },
   {
@@ -1104,5 +1105,6 @@
     "money": 28153
    }
   }
- ]
+ ],
+ "corrections_099": "Migration 099 repoints quest 11292's trigger from 26666 to 26673. The client navigation npc_id (26666) conflicts with the publisher giver_id (26673), the navigation point's own coordinates (exactly 26673's position; 26666 stands elsewhere as 11298's turn-in) and the accept dialogue speaker (the Wounded expedition member = 26673). Method text originally claimed giver agreement for all 15; the conflict is 11292 only."
 }
