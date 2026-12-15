@@ -3,7 +3,7 @@
  "date": "2026-12-15",
  "issue": 18,
  "status": "approved_reconstruction_slice_D_spawnid_pairs",
- "method": "Slice D: the 8 spawn-instance (term type 21) pair missions plus type-7 completion helpers (migration 063 pattern). Term 21 counts kills of the named monster kind whose spawn anchor is near a live same-kind monster (MapService.Quest.cs SpawnObjectiveCount, native CTPlayer::CheckQuest type 21), so client terms copy verbatim (kind id, count 50) and migration 081's spawns anchor them. Publisher pages for these quests carry no EXP/gold values, so rewards rest on pinned-client data alone. Eligibility follows the 063 reconstructed rule.",
+ "method": "Slice D: the 8 spawn-instance (term type 21) pair missions plus type-7 completion helpers (migration 063 pattern). Term 21 counts kills of the named monster kind whose spawn anchor is near a live same-kind monster (MapService.Quest.cs SpawnObjectiveCount, native CTPlayer::CheckQuest type 21), so client terms copy verbatim (kind id, count 50) and migration 081's spawns anchor them. Publisher pages for these quests carry no EXP/gold values, so rewards rest on pinned-client data alone. Eligibility follows the 063 reconstructed rule. Giver/turn-in come from pinned client navigation (type 19/20); publisher parent_ids are empty for all 8. NOTE (found in review of this change set): the kill path dispatched only QttHunt in both engines, leaving type-21 objectives dead; the same change set adds the type-21 dispatch in HuntQuest (MapService.Loot.cs) with regression Kill_SpawnIdDel_Objective_Advances. Remote party relays cannot evaluate the proximity rule, so type-21 credit is local-only there.",
  "counts": {
   "quests_incl_helpers": 16,
   "missions": 8,

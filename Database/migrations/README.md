@@ -737,4 +737,9 @@ evidence: [`regional-spawnid-pairs-20261215.json`](../../Gameforge/regional-spaw
 Verified on a scratch copy (apply + idempotent re-apply). Applied live 2026-12-15 via
 mssql-importer (Maps indexed 6,605 → 6,621 quests); not real-client verified. Client text
 for the 8 quests lightly edited under issue #38 in the same change (28 records
-`draft-mt` → `draft-hand`).
+`draft-mt` → `draft-hand`). Review of this change set found the kill path never dispatched
+type-21 objectives (only QttHunt, in both engines); the same change set adds the dispatch
+in `HuntQuest` (MapService.Loot.cs, regression `Kill_SpawnIdDel_Objective_Advances`, full
+Map suite green, maps redeployed) — without it these quests could be accepted but never
+progressed. Remote party relays cannot evaluate the proximity rule, so type-21 credit is
+local-only there.
