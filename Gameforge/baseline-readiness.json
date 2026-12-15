@@ -931,7 +931,7 @@
       "3547: publisher detail 112-113 disagrees with catalogue 113-114; HP range only",
       "3595/3597: level 115 is an exact singleton but HP 13212-15615 is a range, so no clone row is created with a guessed or known-out-of-range HP"
     ],
-    "notes": "Damage/defence/EXP/mana remain unverified for all regional monsters (Moray's retained EXP note in AGENTS.md predates later chart values; live wExp for 801 is 500). 3538 and 3557 gained approved-substitute populations in migration 081 (issue #17); the other five conflicted monsters still have neither spawns nor drops."
+    "notes": "Damage/defence/EXP/mana remain unverified for all regional monsters (Moray's retained EXP note in AGENTS.md predates later chart values; live wExp for 801 is 500). Four of the seven conflicted monsters (3527, 3538, 3546, 3557) gained approved-substitute populations in migration 081 (issue #17); the remaining three (3547, 3595, 3597) still have neither spawns nor drops."
   },
   "regional_spawn_reconstruction": {
     "evidence": "Gameforge/regional-spawn-reconstruction-20261215.json",
@@ -941,7 +941,7 @@
     "deployed": true,
     "deployment": "Applied live 2026-12-15 via mssql-importer after scratch-copy verification (apply + idempotent re-apply); all three Map servers restarted clean (spawn points 18,353 -> 18,413, slots 18,830 -> 19,018). No separate pre-081 backup was retained.",
     "real_client_verified": false,
-    "scope": "Approved functional reconstruction, NOT a certified publisher population: 60 spawn points (ids 32405-32464, 188 slots) at pinned TQNode hunt targets for the 51 kinds referenced only by still-missing regional missions that had zero spawns. Slots scale with the largest hunt objective (ceil(n/10), cap 5); 60000 ms delay, scatter radius 5 for multi-slot points, country 3, map 0 (Gor 054 precedent). Kind 3571 already had 2 spawns and was excluded.",
+    "scope": "Approved functional reconstruction, NOT a certified publisher population: 60 spawn points (ids 32405-32464, 188 slots) at pinned TQNode hunt targets for the 51 kinds referenced only by still-missing regional missions that had zero spawns. Slots scale with the largest hunt objective (ceil(n/10), cap 5); 60000 ms delay, country 3 and map 0 follow the Gor 054 precedent, while slot scaling and scatter radius 5 are new substitute choices. Kind 3571 already had 2 spawns and was excluded.",
     "notes": "Drop tables (58 missing per issue #17) and the regional missions themselves (issue #18) remain unrestored; combat stats beyond the 037/080 singleton repairs remain unverified inherited values. Positions/counts/timers are substitutes and must be replaced if publisher spawn evidence ever surfaces."
   },
   "missing_global_ids": {

@@ -2,8 +2,20 @@
  "schema": 1,
  "date": "2026-12-15",
  "issue": 17,
+ "inputs": {
+  "manifest": "Gameforge\\reference.json",
+  "manifest_sha256": "f30f6bb919b1622a818898bc83ffd3563aa32c12c26bc0ea7fcd23c08d63a20b",
+  "snapshot": ".runtime\\quest-turn-in-20261215\\snapshot",
+  "snapshot_sha256": {
+   "TQUESTCHART": "d318e671db56c195aa91d4cb05658dd0d742a4f72e787aa5bb3f2bdfe454386b",
+   "TMONSTERCHART": "4d759ef21d93e5b525543f644c7f102ba67271cd2133bd283dd5604f6eea3263",
+   "TMONATTRCHART": "c2756a7fdd0bbd71f6ed335fed2030ffbc3d23c2098672e471a2f1a69d6d8bc3",
+   "TMAPMONCHART": "8d530e648edad3bb15bd213552492888b8e99d3f7c80624d567670684f142750",
+   "TMONSPAWNCHART": "8b6002edc2e7d8e274157b475976f579b4214ddc13d49b5514940f7c3319cea8"
+  }
+ },
  "status": "approved_substitute_reconstruction_not_publisher_data",
- "method": "Pinned-client TQNode type-3 hunt navigation points for still-missing regional missions (Gor chains excluded), joined to snapshot templates/attributes/spawns. Positions are quest targets, not a certified population export; counts, timers and scatter follow the Gor 054 precedent scaled by objective size. Drops and the missions themselves are out of scope.",
+ "method": "Pinned-client TQNode type-3 hunt navigation points for still-missing regional missions (Gor chains excluded), joined to snapshot templates/attributes/spawns. Positions are quest targets, not a certified population export; the 60 s delay, country 3 and map 0 follow the Gor 054 precedent, while slot scaling (ceil(objective/10), cap 5) and scatter radius 5 are new substitute choices. Drops and the missions themselves are out of scope.",
  "parameters": {
   "slots_per_point": "min(5, max(1, ceil(max_objective_count/10)))",
   "range": "0 for one slot, else 5 (existing herd-row practice)",

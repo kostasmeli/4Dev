@@ -7,15 +7,17 @@ and zero current spawns, it emits one spawn point per pinned navigation point.
 
 The positions are pinned quest-target points, NOT a certified publisher population
 export (cf. the Gor reconstruction in migration 054). Slots per point scale with the
-largest hunt objective for the kind: ceil(objective/10) capped at 5, respawn delay
-60 s, scatter radius 5 when more than one slot shares a point (existing herd rows),
-country 3 (neutral), map 0 (the dominant field-spawn convention).
+largest hunt objective for the kind: ceil(objective/10) capped at 5. Slot scaling and
+the scatter radius 5 for multi-slot points are new substitute choices (radius 5 matches
+48 of 468 existing multi-slot spawns); the 60 s respawn delay, country 3 (neutral) and
+map 0 follow the Gor 054 precedent and the dominant field-spawn convention.
 
 Run via: uv run --with pefile python Tools/GameforgeReference/audit_regional_spawns.py --snapshot <dir> --output <fresh path>
 (pefile is required transitively by Tools/ClientCompare/compare.py.)
 """
 import argparse
 import collections
+import hashlib
 import json
 import math
 import sys
@@ -81,6 +83,10 @@ def main():
             seen = {(p["map"], round(p["x"], 1), round(p["y"], 1), round(p["z"], 1)) for p in entry["points"]}
             for p in nav.get(qid, []):
                 if p["type"] == 3 and p["monster_kind"] == kind:
+                    # The nav point must be this hunt term's own target on the
+                    # field map; anything else needs a fresh decision, not a guess.
+                    assert p["term_id"] == kind, (qid, kind, p)
+                    assert p["map_id"] == MAP_ID, (qid, kind, p)
                     key = (p["map_id"], round(p["x"], 1), round(p["y"], 1), round(p["z"], 1))
                     if key not in seen:
                         entry["points"].append({"map": p["map_id"], "x": p["x"], "y": p["y"], "z": p["z"]})
@@ -126,17 +132,30 @@ def main():
             "spawns": spawns,
         })
 
+    def sha256(path):
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
     report = {
         "schema": 1,
         "date": "2026-12-15",
         "issue": 17,
+        "inputs": {
+            "manifest": str(args.manifest),
+            "manifest_sha256": sha256(args.manifest),
+            "snapshot": str(args.snapshot),
+            "snapshot_sha256": {
+                name: sha256(args.snapshot / (name + ".json"))
+                for name in ("TQUESTCHART", "TMONSTERCHART", "TMONATTRCHART", "TMAPMONCHART", "TMONSPAWNCHART")
+            },
+        },
         "status": "approved_substitute_reconstruction_not_publisher_data",
         "method": (
             "Pinned-client TQNode type-3 hunt navigation points for still-missing regional "
             "missions (Gor chains excluded), joined to snapshot templates/attributes/spawns. "
-            "Positions are quest targets, not a certified population export; counts, timers "
-            "and scatter follow the Gor 054 precedent scaled by objective size. Drops and the "
-            "missions themselves are out of scope."
+            "Positions are quest targets, not a certified population export; the 60 s delay, "
+            "country 3 and map 0 follow the Gor 054 precedent, while slot scaling "
+            "(ceil(objective/10), cap 5) and scatter radius 5 are new substitute choices. "
+            "Drops and the missions themselves are out of scope."
         ),
         "parameters": {
             "slots_per_point": "min(5, max(1, ceil(max_objective_count/10)))",
