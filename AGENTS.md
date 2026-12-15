@@ -62,8 +62,9 @@ catalogue/detail level ranges conflict for 3547. That combined report is the pre
 It retains eight quest-item source relationships, ten drop helper records and 48 portal edges; spawn
 population, numeric loot odds, complete conditions and portal landing heights remain unresolved.
 Term 21 has two contexts: in exec quests (SpawnMonDel) it references a spawn-instance row id, while
-as a type-8 mission objective it stores the monster kind and counts anchor-proximate kills
-(`SpawnObjectiveCount`); do not join exec-context ids directly to monster templates. The .NET kill
+as a type-8 mission objective it stores the monster chart/template id and counts anchor-proximate
+kills (`SpawnObjectiveCount`; chart id equals kind for the four 087 monsters); do not join
+exec-context ids directly to monster templates. The .NET kill
 path now dispatches type-21 objectives (the leaked C++ kill path never did). `Tools/GameforgeReference/join_gameforge_evidence.py` verifies captured pages and
 pinned client inputs before rebuilding the report. Its SQL snapshot is under `.runtime/gameforge-combined-evidence/`.
 

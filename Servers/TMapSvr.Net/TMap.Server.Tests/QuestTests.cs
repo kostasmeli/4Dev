@@ -325,7 +325,8 @@ public class QuestTests
             DefendPower = 100, PosX = 100, PosZ = 100, Region = 7, Channel = 1, MapId = 0,
         };
 
-        // A different kind at the same anchor must not advance the type-21 objective.
+        // A different-kind kill must not advance the objective while no named-kind monster
+        // is alive at that anchor (the proximity rule would credit it otherwise).
         var other = Mob(2, 999);
         h.Service.SpawnMonster(other);
         await h.CastAndHitAsync(s, MapTestHarness.DefendReq(1, other.Id));
