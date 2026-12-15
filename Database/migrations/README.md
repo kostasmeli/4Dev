@@ -835,3 +835,36 @@ chain uncompletable (review-critical in PR #143; live multi-count type-4 precede
 combine cond 13 with count > 1). Prob-20 (cond 12) is retained from the same precedents
 (~50 kills expected). Guarded exact-row identity with pre/post states. Verified on a
 scratch copy with 090/091. Applied live 2026-12-15 via mssql-importer.
+
+### 094 Regional chain slice H
+
+`094_regional_chain_slice_h.sql` (issue #18) restores the 15-mission chain
+11261→11265→11267→11269→11271/11273→11279→11281/11283→11286→11288→11290→11292→11294→11298
+(rooted at SQL 11259) plus 21 helpers (36 chart rows): type-7 completions, type-9 NPC
+pickups for 11271's three items at NPCs 26662–26664 (11378 pattern), type-4 routing drops
+for 11273/11283 (trigger 5 = parent-nav monster kinds 3546/3551; no HaveNoItem gate for
+×10 objectives, prob 20 copied from 699/700) and empty type-0 shell 11296 (header-only,
+mirroring live empty type-0 children). Headers/terms/rewards are pinned-client values
+cross-checked against publisher data (level/EXP/gold agree for all 15; giver agrees for
+14 — 11261's giver 26660 is publisher-only (no client type-19 point; publisher giver and
+client turn-in agree), and 11292's giver conflicts: client nav npc_id 26666 vs
+publisher/coords/dialogue 26673, resolved to 26673 by migration 099 below); eligibility
+follows the 063 rule. Guards:
+external parent typed 8, trigger NPCs on map 0, hunt kinds spawned, pristine/applied
+EXCEPT states, conditional saved-progress guard. Frozen evidence:
+[`regional-chain-sliceH-20261215.json`](../../Gameforge/regional-chain-sliceH-20261215.json).
+Verified on a scratch copy with 095–098 (apply + idempotent re-apply). Applied live
+2026-12-15 via mssql-importer (Maps indexed 6,692 → 6,728 quests, 6,733 after 098 in the
+same run); not real-client verified. Client text for the 15 quests lightly edited under
+issue #38 in the same change (48 records `draft-mt` → `draft-hand`).
+
+### 099 Fix 11292 giver
+
+`099_fix_11292_giver.sql` (issue #18) repoints quest 11292's trigger from NPC 26666 to
+26673: the publisher giver_id, the navigation point's own coordinates (exactly 26673's
+position; 26666/Fannibal stands elsewhere as 11298's turn-in) and the accept-dialogue
+speaker (the Wounded expedition member = 26673) all agree against the client nav npc_id
+field alone (review-critical in PR #145). Guarded exact identity (quest type/trigger,
+NPC 26673 on map 0, current trigger in (26666, 26673)); idempotent. Verified on a scratch
+copy (apply + re-apply). Applied live 2026-12-15 via mssql-importer; Maps restarted clean.
+Evidence amendment: `regional-chain-sliceH-20261215.json` (`corrections_099`).

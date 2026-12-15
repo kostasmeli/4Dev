@@ -783,6 +783,13 @@
       },
       {
         "date": "2026-12-15",
+        "migration": "Database/migrations/094_regional_chain_slice_h.sql",
+        "evidence": "Gameforge/regional-chain-sliceH-20261215.json",
+        "backup": "none retained (scratch-copy verified before applying)",
+        "note": "Slice H: 15-mission chain 11261>...>11298 + type-7/9/4/0 helpers (36 chart rows), applied with review fixes 095-098 in one importer run. All three Map servers restarted clean (indexed 6,733 quests after 098). Client text lightly edited under issue #38 (48 records). Review fix 099 repoints 11292's giver 26666->26673 (publisher/coords/dialogue triangulate against the client nav npc_id). Not real-client verified."
+      },
+      {
+        "date": "2026-12-15",
         "evidence": "Gameforge/deployments/2026-12-15-stack-smoke.json",
         "note": "Full stack smoke test after Docker restart, run before migrations 079/080 were applied later the same day: importer exit 0 (migrations through 078 already applied at that point), zero WRN/ERR/FTL lines across all services, World registered Map servers 1/2/3 on channels 1/2/3, all client-facing host ports reachable."
       }
