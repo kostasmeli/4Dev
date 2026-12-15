@@ -136,7 +136,13 @@ Migration 094 (issue #18 slice H, deployed 2026-12-15) restores the 15-mission c
 11261→…→11298 plus helpers (evidence `Gameforge/regional-chain-sliceH-20261215.json`),
 with the issue #38 text pass.
 Migration 100 (issue #22) restores missing RT_SOUL reward rows for 1,236 quests from the
-pinned client (zero amount conflicts client-wide); TT_WARREGION templates stay blocked.
+pinned client (zero amount conflicts client-wide); TT_WARREGION templates stay blocked
+(exhaustion record `Gameforge/tt-warregion-evidence-20261215.json`: no producer in the
+leaked C++ tree, low word undecoded in current-DB terms, event/recipients unevidenced).
+The #17 drops signature-matching study (`Gameforge/regional-drops-study-20261215.json`,
+tool `Tools/GameforgeReference/audit_regional_drops.py`) likewise concluded not
+reconstructable without inventing probabilities: publisher loot sets are near-identical
+generic pools (validation Jaccard 0.156 for kind 3571's own live rows).
 Migration 101 (deployed 2026-12-15) restores quest 11174, completing the regional missing
 list (126/126 have SQL rows).
 The issue #21 recount (`Gameforge/missing-global-ids-20261215.json`) finds 2,451 quests, 32 NPCs, 133

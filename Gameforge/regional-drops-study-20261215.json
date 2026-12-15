@@ -1,0 +1,789 @@
+{
+ "schema": 1,
+ "date": "2026-12-15",
+ "issue": 17,
+ "method": "Pool semantics from MapService.Drops.cs MonChoiceItem (group=bChartType, DropLevel band, id range, InitState!=0, country filter; peace-looter pool). Validated on the only publisher-listed monster with live drop rows (kind 3571, templates 30160/30281), then every distinct live signature scored against every dropless regional kind's publisher set.",
+ "validation_own_rows_vs_publisher": [
+  {
+   "monster": 3571,
+   "mode": "peace",
+   "templates": [
+    30160,
+    30281
+   ],
+   "pool_size": 172,
+   "publisher_size": 1004,
+   "intersection": 159,
+   "jaccard": 0.1563
+  },
+  {
+   "monster": 3571,
+   "mode": "1",
+   "templates": [
+    30160,
+    30281
+   ],
+   "pool_size": 100,
+   "publisher_size": 1004,
+   "intersection": 87,
+   "jaccard": 0.0855
+  },
+  {
+   "monster": 3571,
+   "mode": "2",
+   "templates": [
+    30160,
+    30281
+   ],
+   "pool_size": 28,
+   "publisher_size": 1004,
+   "intersection": 15,
+   "jaccard": 0.0147
+  }
+ ],
+ "publisher_set_diagnostics": {
+  "distinct_monsters": 59,
+  "distinct_item_sets": 16,
+  "set_sizes": [
+   995,
+   1004,
+   1005
+  ],
+  "item_level_window_sample": {
+   "3527": [
+    0,
+    34
+   ],
+   "3529": [
+    0,
+    34
+   ],
+   "3530": [
+    0,
+    34
+   ],
+   "3531": [
+    0,
+    34
+   ],
+   "3532": [
+    0,
+    34
+   ]
+  },
+  "note": "Publisher sets are near-identical ~1005-item pools (item levels 0-34) regardless of monster level (90-140): generic website pools, not per-monster drop tables."
+ },
+ "live_signatures": {
+  "distinct": 384,
+  "monsters_with_rows": 2114
+ },
+ "dropless_kinds": [
+  3527,
+  3529,
+  3531,
+  3532,
+  3533,
+  3535,
+  3537,
+  3538,
+  3539,
+  3540,
+  3541,
+  3542,
+  3543,
+  3544,
+  3545,
+  3546,
+  3548,
+  3549,
+  3550,
+  3551,
+  3552,
+  3553,
+  3554,
+  3555,
+  3556,
+  3557,
+  3558,
+  3559,
+  3560,
+  3561,
+  3562,
+  3563,
+  3564,
+  3565,
+  3566,
+  3567,
+  3568,
+  3569,
+  3570,
+  3572,
+  3573,
+  3574,
+  3575,
+  3576,
+  3577,
+  3578,
+  3579,
+  3580,
+  3581,
+  3582,
+  3583,
+  3584,
+  3585,
+  3586,
+  3587,
+  3588
+ ],
+ "best_signature_per_dropless_kind": {
+  "3527": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3529": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3531": {
+   "best_jaccard": 0.7676,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7676,
+   "publisher_items": 1004
+  },
+  "3532": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3533": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3535": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3537": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3538": {
+   "best_jaccard": 0.7676,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7676,
+   "publisher_items": 1004
+  },
+  "3539": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3540": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3541": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3542": {
+   "best_jaccard": 0.7676,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7676,
+   "publisher_items": 1004
+  },
+  "3543": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3544": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3545": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3546": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3548": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3549": {
+   "best_jaccard": 0.7676,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7676,
+   "publisher_items": 1004
+  },
+  "3550": {
+   "best_jaccard": 0.7676,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7676,
+   "publisher_items": 1004
+  },
+  "3551": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3552": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3553": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3554": {
+   "best_jaccard": 0.7676,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7676,
+   "publisher_items": 1004
+  },
+  "3555": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3556": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3557": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3558": {
+   "best_jaccard": 0.7676,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7676,
+   "publisher_items": 1004
+  },
+  "3559": {
+   "best_jaccard": 0,
+   "publisher_items": 0
+  },
+  "3560": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3561": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3562": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3563": {
+   "best_jaccard": 0.7676,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7676,
+   "publisher_items": 1004
+  },
+  "3564": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3565": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3566": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3567": {
+   "best_jaccard": 0.7676,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7676,
+   "publisher_items": 1004
+  },
+  "3568": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3569": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3570": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3572": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3573": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3574": {
+   "best_jaccard": 0,
+   "publisher_items": 0
+  },
+  "3575": {
+   "best_jaccard": 0.7676,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7676,
+   "publisher_items": 1004
+  },
+  "3576": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3577": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3578": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3579": {
+   "best_jaccard": 0.7676,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7676,
+   "publisher_items": 1004
+  },
+  "3580": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3581": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3582": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3583": {
+   "best_jaccard": 0.7676,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7676,
+   "publisher_items": 1004
+  },
+  "3584": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3585": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3586": {
+   "best_jaccard": 0.7669,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7669,
+   "publisher_items": 1005
+  },
+  "3587": {
+   "best_jaccard": 0.7676,
+   "best_signature_monsters": [
+    16017,
+    16019,
+    16021,
+    16027,
+    16028
+   ],
+   "runner_up_jaccard": 0.7676,
+   "publisher_items": 1004
+  },
+  "3588": {
+   "best_jaccard": 0,
+   "publisher_items": 0
+  }
+ },
+ "conclusion": "Not reconstructable without inventing data. Publisher memberships carry no per-monster signal (near-identical sets; validation Jaccard 0.156 for the one monster with live rows), and live high-level monsters use 10 distinct row-set signatures with no way to assign one to a regional kind from available evidence. Copying a sibling signature wholesale would fabricate probabilities. Revisit only with official drop-rate captures or publisher per-monster probability data."
+}

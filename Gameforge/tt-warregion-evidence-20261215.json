@@ -1,0 +1,1068 @@
+{
+ "schema": 1,
+ "date": "2026-12-15",
+ "issue": 22,
+ "subject": "TT_WARREGION (quest trigger type 13) producer evidence exhaustion",
+ "quest_structure": {
+  "trigger13_quests": 24,
+  "by_type": {
+   "17": 16,
+   "12": 8
+  },
+  "packed_trigger_groups": {
+   "45875217": {
+    "high_word": 700,
+    "low_word": 17,
+    "quests": [
+     7614,
+     7672,
+     7703
+    ],
+    "parent_chain_low_word_matches_battlezone_id": false,
+    "spawn_local_ids_for_map": [
+     101
+    ],
+    "spawn_dwRegion_for_map": [
+     0
+    ]
+   },
+   "45940749": {
+    "high_word": 701,
+    "low_word": 13,
+    "quests": [
+     7670,
+     7679,
+     7730
+    ],
+    "parent_chain_low_word_matches_battlezone_id": false,
+    "spawn_local_ids_for_map": [
+     108
+    ],
+    "spawn_dwRegion_for_map": [
+     0
+    ]
+   },
+   "46006279": {
+    "high_word": 702,
+    "low_word": 7,
+    "quests": [
+     7646,
+     7673,
+     7708
+    ],
+    "parent_chain_low_word_matches_battlezone_id": false,
+    "spawn_local_ids_for_map": [
+     102
+    ],
+    "spawn_dwRegion_for_map": [
+     0
+    ]
+   },
+   "46137357": {
+    "high_word": 704,
+    "low_word": 13,
+    "quests": [
+     7650,
+     7674,
+     7713
+    ],
+    "parent_chain_low_word_matches_battlezone_id": false,
+    "spawn_local_ids_for_map": [
+     103
+    ],
+    "spawn_dwRegion_for_map": [
+     0
+    ]
+   },
+   "46268423": {
+    "high_word": 706,
+    "low_word": 7,
+    "quests": [
+     7626,
+     7654,
+     7675
+    ],
+    "parent_chain_low_word_matches_battlezone_id": false,
+    "spawn_local_ids_for_map": [
+     104
+    ],
+    "spawn_dwRegion_for_map": [
+     0
+    ]
+   },
+   "46399502": {
+    "high_word": 708,
+    "low_word": 14,
+    "quests": [
+     7630,
+     7658,
+     7676
+    ],
+    "parent_chain_low_word_matches_battlezone_id": false,
+    "spawn_local_ids_for_map": [
+     105
+    ],
+    "spawn_dwRegion_for_map": [
+     0
+    ]
+   },
+   "46530561": {
+    "high_word": 710,
+    "low_word": 1,
+    "quests": [
+     7634,
+     7662,
+     7677
+    ],
+    "parent_chain_low_word_matches_battlezone_id": false,
+    "spawn_local_ids_for_map": [
+     106
+    ],
+    "spawn_dwRegion_for_map": [
+     0
+    ]
+   },
+   "46661640": {
+    "high_word": 712,
+    "low_word": 8,
+    "quests": [
+     7666,
+     7678,
+     7725
+    ],
+    "parent_chain_low_word_matches_battlezone_id": false,
+    "spawn_local_ids_for_map": [
+     107
+    ],
+    "spawn_dwRegion_for_map": [
+     0
+    ]
+   }
+  },
+  "note": "Per packed id: one type-12 ChapterMsg quest (no conditions) plus one or two type-17 SendPost quests gated by a parent-completed condition (type 3). High word = mission map id (700-712). Low word matches no current-DB chart: not TBATTLEZONECHART.wID for that map, not TMONSPAWNCHART.wLocalID (equals battlezone wID), not dwRegion (0)."
+ },
+ "parents_terms_conds_rewards": {
+  "parents": [
+   {
+    "dwQuestID": 7613,
+    "bType": 8,
+    "dwParentID": 7601,
+    "bTriggerType": 3,
+    "dwTriggerID": 22814,
+    "bLevel": 15
+   },
+   {
+    "dwQuestID": 7614,
+    "bType": 17,
+    "dwParentID": 7613,
+    "bTriggerType": 13,
+    "dwTriggerID": 45875217,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7625,
+    "bType": 8,
+    "dwParentID": 7588,
+    "bTriggerType": 3,
+    "dwTriggerID": 22865,
+    "bLevel": 45
+   },
+   {
+    "dwQuestID": 7626,
+    "bType": 17,
+    "dwParentID": 7625,
+    "bTriggerType": 13,
+    "dwTriggerID": 46268423,
+    "bLevel": 45
+   },
+   {
+    "dwQuestID": 7629,
+    "bType": 8,
+    "dwParentID": 7589,
+    "bTriggerType": 3,
+    "dwTriggerID": 22871,
+    "bLevel": 55
+   },
+   {
+    "dwQuestID": 7630,
+    "bType": 17,
+    "dwParentID": 7629,
+    "bTriggerType": 13,
+    "dwTriggerID": 46399502,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7633,
+    "bType": 8,
+    "dwParentID": 7590,
+    "bTriggerType": 3,
+    "dwTriggerID": 22879,
+    "bLevel": 65
+   },
+   {
+    "dwQuestID": 7634,
+    "bType": 17,
+    "dwParentID": 7633,
+    "bTriggerType": 13,
+    "dwTriggerID": 46530561,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7645,
+    "bType": 8,
+    "dwParentID": 7602,
+    "bTriggerType": 3,
+    "dwTriggerID": 22834,
+    "bLevel": 25
+   },
+   {
+    "dwQuestID": 7646,
+    "bType": 17,
+    "dwParentID": 7645,
+    "bTriggerType": 13,
+    "dwTriggerID": 46006279,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7649,
+    "bType": 8,
+    "dwParentID": 7603,
+    "bTriggerType": 3,
+    "dwTriggerID": 22828,
+    "bLevel": 35
+   },
+   {
+    "dwQuestID": 7650,
+    "bType": 17,
+    "dwParentID": 7649,
+    "bTriggerType": 13,
+    "dwTriggerID": 46137357,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7653,
+    "bType": 8,
+    "dwParentID": 7604,
+    "bTriggerType": 3,
+    "dwTriggerID": 22866,
+    "bLevel": 45
+   },
+   {
+    "dwQuestID": 7654,
+    "bType": 17,
+    "dwParentID": 7653,
+    "bTriggerType": 13,
+    "dwTriggerID": 46268423,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7657,
+    "bType": 8,
+    "dwParentID": 7605,
+    "bTriggerType": 3,
+    "dwTriggerID": 22872,
+    "bLevel": 55
+   },
+   {
+    "dwQuestID": 7658,
+    "bType": 17,
+    "dwParentID": 7657,
+    "bTriggerType": 13,
+    "dwTriggerID": 46399502,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7661,
+    "bType": 8,
+    "dwParentID": 7606,
+    "bTriggerType": 3,
+    "dwTriggerID": 22880,
+    "bLevel": 65
+   },
+   {
+    "dwQuestID": 7662,
+    "bType": 17,
+    "dwParentID": 7661,
+    "bTriggerType": 13,
+    "dwTriggerID": 46530561,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7665,
+    "bType": 8,
+    "dwParentID": 7607,
+    "bTriggerType": 3,
+    "dwTriggerID": 22886,
+    "bLevel": 75
+   },
+   {
+    "dwQuestID": 7666,
+    "bType": 17,
+    "dwParentID": 7665,
+    "bTriggerType": 13,
+    "dwTriggerID": 46661640,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7669,
+    "bType": 8,
+    "dwParentID": 7608,
+    "bTriggerType": 3,
+    "dwTriggerID": 22905,
+    "bLevel": 85
+   },
+   {
+    "dwQuestID": 7670,
+    "bType": 17,
+    "dwParentID": 7669,
+    "bTriggerType": 13,
+    "dwTriggerID": 45940749,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7672,
+    "bType": 12,
+    "dwParentID": 0,
+    "bTriggerType": 13,
+    "dwTriggerID": 45875217,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7673,
+    "bType": 12,
+    "dwParentID": 0,
+    "bTriggerType": 13,
+    "dwTriggerID": 46006279,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7674,
+    "bType": 12,
+    "dwParentID": 0,
+    "bTriggerType": 13,
+    "dwTriggerID": 46137357,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7675,
+    "bType": 12,
+    "dwParentID": 0,
+    "bTriggerType": 13,
+    "dwTriggerID": 46268423,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7676,
+    "bType": 12,
+    "dwParentID": 0,
+    "bTriggerType": 13,
+    "dwTriggerID": 46399502,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7677,
+    "bType": 12,
+    "dwParentID": 0,
+    "bTriggerType": 13,
+    "dwTriggerID": 46530561,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7678,
+    "bType": 12,
+    "dwParentID": 0,
+    "bTriggerType": 13,
+    "dwTriggerID": 46661640,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7679,
+    "bType": 12,
+    "dwParentID": 0,
+    "bTriggerType": 13,
+    "dwTriggerID": 45940749,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7702,
+    "bType": 8,
+    "dwParentID": 7585,
+    "bTriggerType": 3,
+    "dwTriggerID": 22815,
+    "bLevel": 15
+   },
+   {
+    "dwQuestID": 7703,
+    "bType": 17,
+    "dwParentID": 7702,
+    "bTriggerType": 13,
+    "dwTriggerID": 45875217,
+    "bLevel": 15
+   },
+   {
+    "dwQuestID": 7707,
+    "bType": 8,
+    "dwParentID": 7586,
+    "bTriggerType": 3,
+    "dwTriggerID": 22833,
+    "bLevel": 25
+   },
+   {
+    "dwQuestID": 7708,
+    "bType": 17,
+    "dwParentID": 7707,
+    "bTriggerType": 13,
+    "dwTriggerID": 46006279,
+    "bLevel": 25
+   },
+   {
+    "dwQuestID": 7712,
+    "bType": 8,
+    "dwParentID": 7587,
+    "bTriggerType": 3,
+    "dwTriggerID": 22827,
+    "bLevel": 35
+   },
+   {
+    "dwQuestID": 7713,
+    "bType": 17,
+    "dwParentID": 7712,
+    "bTriggerType": 13,
+    "dwTriggerID": 46137357,
+    "bLevel": 35
+   },
+   {
+    "dwQuestID": 7724,
+    "bType": 8,
+    "dwParentID": 7595,
+    "bTriggerType": 3,
+    "dwTriggerID": 22885,
+    "bLevel": 75
+   },
+   {
+    "dwQuestID": 7725,
+    "bType": 17,
+    "dwParentID": 7724,
+    "bTriggerType": 13,
+    "dwTriggerID": 46661640,
+    "bLevel": 1
+   },
+   {
+    "dwQuestID": 7729,
+    "bType": 8,
+    "dwParentID": 7596,
+    "bTriggerType": 3,
+    "dwTriggerID": 22904,
+    "bLevel": 85
+   },
+   {
+    "dwQuestID": 7730,
+    "bType": 17,
+    "dwParentID": 7729,
+    "bTriggerType": 13,
+    "dwTriggerID": 45940749,
+    "bLevel": 85
+   }
+  ],
+  "terms": [
+   {
+    "dwQuestID": 7613,
+    "bTermType": 2,
+    "dwTermID": 9458,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7625,
+    "bTermType": 2,
+    "dwTermID": 9461,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7629,
+    "bTermType": 2,
+    "dwTermID": 9462,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7633,
+    "bTermType": 2,
+    "dwTermID": 9463,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7645,
+    "bTermType": 2,
+    "dwTermID": 9459,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7649,
+    "bTermType": 2,
+    "dwTermID": 9460,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7653,
+    "bTermType": 2,
+    "dwTermID": 9461,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7657,
+    "bTermType": 2,
+    "dwTermID": 9462,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7661,
+    "bTermType": 2,
+    "dwTermID": 9463,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7665,
+    "bTermType": 2,
+    "dwTermID": 9464,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7669,
+    "bTermType": 2,
+    "dwTermID": 9465,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7702,
+    "bTermType": 2,
+    "dwTermID": 9458,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7707,
+    "bTermType": 2,
+    "dwTermID": 9459,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7712,
+    "bTermType": 2,
+    "dwTermID": 9460,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7724,
+    "bTermType": 2,
+    "dwTermID": 9464,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7729,
+    "bTermType": 2,
+    "dwTermID": 9465,
+    "bCount": 1
+   }
+  ],
+  "conditions": [
+   {
+    "dwQuestID": 7614,
+    "bConditionType": 3,
+    "dwConditionID": 7613,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7626,
+    "bConditionType": 3,
+    "dwConditionID": 7625,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7630,
+    "bConditionType": 3,
+    "dwConditionID": 7629,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7634,
+    "bConditionType": 3,
+    "dwConditionID": 7633,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7646,
+    "bConditionType": 3,
+    "dwConditionID": 7645,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7650,
+    "bConditionType": 3,
+    "dwConditionID": 7649,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7654,
+    "bConditionType": 3,
+    "dwConditionID": 7653,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7658,
+    "bConditionType": 3,
+    "dwConditionID": 7657,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7662,
+    "bConditionType": 3,
+    "dwConditionID": 7661,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7666,
+    "bConditionType": 3,
+    "dwConditionID": 7665,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7670,
+    "bConditionType": 3,
+    "dwConditionID": 7669,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7703,
+    "bConditionType": 3,
+    "dwConditionID": 7702,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7708,
+    "bConditionType": 3,
+    "dwConditionID": 7707,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7713,
+    "bConditionType": 3,
+    "dwConditionID": 7712,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7725,
+    "bConditionType": 3,
+    "dwConditionID": 7724,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7730,
+    "bConditionType": 3,
+    "dwConditionID": 7729,
+    "bCount": 0
+   }
+  ],
+  "rewards": [
+   {
+    "dwQuestID": 7613,
+    "bRewardType": 1,
+    "dwRewardID": 17820,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7613,
+    "bRewardType": 6,
+    "dwRewardID": 20160,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7613,
+    "bRewardType": 9,
+    "dwRewardID": 1656,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7614,
+    "bRewardType": 2,
+    "dwRewardID": 9458,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7625,
+    "bRewardType": 1,
+    "dwRewardID": 53460,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7625,
+    "bRewardType": 6,
+    "dwRewardID": 33120,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7625,
+    "bRewardType": 9,
+    "dwRewardID": 5004,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7626,
+    "bRewardType": 2,
+    "dwRewardID": 9461,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7629,
+    "bRewardType": 1,
+    "dwRewardID": 65340,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7629,
+    "bRewardType": 6,
+    "dwRewardID": 36900,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7629,
+    "bRewardType": 9,
+    "dwRewardID": 6084,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7630,
+    "bRewardType": 2,
+    "dwRewardID": 9462,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7633,
+    "bRewardType": 1,
+    "dwRewardID": 77220,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7633,
+    "bRewardType": 6,
+    "dwRewardID": 39960,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7633,
+    "bRewardType": 9,
+    "dwRewardID": 7200,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7634,
+    "bRewardType": 2,
+    "dwRewardID": 9463,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7645,
+    "bRewardType": 1,
+    "dwRewardID": 29700,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7645,
+    "bRewardType": 6,
+    "dwRewardID": 25920,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7645,
+    "bRewardType": 9,
+    "dwRewardID": 2772,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7646,
+    "bRewardType": 2,
+    "dwRewardID": 9459,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7649,
+    "bRewardType": 1,
+    "dwRewardID": 41580,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7649,
+    "bRewardType": 6,
+    "dwRewardID": 29700,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7649,
+    "bRewardType": 9,
+    "dwRewardID": 3888,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7650,
+    "bRewardType": 2,
+    "dwRewardID": 9460,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7653,
+    "bRewardType": 1,
+    "dwRewardID": 53460,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7653,
+    "bRewardType": 6,
+    "dwRewardID": 33120,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7653,
+    "bRewardType": 9,
+    "dwRewardID": 5004,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7654,
+    "bRewardType": 2,
+    "dwRewardID": 9461,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7657,
+    "bRewardType": 1,
+    "dwRewardID": 65340,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7657,
+    "bRewardType": 6,
+    "dwRewardID": 36900,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7657,
+    "bRewardType": 9,
+    "dwRewardID": 6084,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7658,
+    "bRewardType": 2,
+    "dwRewardID": 9462,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7661,
+    "bRewardType": 1,
+    "dwRewardID": 77220,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7661,
+    "bRewardType": 6,
+    "dwRewardID": 39960,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7661,
+    "bRewardType": 9,
+    "dwRewardID": 7200,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7662,
+    "bRewardType": 2,
+    "dwRewardID": 9463,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7665,
+    "bRewardType": 1,
+    "dwRewardID": 89100,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7665,
+    "bRewardType": 6,
+    "dwRewardID": 42480,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7665,
+    "bRewardType": 9,
+    "dwRewardID": 8316,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7666,
+    "bRewardType": 2,
+    "dwRewardID": 9464,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7669,
+    "bRewardType": 1,
+    "dwRewardID": 100980,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7669,
+    "bRewardType": 6,
+    "dwRewardID": 49140,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7669,
+    "bRewardType": 9,
+    "dwRewardID": 9432,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7670,
+    "bRewardType": 2,
+    "dwRewardID": 9465,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7702,
+    "bRewardType": 1,
+    "dwRewardID": 17820,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7702,
+    "bRewardType": 6,
+    "dwRewardID": 20160,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7702,
+    "bRewardType": 9,
+    "dwRewardID": 1656,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7703,
+    "bRewardType": 2,
+    "dwRewardID": 9458,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7707,
+    "bRewardType": 1,
+    "dwRewardID": 29700,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7707,
+    "bRewardType": 6,
+    "dwRewardID": 25920,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7707,
+    "bRewardType": 9,
+    "dwRewardID": 2772,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7708,
+    "bRewardType": 2,
+    "dwRewardID": 9459,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7712,
+    "bRewardType": 1,
+    "dwRewardID": 41580,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7712,
+    "bRewardType": 6,
+    "dwRewardID": 29700,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7712,
+    "bRewardType": 9,
+    "dwRewardID": 3888,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7713,
+    "bRewardType": 2,
+    "dwRewardID": 9460,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7724,
+    "bRewardType": 1,
+    "dwRewardID": 89100,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7724,
+    "bRewardType": 6,
+    "dwRewardID": 42480,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7724,
+    "bRewardType": 9,
+    "dwRewardID": 8316,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7725,
+    "bRewardType": 2,
+    "dwRewardID": 9464,
+    "bCount": 1
+   },
+   {
+    "dwQuestID": 7729,
+    "bRewardType": 1,
+    "dwRewardID": 100980,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7729,
+    "bRewardType": 6,
+    "dwRewardID": 49140,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7729,
+    "bRewardType": 9,
+    "dwRewardID": 9432,
+    "bCount": 0
+   },
+   {
+    "dwQuestID": 7730,
+    "bRewardType": 2,
+    "dwRewardID": 9465,
+    "bCount": 1
+   }
+  ],
+  "example_reward_item": "9458 'First Mission Map Receipt' (per-mission receipt items; bType 41)"
+ },
+ "firing_semantics_from_leaked_cpp": {
+  "type12_chaptermsg": "CQuestChapterMsg::ExecQuest sends CS_CHAPTERMSG_ACK(questId) to the fired player only (QuestChapterMsg.cpp).",
+  "type17_sendpost": "CQuestSendPost::ExecQuest mails the reward items (prob-gated per reward row) to the fired player (QuestSendPost.cpp).",
+  "net_dispatch": "MapService.Quest.cs CheckQuest/TriggerQuests dispatch generically on (triggerType, triggerId); no caller passes trigger type 13. OnCS_QUESTEXEC_REQ explicitly rejects client-fired SendPost quests with non-talk triggers (line 1132)."
+ },
+ "producer_search": {
+  "leaked_cpp_tree": "WARREGION/TT_WARREGION: zero matches in Servers/**/*.cpp,*.h (whole tree searched 2026-12-15). Closest war-end code: MissionReward (TMapSvr.cpp:10047) mails wNormalItem x5 to winning-country players on the map at OCCUPY_ACCEPT; no quest firing.",
+  "net_tree": "One comment reference (MapService.Quest.cs:27). No dispatch call with trigger 13.",
+  "publisher": "No records for quests 7614/7672 in Gameforge/combined-evidence/joined.json; no client TString records for the chain in client-drafts.json.",
+  "pinned_client_trigger_ids": "not separately decoded in this study; SQL chart values used (inherited chart)."
+ },
+ "missing_pieces": [
+  "Producer event: which war-end moment fires trigger 13 (capture only? timeout too? fort/sky-garden wars or missions only?).",
+  "Recipient set: winning-country players on the map (MissionReward pattern), all players on the map, or parent-completers anywhere.",
+  "Low-word construction in producer terms (sidesteppable by firing per-quest exact TriggerId lookup, but the event/recipient choices above remain unevidenced)."
+ ],
+ "conclusion": "Blocked on evidence, now exhausted rather than assumed. Implementing a producer would require inventing the event moment and recipient rule, which AGENTS.md forbids ('Do not invent ... quest rules'). Revisit if an official war-end capture or Gameforge server source surfaces. The .NET side is ready: a future producer is one CheckQuest(..., triggerType=13, exactPackedId) call per recipient at the evidenced moment."
+}
