@@ -797,6 +797,13 @@
       },
       {
         "date": "2026-12-15",
+        "migration": "Database/migrations/101_regional_last_mission.sql",
+        "evidence": "Gameforge/regional-last-mission-20261215.json",
+        "backup": "none retained (scratch-copy verified before applying)",
+        "note": "Restores quest 11174 + helpers - the last entry on the regional missing list (126/126 now have SQL rows). Applied via mssql-importer; Maps restarted clean (indexed 6,736 quests). Client text lightly edited under issue #38 (3 records). Not real-client verified."
+      },
+      {
+        "date": "2026-12-15",
         "evidence": "Gameforge/deployments/2026-12-15-stack-smoke.json",
         "note": "Full stack smoke test after Docker restart, run before migrations 079/080 were applied later the same day: importer exit 0 (migrations through 078 already applied at that point), zero WRN/ERR/FTL lines across all services, World registered Map servers 1/2/3 on channels 1/2/3, all client-facing host ports reachable."
       }

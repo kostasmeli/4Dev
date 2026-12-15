@@ -1,0 +1,74 @@
+{
+ "schema": 1,
+ "date": "2026-12-15",
+ "issue": 18,
+ "status": "approved_reconstruction_last_regional_mission",
+ "method": "Restores 11174, the last mission on the regional missing list: collect 20x item 9746 (parent 11172 from slice A) plus type-7 completion helper 11175 and type-4 routing-drop helper 11206 (trigger 5 = nav monster kind, conds prob-20 + parent-running, no HaveNoItem gate for the x20 objective - post-092 policy). Header/terms/rewards are pinned-client values cross-checked against publisher data (giver, level, EXP/gold agree); eligibility follows the 063 rule. This closes the regional missing list (126/126 restored).",
+ "counts": {
+  "quests_incl_helpers": 3,
+  "terms": 3,
+  "conditions": 3,
+  "rewards": 3
+ },
+ "id_ranges": {
+  "term": [
+   31901,
+   31903
+  ],
+  "condition": [
+   9976,
+   9978
+  ],
+  "reward": [
+   7750,
+   7752
+  ]
+ },
+ "rows": [
+  {
+   "quest": 11174,
+   "parent": 11172,
+   "giver": 26655,
+   "turnin": 26655,
+   "source_kind": 3529,
+   "bLevel": 102,
+   "min_level": 0,
+   "max_level": 0,
+   "bMain": 1,
+   "terms": [
+    {
+     "bTermType": 2,
+     "dwTermID": 9746,
+     "bCount": 20
+    }
+   ],
+   "client_rewards": [
+    {
+     "bRewardType": 1,
+     "dwRewardID": 49693,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 6,
+     "dwRewardID": 271585,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    },
+    {
+     "bRewardType": 9,
+     "dwRewardID": 5059,
+     "bCount": 0,
+     "bTakeMethod": 1,
+     "bTakeData": 0
+    }
+   ],
+   "publisher": {
+    "experience": 271585,
+    "money": 49693
+   }
+  }
+ ]
+}
