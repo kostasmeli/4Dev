@@ -734,6 +734,13 @@
       },
       {
         "date": "2026-12-15",
+        "migration": "Database/migrations/085_regional_chain_slice_b.sql",
+        "evidence": "Gameforge/regional-chain-sliceB-20261215.json",
+        "backup": "none retained (scratch-copy verified before applying)",
+        "note": "Slice B: regional chains 11251>11253>11255 and 11344>11346>11351>11352 + helpers, and quest 11349's client parent (11346) restored. Applied via mssql-importer; all three Map servers restarted clean (indexed 6,549 quests). Client text for the 7 quests lightly edited under issue #38. Not real-client verified."
+      },
+      {
+        "date": "2026-12-15",
         "evidence": "Gameforge/deployments/2026-12-15-stack-smoke.json",
         "note": "Full stack smoke test after Docker restart, run before migrations 079/080 were applied later the same day: importer exit 0 (migrations through 078 already applied at that point), zero WRN/ERR/FTL lines across all services, World registered Map servers 1/2/3 on channels 1/2/3, all client-facing host ports reachable."
       }

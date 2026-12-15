@@ -109,6 +109,10 @@ was lightly edited under issue #38 in the same change. The five Gor event quests
 Migrations 083/084 (same deployment, 2026-12-15) restore the 21 slice-A regional hunt missions
 including the 15 repeatable seal producers the X missions depend on, plus Gor producer spawns
 for kinds 3500–3518 (evidence `Gameforge/regional-missions-sliceA-20261215.json`).
+Migration 085 (issue #18 slice B, deployed 2026-12-15) restores the chains
+11251→11253→11255 and 11344→11346→11351→11352 plus helpers and quest 11349's parent
+(evidence `Gameforge/regional-chain-sliceB-20261215.json`); their client text was lightly
+edited under issue #38 in the same change.
 The issue #21 recount (`Gameforge/missing-global-ids-20261215.json`) finds 2,451 quests, 32 NPCs, 133
 monsters, 37 items and 48 skills still without SQL rows; no rows were added by the recount itself.
 
