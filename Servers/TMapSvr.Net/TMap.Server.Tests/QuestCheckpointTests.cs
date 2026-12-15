@@ -195,6 +195,44 @@ public sealed class QuestCheckpointTests
         Assert.Contains(entries[3].Upserts!, u => u.Item.DlId == granted.DlId);
     }
 
+    private sealed class PendingOps : IQuestPostOperationStore
+    {
+        public readonly List<QuestPostOperation> Pending = new();
+        public Task<QuestPostResult> ReserveQuestPostAsync(uint q, uint c, IReadOnlyList<ItemSaveData> i, byte max = 0) => Task.FromResult(new QuestPostResult(0, 1));
+        public Task<QuestPostResult> ReserveQuestPostAsync(QuestPostIntent intent) => Task.FromResult(new QuestPostResult(0, 1));
+        public Task<IReadOnlyList<QuestPostOperation>> LoadQuestPostOperationsAsync(uint c) => Task.FromResult<IReadOnlyList<QuestPostOperation>>(Pending);
+        public Task AcknowledgeQuestPostOperationsAsync(uint c, IReadOnlyList<Guid> ids) => Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task ContinuationRecoveryRefusesWorldEffectReachedViaGetItemTrigger()
+    {
+        // Runtime backstop (issue #55): the chart-load guard only walks TT_EXECQUEST edges, so a Switch
+        // reached via TT_GETITEM during SendPost continuation recovery escapes it and must refuse at
+        // ExecQuest instead of executing without a durable replay contract.
+        await using var f = new Fixture();
+        var send = f.Add(2000, QuestType.SendPost);
+        send.Rewards.Add(new(200, 2, 1, 0, 1));
+        f.Add(2001, QuestType.GiveItem, 1, 2000, parent: 2000).Terms.Add(new(201, 5, 2));
+        // Switch parent is the SendPost root: CanRunQuest requires parent progress, and GiveItem creates none.
+        f.Add(2002, QuestType.Switch, 4, 201, parent: 2000).Terms.Add(new(999, 15, 1));
+        f.Service.InitQuests();   // load-time walk follows exec edges only: must NOT throw
+
+        var chartHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            JsonSerializer.SerializeToUtf8Bytes(f.T.Quests.OrderBy(p => p.Key).Select(p => p.Value))));
+        var intent = new QuestPostIntent(Guid.NewGuid(), 2000, 1, 1, 0, f.Ch.MapId, 1, f.Ch.PosX, f.Ch.PosY, f.Ch.PosZ,
+            chartHash, [], [new ItemSaveData(0, 0, 0, 0, 200, 0, 1, 0, 0, 0, 0, 0, 0, new byte[6], new ushort[6], new uint[6], 0, 0)]);
+        var ops = new PendingOps();
+        ops.Pending.Add(new(intent, 0, 1, false));
+        f.Service.QuestPostStore = ops;
+
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => f.Service.RecoverQuestPostContinuationsAsync(f.S));
+        Assert.Contains("world effect", ex.Message);
+        Assert.True(f.S.QuestPostRecoveryFailed);
+        Assert.Null(f.Ch.FindQuest(2002));
+        Assert.Contains(f.Ch.FindInven(255)!.Items, i => i.TemplateId == 201);   // the grant fired before the refusal
+    }
+
     [Theory]
     [InlineData(QuestType.GiveItem)] [InlineData(QuestType.DeleteItem)] [InlineData(QuestType.GiveSkill)]
     public async Task DirectQuestActionsWithoutMissionCountersStillCheckpoint(QuestType type)
