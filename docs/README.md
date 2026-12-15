@@ -31,24 +31,46 @@ reference docs stay where they are: `README.md`, each server's `Servers/*.Net/RE
   been run end to end on this install.
 - The WEB item browser has not been run on this install.
 
-## Known issues (PR #6 review, 2026-12-04)
+## Known issues (PR #6 review, audited 2026-12-15)
 
-Found in a read-only review of PR #6; none fixed yet. Local risk is low because every port binds to
-`127.0.0.1`. Fix them before exposing the servers to other machines.
+Originally found in a read-only review of PR #6 (2026-12-04); each item re-checked against the current
+code on 2026-12-15. Local risk is low because every published port binds to `127.0.0.1`. Fix the
+still-open items before exposing the servers to other machines.
 
-- **Map save queue**: if the SQL connection holding the save lease drops, Map neither reacquires it
-  nor stops (`TMap.Data/CharacterSaveQueueStore.cs`, deliberate "no reacquisition" rule). Saves then
-  fail until restart and progress since the drop is lost. After a SQL restart, run
-  `docker compose restart mapsvr`.
-- **Save queue head-of-line**: one entry that always fails blocks later saves on that map
-  (`TMap.Server/Map/SaveQueue.cs`), retried every 5 s without limit.
-- **Reward mail**: `FourDev.Mail` sends server mail synchronously and sets no retry policy, so a
-  SQL outage or deadlock at that moment can lose a quest-reward mail.
-- **2FA resume tokens**: in-memory "verified" grants last 24 h and survive re-enrolling or disabling
-  2FA (`TLogin.Server/Security/LoginResumeTokens.cs`).
-- **Control/Happy login**: no rate limit on operator logins, password sent unencrypted; Control
-  listens on all interfaces inside the container.
+- **Map save queue lease** (still open, by design): if the SQL connection holding a Map server's save
+  lease drops, that server never reacquires it (`TMap.Data/CharacterSaveQueueStore.cs`: "No automatic
+  reconnect/reacquisition after losing the lease is permitted"). Journal appends then fail; sessions
+  reaching a quest checkpoint are quarantined and disconnected instead of playing on without durable
+  storage, and login admission is denied while records stay pending. Unsaved in-memory progress since
+  the drop is lost for quarantined sessions. After a SQL restart, run
+  `docker compose restart mapsvr mapsvr2 mapsvr3` (each server holds its own lease).
+- **Save queue head-of-line** (still open, by design): one always-failing entry blocks later records in
+  that server's FIFO queue (`TMap.Server/Map/SaveQueue.cs`: "The failed head remains in SQL and prevents
+  later records from overtaking it"), retried every 5 s without limit. Fix the SQL cause (procedure,
+  constraint, data) and the queue drains; there is deliberately no skip mechanism, because ordering is
+  the integrity guarantee.
+- **Reward mail durability** (changed since the original finding): quest-reward and operator mail no
+  longer send-and-hope. Issuance is reserved inside the SQL save-queue journal (receipt-guarded post
+  operations, migrations 042/045/070) and delivery rides Wolverine's durable SQL queues with the
+  notification envelope enlisted in the same transaction as the mail write (`Servers/FourDev.Mail`), so
+  a SQL outage at dispatch time leaves the intent journaled for replay instead of losing the mail.
+  Residual: envelopes that exhaust transport retries dead-letter for operator attention — there is no
+  alerting on the dead-letter queues, so check them after any mail-path incident.
+- **2FA resume tokens** (still open, narrowed): in-memory "verified" grants last 24 h, are bound to
+  password + IP, single-use, and replaced on each new login — but nothing revokes them when 2FA is
+  re-enrolled (`TLogin.Server/Security/LoginResumeTokens.cs` has no revoke path, and the login flow only
+  consults them while the account currently requires 2FA). Disabling 2FA makes a grant moot; re-enrolling
+  a new factor within the window does not.
+- **Control/Happy login** (still open): no throttling, lockout, or delay on operator login attempts in
+  the .NET handler (`ControlService.Manager.cs`, `TOPLogin` proc), and the manager listener is plain TCP
+  bound to all interfaces *inside* the container (`PacketServer.cs`), so the operator password travels
+  unencrypted on the compose network. Host exposure is loopback-only (`127.0.0.1:3615`); game-server peer
+  links are unaffected (mutual pinned TLS). Do not publish port 3615 beyond loopback without addressing
+  both halves.
 - **Importer on a fresh clone**: needs `.runtime/configure-topology.sql`, so run
-  `scripts/configure-local-server.ps1` before the first `docker compose up`.
-- **Tests**: `PvpTests.LocalRecord_AppendsMemberRecord_SkipsEntryPointWhenOffline` failed once in a
-  full run and passed 3/3 alone (likely flaky). Login's SQL-backed 2FA tests skip without a test DB.
+  `scripts/configure-local-server.ps1` before the first `docker compose up`. (Setup prerequisite, not a
+  runtime defect.)
+- **Tests**: `PvpTests.LocalRecord_AppendsMemberRecord_SkipsEntryPointWhenOffline` failed once in a full
+  run before 2026-12-04; not reproduced since (passed 3/3 isolated on 2026-12-15 and in the full-suite
+  runs of 2026-12-14/15) — keep watching it. Login's SQL-backed 2FA tests skip without a test DB
+  (10 skipped in the 2026-12-14 full run); that skip is by design, run them with the SQL test env var set.
