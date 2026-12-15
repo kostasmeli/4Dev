@@ -1,7 +1,8 @@
 # 4Dev developer documentation
 
 Everything needed to run, change and administer 4Dev locally. Start with
-[Getting started](setup/getting-started.md).
+[Getting started](setup/getting-started.md). For the overall picture —
+done vs remaining vs blocked vs future scope — see [Project state](project-state.md).
 
 | Category | Document | What it covers |
 |---|---|---|
