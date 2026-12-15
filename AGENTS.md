@@ -85,6 +85,8 @@ exact-singleton regional monsters (3538: 107/13654, 3557: 120/9146). Five confli
 range-only, 3547 range with disagreeing publisher sources, 3595/3597 exact level 115 but range-only HP.
 See `Gameforge/monster-conflicts-20261215.json` and `Gameforge/quest-turn-in-npcs-20261215.json`. Both
 migrations are deployed (2026-12-15, backups in the mssql data dir) and not real-client verified.
+The issue #21 recount (`Gameforge/missing-global-ids-20261215.json`) finds 2,451 quests, 32 NPCs, 133
+monsters, 37 items and 48 skills still without SQL rows; no rows were added by the recount itself.
 
 Migration 039 is deployed: NPCs 22424–22433 now use map 12, as verified in both clients. Dialogue
 quests 4578–4587 were blocked by their former SQL map 11. NPC-talk quest execution also now returns
